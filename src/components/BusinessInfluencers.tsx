@@ -1,7 +1,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Star, Users, TrendingUp, MapPin, Instagram, Heart } from 'lucide-react';
+import { Star, TrendingUp, MapPin, Instagram, Heart } from 'lucide-react';
 
 const BusinessInfluencers = () => {
   const businesses = [
@@ -9,24 +9,21 @@ const BusinessInfluencers = () => {
       name: "Brew & Bean Coffee",
       type: "Coffee Shop",
       location: "Downtown",
-      image: "https://images.unsplash.com/photo-1618160702438-9b02ab6515c9?w=400&h=300&fit=crop",
-      stats: { influencers: 45, posts: 120, followers: "2.5K" },
+      logo: "https://images.unsplash.com/photo-1559827260-dc66d52bef19?w=200&h=200&fit=crop",
       description: "Local artisan coffee roasters offering premium brews and cozy workspace"
     },
     {
       name: "Sunset Bistro",
       type: "Restaurant",
       location: "Waterfront",
-      image: "https://images.unsplash.com/photo-1721322800607-8c38375eef04?w=400&h=300&fit=crop",
-      stats: { influencers: 32, posts: 89, followers: "1.8K" },
+      logo: "https://images.unsplash.com/photo-1414235077428-338989a2e8c0?w=200&h=200&fit=crop",
       description: "Fine dining with scenic views and Instagram-worthy presentations"
     },
     {
       name: "Urban Fitness Studio",
       type: "Gym",
       location: "Midtown",
-      image: "https://images.unsplash.com/photo-1582562124811-c09040d0a901?w=400&h=300&fit=crop",
-      stats: { influencers: 28, posts: 75, followers: "3.2K" },
+      logo: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=200&h=200&fit=crop",
       description: "Modern fitness facility with state-of-the-art equipment"
     }
   ];
@@ -58,6 +55,39 @@ const BusinessInfluencers = () => {
     }
   ];
 
+  const ugcContent = [
+    {
+      image: "https://images.unsplash.com/photo-1554118811-1e0d58224f24?w=300&h=300&fit=crop",
+      business: "Brew & Bean Coffee",
+      creator: "@sarah_eats"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=300&h=300&fit=crop",
+      business: "Sunset Bistro",
+      creator: "@foodie_jane"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1571019613454-1cb2f99b2d8b?w=300&h=300&fit=crop",
+      business: "Urban Fitness Studio",
+      creator: "@fit_mike"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=300&h=300&fit=crop",
+      business: "Brew & Bean Coffee",
+      creator: "@coffee_emma"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1559563458-527698bf5295?w=300&h=300&fit=crop",
+      business: "Sunset Bistro",
+      creator: "@local_foodie"
+    },
+    {
+      image: "https://images.unsplash.com/photo-1534438327276-14e5300c3a48?w=300&h=300&fit=crop",
+      business: "Urban Fitness Studio",
+      creator: "@gym_life"
+    }
+  ];
+
   return (
     <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50 via-white to-purple-50">
       <div className="max-w-7xl mx-auto">
@@ -71,6 +101,30 @@ const BusinessInfluencers = () => {
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
             Meet the businesses and influencers creating authentic connections and driving real results
           </p>
+        </div>
+
+        {/* Top User-Generated Content */}
+        <div className="mb-16">
+          <h3 className="text-3xl font-bold text-center mb-12 text-black">
+            Top User-Generated Content
+          </h3>
+          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+            {ugcContent.map((content, index) => (
+              <div key={index} className="relative group overflow-hidden rounded-xl hover:scale-105 transition-transform">
+                <img 
+                  src={content.image} 
+                  alt={`UGC from ${content.creator}`} 
+                  className="w-full h-40 object-cover"
+                />
+                <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-end p-3">
+                  <div className="text-white text-xs">
+                    <div className="font-semibold">{content.creator}</div>
+                    <div className="text-gray-200">{content.business}</div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
 
         {/* Success Story Highlight */}
@@ -93,10 +147,6 @@ const BusinessInfluencers = () => {
                 <div className="flex items-center space-x-2">
                   <TrendingUp className="w-5 h-5 text-green-500" />
                   <span className="font-semibold">300% Growth</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <Users className="w-5 h-5 text-blue-500" />
-                  <span className="font-semibold">40+ New Customers/Week</span>
                 </div>
               </div>
               <p className="text-sm text-gray-500 mt-4">
@@ -121,17 +171,17 @@ const BusinessInfluencers = () => {
 
         {/* Partner Businesses */}
         <div className="mb-16">
-          <h3 className="text-3xl font-bold text-center mb-12">
-            <span className="text-gradient">Partner Businesses</span>
+          <h3 className="text-3xl font-bold text-center mb-12 text-black">
+            Partner Businesses
           </h3>
           <div className="grid md:grid-cols-3 gap-8">
             {businesses.map((business, index) => (
               <Card key={index} className="overflow-hidden hover:shadow-xl transition-all transform hover:-translate-y-2">
-                <div className="relative">
+                <div className="relative bg-gray-50 p-8 flex items-center justify-center">
                   <img 
-                    src={business.image} 
-                    alt={business.name} 
-                    className="w-full h-48 object-cover"
+                    src={business.logo} 
+                    alt={`${business.name} logo`} 
+                    className="w-24 h-24 object-contain rounded-lg"
                   />
                   <div className="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full text-sm font-medium">
                     {business.type}
@@ -147,22 +197,6 @@ const BusinessInfluencers = () => {
                   </CardTitle>
                   <CardDescription>{business.description}</CardDescription>
                 </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-3 gap-4 text-center">
-                    <div>
-                      <div className="text-lg font-bold text-gradient">{business.stats.influencers}</div>
-                      <div className="text-xs text-gray-500">Influencers</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-gradient">{business.stats.posts}</div>
-                      <div className="text-xs text-gray-500">Posts</div>
-                    </div>
-                    <div>
-                      <div className="text-lg font-bold text-gradient">{business.stats.followers}</div>
-                      <div className="text-xs text-gray-500">New Followers</div>
-                    </div>
-                  </div>
-                </CardContent>
               </Card>
             ))}
           </div>
@@ -170,8 +204,8 @@ const BusinessInfluencers = () => {
 
         {/* Top Influencers */}
         <div className="mb-16">
-          <h3 className="text-3xl font-bold text-center mb-12">
-            <span className="text-gradient">Top Influencers</span>
+          <h3 className="text-3xl font-bold text-center mb-12 text-black">
+            Top Influencers
           </h3>
           <div className="grid md:grid-cols-3 gap-8">
             {influencers.map((influencer, index) => (
@@ -213,8 +247,8 @@ const BusinessInfluencers = () => {
 
         {/* CTA Section */}
         <div className="text-center bg-gradient-primary rounded-3xl p-12 text-white">
-          <h3 className="text-3xl font-bold mb-4">Ready to Join Our Community?</h3>
-          <p className="text-xl mb-8 opacity-90">
+          <h3 className="text-3xl font-bold mb-4 text-black">Ready to Join Our Community?</h3>
+          <p className="text-xl mb-8 opacity-90 text-black">
             Connect with local businesses and start earning rewards today
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
@@ -223,14 +257,14 @@ const BusinessInfluencers = () => {
               variant="outline" 
               className="bg-white text-pink-600 hover:bg-gray-100 border-white px-8 py-4 text-lg"
             >
-              Join as Influencer
+              For Influencers
             </Button>
             <Button 
               size="lg" 
               variant="outline" 
               className="bg-transparent border-white text-white hover:bg-white/10 px-8 py-4 text-lg"
             >
-              Partner with Us
+              For Business
             </Button>
           </div>
         </div>
