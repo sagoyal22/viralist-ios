@@ -1,0 +1,68 @@
+
+import { Button } from '@/components/ui/button';
+import { ArrowRight, QrCode, Users, TrendingUp } from 'lucide-react';
+
+const Hero = () => {
+  return (
+    <section className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50 via-white to-blue-50">
+      <div className="max-w-7xl mx-auto">
+        <div className="text-center mb-16">
+          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
+            Connect
+            <span className="text-gradient"> Influencers </span>
+            with
+            <span className="text-gradient"> Local Businesses</span>
+          </h1>
+          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
+            The platform that transforms everyday social media users into brand ambassadors. 
+            Complete simple tasks, earn rewards, and help local businesses grow their reach.
+          </p>
+          <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
+            <Button 
+              size="lg" 
+              className="gradient-primary text-white px-8 py-4 text-lg hover:opacity-90 transition-all transform hover:scale-105"
+            >
+              Start as Influencer
+              <ArrowRight className="ml-2 w-5 h-5" />
+            </Button>
+            <Button 
+              size="lg" 
+              variant="outline" 
+              className="px-8 py-4 text-lg hover:bg-gray-50 transition-all"
+            >
+              Join as Business
+            </Button>
+          </div>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+          <div className="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-2">
+            <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <QrCode className="w-8 h-8 text-white" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">Scan & Earn</h3>
+            <p className="text-gray-600">Scan QR codes at local businesses and complete simple social media tasks</p>
+          </div>
+
+          <div className="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-2">
+            <div className="w-16 h-16 gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Users className="w-8 h-8 text-white" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">Build Community</h3>
+            <p className="text-gray-600">Connect local businesses with their ideal customers through authentic content</p>
+          </div>
+
+          <div className="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-2">
+            <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <TrendingUp className="w-8 h-8 text-white" />
+            </div>
+            <h3 className="text-xl font-semibold mb-2">Track Results</h3>
+            <p className="text-gray-600">Monitor engagement, track performance, and optimize your marketing strategy</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+};
+
+export default Hero;

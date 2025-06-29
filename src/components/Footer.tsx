@@ -1,0 +1,65 @@
+
+import { Zap, Instagram, Youtube, Twitter } from 'lucide-react';
+
+const Footer = () => {
+  return (
+    <footer className="bg-gray-900 text-white py-16 px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto">
+        <div className="grid md:grid-cols-4 gap-8 mb-8">
+          <div className="col-span-2 md:col-span-1">
+            <div className="flex items-center space-x-2 mb-4">
+              <div className="w-8 h-8 gradient-primary rounded-lg flex items-center justify-center">
+                <Zap className="w-5 h-5 text-white" />
+              </div>
+              <span className="text-2xl font-bold">Viralist</span>
+            </div>
+            <p className="text-gray-400 mb-4">
+              Connecting influencers with local businesses for authentic, rewarding partnerships.
+            </p>
+            <div className="flex space-x-4">
+              <Instagram className="w-5 h-5 text-gray-400 hover:text-white cursor-pointer transition-colors" />
+              <Youtube className="w-5 h-5 text-gray-400 hover:text-white cursor-pointer transition-colors" />
+              <Twitter className="w-5 h-5 text-gray-400 hover:text-white cursor-pointer transition-colors" />
+            </div>
+          </div>
+
+          <div>
+            <h4 className="text-lg font-semibold mb-4">For Influencers</h4>
+            <ul className="space-y-2 text-gray-400">
+              <li><a href="#" className="hover:text-white transition-colors">How to Earn</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Task Guidelines</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Reward System</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Community</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-lg font-semibold mb-4">For Businesses</h4>
+            <ul className="space-y-2 text-gray-400">
+              <li><a href="#" className="hover:text-white transition-colors">Create Campaign</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Analytics</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Pricing</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Success Stories</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <h4 className="text-lg font-semibold mb-4">Support</h4>
+            <ul className="space-y-2 text-gray-400">
+              <li><a href="#" className="hover:text-white transition-colors">Help Center</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Contact Us</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
+              <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
+          <p>&copy; 2024 Viralist. All rights reserved. Built with ❤️ for creators and businesses.</p>
+        </div>
+      </div>
+    </footer>
+  );
+};
+
+export default Footer;
