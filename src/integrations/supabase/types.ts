@@ -9,7 +9,477 @@ export type Json =
 export type Database = {
   public: {
     Tables: {
-      [_ in never]: never
+      admin_audit_log: {
+        Row: {
+          action: string
+          admin_id: string
+          created_at: string | null
+          details: Json | null
+          id: string
+          target_id: string | null
+          target_type: string | null
+        }
+        Insert: {
+          action: string
+          admin_id: string
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          target_id?: string | null
+          target_type?: string | null
+        }
+        Update: {
+          action?: string
+          admin_id?: string
+          created_at?: string | null
+          details?: Json | null
+          id?: string
+          target_id?: string | null
+          target_type?: string | null
+        }
+        Relationships: []
+      }
+      admin_users: {
+        Row: {
+          created_at: string | null
+          id: string
+          role: Database["public"]["Enums"]["admin_role"]
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          role: Database["public"]["Enums"]["admin_role"]
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          role?: Database["public"]["Enums"]["admin_role"]
+          user_id?: string
+        }
+        Relationships: []
+      }
+      business_analytics: {
+        Row: {
+          business_id: string
+          created_at: string | null
+          followers_gained: number | null
+          id: string
+          month_year: string
+          page_views: number | null
+          qr_scans: number | null
+          tasks_completed: number | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string | null
+          followers_gained?: number | null
+          id?: string
+          month_year: string
+          page_views?: number | null
+          qr_scans?: number | null
+          tasks_completed?: number | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string | null
+          followers_gained?: number | null
+          id?: string
+          month_year?: string
+          page_views?: number | null
+          qr_scans?: number | null
+          tasks_completed?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_analytics_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      businesses: {
+        Row: {
+          business_name: string
+          created_at: string | null
+          description: string | null
+          id: string
+          industry: Database["public"]["Enums"]["industry_type"]
+          is_active: boolean | null
+          last_active: string | null
+          location: string
+          logo_url: string | null
+          menu_url: string | null
+          qr_code_url: string | null
+          social_links: Json | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          business_name: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          industry: Database["public"]["Enums"]["industry_type"]
+          is_active?: boolean | null
+          last_active?: string | null
+          location: string
+          logo_url?: string | null
+          menu_url?: string | null
+          qr_code_url?: string | null
+          social_links?: Json | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          business_name?: string
+          created_at?: string | null
+          description?: string | null
+          id?: string
+          industry?: Database["public"]["Enums"]["industry_type"]
+          is_active?: boolean | null
+          last_active?: string | null
+          location?: string
+          logo_url?: string | null
+          menu_url?: string | null
+          qr_code_url?: string | null
+          social_links?: Json | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
+      influencers: {
+        Row: {
+          created_at: string | null
+          email: string | null
+          engagement_rate: number | null
+          follower_count: number | null
+          follows_viralist: boolean | null
+          full_name: string | null
+          id: string
+          instagram_handle: string | null
+          is_banned: boolean | null
+          is_verified: boolean | null
+          last_active: string | null
+          pending_reason: string | null
+          platform: Database["public"]["Enums"]["platform_type"]
+          terms_accepted: boolean | null
+          tiktok_handle: string | null
+          user_id: string
+          username: string
+          verification_status:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+        }
+        Insert: {
+          created_at?: string | null
+          email?: string | null
+          engagement_rate?: number | null
+          follower_count?: number | null
+          follows_viralist?: boolean | null
+          full_name?: string | null
+          id?: string
+          instagram_handle?: string | null
+          is_banned?: boolean | null
+          is_verified?: boolean | null
+          last_active?: string | null
+          pending_reason?: string | null
+          platform: Database["public"]["Enums"]["platform_type"]
+          terms_accepted?: boolean | null
+          tiktok_handle?: string | null
+          user_id: string
+          username: string
+          verification_status?:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+        }
+        Update: {
+          created_at?: string | null
+          email?: string | null
+          engagement_rate?: number | null
+          follower_count?: number | null
+          follows_viralist?: boolean | null
+          full_name?: string | null
+          id?: string
+          instagram_handle?: string | null
+          is_banned?: boolean | null
+          is_verified?: boolean | null
+          last_active?: string | null
+          pending_reason?: string | null
+          platform?: Database["public"]["Enums"]["platform_type"]
+          terms_accepted?: boolean | null
+          tiktok_handle?: string | null
+          user_id?: string
+          username?: string
+          verification_status?:
+            | Database["public"]["Enums"]["verification_status"]
+            | null
+        }
+        Relationships: []
+      }
+      post_monitoring: {
+        Row: {
+          created_at: string | null
+          expires_at: string | null
+          id: string
+          last_checked: string | null
+          platform: Database["public"]["Enums"]["platform_type"]
+          post_url: string
+          status: Database["public"]["Enums"]["post_status"] | null
+          submission_id: string
+          warning_sent: boolean | null
+        }
+        Insert: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          last_checked?: string | null
+          platform: Database["public"]["Enums"]["platform_type"]
+          post_url: string
+          status?: Database["public"]["Enums"]["post_status"] | null
+          submission_id: string
+          warning_sent?: boolean | null
+        }
+        Update: {
+          created_at?: string | null
+          expires_at?: string | null
+          id?: string
+          last_checked?: string | null
+          platform?: Database["public"]["Enums"]["platform_type"]
+          post_url?: string
+          status?: Database["public"]["Enums"]["post_status"] | null
+          submission_id?: string
+          warning_sent?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "post_monitoring_submission_id_fkey"
+            columns: ["submission_id"]
+            isOneToOne: false
+            referencedRelation: "task_submissions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      qr_scans: {
+        Row: {
+          business_id: string
+          converted_to_signup: boolean | null
+          id: string
+          ip_address: unknown | null
+          scanned_at: string | null
+          scanned_by: string | null
+          user_agent: string | null
+        }
+        Insert: {
+          business_id: string
+          converted_to_signup?: boolean | null
+          id?: string
+          ip_address?: unknown | null
+          scanned_at?: string | null
+          scanned_by?: string | null
+          user_agent?: string | null
+        }
+        Update: {
+          business_id?: string
+          converted_to_signup?: boolean | null
+          id?: string
+          ip_address?: unknown | null
+          scanned_at?: string | null
+          scanned_by?: string | null
+          user_agent?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_scans_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      task_submissions: {
+        Row: {
+          id: string
+          influencer_id: string
+          proof_url: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          reward_photo_url: string | null
+          status: Database["public"]["Enums"]["submission_status"] | null
+          submitted_at: string | null
+          task_id: string
+          tips_comments: string | null
+        }
+        Insert: {
+          id?: string
+          influencer_id: string
+          proof_url?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reward_photo_url?: string | null
+          status?: Database["public"]["Enums"]["submission_status"] | null
+          submitted_at?: string | null
+          task_id: string
+          tips_comments?: string | null
+        }
+        Update: {
+          id?: string
+          influencer_id?: string
+          proof_url?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          reward_photo_url?: string | null
+          status?: Database["public"]["Enums"]["submission_status"] | null
+          submitted_at?: string | null
+          task_id?: string
+          tips_comments?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_submissions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      tasks: {
+        Row: {
+          business_id: string
+          created_at: string | null
+          description: string
+          id: string
+          is_repeatable: boolean | null
+          platform: Database["public"]["Enums"]["platform_type"]
+          quantity: number
+          reward: number
+          status: Database["public"]["Enums"]["task_status"] | null
+          title: string
+          updated_at: string | null
+        }
+        Insert: {
+          business_id: string
+          created_at?: string | null
+          description: string
+          id?: string
+          is_repeatable?: boolean | null
+          platform: Database["public"]["Enums"]["platform_type"]
+          quantity?: number
+          reward: number
+          status?: Database["public"]["Enums"]["task_status"] | null
+          title: string
+          updated_at?: string | null
+        }
+        Update: {
+          business_id?: string
+          created_at?: string | null
+          description?: string
+          id?: string
+          is_repeatable?: boolean | null
+          platform?: Database["public"]["Enums"]["platform_type"]
+          quantity?: number
+          reward?: number
+          status?: Database["public"]["Enums"]["task_status"] | null
+          title?: string
+          updated_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      user_warnings: {
+        Row: {
+          created_at: string | null
+          id: string
+          post_monitoring_id: string | null
+          reason: string | null
+          user_id: string
+          warning_type: string
+        }
+        Insert: {
+          created_at?: string | null
+          id?: string
+          post_monitoring_id?: string | null
+          reason?: string | null
+          user_id: string
+          warning_type: string
+        }
+        Update: {
+          created_at?: string | null
+          id?: string
+          post_monitoring_id?: string | null
+          reason?: string | null
+          user_id?: string
+          warning_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_warnings_post_monitoring_id_fkey"
+            columns: ["post_monitoring_id"]
+            isOneToOne: false
+            referencedRelation: "post_monitoring"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      verification_queue: {
+        Row: {
+          created_at: string | null
+          engagement_rate: number | null
+          follower_count: number | null
+          follows_viralist: boolean | null
+          id: string
+          instagram_handle: string | null
+          notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["verification_status"] | null
+          tiktok_handle: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          engagement_rate?: number | null
+          follower_count?: number | null
+          follows_viralist?: boolean | null
+          id?: string
+          instagram_handle?: string | null
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["verification_status"] | null
+          tiktok_handle?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          engagement_rate?: number | null
+          follower_count?: number | null
+          follows_viralist?: boolean | null
+          id?: string
+          instagram_handle?: string | null
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["verification_status"] | null
+          tiktok_handle?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -18,7 +488,22 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      admin_role: "viewer" | "moderator" | "developer"
+      industry_type:
+        | "restaurant"
+        | "retail"
+        | "fitness"
+        | "beauty"
+        | "entertainment"
+        | "healthcare"
+        | "education"
+        | "technology"
+        | "other"
+      platform_type: "instagram" | "tiktok" | "youtube" | "twitter" | "facebook"
+      post_status: "healthy" | "tag_missing" | "deleted" | "expired"
+      submission_status: "pending" | "approved" | "rejected"
+      task_status: "live" | "paused" | "completed" | "deleted"
+      verification_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -133,6 +618,24 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      admin_role: ["viewer", "moderator", "developer"],
+      industry_type: [
+        "restaurant",
+        "retail",
+        "fitness",
+        "beauty",
+        "entertainment",
+        "healthcare",
+        "education",
+        "technology",
+        "other",
+      ],
+      platform_type: ["instagram", "tiktok", "youtube", "twitter", "facebook"],
+      post_status: ["healthy", "tag_missing", "deleted", "expired"],
+      submission_status: ["pending", "approved", "rejected"],
+      task_status: ["live", "paused", "completed", "deleted"],
+      verification_status: ["pending", "approved", "rejected"],
+    },
   },
 } as const
