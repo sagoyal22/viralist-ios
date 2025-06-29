@@ -90,14 +90,22 @@ const BusinessTasks = () => {
 
       if (error) throw error;
 
-      // Create post monitoring
+      // Create post monitoring directly instead of using RPC
       const task = tasks.find(t => t.id === taskId);
-      if (task) {
-        await supabase.rpc('create_post_monitoring', {
-          p_submission_id: data.id,
-          p_post_url: proofUrl,
-          p_platform: task.platform
-        });
+      if (task && data) {
+        try {
+          await supabase
+            .from('post_monitoring')
+            .insert({
+              submission_id: data.id,
+              post_url: proofUrl,
+              platform: task.platform,
+              status: 'healthy',
+              expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+            });
+        } catch (monitoringError) {
+          console.log('Error creating post monitoring:', monitoringError);
+        }
       }
 
       toast({

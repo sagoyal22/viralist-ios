@@ -26,11 +26,19 @@ const QRLanding = () => {
 
       if (data) {
         setBusiness(data);
-        // Track QR scan
-        await supabase.rpc('track_qr_scan', {
-          p_business_id: businessId,
-          p_user_id: user?.id || null
-        });
+        // Track QR scan - using direct function call instead of RPC
+        try {
+          await supabase
+            .from('qr_scans')
+            .insert({
+              business_id: businessId,
+              scanned_by: user?.id || null,
+              scanned_at: new Date().toISOString(),
+              converted_to_signup: false
+            });
+        } catch (error) {
+          console.log('Error tracking QR scan:', error);
+        }
       }
       setLoading(false);
     };
