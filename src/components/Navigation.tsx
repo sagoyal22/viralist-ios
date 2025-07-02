@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { Link } from 'react-router-dom';
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -28,7 +29,9 @@ const Navigation = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
-            <span className="text-2xl font-bold text-gradient">Viralist</span>
+            <Link to="/" className="text-2xl font-bold text-gradient">
+              Viralist
+            </Link>
           </div>
           
           <div className="hidden md:block">
@@ -74,16 +77,23 @@ const Navigation = () => {
               ) : (
                 <div className="flex items-center space-x-4">
                   <Button 
-                    onClick={() => window.location.href = '/auth'}
+                    asChild
                     variant="ghost"
                   >
-                    Sign In
+                    <Link to="/auth">Sign In</Link>
                   </Button>
                   <Button 
                     onClick={handleGetStarted}
                     className="bg-gradient-primary hover:opacity-90"
                   >
                     Get Started
+                  </Button>
+                  <Button 
+                    asChild
+                    variant="outline"
+                    className="ml-2"
+                  >
+                    <Link to="/business-signup">Join as Business</Link>
                   </Button>
                 </div>
               )}
@@ -143,17 +153,24 @@ const Navigation = () => {
                 ) : (
                   <>
                     <Button 
-                      onClick={() => window.location.href = '/auth'}
+                      asChild
                       variant="ghost"
                       className="w-full"
                     >
-                      Sign In
+                      <Link to="/auth">Sign In</Link>
                     </Button>
                     <Button 
                       onClick={handleGetStarted}
                       className="w-full bg-gradient-primary hover:opacity-90"
                     >
                       Get Started
+                    </Button>
+                    <Button 
+                      asChild
+                      variant="outline"
+                      className="w-full"
+                    >
+                      <Link to="/business-signup">Join as Business</Link>
                     </Button>
                   </>
                 )}
