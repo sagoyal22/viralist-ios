@@ -4,6 +4,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
+import { Button } from '@/components/ui/button';
 import BusinessHeader from '@/components/BusinessHeader';
 import TaskCard from '@/components/TaskCard';
 import TaskSubmissionForm from '@/components/TaskSubmissionForm';
@@ -106,10 +107,15 @@ const BusinessTasks = () => {
           toast({
             title: "Task Approved! 🎉",
             description: "Your submission has been approved! Click to view your reward.",
-            action: {
-              label: "View Reward",
-              onClick: () => navigate(`/reward/${data.id}`)
-            }
+            action: (
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => navigate(`/reward/${data.id}`)}
+              >
+                View Reward
+              </Button>
+            )
           });
         } catch (approvalError) {
           console.log('Error auto-approving:', approvalError);

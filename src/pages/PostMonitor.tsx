@@ -9,6 +9,8 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, AlertTriangle, XCircle, Clock, ExternalLink, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
+type PostStatus = 'healthy' | 'tag_missing' | 'deleted' | 'expired';
+
 const PostMonitor = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -60,7 +62,7 @@ const PostMonitor = () => {
   }, [user]);
 
   const simulateStatusChange = async (postId: string) => {
-    const statuses = ['healthy', 'tag_missing', 'deleted'];
+    const statuses: PostStatus[] = ['healthy', 'tag_missing', 'deleted'];
     const randomStatus = statuses[Math.floor(Math.random() * statuses.length)];
     
     try {
@@ -76,7 +78,7 @@ const PostMonitor = () => {
 
       toast({
         title: "Status Updated",
-        description: `Post status changed to ${randomStatus}`,
+        description: `Post status changed to ${randomStatus.replace('_', ' ')}`,
       });
     } catch (error: any) {
       toast({
