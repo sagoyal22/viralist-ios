@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import BusinessHeader from '@/components/BusinessHeader';
 import TaskCard from '@/components/TaskCard';
 import TaskSubmissionForm from '@/components/TaskSubmissionForm';
+import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 
 const BusinessTasks = () => {
   const { businessId } = useParams();
@@ -148,11 +149,7 @@ const BusinessTasks = () => {
   };
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   return (

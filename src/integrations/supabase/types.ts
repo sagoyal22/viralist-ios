@@ -398,7 +398,9 @@ export type Database = {
           is_repeatable: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           quantity: number
+          repeat_allowed: boolean | null
           reward: number
+          reward_description: string
           status: Database["public"]["Enums"]["task_status"] | null
           title: string
           updated_at: string | null
@@ -411,7 +413,9 @@ export type Database = {
           is_repeatable?: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           quantity?: number
+          repeat_allowed?: boolean | null
           reward: number
+          reward_description: string
           status?: Database["public"]["Enums"]["task_status"] | null
           title: string
           updated_at?: string | null
@@ -424,7 +428,9 @@ export type Database = {
           is_repeatable?: boolean | null
           platform?: Database["public"]["Enums"]["platform_type"]
           quantity?: number
+          repeat_allowed?: boolean | null
           reward?: number
+          reward_description?: string
           status?: Database["public"]["Enums"]["task_status"] | null
           title?: string
           updated_at?: string | null

@@ -10,7 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
 import { ArrowLeft } from 'lucide-react';
+import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlatformType = Database['public']['Enums']['platform_type'];
@@ -25,9 +27,9 @@ const CreateTask = () => {
     title: '',
     description: '',
     platform: '' as PlatformType,
-    reward: '',
+    reward_description: '',
     quantity: '1',
-    post_instructions: ''
+    repeat_allowed: false
   });
 
   const platforms: PlatformType[] = ['instagram', 'tiktok', 'youtube', 'twitter', 'facebook'];
@@ -47,10 +49,12 @@ const CreateTask = () => {
         .insert({
           business_id: businessId,
           title: formData.title,
-          description: formData.description + (formData.post_instructions ? `\n\nPost Instructions: ${formData.post_instructions}` : ''),
+          description: formData.description,
           platform: formData.platform,
-          reward: parseFloat(formData.reward),
+          reward: 0, // Legacy field, keeping for compatibility
+          reward_description: formData.reward_description,
           quantity: parseInt(formData.quantity),
+          repeat_allowed: formData.repeat_allowed,
           status: 'live'
         });
 
@@ -61,7 +65,7 @@ const CreateTask = () => {
         description: "Your task is now live and visible to influencers.",
       });
 
-      navigate(`/business/${businessId}/tasks`);
+      navigate(`/business/${businessId}/dashboard`);
     } catch (error: any) {
       toast({
         title: "Error",
@@ -72,6 +76,10 @@ const CreateTask = () => {
       setLoading(false);
     }
   };
+
+  if (loading) {
+    return <LoadingSpinner />;
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
@@ -97,7 +105,7 @@ const CreateTask = () => {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="title">Campaign Title *</Label>
+                <Label htmlFor="title">Task Title *</Label>
                 <Input
                   id="title"
                   required
@@ -108,7 +116,7 @@ const CreateTask = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">Description *</Label>
+                <Label htmlFor="description">Description / Instructions *</Label>
                 <Textarea
                   id="description"
                   required
@@ -136,40 +144,37 @@ const CreateTask = () => {
                 </div>
 
                 <div className="space-y-2">
-                  <Label htmlFor="reward">Reward Value ($) *</Label>
+                  <Label htmlFor="quantity">Max Influencers Allowed *</Label>
                   <Input
-                    id="reward"
+                    id="quantity"
                     type="number"
-                    step="0.01"
-                    min="0"
+                    min="1"
                     required
-                    placeholder="25.00"
-                    value={formData.reward}
-                    onChange={(e) => setFormData(prev => ({ ...prev, reward: e.target.value }))}
+                    placeholder="10"
+                    value={formData.quantity}
+                    onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="quantity">Max Influencers Allowed</Label>
+                <Label htmlFor="reward_description">What free item is the influencer receiving? *</Label>
                 <Input
-                  id="quantity"
-                  type="number"
-                  min="1"
-                  placeholder="1"
-                  value={formData.quantity}
-                  onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+                  id="reward_description"
+                  required
+                  placeholder="1 Boba drink of choice"
+                  value={formData.reward_description}
+                  onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
                 />
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="post_instructions">Post Instructions</Label>
-                <Textarea
-                  id="post_instructions"
-                  placeholder="e.g., Please tag @yourbusiness and use #hashtag"
-                  value={formData.post_instructions}
-                  onChange={(e) => setFormData(prev => ({ ...prev, post_instructions: e.target.value }))}
+              <div className="flex items-center space-x-2">
+                <Switch
+                  id="repeat_allowed"
+                  checked={formData.repeat_allowed}
+                  onCheckedChange={(checked) => setFormData(prev => ({ ...prev, repeat_allowed: checked }))}
                 />
+                <Label htmlFor="repeat_allowed">Allow repeat submissions from same influencer</Label>
               </div>
 
               <div className="flex space-x-3 pt-4">

@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { QrCode, Plus, BarChart3, Settings, Eye } from 'lucide-react';
+import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 
 const BusinessDashboard = () => {
   const { businessId } = useParams();
@@ -56,11 +57,7 @@ const BusinessDashboard = () => {
   }, [businessId, user, navigate]);
 
   if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
-      </div>
-    );
+    return <LoadingSpinner />;
   }
 
   if (!business) {
@@ -163,7 +160,7 @@ const BusinessDashboard = () => {
                 </Link>
               </Button>
               <Button asChild variant="outline" className="w-full">
-                <Link to={`/business/${business.id}/tasks`}>
+                <Link to={`/business/${business.id}/tasks-manage`}>
                   <Settings className="w-4 h-4 mr-2" />
                   Manage Tasks
                 </Link>
@@ -185,7 +182,7 @@ const BusinessDashboard = () => {
                   <div key={task.id} className="flex items-center justify-between p-4 border rounded-lg">
                     <div>
                       <h4 className="font-semibold">{task.title}</h4>
-                      <p className="text-sm text-gray-600">{task.platform} • ${task.reward} reward</p>
+                      <p className="text-sm text-gray-600">{task.platform} • {task.reward_description}</p>
                     </div>
                     <Badge variant={task.status === 'live' ? 'default' : 'secondary'}>
                       {task.status}
