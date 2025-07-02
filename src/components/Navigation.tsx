@@ -1,78 +1,162 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Menu, X } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { user, signOut } = useAuth();
+
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+    setIsMenuOpen(false);
+  };
+
+  const handleGetStarted = () => {
+    if (user) {
+      window.location.href = '/businesses';
+    } else {
+      window.location.href = '/auth';
+    }
+  };
 
   return (
-    <nav className="fixed w-full top-0 z-50 bg-white/80 backdrop-blur-md border-b border-gray-100">
+    <nav className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <div className="flex items-center space-x-3">
-            <img 
-              src="/lovable-uploads/3e00f6fc-6b4b-4b15-acd9-4c4c22e9074f.png" 
-              alt="Viralist Logo" 
-              className="w-10 h-10 object-contain"
-            />
+          <div className="flex items-center">
             <span className="text-2xl font-bold text-gradient">Viralist</span>
           </div>
+          
+          <div className="hidden md:block">
+            <div className="ml-10 flex items-baseline space-x-8">
+              <button 
+                onClick={() => scrollToSection('features')}
+                className="text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                Features
+              </button>
+              <button 
+                onClick={() => scrollToSection('how-it-works')}
+                className="text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                How It Works
+              </button>
+              <button 
+                onClick={() => scrollToSection('community')}
+                className="text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                Community
+              </button>
+            </div>
+          </div>
 
-          <div className="hidden md:flex items-center space-x-8">
-            <a href="#features" className="text-gray-600 hover:text-gray-900 transition-colors">
-              Features
-            </a>
-            <a href="#how-it-works" className="text-gray-600 hover:text-gray-900 transition-colors">
-              How It Works
-            </a>
-            <a href="#community" className="text-gray-600 hover:text-gray-900 transition-colors">
-              Community
-            </a>
-            <a href="#pricing" className="text-gray-600 hover:text-gray-900 transition-colors">
-              Pricing
-            </a>
-            <Button variant="outline" className="mr-2">
-              Sign In
-            </Button>
-            <Button className="gradient-primary text-white hover:opacity-90 transition-opacity">
-              Get Started
-            </Button>
+          <div className="hidden md:block">
+            <div className="ml-4 flex items-center space-x-4">
+              {user ? (
+                <div className="flex items-center space-x-4">
+                  <Button 
+                    onClick={handleGetStarted}
+                    className="bg-gradient-primary hover:opacity-90"
+                  >
+                    Dashboard
+                  </Button>
+                  <Button 
+                    onClick={signOut}
+                    variant="outline"
+                  >
+                    Sign Out
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-4">
+                  <Button 
+                    onClick={() => window.location.href = '/auth'}
+                    variant="ghost"
+                  >
+                    Sign In
+                  </Button>
+                  <Button 
+                    onClick={handleGetStarted}
+                    className="bg-gradient-primary hover:opacity-90"
+                  >
+                    Get Started
+                  </Button>
+                </div>
+              )}
+            </div>
           </div>
 
           <div className="md:hidden">
-            <Button
-              variant="ghost"
-              size="sm"
+            <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="text-gray-600 hover:text-pink-600 transition-colors"
             >
-              {isMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </Button>
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
           </div>
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden bg-white border-t border-gray-100 py-4">
-            <div className="flex flex-col space-y-4">
-              <a href="#features" className="text-gray-600 hover:text-gray-900 transition-colors px-4">
+          <div className="md:hidden">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+              <button 
+                onClick={() => scrollToSection('features')}
+                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
+              >
                 Features
-              </a>
-              <a href="#how-it-works" className="text-gray-600 hover:text-gray-900 transition-colors px-4">
+              </button>
+              <button 
+                onClick={() => scrollToSection('how-it-works')}
+                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
+              >
                 How It Works
-              </a>
-              <a href="#community" className="text-gray-600 hover:text-gray-900 transition-colors px-4">
+              </button>
+              <button 
+                onClick={() => scrollToSection('community')}
+                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
+              >
                 Community
-              </a>
-              <a href="#pricing" className="text-gray-600 hover:text-gray-900 transition-colors px-4">
-                Pricing
-              </a>
-              <div className="px-4 pt-4 space-y-2">
-                <Button variant="outline" className="w-full">
-                  Sign In
-                </Button>
-                <Button className="w-full gradient-primary text-white">
-                  Get Started
-                </Button>
+              </button>
+              <div className="pt-2 space-y-2">
+                {user ? (
+                  <>
+                    <Button 
+                      onClick={handleGetStarted}
+                      className="w-full bg-gradient-primary hover:opacity-90"
+                    >
+                      Dashboard
+                    </Button>
+                    <Button 
+                      onClick={signOut}
+                      variant="outline"
+                      className="w-full"
+                    >
+                      Sign Out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button 
+                      onClick={() => window.location.href = '/auth'}
+                      variant="ghost"
+                      className="w-full"
+                    >
+                      Sign In
+                    </Button>
+                    <Button 
+                      onClick={handleGetStarted}
+                      className="w-full bg-gradient-primary hover:opacity-90"
+                    >
+                      Get Started
+                    </Button>
+                  </>
+                )}
               </div>
             </div>
           </div>

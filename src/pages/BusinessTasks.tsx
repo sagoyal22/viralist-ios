@@ -74,7 +74,7 @@ const BusinessTasks = () => {
 
       if (error) throw error;
 
-      // Create post monitoring directly instead of using RPC
+      // Create post monitoring directly
       const task = tasks.find(t => t.id === taskId);
       if (task && data) {
         try {
@@ -91,6 +91,30 @@ const BusinessTasks = () => {
           console.log('Error creating post monitoring:', monitoringError);
         }
       }
+
+      // Auto-approve for demo purposes (simulate instant approval)
+      setTimeout(async () => {
+        try {
+          await supabase
+            .from('task_submissions')
+            .update({ 
+              status: 'approved',
+              reviewed_at: new Date().toISOString()
+            })
+            .eq('id', data.id);
+
+          toast({
+            title: "Task Approved! 🎉",
+            description: "Your submission has been approved! Click to view your reward.",
+            action: {
+              label: "View Reward",
+              onClick: () => navigate(`/reward/${data.id}`)
+            }
+          });
+        } catch (approvalError) {
+          console.log('Error auto-approving:', approvalError);
+        }
+      }, 3000);
 
       toast({
         title: "Task Submitted!",

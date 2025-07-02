@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, Star, TrendingUp } from 'lucide-react';
+import { MapPin, Star, TrendingUp, Monitor } from 'lucide-react';
 
 const Businesses = () => {
   const { user } = useAuth();
@@ -53,12 +53,22 @@ const Businesses = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
       <div className="max-w-7xl mx-auto pt-8">
-        {/* Header */}
+        {/* Header with Navigation */}
         <div className="text-center mb-12">
           <h1 className="text-4xl font-bold text-gradient mb-4">Choose a Business</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-6">
             Select a local business to view available tasks and start earning rewards
           </p>
+          <div className="flex justify-center space-x-4">
+            <Button 
+              onClick={() => navigate('/monitor')}
+              variant="outline"
+              className="flex items-center space-x-2"
+            >
+              <Monitor className="w-4 h-4" />
+              <span>Post Monitor</span>
+            </Button>
+          </div>
         </div>
 
         {/* Businesses Grid */}

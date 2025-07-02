@@ -1,17 +1,17 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Checkbox } from '@/components/ui/checkbox';
 
 const Auth = () => {
-  const { signIn, signUp } = useAuth();
+  const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -20,11 +20,30 @@ const Auth = () => {
   const [signUpData, setSignUpData] = useState({
     email: '',
     password: '',
-    fullName: '',
-    instagramHandle: '',
-    tiktokHandle: '',
-    termsAccepted: false
   });
+
+  // Check if user needs onboarding
+  useEffect(() => {
+    const checkUserProfile = async () => {
+      if (!user) return;
+
+      const { data } = await supabase
+        .from('influencers')
+        .select('id')
+        .eq('user_id', user.id)
+        .single();
+
+      if (!data) {
+        navigate('/onboarding');
+      } else {
+        navigate('/businesses');
+      }
+    };
+
+    if (user) {
+      checkUserProfile();
+    }
+  }, [user, navigate]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,19 +54,12 @@ const Auth = () => {
     
     if (error) {
       setError(error.message);
-    } else {
-      navigate('/');
     }
     setLoading(false);
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!signUpData.termsAccepted) {
-      setError('Please accept the Terms & Conditions');
-      return;
-    }
-
     setLoading(true);
     setError('');
 
@@ -111,7 +123,7 @@ const Auth = () => {
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
                   )}
-                  <Button type="submit" className="w-full" disabled={loading}>
+                  <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
                     {loading ? 'Signing In...' : 'Sign In'}
                   </Button>
                 </form>
@@ -124,21 +136,11 @@ const Auth = () => {
               <CardHeader>
                 <CardTitle>Sign Up</CardTitle>
                 <CardDescription>
-                  Create your influencer account to get started
+                  Create your account to get started as an influencer
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSignUp} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-name">Full Name</Label>
-                    <Input
-                      id="signup-name"
-                      type="text"
-                      value={signUpData.fullName}
-                      onChange={(e) => setSignUpData({...signUpData, fullName: e.target.value})}
-                      required
-                    />
-                  </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
                     <Input
@@ -159,44 +161,12 @@ const Auth = () => {
                       required
                     />
                   </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="instagram-handle">Instagram Handle (optional)</Label>
-                    <Input
-                      id="instagram-handle"
-                      type="text"
-                      placeholder="@your_handle"
-                      value={signUpData.instagramHandle}
-                      onChange={(e) => setSignUpData({...signUpData, instagramHandle: e.target.value})}
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="tiktok-handle">TikTok Handle (optional)</Label>
-                    <Input
-                      id="tiktok-handle"
-                      type="text"
-                      placeholder="@your_handle"
-                      value={signUpData.tiktokHandle}
-                      onChange={(e) => setSignUpData({...signUpData, tiktokHandle: e.target.value})}
-                    />
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <Checkbox
-                      id="terms"
-                      checked={signUpData.termsAccepted}
-                      onCheckedChange={(checked) => 
-                        setSignUpData({...signUpData, termsAccepted: checked as boolean})
-                      }
-                    />
-                    <Label htmlFor="terms" className="text-sm">
-                      I accept the Terms & Conditions and agree to follow @Viralist on social media
-                    </Label>
-                  </div>
                   {error && (
                     <Alert variant="destructive">
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
                   )}
-                  <Button type="submit" className="w-full" disabled={loading}>
+                  <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
                     {loading ? 'Creating Account...' : 'Sign Up'}
                   </Button>
                 </form>

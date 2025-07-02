@@ -7,9 +7,13 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import Onboarding from "./pages/Onboarding";
+import Verification from "./pages/Verification";
 import QRLanding from "./pages/QRLanding";
 import Businesses from "./pages/Businesses";
 import BusinessTasks from "./pages/BusinessTasks";
+import RewardScreen from "./pages/RewardScreen";
+import PostMonitor from "./pages/PostMonitor";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -24,9 +28,13 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/verification" element={<Verification />} />
             <Route path="/qr/:businessId" element={<QRLanding />} />
             <Route path="/businesses" element={<Businesses />} />
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
+            <Route path="/reward/:submissionId" element={<RewardScreen />} />
+            <Route path="/monitor" element={<PostMonitor />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
