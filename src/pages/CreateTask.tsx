@@ -1,0 +1,196 @@
+
+import { useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { ArrowLeft } from 'lucide-react';
+
+const CreateTask = () => {
+  const { businessId } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    title: '',
+    description: '',
+    platform: '',
+    reward: '',
+    quantity: '1',
+    post_instructions: ''
+  });
+
+  const platforms = ['instagram', 'tiktok', 'youtube', 'twitter', 'facebook'];
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!user || !businessId) {
+      navigate('/auth');
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const { error } = await supabase
+        .from('tasks')
+        .insert({
+          business_id: businessId,
+          title: formData.title,
+          description: formData.description + (formData.post_instructions ? `\n\nPost Instructions: ${formData.post_instructions}` : ''),
+          platform: formData.platform,
+          reward: parseFloat(formData.reward),
+          quantity: parseInt(formData.quantity),
+          status: 'live'
+        });
+
+      if (error) throw error;
+
+      toast({
+        title: "Task Created!",
+        description: "Your task is now live and visible to influencers.",
+      });
+
+      navigate(`/business/${businessId}/tasks`);
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
+      <div className="max-w-2xl mx-auto pt-8">
+        <div className="flex items-center space-x-4 mb-6">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate(`/business/${businessId}/dashboard`)}
+          >
+            <ArrowLeft className="w-4 h-4 mr-2" />
+            Back to Dashboard
+          </Button>
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-2xl text-gradient">Create New Task</CardTitle>
+            <CardDescription>
+              Create a campaign for influencers to promote your business
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="title">Campaign Title *</Label>
+                <Input
+                  id="title"
+                  required
+                  placeholder="e.g., Post about our new menu item"
+                  value={formData.title}
+                  onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="description">Description *</Label>
+                <Textarea
+                  id="description"
+                  required
+                  placeholder="Describe what you want influencers to do..."
+                  value={formData.description}
+                  onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                />
+              </div>
+
+              <div className="grid md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="platform">Platform *</Label>
+                  <Select onValueChange={(value) => setFormData(prev => ({ ...prev, platform: value }))}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select platform" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {platforms.map(platform => (
+                        <SelectItem key={platform} value={platform}>
+                          {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="reward">Reward Value ($) *</Label>
+                  <Input
+                    id="reward"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    required
+                    placeholder="25.00"
+                    value={formData.reward}
+                    onChange={(e) => setFormData(prev => ({ ...prev, reward: e.target.value }))}
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="quantity">Max Influencers Allowed</Label>
+                <Input
+                  id="quantity"
+                  type="number"
+                  min="1"
+                  placeholder="1"
+                  value={formData.quantity}
+                  onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+                />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="post_instructions">Post Instructions</Label>
+                <Textarea
+                  id="post_instructions"
+                  placeholder="e.g., Please tag @yourbusiness and use #hashtag"
+                  value={formData.post_instructions}
+                  onChange={(e) => setFormData(prev => ({ ...prev, post_instructions: e.target.value }))}
+                />
+              </div>
+
+              <div className="flex space-x-3 pt-4">
+                <Button 
+                  type="submit" 
+                  className="flex-1 bg-gradient-primary hover:opacity-90"
+                  disabled={loading}
+                >
+                  {loading ? 'Creating Task...' : 'Create Task'}
+                </Button>
+                <Button 
+                  type="button" 
+                  variant="outline"
+                  onClick={() => navigate(`/business/${businessId}/dashboard`)}
+                >
+                  Cancel
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default CreateTask;

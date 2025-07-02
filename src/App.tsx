@@ -15,6 +15,11 @@ import BusinessTasks from "./pages/BusinessTasks";
 import RewardScreen from "./pages/RewardScreen";
 import PostMonitor from "./pages/PostMonitor";
 import AdminVerification from "./pages/AdminVerification";
+import BusinessSignup from "./pages/BusinessSignup";
+import BusinessDashboard from "./pages/BusinessDashboard";
+import CreateTask from "./pages/CreateTask";
+import ManageTasks from "./pages/ManageTasks";
+import BusinessAnalytics from "./pages/BusinessAnalytics";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -34,6 +39,11 @@ const App = () => (
             <Route path="/qr/:businessId" element={<QRLanding />} />
             <Route path="/businesses" element={<Businesses />} />
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
+            <Route path="/business-signup" element={<BusinessSignup />} />
+            <Route path="/business/:businessId/dashboard" element={<BusinessDashboard />} />
+            <Route path="/business/:businessId/create-task" element={<CreateTask />} />
+            <Route path="/business/:businessId/tasks-manage" element={<ManageTasks />} />
+            <Route path="/business/:businessId/analytics" element={<BusinessAnalytics />} />
             <Route path="/reward/:submissionId" element={<RewardScreen />} />
             <Route path="/monitor" element={<PostMonitor />} />
             <Route path="/admin/verification" element={<AdminVerification />} />
