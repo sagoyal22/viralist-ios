@@ -1,13 +1,16 @@
 
 import { useEffect, useState } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { QrCode, Plus, BarChart3, Settings, Eye } from 'lucide-react';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
+import DashboardHeader from '@/components/dashboard/DashboardHeader';
+import QRCodeCard from '@/components/dashboard/QRCodeCard';
+import QuickStatsCard from '@/components/dashboard/QuickStatsCard';
+import QuickActionsCard from '@/components/dashboard/QuickActionsCard';
+import RecentTasksCard from '@/components/dashboard/RecentTasksCard';
 
 const BusinessDashboard = () => {
   const { businessId } = useParams();
@@ -74,136 +77,28 @@ const BusinessDashboard = () => {
     );
   }
 
-  const qrCodeUrl = `${window.location.origin}/qr/${business.id}`;
+  const activeTasks = tasks.filter(t => t.status === 'live').length;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
       <div className="max-w-6xl mx-auto pt-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-8">
-          <div>
-            <h1 className="text-3xl font-bold text-gradient">{business.business_name}</h1>
-            <p className="text-gray-600">{business.location}</p>
-          </div>
-          <div className="flex space-x-2">
-            <Button asChild variant="outline">
-              <Link to={`/qr/${business.id}`}>
-                <Eye className="w-4 h-4 mr-2" />
-                Preview Page
-              </Link>
-            </Button>
-            <Button asChild variant="outline">
-              <Link to={`/business/${business.id}/analytics`}>
-                <BarChart3 className="w-4 h-4 mr-2" />
-                Analytics
-              </Link>
-            </Button>
-          </div>
-        </div>
+        <DashboardHeader 
+          businessName={business.business_name}
+          location={business.location}
+          businessId={business.id}
+        />
 
         <div className="grid lg:grid-cols-3 gap-6">
-          {/* QR Code */}
-          <Card>
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <QrCode className="w-5 h-5" />
-                <span>QR Code</span>
-              </CardTitle>
-              <CardDescription>
-                Share this QR code to help influencers find your business
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="text-center">
-              <div className="w-48 h-48 mx-auto bg-gray-100 rounded-lg flex items-center justify-center mb-4">
-                <QrCode className="w-24 h-24 text-gray-400" />
-              </div>
-              <p className="text-sm text-gray-600 mb-4">Links to: {qrCodeUrl}</p>
-              <Button className="w-full" onClick={() => window.open(qrCodeUrl, '_blank')}>
-                View Public Page
-              </Button>
-            </CardContent>
-          </Card>
-
-          {/* Quick Stats */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Stats</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="flex justify-between">
-                <span>Active Tasks</span>
-                <Badge variant="secondary">{tasks.filter(t => t.status === 'live').length}</Badge>
-              </div>
-              <div className="flex justify-between">
-                <span>Total Tasks</span>
-                <Badge variant="outline">{tasks.length}</Badge>
-              </div>
-              <div className="flex justify-between">
-                <span>Status</span>
-                <Badge className={business.is_active ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
-                  {business.is_active ? 'Active' : 'Inactive'}
-                </Badge>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Quick Actions */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-3">
-              <Button asChild className="w-full bg-gradient-primary hover:opacity-90">
-                <Link to={`/business/${business.id}/create-task`}>
-                  <Plus className="w-4 h-4 mr-2" />
-                  Create New Task
-                </Link>
-              </Button>
-              <Button asChild variant="outline" className="w-full">
-                <Link to={`/business/${business.id}/tasks-manage`}>
-                  <Settings className="w-4 h-4 mr-2" />
-                  Manage Tasks
-                </Link>
-              </Button>
-            </CardContent>
-          </Card>
+          <QRCodeCard businessId={business.id} />
+          <QuickStatsCard 
+            activeTasks={activeTasks}
+            totalTasks={tasks.length}
+            isActive={business.is_active}
+          />
+          <QuickActionsCard businessId={business.id} />
         </div>
 
-        {/* Recent Tasks */}
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>Recent Tasks</CardTitle>
-            <CardDescription>Your latest task activities</CardDescription>
-          </CardHeader>
-          <CardContent>
-            {tasks.length > 0 ? (
-              <div className="space-y-4">
-                {tasks.slice(0, 5).map((task) => (
-                  <div key={task.id} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div>
-                      <h4 className="font-semibold">{task.title}</h4>
-                      <p className="text-sm text-gray-600">{task.platform} • {task.reward_description}</p>
-                    </div>
-                    <Badge variant={task.status === 'live' ? 'default' : 'secondary'}>
-                      {task.status}
-                    </Badge>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="text-center py-12">
-                <h3 className="text-xl font-semibold text-gray-700 mb-4">No Tasks Yet</h3>
-                <p className="text-gray-600 mb-6">Create your first task to start working with influencers!</p>
-                <Button asChild className="bg-gradient-primary hover:opacity-90">
-                  <Link to={`/business/${business.id}/create-task`}>
-                    <Plus className="w-4 h-4 mr-2" />
-                    Create Your First Task
-                  </Link>
-                </Button>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <RecentTasksCard tasks={tasks} businessId={business.id} />
       </div>
     </div>
   );
