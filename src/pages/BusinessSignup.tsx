@@ -10,6 +10,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import type { Database } from '@/integrations/supabase/types';
+
+type IndustryType = Database['public']['Enums']['industry_type'];
 
 const BusinessSignup = () => {
   const { user } = useAuth();
@@ -18,7 +21,7 @@ const BusinessSignup = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
     business_name: '',
-    industry: '',
+    industry: '' as IndustryType,
     logo_url: '',
     menu_url: '',
     location: '',
@@ -28,7 +31,7 @@ const BusinessSignup = () => {
     website: ''
   });
 
-  const industries = [
+  const industries: IndustryType[] = [
     'restaurant', 'retail', 'fitness', 'beauty', 'entertainment', 
     'healthcare', 'education', 'technology', 'other'
   ];
@@ -107,7 +110,7 @@ const BusinessSignup = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="industry">Industry *</Label>
-                  <Select onValueChange={(value) => setFormData(prev => ({ ...prev, industry: value }))}>
+                  <Select onValueChange={(value: IndustryType) => setFormData(prev => ({ ...prev, industry: value }))}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select industry" />
                     </SelectTrigger>

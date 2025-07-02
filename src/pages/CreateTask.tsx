@@ -11,6 +11,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { ArrowLeft } from 'lucide-react';
+import type { Database } from '@/integrations/supabase/types';
+
+type PlatformType = Database['public']['Enums']['platform_type'];
 
 const CreateTask = () => {
   const { businessId } = useParams();
@@ -21,13 +24,13 @@ const CreateTask = () => {
   const [formData, setFormData] = useState({
     title: '',
     description: '',
-    platform: '',
+    platform: '' as PlatformType,
     reward: '',
     quantity: '1',
     post_instructions: ''
   });
 
-  const platforms = ['instagram', 'tiktok', 'youtube', 'twitter', 'facebook'];
+  const platforms: PlatformType[] = ['instagram', 'tiktok', 'youtube', 'twitter', 'facebook'];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -118,7 +121,7 @@ const CreateTask = () => {
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="platform">Platform *</Label>
-                  <Select onValueChange={(value) => setFormData(prev => ({ ...prev, platform: value }))}>
+                  <Select onValueChange={(value: PlatformType) => setFormData(prev => ({ ...prev, platform: value }))}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select platform" />
                     </SelectTrigger>
