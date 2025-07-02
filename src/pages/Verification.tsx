@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -7,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, Clock, User, Users, Instagram } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { meetsVerificationCriteria, isMutualFollowerWithViraalist } from '@/utils/verificationUtils';
+import { hasBasicRequirements } from '@/utils/verificationUtils';
 
 const Verification = () => {
   const { user } = useAuth();
@@ -15,7 +16,6 @@ const Verification = () => {
   const { toast } = useToast();
   const [influencer, setInfluencer] = useState<any>(null);
   const [loading, setLoading] = useState(true);
-  const [verifying, setVerifying] = useState(false);
 
   useEffect(() => {
     const fetchInfluencer = async () => {
@@ -36,61 +36,30 @@ const Verification = () => {
     fetchInfluencer();
   }, [user]);
 
-  const retryVerification = async () => {
-    setVerifying(true);
-    
-    // Simulate verification process (2 seconds delay)
-    await new Promise(resolve => setTimeout(resolve, 2000));
-    
-    const isApproved = meetsVerificationCriteria(
-      influencer.instagram_handle || '', 
-      influencer.follower_count || 0
-    );
+  const refreshStatus = async () => {
+    if (!user) return;
 
-    const status = isApproved ? 'approved' : 'pending';
-    const reason = isApproved ? null : 'You must follow @viraalist and have at least 100 followers to be approved. If your account is private, we\'ll verify your follow manually.';
+    const { data, error } = await supabase
+      .from('influencers')
+      .select('*')
+      .eq('user_id', user.id)
+      .single();
 
-    try {
-      const { error } = await supabase
-        .from('influencers')
-        .update({ 
-          verification_status: status,
-          is_verified: isApproved,
-          pending_reason: reason
-        })
-        .eq('user_id', user!.id);
-
-      if (error) throw error;
-
-      setInfluencer({ 
-        ...influencer, 
-        verification_status: status, 
-        is_verified: isApproved, 
-        pending_reason: reason 
-      });
-
-      if (isApproved) {
+    if (data) {
+      setInfluencer(data);
+      
+      if (data.verification_status === 'approved') {
         toast({
-          title: "Verification Successful!",
-          description: "Your account has been verified. You can now access tasks!",
+          title: "Verification Approved!",
+          description: "Your account has been verified. You can now access all features!",
         });
         navigate('/businesses');
       } else {
         toast({
-          title: "Verification Still Pending",
-          description: reason,
-          variant: "destructive"
+          title: "Status Updated",
+          description: "Your verification status has been refreshed.",
         });
       }
-
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setVerifying(false);
     }
   };
 
@@ -118,15 +87,15 @@ const Verification = () => {
     );
   }
 
-  const followsViraalist = influencer?.instagram_handle && isMutualFollowerWithViraalist(influencer.instagram_handle);
-  const hasMinFollowers = influencer?.follower_count >= 100;
+  const meetsBasicRequirements = influencer?.instagram_handle && 
+    hasBasicRequirements(influencer.instagram_handle, influencer.follower_count || 0);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gradient mb-2">Account Verification</h1>
-          <p className="text-gray-600">Let's verify your influencer status</p>
+          <p className="text-gray-600">Your application is being reviewed</p>
         </div>
 
         <Card>
@@ -139,7 +108,7 @@ const Verification = () => {
               </Badge>
             </CardTitle>
             <CardDescription>
-              We review your profile to ensure you meet our influencer requirements
+              Our team manually reviews each application to ensure quality
             </CardDescription>
           </CardHeader>
           
@@ -156,9 +125,9 @@ const Verification = () => {
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-3">
                   <Instagram className="w-5 h-5 text-gray-600" />
-                  <span className="font-medium">Mutual Follow with @viraalist</span>
+                  <span className="font-medium">Instagram Handle Provided</span>
                 </div>
-                {followsViraalist ? (
+                {influencer?.instagram_handle ? (
                   <CheckCircle className="w-5 h-5 text-green-600" />
                 ) : (
                   <XCircle className="w-5 h-5 text-red-600" />
@@ -168,9 +137,9 @@ const Verification = () => {
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-3">
                   <Users className="w-5 h-5 text-gray-600" />
-                  <span className="font-medium">Follower Count: {influencer?.follower_count?.toLocaleString()}</span>
+                  <span className="font-medium">Follower Count: {influencer?.follower_count?.toLocaleString() || 0}</span>
                 </div>
-                {hasMinFollowers ? (
+                {(influencer?.follower_count || 0) >= 100 ? (
                   <CheckCircle className="w-5 h-5 text-green-600" />
                 ) : (
                   <XCircle className="w-5 h-5 text-red-600" />
@@ -180,18 +149,17 @@ const Verification = () => {
 
             {influencer?.verification_status === 'pending' && (
               <div className="space-y-4">
-                <div className="p-4 bg-yellow-50 rounded-lg">
-                  <p className="text-yellow-800 text-sm">
-                    {influencer.pending_reason || "You must have a mutual follow with @viraalist (follow each other) and have at least 100 followers to be approved. If your account is private, we'll verify your follow manually."}
+                <div className="p-4 bg-blue-50 rounded-lg">
+                  <p className="text-blue-800 text-sm">
+                    {influencer.pending_reason || "Your application is under manual review. Please ensure you follow @viraalist on Instagram. Our team will verify your account and notify you once approved."}
                   </p>
                 </div>
                 <Button
-                  onClick={retryVerification}
-                  disabled={verifying}
+                  onClick={refreshStatus}
                   className="w-full"
                   variant="outline"
                 >
-                  {verifying ? 'Re-checking...' : 'Check Again'}
+                  Check Status
                 </Button>
                 <div className="text-center">
                   <Button
@@ -208,15 +176,16 @@ const Verification = () => {
             {influencer?.verification_status === 'rejected' && (
               <div className="space-y-4">
                 <div className="p-4 bg-red-50 rounded-lg">
-                  <p className="text-red-800 text-sm">{influencer.pending_reason}</p>
+                  <p className="text-red-800 text-sm">
+                    {influencer.pending_reason || "Your application was not approved. Please ensure you follow @viraalist on Instagram and have at least 100 followers, then contact support."}
+                  </p>
                 </div>
                 <Button
-                  onClick={retryVerification}
-                  disabled={verifying}
+                  onClick={refreshStatus}
                   className="w-full"
                   variant="outline"
                 >
-                  {verifying ? 'Re-verifying...' : 'Try Again'}
+                  Check Status Again
                 </Button>
               </div>
             )}
@@ -224,7 +193,7 @@ const Verification = () => {
             {influencer?.verification_status === 'approved' && (
               <div className="space-y-4">
                 <div className="p-4 bg-green-50 rounded-lg">
-                  <p className="text-green-800 text-sm">🎉 Congratulations! Your account has been verified.</p>
+                  <p className="text-green-800 text-sm">🎉 Congratulations! Your account has been verified by our team.</p>
                 </div>
                 <Button
                   onClick={() => navigate('/businesses')}

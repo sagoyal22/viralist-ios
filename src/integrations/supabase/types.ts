@@ -60,6 +60,42 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_verification_queue: {
+        Row: {
+          created_at: string | null
+          follower_count: number | null
+          id: string
+          instagram_handle: string | null
+          notes: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: Database["public"]["Enums"]["verification_status"] | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          follower_count?: number | null
+          id?: string
+          instagram_handle?: string | null
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["verification_status"] | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          follower_count?: number | null
+          id?: string
+          instagram_handle?: string | null
+          notes?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: Database["public"]["Enums"]["verification_status"] | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       business_analytics: {
         Row: {
           business_id: string

@@ -11,7 +11,6 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
-import { meetsVerificationCriteria } from '@/utils/verificationUtils';
 
 const Onboarding = () => {
   const { user } = useAuth();
@@ -53,9 +52,12 @@ const Onboarding = () => {
 
     try {
       const followerCount = parseInt(formData.followerCount) || 0;
-      const isApproved = meetsVerificationCriteria(formData.instagramHandle, followerCount);
       
-      // Create influencer profile
+      // All users start as pending for manual verification
+      const verificationStatus = 'pending';
+      const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
+      
+      // Create influencer profile - all users are pending by default
       const { error: influencerError } = await supabase
         .from('influencers')
         .insert({
@@ -68,40 +70,47 @@ const Onboarding = () => {
           follower_count: followerCount,
           platform: formData.primaryPlatform as any,
           terms_accepted: formData.termsAccepted,
-          verification_status: isApproved ? 'approved' : 'pending',
-          is_verified: isApproved,
-          follows_viralist: true // Assume they need to follow to get here
+          verification_status: verificationStatus,
+          is_verified: false,
+          pending_reason: pendingReason,
+          follows_viralist: false // Will be verified manually
         });
 
       if (influencerError) throw influencerError;
 
-      // If verification is pending, add to verification queue
-      if (!isApproved) {
-        await supabase
-          .from('verification_queue')
-          .insert({
-            user_id: user!.id,
-            instagram_handle: formData.instagramHandle,
-            follower_count: followerCount,
-            follows_viralist: false, // Will be manually verified
-            status: 'pending'
-          });
+      // Add to admin verification queue for manual review
+      const { error: queueError } = await supabase
+        .from('admin_verification_queue')
+        .insert({
+          user_id: user!.id,
+          instagram_handle: formData.instagramHandle,
+          follower_count: followerCount,
+          status: 'pending'
+        });
+
+      if (queueError) {
+        console.error('Queue error (non-blocking):', queueError);
+        // Don't fail the process if queue insertion fails
       }
 
-      if (isApproved) {
-        toast({
-          title: "Verification Successful!",
-          description: "Your account has been automatically approved. You can now browse businesses!",
+      // Always add to regular verification queue as well for backward compatibility
+      await supabase
+        .from('verification_queue')
+        .insert({
+          user_id: user!.id,
+          instagram_handle: formData.instagramHandle,
+          follower_count: followerCount,
+          follows_viralist: false,
+          status: 'pending'
         });
-        navigate('/businesses');
-      } else {
-        toast({
-          title: "Verification Pending",
-          description: "You must follow @viraalist and have at least 100 followers to be approved. If your account is private, we'll verify your follow manually.",
-          variant: "destructive"
-        });
-        navigate('/verification');
-      }
+
+      toast({
+        title: "Application Submitted",
+        description: "Your application is under review. Please follow @viraalist on Instagram. We'll notify you once your account is verified.",
+      });
+      
+      navigate('/verification');
+
     } catch (error: any) {
       toast({
         title: "Error",
@@ -212,13 +221,13 @@ const Onboarding = () => {
 
               <Alert>
                 <AlertDescription>
-                  <strong>Verification Requirements:</strong>
+                  <strong>Verification Process:</strong>
                   <br />
-                  1. Follow @viraalist on Instagram AND have @viraalist follow you back
+                  1. Follow @viraalist on Instagram
                   <br />
                   2. Have at least 100 followers
                   <br />
-                  <em>Private accounts will be manually verified.</em>
+                  <em>All applications are manually reviewed by our team.</em>
                 </AlertDescription>
               </Alert>
 
@@ -231,12 +240,12 @@ const Onboarding = () => {
                   }
                 />
                 <Label htmlFor="terms" className="text-sm">
-                  I accept the Terms & Conditions and agree to mutual follow @Viralist on Instagram *
+                  I accept the Terms & Conditions and agree to follow @Viralist on Instagram *
                 </Label>
               </div>
 
               <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
-                {loading ? 'Creating Profile...' : 'Complete Onboarding'}
+                {loading ? 'Submitting Application...' : 'Submit for Review'}
               </Button>
             </form>
           </CardContent>

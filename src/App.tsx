@@ -14,6 +14,7 @@ import Businesses from "./pages/Businesses";
 import BusinessTasks from "./pages/BusinessTasks";
 import RewardScreen from "./pages/RewardScreen";
 import PostMonitor from "./pages/PostMonitor";
+import AdminVerification from "./pages/AdminVerification";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -35,6 +36,7 @@ const App = () => (
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
             <Route path="/reward/:submissionId" element={<RewardScreen />} />
             <Route path="/monitor" element={<PostMonitor />} />
+            <Route path="/admin/verification" element={<AdminVerification />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

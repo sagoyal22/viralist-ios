@@ -1,55 +1,27 @@
-// Mock lists to simulate followers and follow-backs with @viraalist
-const followersOfViraalist = [
-  'john_doe_insta',
-  'jane_smith_official',
-  'fitness_guru_mike',
-  'foodie_sarah',
-  'travel_blogger_alex',
-  'fashion_maven_lisa',
-  'tech_reviewer_tom',
-  'lifestyle_blogger_amy'
-];
 
-const followedBackByViraalist = [
-  'jane_smith_official',
-  'fitness_guru_mike',
-  'travel_blogger_alex',
-  'tech_reviewer_tom'
-];
-
-// Function to check if user has mutual follow relationship with @viraalist
-function isMutualFollowerWithViraalist(instagramHandle: string): boolean {
-  const cleanHandle = instagramHandle.replace('@', '').toLowerCase();
-  return followersOfViraalist.includes(cleanHandle) && followedBackByViraalist.includes(cleanHandle);
-}
-
-// Keep the old function for backward compatibility but mark as deprecated
-export const isFollowingViraalist = (instagramHandle: string): boolean => {
-  // Mock approved list of handles that "follow" @viraalist
-  const approvedFollowers = [
-    'john_doe_insta',
-    'jane_smith_official',
-    'fitness_guru_mike',
-    'foodie_sarah',
-    'travel_blogger_alex',
-    'fashion_maven_lisa',
-    'tech_reviewer_tom',
-    'lifestyle_blogger_amy'
-  ];
-  
-  // Remove @ symbol if present and convert to lowercase for comparison
-  const cleanHandle = instagramHandle.replace('@', '').toLowerCase();
-  
-  // Simulate checking if the handle is in our "approved followers" list
-  return approvedFollowers.includes(cleanHandle);
-};
-
+// Updated verification logic - all users start as pending for manual review
 export const meetsVerificationCriteria = (instagramHandle: string, followerCount: number): boolean => {
-  const hasMutualFollow = isMutualFollowerWithViraalist(instagramHandle);
-  const hasMinFollowers = followerCount > 100;
-  
-  return hasMutualFollow && hasMinFollowers;
+  // All users now require manual verification - return false by default
+  // This ensures everyone goes to pending status for admin review
+  return false;
 };
 
-// Export the new function for direct use
-export { isMutualFollowerWithViraalist };
+// Function to check basic requirements (for UI display purposes only)
+export const hasBasicRequirements = (instagramHandle: string, followerCount: number): boolean => {
+  const hasHandle = instagramHandle && instagramHandle.trim().length > 0;
+  const hasMinFollowers = followerCount >= 100;
+  return hasHandle && hasMinFollowers;
+};
+
+// Legacy function kept for backward compatibility
+export const isFollowingViraalist = (instagramHandle: string): boolean => {
+  // No longer used for actual verification - kept for compatibility
+  return false;
+};
+
+// Function for UI display - shows if user meets basic criteria (not actual verification)
+export const isMutualFollowerWithViraalist = (instagramHandle: string): boolean => {
+  // For UI purposes only - actual verification is manual
+  // Show as unknown/pending for all users
+  return false;
+};
