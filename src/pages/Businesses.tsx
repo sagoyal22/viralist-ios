@@ -133,11 +133,11 @@ const Businesses = () => {
           {filteredBusinesses.map((business) => (
             <Card key={business.id} className="overflow-hidden hover:shadow-xl transition-all transform hover:-translate-y-1">
               <div className="relative bg-gray-50 p-6 flex items-center justify-center">
-                {business.logo_url && business.logo_url !== 'logo.png' ? (
+                {business.logo_url ? (
                   <img 
                     src={business.logo_url} 
                     alt={`${business.business_name} logo`} 
-                    className="w-20 h-20 object-contain rounded-lg"
+                    className="w-20 h-20 object-cover rounded-lg"
                   />
                 ) : (
                   <div className="w-20 h-20 bg-gradient-primary rounded-lg flex items-center justify-center">

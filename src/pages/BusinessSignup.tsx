@@ -10,6 +10,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/use-toast';
 import { Building2 } from 'lucide-react';
+import LogoUpload from '@/components/LogoUpload';
 import type { Database } from '@/integrations/supabase/types';
 
 type IndustryType = Database['public']['Enums']['industry_type'];
@@ -23,6 +24,7 @@ interface FormData {
   instagram: string;
   facebook: string;
   website: string;
+  logoUrl: string;
 }
 
 const BusinessSignup = () => {
@@ -37,6 +39,7 @@ const BusinessSignup = () => {
     instagram: '',
     facebook: '',
     website: '',
+    logoUrl: '',
   });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +60,10 @@ const BusinessSignup = () => {
     setFormData(prev => ({ ...prev, industry: value }));
   };
 
+  const handleLogoUpload = (url: string) => {
+    setFormData(prev => ({ ...prev, logoUrl: url }));
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -70,7 +77,7 @@ const BusinessSignup = () => {
           industry: formData.industry as IndustryType,
           location: formData.location,
           description: formData.description,
-          logo_url: 'logo.png',
+          logo_url: formData.logoUrl || null,
           menu_url: formData.menuUrl || null,
           social_links: {
             instagram: formData.instagram || null,
@@ -130,6 +137,11 @@ const BusinessSignup = () => {
                 required
               />
             </div>
+
+            <LogoUpload 
+              onLogoUpload={handleLogoUpload}
+              currentLogo={formData.logoUrl}
+            />
 
             <div>
               <Label htmlFor="industry">Industry</Label>
