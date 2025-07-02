@@ -53,6 +53,12 @@ const Onboarding = () => {
     try {
       const followerCount = parseInt(formData.followerCount) || 0;
       
+      // Generate viral username
+      const { data: viralUsername, error: usernameError } = await supabase
+        .rpc('generate_viral_username');
+
+      if (usernameError) throw usernameError;
+      
       // All users start as pending for manual verification
       const verificationStatus = 'pending';
       const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
@@ -73,7 +79,8 @@ const Onboarding = () => {
           verification_status: verificationStatus,
           is_verified: false,
           pending_reason: pendingReason,
-          follows_viralist: false // Will be verified manually
+          follows_viralist: false, // Will be verified manually
+          viral_username: viralUsername
         });
 
       if (influencerError) throw influencerError;

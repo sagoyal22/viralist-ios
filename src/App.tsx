@@ -22,6 +22,10 @@ import BusinessDashboard from "./pages/BusinessDashboard";
 import CreateTask from "./pages/CreateTask";
 import ManageTasks from "./pages/ManageTasks";
 import BusinessAnalytics from "./pages/BusinessAnalytics";
+import InfluencerSignup from "./pages/InfluencerSignup";
+import PendingVerification from "./pages/PendingVerification";
+import InfluencerBusinesses from "./pages/InfluencerBusinesses";
+import TaskSubmission from "./pages/TaskSubmission";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
@@ -38,8 +42,11 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/verification" element={<Verification />} />
+            <Route path="/signup/influencer" element={<InfluencerSignup />} />
+            <Route path="/pending-verification" element={<PendingVerification />} />
+            <Route path="/businesses" element={<InfluencerBusinesses />} />
+            <Route path="/tasks/:taskId/submit" element={<TaskSubmission />} />
             <Route path="/qr/:businessId" element={<QRLanding />} />
-            <Route path="/businesses" element={<Businesses />} />
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
             <Route path="/business-signup" element={<BusinessSignup />} />
             <Route path="/business/:businessId/success" element={<BusinessSuccess />} />

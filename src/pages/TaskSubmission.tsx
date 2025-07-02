@@ -1,0 +1,242 @@
+
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Badge } from '@/components/ui/badge';
+import { ArrowLeft, Upload, DollarSign } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+
+const TaskSubmission = () => {
+  const { taskId } = useParams();
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const [task, setTask] = useState<any>(null);
+  const [business, setBusiness] = useState<any>(null);
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [formData, setFormData] = useState({
+    proofUrl: '',
+    message: ''
+  });
+
+  useEffect(() => {
+    const fetchTaskData = async () => {
+      if (!taskId) return;
+
+      const { data: taskData, error: taskError } = await supabase
+        .from('tasks')
+        .select(`
+          *,
+          businesses (*)
+        `)
+        .eq('id', taskId)
+        .eq('status', 'live')
+        .single();
+
+      if (taskError) {
+        toast({
+          title: "Error",
+          description: "Task not found or no longer available",
+          variant: "destructive"
+        });
+        navigate('/businesses');
+        return;
+      }
+
+      setTask(taskData);
+      setBusiness(taskData.businesses);
+      setLoading(false);
+    };
+
+    fetchTaskData();
+  }, [taskId, navigate, toast]);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!formData.proofUrl.trim()) {
+      toast({
+        title: "Proof Required",
+        description: "Please provide a link to your social media post",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      const { data, error } = await supabase
+        .from('task_submissions')
+        .insert({
+          task_id: taskId!,
+          influencer_id: user!.id,
+          proof_url: formData.proofUrl,
+          status: 'pending'
+        })
+        .select()
+        .single();
+
+      if (error) throw error;
+
+      toast({
+        title: "Submission Successful!",
+        description: "Your task submission has been sent for review.",
+      });
+
+      // Navigate back to businesses
+      navigate('/businesses');
+
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
+      <div className="max-w-2xl mx-auto pt-8">
+        <div className="flex items-center space-x-4 mb-8">
+          <Button 
+            variant="ghost" 
+            onClick={() => navigate('/businesses')}
+            className="p-2"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="text-3xl font-bold text-gradient">Submit Task</h1>
+        </div>
+
+        {/* Business Info */}
+        <Card className="mb-6">
+          <CardHeader>
+            <div className="flex items-center space-x-4">
+              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
+                {business?.logo_url ? (
+                  <img 
+                    src={business.logo_url} 
+                    alt={business.business_name}
+                    className="w-full h-full object-cover rounded-lg"
+                  />
+                ) : (
+                  <div className="w-8 h-8 bg-gradient-primary rounded text-white flex items-center justify-center text-sm font-bold">
+                    {business?.business_name?.charAt(0)}
+                  </div>
+                )}
+              </div>
+              <div>
+                <CardTitle>{business?.business_name}</CardTitle>
+                <CardDescription>{business?.location}</CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+        </Card>
+
+        {/* Task Details */}
+        <Card className="mb-6">
+          <CardHeader>
+            <div className="flex justify-between items-start">
+              <div>
+                <CardTitle>{task?.title}</CardTitle>
+                <CardDescription className="mt-2">{task?.description}</CardDescription>
+              </div>
+              <Badge className="bg-green-100 text-green-800 flex items-center space-x-1">
+                <DollarSign className="w-4 h-4" />
+                <span>{task?.reward}</span>
+              </Badge>
+            </div>
+          </CardHeader>
+        </Card>
+
+        {/* Submission Form */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Upload className="w-5 h-5" />
+              <span>Submit Your Work</span>
+            </CardTitle>
+            <CardDescription>
+              Provide proof of your completed task and any additional notes
+            </CardDescription>
+          </CardHeader>
+          
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <Label htmlFor="proof-url">Social Media Post Link *</Label>
+                <Input
+                  id="proof-url"
+                  type="url"
+                  placeholder="https://instagram.com/p/your-post-id"
+                  value={formData.proofUrl}
+                  onChange={(e) => setFormData({...formData, proofUrl: e.target.value})}
+                  required
+                />
+                <p className="text-sm text-gray-500">
+                  Paste the direct link to your Instagram post, TikTok video, or other social media content
+                </p>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="message">Additional Message (Optional)</Label>
+                <Textarea
+                  id="message"
+                  placeholder="Any additional notes about your submission..."
+                  value={formData.message}
+                  onChange={(e) => setFormData({...formData, message: e.target.value})}
+                  rows={3}
+                />
+              </div>
+
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <p className="text-blue-800 text-sm">
+                  <strong>Important:</strong> Make sure your post includes all required hashtags and mentions as specified in the task description. Our team will review your submission within 24-48 hours.
+                </p>
+              </div>
+
+              <div className="flex space-x-4">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate('/businesses')}
+                  className="flex-1"
+                >
+                  Cancel
+                </Button>
+                <Button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex-1 bg-gradient-primary hover:opacity-90"
+                >
+                  {submitting ? 'Submitting...' : 'Submit Task'}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+};
+
+export default TaskSubmission;

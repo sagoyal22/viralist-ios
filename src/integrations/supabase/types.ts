@@ -210,6 +210,7 @@ export type Database = {
           verification_status:
             | Database["public"]["Enums"]["verification_status"]
             | null
+          viral_username: string | null
         }
         Insert: {
           created_at?: string | null
@@ -232,6 +233,7 @@ export type Database = {
           verification_status?:
             | Database["public"]["Enums"]["verification_status"]
             | null
+          viral_username?: string | null
         }
         Update: {
           created_at?: string | null
@@ -254,6 +256,7 @@ export type Database = {
           verification_status?:
             | Database["public"]["Enums"]["verification_status"]
             | null
+          viral_username?: string | null
         }
         Relationships: []
       }
@@ -521,7 +524,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      generate_viral_username: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
     }
     Enums: {
       admin_role: "viewer" | "moderator" | "developer"
