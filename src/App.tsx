@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -16,6 +15,7 @@ import RewardScreen from "./pages/RewardScreen";
 import PostMonitor from "./pages/PostMonitor";
 import AdminVerification from "./pages/AdminVerification";
 import BusinessSignup from "./pages/BusinessSignup";
+import BusinessSuccess from "./pages/BusinessSuccess";
 import BusinessDashboard from "./pages/BusinessDashboard";
 import CreateTask from "./pages/CreateTask";
 import ManageTasks from "./pages/ManageTasks";
@@ -40,6 +40,7 @@ const App = () => (
             <Route path="/businesses" element={<Businesses />} />
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
             <Route path="/business-signup" element={<BusinessSignup />} />
+            <Route path="/business/:businessId/success" element={<BusinessSuccess />} />
             <Route path="/business/:businessId/dashboard" element={<BusinessDashboard />} />
             <Route path="/business/:businessId/create-task" element={<CreateTask />} />
             <Route path="/business/:businessId/tasks-manage" element={<ManageTasks />} />

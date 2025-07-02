@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Upload, Building2 } from 'lucide-react';
 import type { Database } from '@/integrations/supabase/types';
 
 type IndustryType = Database['public']['Enums']['industry_type'];
@@ -22,7 +23,7 @@ const BusinessSignup = () => {
   const [formData, setFormData] = useState({
     business_name: '',
     industry: '' as IndustryType,
-    logo_url: '',
+    logo_url: 'logo.png',
     menu_url: '',
     location: '',
     description: '',
@@ -58,7 +59,7 @@ const BusinessSignup = () => {
           user_id: user.id,
           business_name: formData.business_name,
           industry: formData.industry,
-          logo_url: formData.logo_url || null,
+          logo_url: formData.logo_url,
           menu_url: formData.menu_url || null,
           location: formData.location,
           description: formData.description || null,
@@ -70,8 +71,8 @@ const BusinessSignup = () => {
       if (error) throw error;
 
       toast({
-        title: "Business Created!",
-        description: "Your business has been successfully registered.",
+        title: "Business Created Successfully! 🎉",
+        description: "Your business has been registered. Redirecting to your dashboard...",
       });
 
       navigate(`/business/${data.id}/dashboard`);
@@ -89,21 +90,25 @@ const BusinessSignup = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
       <div className="max-w-2xl mx-auto pt-8">
-        <Card>
+        <Card className="shadow-xl">
           <CardHeader className="text-center">
+            <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <Building2 className="w-8 h-8 text-white" />
+            </div>
             <CardTitle className="text-3xl text-gradient">Register Your Business</CardTitle>
             <CardDescription>
               Join Viralist and connect with local influencers to grow your business
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-6">
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
                   <Label htmlFor="business_name">Business Name *</Label>
                   <Input
                     id="business_name"
                     required
+                    placeholder="Your Business Name"
                     value={formData.business_name}
                     onChange={(e) => setFormData(prev => ({ ...prev, business_name: e.target.value }))}
                   />
@@ -129,7 +134,7 @@ const BusinessSignup = () => {
                 <Label htmlFor="location">Location *</Label>
                 <Input
                   id="location"
-                  placeholder="City, Address"
+                  placeholder="City, State or Full Address"
                   required
                   value={formData.location}
                   onChange={(e) => setFormData(prev => ({ ...prev, location: e.target.value }))}
@@ -137,10 +142,11 @@ const BusinessSignup = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">Business Description</Label>
                 <Textarea
                   id="description"
-                  placeholder="Tell influencers about your business..."
+                  placeholder="Tell influencers about your business, what makes you special..."
+                  rows={4}
                   value={formData.description}
                   onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
                 />
@@ -148,21 +154,26 @@ const BusinessSignup = () => {
 
               <div className="grid md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label htmlFor="logo_url">Logo URL</Label>
-                  <Input
-                    id="logo_url"
-                    type="url"
-                    placeholder="https://example.com/logo.png"
-                    value={formData.logo_url}
-                    onChange={(e) => setFormData(prev => ({ ...prev, logo_url: e.target.value }))}
-                  />
+                  <Label htmlFor="logo_url">Logo</Label>
+                  <div className="flex items-center space-x-2">
+                    <Input
+                      id="logo_url"
+                      placeholder="logo.png (default)"
+                      value={formData.logo_url}
+                      onChange={(e) => setFormData(prev => ({ ...prev, logo_url: e.target.value }))}
+                    />
+                    <Button type="button" variant="outline" size="sm">
+                      <Upload className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  <p className="text-xs text-gray-500">Upload PNG logo or use default</p>
                 </div>
                 <div className="space-y-2">
-                  <Label htmlFor="menu_url">Menu URL</Label>
+                  <Label htmlFor="menu_url">Menu URL (Optional)</Label>
                   <Input
                     id="menu_url"
                     type="url"
-                    placeholder="https://example.com/menu"
+                    placeholder="https://example.com/menu.pdf"
                     value={formData.menu_url}
                     onChange={(e) => setFormData(prev => ({ ...prev, menu_url: e.target.value }))}
                   />
@@ -170,7 +181,7 @@ const BusinessSignup = () => {
               </div>
 
               <div className="space-y-4">
-                <Label className="text-base font-semibold">Social Media Handles</Label>
+                <Label className="text-base font-semibold">Social Media Handles (Optional)</Label>
                 <div className="grid md:grid-cols-3 gap-4">
                   <div className="space-y-2">
                     <Label htmlFor="instagram">Instagram</Label>
@@ -208,7 +219,7 @@ const BusinessSignup = () => {
                 className="w-full bg-gradient-primary hover:opacity-90"
                 disabled={loading}
               >
-                {loading ? 'Creating Business...' : 'Register Business'}
+                {loading ? 'Creating Business...' : 'Register Business & Get QR Code'}
               </Button>
             </form>
           </CardContent>
