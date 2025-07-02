@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -9,6 +10,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/use-toast';
 import { Building2 } from 'lucide-react';
+import type { Database } from '@/integrations/supabase/types';
+
+type IndustryType = Database['public']['Enums']['industry_type'];
 
 interface FormData {
   businessName: string;
@@ -60,22 +64,20 @@ const BusinessSignup = () => {
     try {
       const { data, error } = await supabase
         .from('businesses')
-        .insert([
-          {
-            user_id: user?.id,
-            business_name: formData.businessName,
-            industry: formData.industry,
-            location: formData.location,
-            description: formData.description,
-            logo_url: 'logo.png', // Updated to use logo.png
-            menu_url: formData.menuUrl || null,
-            social_links: {
-              instagram: formData.instagram || null,
-              facebook: formData.facebook || null,
-              website: formData.website || null
-            }
+        .insert({
+          user_id: user?.id,
+          business_name: formData.businessName,
+          industry: formData.industry as IndustryType,
+          location: formData.location,
+          description: formData.description,
+          logo_url: 'logo.png',
+          menu_url: formData.menuUrl || null,
+          social_links: {
+            instagram: formData.instagram || null,
+            facebook: formData.facebook || null,
+            website: formData.website || null
           }
-        ])
+        })
         .select()
         .single();
 
