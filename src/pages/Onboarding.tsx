@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import { meetsVerificationCriteria } from '@/utils/verificationUtils';
 
 const Onboarding = () => {
   const { user } = useAuth();
@@ -39,11 +40,23 @@ const Onboarding = () => {
       return;
     }
 
+    if (!formData.instagramHandle.trim()) {
+      toast({
+        title: "Instagram Handle Required",
+        description: "Please provide your Instagram handle for verification.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
+      const followerCount = parseInt(formData.followerCount) || 0;
+      const isApproved = meetsVerificationCriteria(formData.instagramHandle, followerCount);
+      
       // Create influencer profile
-      const { error } = await supabase
+      const { error: influencerError } = await supabase
         .from('influencers')
         .insert({
           user_id: user!.id,
@@ -52,20 +65,43 @@ const Onboarding = () => {
           email: formData.email,
           instagram_handle: formData.instagramHandle,
           tiktok_handle: formData.tiktokHandle,
-          follower_count: parseInt(formData.followerCount) || 0,
+          follower_count: followerCount,
           platform: formData.primaryPlatform as any,
           terms_accepted: formData.termsAccepted,
-          verification_status: 'pending'
+          verification_status: isApproved ? 'approved' : 'pending',
+          is_verified: isApproved,
+          follows_viralist: true // Assume they need to follow to get here
         });
 
-      if (error) throw error;
+      if (influencerError) throw influencerError;
 
-      toast({
-        title: "Profile Created!",
-        description: "Your influencer profile has been created. Let's verify your account.",
-      });
+      // If verification is pending, add to verification queue
+      if (!isApproved) {
+        await supabase
+          .from('verification_queue')
+          .insert({
+            user_id: user!.id,
+            instagram_handle: formData.instagramHandle,
+            follower_count: followerCount,
+            follows_viralist: false, // Will be manually verified
+            status: 'pending'
+          });
+      }
 
-      navigate('/verification');
+      if (isApproved) {
+        toast({
+          title: "Verification Successful!",
+          description: "Your account has been automatically approved. You can now browse businesses!",
+        });
+        navigate('/businesses');
+      } else {
+        toast({
+          title: "Verification Pending",
+          description: "You must follow @viraalist and have at least 100 followers to be approved. If your account is private, we'll verify your follow manually.",
+          variant: "destructive"
+        });
+        navigate('/verification');
+      }
     } catch (error: any) {
       toast({
         title: "Error",
@@ -134,14 +170,18 @@ const Onboarding = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="instagramHandle">Instagram Handle</Label>
+                <Label htmlFor="instagramHandle">Instagram Handle *</Label>
                 <Input
                   id="instagramHandle"
                   type="text"
                   placeholder="@your_handle"
                   value={formData.instagramHandle}
                   onChange={(e) => setFormData({...formData, instagramHandle: e.target.value})}
+                  required
                 />
+                <p className="text-xs text-gray-500">
+                  Required for verification. You must follow @viraalist to be approved.
+                </p>
               </div>
 
               <div className="space-y-2">
@@ -165,7 +205,22 @@ const Onboarding = () => {
                   onChange={(e) => setFormData({...formData, followerCount: e.target.value})}
                   required
                 />
+                <p className="text-xs text-gray-500">
+                  Minimum 100 followers required for approval.
+                </p>
               </div>
+
+              <Alert>
+                <AlertDescription>
+                  <strong>Verification Requirements:</strong>
+                  <br />
+                  1. Follow @viraalist on Instagram
+                  <br />
+                  2. Have at least 100 followers
+                  <br />
+                  <em>Private accounts will be manually verified.</em>
+                </AlertDescription>
+              </Alert>
 
               <div className="flex items-center space-x-2">
                 <Checkbox

@@ -6,8 +6,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle, Clock, User, Users } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, User, Users, Instagram } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { meetsVerificationCriteria } from '@/utils/verificationUtils';
 
 const Verification = () => {
   const { user } = useAuth();
@@ -36,38 +37,52 @@ const Verification = () => {
     fetchInfluencer();
   }, [user]);
 
-  const simulateVerification = async () => {
+  const retryVerification = async () => {
     setVerifying(true);
     
     // Simulate verification process (2 seconds delay)
     await new Promise(resolve => setTimeout(resolve, 2000));
     
-    // Mock verification logic based on follower count
-    const isVerified = influencer.follower_count >= 500; // Minimum 500 followers
-    const status = isVerified ? 'approved' : 'rejected';
-    const reason = isVerified ? null : 'Minimum follower count requirement not met (500+ required)';
+    const isApproved = meetsVerificationCriteria(
+      influencer.instagram_handle || '', 
+      influencer.follower_count || 0
+    );
+
+    const status = isApproved ? 'approved' : 'pending';
+    const reason = isApproved ? null : 'You must follow @viraalist and have at least 100 followers to be approved. If your account is private, we\'ll verify your follow manually.';
 
     try {
       const { error } = await supabase
         .from('influencers')
         .update({ 
           verification_status: status,
-          is_verified: isVerified,
+          is_verified: isApproved,
           pending_reason: reason
         })
         .eq('user_id', user!.id);
 
       if (error) throw error;
 
-      setInfluencer({ ...influencer, verification_status: status, is_verified: isVerified, pending_reason: reason });
-
-      toast({
-        title: isVerified ? "Verification Successful!" : "Verification Failed",
-        description: isVerified 
-          ? "Your account has been verified. You can now access tasks!" 
-          : "Please increase your follower count and try again.",
-        variant: isVerified ? "default" : "destructive"
+      setInfluencer({ 
+        ...influencer, 
+        verification_status: status, 
+        is_verified: isApproved, 
+        pending_reason: reason 
       });
+
+      if (isApproved) {
+        toast({
+          title: "Verification Successful!",
+          description: "Your account has been verified. You can now access tasks!",
+        });
+        navigate('/businesses');
+      } else {
+        toast({
+          title: "Verification Still Pending",
+          description: reason,
+          variant: "destructive"
+        });
+      }
 
     } catch (error: any) {
       toast({
@@ -104,6 +119,9 @@ const Verification = () => {
     );
   }
 
+  const followsViraalist = influencer?.instagram_handle && meetsVerificationCriteria(influencer.instagram_handle, 0);
+  const hasMinFollowers = influencer?.follower_count >= 100;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -138,10 +156,22 @@ const Verification = () => {
 
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-3">
+                  <Instagram className="w-5 h-5 text-gray-600" />
+                  <span className="font-medium">Following @viraalist</span>
+                </div>
+                {followsViraalist ? (
+                  <CheckCircle className="w-5 h-5 text-green-600" />
+                ) : (
+                  <XCircle className="w-5 h-5 text-red-600" />
+                )}
+              </div>
+
+              <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                <div className="flex items-center space-x-3">
                   <Users className="w-5 h-5 text-gray-600" />
                   <span className="font-medium">Follower Count: {influencer?.follower_count?.toLocaleString()}</span>
                 </div>
-                {influencer?.follower_count >= 500 ? (
+                {hasMinFollowers ? (
                   <CheckCircle className="w-5 h-5 text-green-600" />
                 ) : (
                   <XCircle className="w-5 h-5 text-red-600" />
@@ -150,13 +180,30 @@ const Verification = () => {
             </div>
 
             {influencer?.verification_status === 'pending' && (
-              <Button
-                onClick={simulateVerification}
-                disabled={verifying}
-                className="w-full bg-gradient-primary hover:opacity-90"
-              >
-                {verifying ? 'Verifying Account...' : 'Start Verification'}
-              </Button>
+              <div className="space-y-4">
+                <div className="p-4 bg-yellow-50 rounded-lg">
+                  <p className="text-yellow-800 text-sm">
+                    {influencer.pending_reason || "You must follow @viraalist and have at least 100 followers to be approved. If your account is private, we'll verify your follow manually."}
+                  </p>
+                </div>
+                <Button
+                  onClick={retryVerification}
+                  disabled={verifying}
+                  className="w-full"
+                  variant="outline"
+                >
+                  {verifying ? 'Re-checking...' : 'Check Again'}
+                </Button>
+                <div className="text-center">
+                  <Button
+                    onClick={() => navigate('/businesses')}
+                    variant="ghost"
+                    size="sm"
+                  >
+                    Browse Businesses (Limited Access)
+                  </Button>
+                </div>
+              </div>
             )}
 
             {influencer?.verification_status === 'rejected' && (
@@ -165,7 +212,7 @@ const Verification = () => {
                   <p className="text-red-800 text-sm">{influencer.pending_reason}</p>
                 </div>
                 <Button
-                  onClick={simulateVerification}
+                  onClick={retryVerification}
                   disabled={verifying}
                   className="w-full"
                   variant="outline"
