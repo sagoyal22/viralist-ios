@@ -1,6 +1,29 @@
+// Mock lists to simulate followers and follow-backs with @viraalist
+const followersOfViraalist = [
+  'john_doe_insta',
+  'jane_smith_official',
+  'fitness_guru_mike',
+  'foodie_sarah',
+  'travel_blogger_alex',
+  'fashion_maven_lisa',
+  'tech_reviewer_tom',
+  'lifestyle_blogger_amy'
+];
 
-// Mock function to simulate checking if a user follows @viraalist
-// In a real implementation, this would use Instagram Graph API or webhook
+const followedBackByViraalist = [
+  'jane_smith_official',
+  'fitness_guru_mike',
+  'travel_blogger_alex',
+  'tech_reviewer_tom'
+];
+
+// Function to check if user has mutual follow relationship with @viraalist
+function isMutualFollowerWithViraalist(instagramHandle: string): boolean {
+  const cleanHandle = instagramHandle.replace('@', '').toLowerCase();
+  return followersOfViraalist.includes(cleanHandle) && followedBackByViraalist.includes(cleanHandle);
+}
+
+// Keep the old function for backward compatibility but mark as deprecated
 export const isFollowingViraalist = (instagramHandle: string): boolean => {
   // Mock approved list of handles that "follow" @viraalist
   const approvedFollowers = [
@@ -22,8 +45,11 @@ export const isFollowingViraalist = (instagramHandle: string): boolean => {
 };
 
 export const meetsVerificationCriteria = (instagramHandle: string, followerCount: number): boolean => {
-  const followsViraalist = isFollowingViraalist(instagramHandle);
+  const hasMutualFollow = isMutualFollowerWithViraalist(instagramHandle);
   const hasMinFollowers = followerCount > 100;
   
-  return followsViraalist && hasMinFollowers;
+  return hasMutualFollow && hasMinFollowers;
 };
+
+// Export the new function for direct use
+export { isMutualFollowerWithViraalist };

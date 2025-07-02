@@ -214,7 +214,7 @@ const Onboarding = () => {
                 <AlertDescription>
                   <strong>Verification Requirements:</strong>
                   <br />
-                  1. Follow @viraalist on Instagram
+                  1. Follow @viraalist on Instagram AND have @viraalist follow you back
                   <br />
                   2. Have at least 100 followers
                   <br />
@@ -231,7 +231,7 @@ const Onboarding = () => {
                   }
                 />
                 <Label htmlFor="terms" className="text-sm">
-                  I accept the Terms & Conditions and agree to follow @Viralist on social media *
+                  I accept the Terms & Conditions and agree to mutual follow @Viralist on Instagram *
                 </Label>
               </div>
 

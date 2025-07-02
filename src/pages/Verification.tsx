@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -8,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, Clock, User, Users, Instagram } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { meetsVerificationCriteria } from '@/utils/verificationUtils';
+import { meetsVerificationCriteria, isMutualFollowerWithViraalist } from '@/utils/verificationUtils';
 
 const Verification = () => {
   const { user } = useAuth();
@@ -119,7 +118,7 @@ const Verification = () => {
     );
   }
 
-  const followsViraalist = influencer?.instagram_handle && meetsVerificationCriteria(influencer.instagram_handle, 0);
+  const followsViraalist = influencer?.instagram_handle && isMutualFollowerWithViraalist(influencer.instagram_handle);
   const hasMinFollowers = influencer?.follower_count >= 100;
 
   return (
@@ -157,7 +156,7 @@ const Verification = () => {
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-3">
                   <Instagram className="w-5 h-5 text-gray-600" />
-                  <span className="font-medium">Following @viraalist</span>
+                  <span className="font-medium">Mutual Follow with @viraalist</span>
                 </div>
                 {followsViraalist ? (
                   <CheckCircle className="w-5 h-5 text-green-600" />
@@ -183,7 +182,7 @@ const Verification = () => {
               <div className="space-y-4">
                 <div className="p-4 bg-yellow-50 rounded-lg">
                   <p className="text-yellow-800 text-sm">
-                    {influencer.pending_reason || "You must follow @viraalist and have at least 100 followers to be approved. If your account is private, we'll verify your follow manually."}
+                    {influencer.pending_reason || "You must have a mutual follow with @viraalist (follow each other) and have at least 100 followers to be approved. If your account is private, we'll verify your follow manually."}
                   </p>
                 </div>
                 <Button
