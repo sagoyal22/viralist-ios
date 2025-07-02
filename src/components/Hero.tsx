@@ -1,6 +1,7 @@
 
 import { Button } from '@/components/ui/button';
 import { ArrowRight, QrCode, Users, TrendingUp } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Hero = () => {
   return (
@@ -19,18 +20,24 @@ const Hero = () => {
           </p>
           <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
             <Button 
+              asChild
               size="lg" 
               className="gradient-primary text-white px-8 py-4 text-lg hover:opacity-90 transition-all transform hover:scale-105"
             >
-              Start as Influencer
-              <ArrowRight className="ml-2 w-5 h-5" />
+              <Link to="/auth">
+                Start as Influencer
+                <ArrowRight className="ml-2 w-5 h-5" />
+              </Link>
             </Button>
             <Button 
+              asChild
               size="lg" 
               variant="outline" 
               className="px-8 py-4 text-lg hover:bg-gray-50 transition-all"
             >
-              Join as Business
+              <Link to="/business-signup">
+                Join as Business
+              </Link>
             </Button>
           </div>
         </div>
@@ -40,7 +47,7 @@ const Hero = () => {
             <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <QrCode className="w-8 h-8 text-white" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Scan & Earn</h3>
+            <h3 className="text-xl font-semibold mb-2 text-black">Scan & Earn</h3>
             <p className="text-gray-600">Scan QR codes at local businesses and complete simple social media tasks</p>
           </div>
 
@@ -48,7 +55,7 @@ const Hero = () => {
             <div className="w-16 h-16 gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Users className="w-8 h-8 text-white" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Build Community</h3>
+            <h3 className="text-xl font-semibold mb-2 text-black">Build Community</h3>
             <p className="text-gray-600">Connect local businesses with their ideal customers through authentic content</p>
           </div>
 
@@ -56,7 +63,7 @@ const Hero = () => {
             <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <TrendingUp className="w-8 h-8 text-white" />
             </div>
-            <h3 className="text-xl font-semibold mb-2">Track Results</h3>
+            <h3 className="text-xl font-semibold mb-2 text-black">Track Results</h3>
             <p className="text-gray-600">Monitor engagement, track performance, and optimize your marketing strategy</p>
           </div>
         </div>

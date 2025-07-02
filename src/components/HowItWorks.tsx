@@ -1,6 +1,7 @@
 
 import { Button } from '@/components/ui/button';
 import { ArrowRight, QrCode, CheckCircle, Gift, BarChart } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const HowItWorks = () => {
   const influencerSteps = [
@@ -62,7 +63,7 @@ const HowItWorks = () => {
         <div className="grid lg:grid-cols-2 gap-16">
           {/* Influencer Flow */}
           <div className="bg-gradient-to-br from-purple-50 to-pink-50 rounded-3xl p-8">
-            <h3 className="text-2xl font-bold mb-8 text-purple-600 text-center">For Influencers</h3>
+            <h3 className="text-2xl font-bold mb-8 text-black text-center">For Influencers</h3>
             <div className="space-y-6">
               {influencerSteps.map((step, index) => (
                 <div key={index} className="flex items-start space-x-4">
@@ -74,7 +75,7 @@ const HowItWorks = () => {
                   <div className="flex-1">
                     <div className="flex items-center space-x-2 mb-2">
                       <step.icon className="w-5 h-5 text-purple-600" />
-                      <h4 className="text-lg font-semibold">{step.title}</h4>
+                      <h4 className="text-lg font-semibold text-black">{step.title}</h4>
                     </div>
                     <p className="text-gray-600">{step.description}</p>
                   </div>
@@ -82,16 +83,18 @@ const HowItWorks = () => {
               ))}
             </div>
             <div className="mt-8 text-center">
-              <Button className="gradient-primary text-white hover:opacity-90 transition-opacity">
-                Start Earning Now
-                <ArrowRight className="ml-2 w-4 h-4" />
+              <Button asChild className="gradient-primary text-white hover:opacity-90 transition-opacity">
+                <Link to="/auth">
+                  Start Earning Now
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Link>
               </Button>
             </div>
           </div>
 
           {/* Business Flow */}
           <div className="bg-gradient-to-br from-blue-50 to-cyan-50 rounded-3xl p-8">
-            <h3 className="text-2xl font-bold mb-8 text-blue-600 text-center">For Businesses</h3>
+            <h3 className="text-2xl font-bold mb-8 text-black text-center">For Businesses</h3>
             <div className="space-y-6">
               {businessSteps.map((step, index) => (
                 <div key={index} className="flex items-start space-x-4">
@@ -103,7 +106,7 @@ const HowItWorks = () => {
                   <div className="flex-1">
                     <div className="flex items-center space-x-2 mb-2">
                       <step.icon className="w-5 h-5 text-blue-600" />
-                      <h4 className="text-lg font-semibold">{step.title}</h4>
+                      <h4 className="text-lg font-semibold text-black">{step.title}</h4>
                     </div>
                     <p className="text-gray-600">{step.description}</p>
                   </div>
@@ -111,9 +114,11 @@ const HowItWorks = () => {
               ))}
             </div>
             <div className="mt-8 text-center">
-              <Button variant="outline" className="border-blue-200 hover:bg-blue-50 transition-colors">
-                Start Your Campaign
-                <ArrowRight className="ml-2 w-4 h-4" />
+              <Button asChild variant="outline" className="border-blue-200 hover:bg-blue-50 transition-colors">
+                <Link to="/business-signup">
+                  Start Your Campaign
+                  <ArrowRight className="ml-2 w-4 h-4" />
+                </Link>
               </Button>
             </div>
           </div>

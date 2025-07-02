@@ -83,7 +83,7 @@ const Features = () => {
         <div className="space-y-16">
           {/* Influencer Features */}
           <div>
-            <h3 className="text-2xl font-bold text-center mb-8 text-purple-600">For Influencers</h3>
+            <h3 className="text-2xl font-bold text-center mb-8 text-black">For Influencers</h3>
             <div className="grid md:grid-cols-3 gap-8">
               {influencerFeatures.map((feature, index) => (
                 <Card key={index} className="hover:shadow-lg transition-all transform hover:-translate-y-1">
@@ -91,7 +91,7 @@ const Features = () => {
                     <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
                       <feature.icon className="w-8 h-8 text-white" />
                     </div>
-                    <h4 className="text-xl font-semibold mb-3">{feature.title}</h4>
+                    <h4 className="text-xl font-semibold mb-3 text-black">{feature.title}</h4>
                     <p className="text-gray-600">{feature.description}</p>
                   </CardContent>
                 </Card>
@@ -101,7 +101,7 @@ const Features = () => {
 
           {/* Business Features */}
           <div>
-            <h3 className="text-2xl font-bold text-center mb-8 text-blue-600">For Businesses</h3>
+            <h3 className="text-2xl font-bold text-center mb-8 text-black">For Businesses</h3>
             <div className="grid md:grid-cols-3 gap-8">
               {businessFeatures.map((feature, index) => (
                 <Card key={index} className="hover:shadow-lg transition-all transform hover:-translate-y-1">
@@ -109,7 +109,7 @@ const Features = () => {
                     <div className="w-16 h-16 gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
                       <feature.icon className="w-8 h-8 text-white" />
                     </div>
-                    <h4 className="text-xl font-semibold mb-3">{feature.title}</h4>
+                    <h4 className="text-xl font-semibold mb-3 text-black">{feature.title}</h4>
                     <p className="text-gray-600">{feature.description}</p>
                   </CardContent>
                 </Card>
@@ -119,7 +119,7 @@ const Features = () => {
 
           {/* Platform Features */}
           <div>
-            <h3 className="text-2xl font-bold text-center mb-8 text-cyan-600">Platform Features</h3>
+            <h3 className="text-2xl font-bold text-center mb-8 text-black">Platform Features</h3>
             <div className="grid md:grid-cols-3 gap-8">
               {platformFeatures.map((feature, index) => (
                 <Card key={index} className="hover:shadow-lg transition-all transform hover:-translate-y-1">
@@ -127,7 +127,7 @@ const Features = () => {
                     <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
                       <feature.icon className="w-8 h-8 text-white" />
                     </div>
-                    <h4 className="text-xl font-semibold mb-3">{feature.title}</h4>
+                    <h4 className="text-xl font-semibold mb-3 text-black">{feature.title}</h4>
                     <p className="text-gray-600">{feature.description}</p>
                   </CardContent>
                 </Card>
