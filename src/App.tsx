@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -14,6 +15,7 @@ import BusinessTasks from "./pages/BusinessTasks";
 import RewardScreen from "./pages/RewardScreen";
 import PostMonitor from "./pages/PostMonitor";
 import AdminVerification from "./pages/AdminVerification";
+import AdminDashboard from "./pages/AdminDashboard";
 import BusinessSignup from "./pages/BusinessSignup";
 import BusinessSuccess from "./pages/BusinessSuccess";
 import BusinessDashboard from "./pages/BusinessDashboard";
@@ -48,6 +50,7 @@ const App = () => (
             <Route path="/reward/:submissionId" element={<RewardScreen />} />
             <Route path="/monitor" element={<PostMonitor />} />
             <Route path="/admin/verification" element={<AdminVerification />} />
+            <Route path="/admin" element={<AdminDashboard />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
