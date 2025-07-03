@@ -9,12 +9,14 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { User, Building2 } from 'lucide-react';
 
 const Auth = () => {
   const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [userType, setUserType] = useState<'influencer' | 'business' | null>(null);
   
   const [signInData, setSignInData] = useState({ email: '', password: '' });
   const [signUpData, setSignUpData] = useState({
@@ -22,12 +24,28 @@ const Auth = () => {
     password: '',
   });
 
-  // Check user type and redirect accordingly
+  // Handle redirect after login
   useEffect(() => {
-    const checkUserTypeAndRedirect = async () => {
+    const checkUserAndRedirect = async () => {
       if (!user) return;
 
       try {
+        // Check for saved user type from signup
+        const savedUserType = localStorage.getItem('signupUserType');
+        
+        if (savedUserType === 'business') {
+          localStorage.removeItem('signupUserType');
+          navigate('/business-signup');
+          return;
+        }
+        
+        if (savedUserType === 'influencer') {
+          localStorage.removeItem('signupUserType');
+          navigate('/businesses');
+          return;
+        }
+
+        // If no saved type, check existing user data
         // Check if user is a business
         const { data: businessData } = await supabase
           .from('businesses')
@@ -56,12 +74,13 @@ const Auth = () => {
         navigate('/onboarding');
       } catch (error) {
         console.error('Error checking user type:', error);
-        navigate('/onboarding');
+        // Default redirect for errors
+        navigate('/businesses');
       }
     };
 
     if (user) {
-      checkUserTypeAndRedirect();
+      checkUserAndRedirect();
     }
   }, [user, navigate]);
 
@@ -83,10 +102,20 @@ const Auth = () => {
     setLoading(true);
     setError('');
 
+    if (!userType) {
+      setError('Please select whether you are an Influencer or a Business');
+      setLoading(false);
+      return;
+    }
+
+    // Save user type to localStorage before signup
+    localStorage.setItem('signupUserType', userType);
+
     const { error } = await signUp(signUpData.email, signUpData.password);
     
     if (error) {
       setError(error.message);
+      localStorage.removeItem('signupUserType'); // Clean up on error
     } else {
       setError('');
       alert('Please check your email to confirm your account!');
@@ -181,35 +210,45 @@ const Auth = () => {
                       required
                     />
                   </div>
+
+                  {/* User Type Selection */}
+                  <div className="space-y-3">
+                    <Label>I am a:</Label>
+                    <div className="grid grid-cols-2 gap-3">
+                      <Button
+                        type="button"
+                        onClick={() => setUserType('influencer')}
+                        variant={userType === 'influencer' ? 'default' : 'outline'}
+                        className="flex flex-col items-center p-4 h-auto"
+                      >
+                        <User className="w-6 h-6 mb-2" />
+                        <span>Influencer</span>
+                      </Button>
+                      <Button
+                        type="button"
+                        onClick={() => setUserType('business')}
+                        variant={userType === 'business' ? 'default' : 'outline'}
+                        className="flex flex-col items-center p-4 h-auto"
+                      >
+                        <Building2 className="w-6 h-6 mb-2" />
+                        <span>Business</span>
+                      </Button>
+                    </div>
+                  </div>
+
                   {error && (
                     <Alert variant="destructive">
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
                   )}
-                  <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
-                    {loading ? 'Creating Account...' : 'Sign Up'}
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-gradient-primary hover:opacity-90" 
+                    disabled={!userType || loading}
+                  >
+                    {loading ? 'Creating Account...' : 'Create Account'}
                   </Button>
                 </form>
-                
-                <div className="mt-4 text-center">
-                  <p className="text-sm text-gray-600 mb-2">Or sign up as:</p>
-                  <div className="flex space-x-2">
-                    <Button 
-                      asChild 
-                      variant="outline" 
-                      className="flex-1"
-                    >
-                      <a href="/signup?type=influencer">Influencer</a>
-                    </Button>
-                    <Button 
-                      asChild 
-                      variant="outline" 
-                      className="flex-1"
-                    >
-                      <a href="/signup?type=business">Business</a>
-                    </Button>
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </TabsContent>
