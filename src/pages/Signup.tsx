@@ -66,32 +66,14 @@ const Signup = () => {
 
       console.log('Signup successful, user data:', signUpData);
 
-      // Check if user needs email confirmation
-      if (!signUpData?.session && signUpData?.user && !signUpData.user.email_confirmed_at) {
-        // Email confirmation required - show message and redirect
-        toast({
-          title: "Email Confirmation Required",
-          description: "Please check your email and click the confirmation link to complete your registration.",
-        });
+      if (userType === 'business') {
+        // For businesses: proceed immediately if we have a user ID (session or unconfirmed user)
+        const userId = signUpData?.session?.user?.id || signUpData?.user?.id;
         
-        setError('Please check your email and confirm your account before continuing. After confirmation, you can sign in to complete your profile setup.');
-        
-        // Redirect to auth page after a short delay
-        setTimeout(() => {
-          navigate('/auth');
-        }, 3000);
-        return;
-      }
-
-      // If we have a session, the user is immediately logged in (email confirmation disabled)
-      if (signUpData?.session?.user) {
-        const userId = signUpData.session.user.id;
-        console.log('User confirmed, proceeding with profile creation for user:', userId);
-
-        if (userType === 'business') {
+        if (userId) {
           console.log('Creating business profile with user_id:', userId);
           
-          // Create business profile using the confirmed user ID
+          // Create business profile using the user ID
           const { error: businessError } = await supabase
             .from('businesses')
             .insert({
@@ -114,8 +96,34 @@ const Signup = () => {
             description: "Your business account has been created successfully!",
           });
           
+          // Redirect to auth page for login
           navigate('/auth');
         } else {
+          throw new Error('Failed to get user ID for business signup');
+        }
+      } else {
+        // For influencers: require email confirmation
+        if (!signUpData?.session && signUpData?.user && !signUpData.user.email_confirmed_at) {
+          // Email confirmation required for influencers
+          toast({
+            title: "Email Confirmation Required",
+            description: "Please check your email and click the confirmation link to complete your registration.",
+          });
+          
+          setError('Please check your email and confirm your account before continuing. After confirmation, you can sign in to complete your profile setup.');
+          
+          // Redirect to auth page after a short delay
+          setTimeout(() => {
+            navigate('/auth');
+          }, 3000);
+          return;
+        }
+
+        // If influencer has immediate session (email confirmation disabled)
+        if (signUpData?.session?.user) {
+          const userId = signUpData.session.user.id;
+          console.log('Creating influencer profile with user_id:', userId);
+
           // Create influencer profile
           const { data: viralUsername, error: usernameError } = await supabase
             .rpc('generate_viral_username');
