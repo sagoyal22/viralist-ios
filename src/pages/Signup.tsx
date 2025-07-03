@@ -56,7 +56,7 @@ const Signup = () => {
     try {
       console.log('Starting signup process for:', userType);
       
-      // Sign up the user first
+      // Sign up the user first - NO profile creation during signup
       const { data: signUpData, error: signUpError } = await signUp(formData.email, formData.password);
       
       if (signUpError) {
@@ -74,14 +74,46 @@ const Signup = () => {
 
       console.log('Signup successful, user data:', signUpData);
 
-      if (userType === 'business') {
-        // For businesses: Check if we have a session (immediate login) or just user confirmation needed
-        if (signUpData?.session?.user) {
-          // User is immediately logged in (email confirmation disabled)
+      // For BOTH business and influencer: require email confirmation first
+      if (!signUpData?.session && signUpData?.user && !signUpData.user.email_confirmed_at) {
+        // Email confirmation required - this is the secure approach
+        toast({
+          title: "Email Confirmation Required",
+          description: userType === 'business' 
+            ? "Check your email to confirm your account. After confirmation, log in to finish creating your business profile."
+            : "Please check your email and click the confirmation link to complete your registration.",
+        });
+        
+        setError(userType === 'business' 
+          ? 'Please check your email and confirm your account. After confirmation, log in to finish creating your business profile.'
+          : 'Please check your email and confirm your account before continuing. After confirmation, you can sign in to complete your profile setup.'
+        );
+        
+        // Store business signup data in localStorage for after confirmation
+        if (userType === 'business') {
+          localStorage.setItem('pendingBusinessSignup', JSON.stringify({
+            businessName: formData.businessName,
+            industry: formData.industry,
+            location: formData.location,
+            description: formData.bio,
+            userEmail: formData.email
+          }));
+        }
+        
+        // Redirect to auth page after a short delay
+        setTimeout(() => {
+          navigate('/auth');
+        }, 3000);
+        return;
+      }
+
+      // If we get here, email confirmation is disabled and user has immediate session
+      if (signUpData?.session?.user) {
+        if (userType === 'business') {
+          // Only create business profile if we have an active session
           const userId = signUpData.session.user.id;
-          console.log('Creating business profile with session user_id:', userId);
-          
-          // Create business profile using the session user ID
+          console.log('Creating business profile with authenticated user_id:', userId);
+
           const { error: businessError } = await supabase
             .from('businesses')
             .insert({
@@ -103,50 +135,11 @@ const Signup = () => {
             title: "Business Account Created",
             description: "Your business account has been created successfully!",
           });
-          
-          // User is already authenticated, navigate to main page
-          navigate('/');
-        } else if (signUpData?.user && !signUpData.user.email_confirmed_at) {
-          // Email confirmation required for businesses
-          toast({
-            title: "Email Confirmation Required",
-            description: "Please check your email and click the confirmation link. After confirming, sign in to complete your business profile setup.",
-          });
-          
-          setError('Please check your email and confirm your account. After confirmation, sign in and we\'ll help you complete your business profile setup.');
-          
-          // Redirect to auth page after a short delay
-          setTimeout(() => {
-            navigate('/auth');
-          }, 3000);
-          return;
         } else {
-          throw new Error('Unexpected signup response for business account');
-        }
-      } else {
-        // For influencers: require email confirmation
-        if (!signUpData?.session && signUpData?.user && !signUpData.user.email_confirmed_at) {
-          // Email confirmation required for influencers
-          toast({
-            title: "Email Confirmation Required",
-            description: "Please check your email and click the confirmation link to complete your registration.",
-          });
-          
-          setError('Please check your email and confirm your account before continuing. After confirmation, you can sign in to complete your profile setup.');
-          
-          // Redirect to auth page after a short delay
-          setTimeout(() => {
-            navigate('/auth');
-          }, 3000);
-          return;
-        }
-
-        // If influencer has immediate session (email confirmation disabled)
-        if (signUpData?.session?.user) {
+          // Handle influencer signup with immediate session
           const userId = signUpData.session.user.id;
           console.log('Creating influencer profile with user_id:', userId);
 
-          // Create influencer profile
           const { data: viralUsername, error: usernameError } = await supabase
             .rpc('generate_viral_username');
 
@@ -173,9 +166,10 @@ const Signup = () => {
             title: "Influencer Account Created",
             description: "Your account has been created successfully!",
           });
-          
-          navigate('/');
         }
+        
+        // User is already authenticated, navigate to main page
+        navigate('/');
       }
 
     } catch (error: any) {
@@ -210,7 +204,7 @@ const Signup = () => {
           <CardHeader>
             <CardTitle>{userType === 'business' ? 'Business Signup' : 'Influencer Signup'}</CardTitle>
             <CardDescription>
-              {userType === 'business' ? 'Create your business profile to get started' : 'Create your influencer profile to start earning'}
+              {userType === 'business' ? 'Create your account - you\'ll complete your business profile after email confirmation' : 'Create your influencer profile to start earning'}
             </CardDescription>
           </CardHeader>
           <CardContent>
