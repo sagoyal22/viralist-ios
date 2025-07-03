@@ -26,7 +26,7 @@ const Navigation = () => {
         window.location.href = '/businesses';
       }
     } else {
-      window.location.href = '/auth';
+      window.location.href = '/signup?type=influencer';
     }
   };
 
@@ -98,14 +98,14 @@ const Navigation = () => {
                     onClick={handleGetStarted}
                     className="bg-gradient-primary hover:opacity-90"
                   >
-                    Get Started
+                    Start as Influencer
                   </Button>
                   <Button 
                     asChild
                     variant="outline"
                     className="ml-2"
                   >
-                    <Link to="/business-signup">Join as Business</Link>
+                    <Link to="/signup?type=business">Join as Business</Link>
                   </Button>
                 </div>
               )}
@@ -175,14 +175,14 @@ const Navigation = () => {
                       onClick={handleGetStarted}
                       className="w-full bg-gradient-primary hover:opacity-90"
                     >
-                      Get Started
+                      Start as Influencer
                     </Button>
                     <Button 
                       asChild
                       variant="outline"
                       className="w-full"
                     >
-                      <Link to="/business-signup">Join as Business</Link>
+                      <Link to="/signup?type=business">Join as Business</Link>
                     </Button>
                   </>
                 )}

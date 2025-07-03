@@ -22,26 +22,46 @@ const Auth = () => {
     password: '',
   });
 
-  // Check if user needs onboarding
+  // Check user type and redirect accordingly
   useEffect(() => {
-    const checkUserProfile = async () => {
+    const checkUserTypeAndRedirect = async () => {
       if (!user) return;
 
-      const { data } = await supabase
-        .from('influencers')
-        .select('id')
-        .eq('user_id', user.id)
-        .single();
+      try {
+        // Check if user is a business
+        const { data: businessData } = await supabase
+          .from('businesses')
+          .select('id')
+          .eq('user_id', user.id)
+          .single();
 
-      if (!data) {
+        if (businessData) {
+          navigate(`/business/${businessData.id}/dashboard`);
+          return;
+        }
+
+        // Check if user is an influencer
+        const { data: influencerData } = await supabase
+          .from('influencers')
+          .select('id')
+          .eq('user_id', user.id)
+          .single();
+
+        if (influencerData) {
+          navigate('/businesses');
+          return;
+        }
+
+        // If neither, redirect to onboarding
         navigate('/onboarding');
-      } else {
-        navigate('/businesses');
+      } catch (error) {
+        console.error('Error checking user type:', error);
+        navigate('/onboarding');
       }
     };
 
     if (user) {
-      checkUserProfile();
+      checkUserTypeAndRedirect();
     }
   }, [user, navigate]);
 
@@ -136,7 +156,7 @@ const Auth = () => {
               <CardHeader>
                 <CardTitle>Sign Up</CardTitle>
                 <CardDescription>
-                  Create your account to get started as an influencer
+                  Create your account to get started
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -170,6 +190,26 @@ const Auth = () => {
                     {loading ? 'Creating Account...' : 'Sign Up'}
                   </Button>
                 </form>
+                
+                <div className="mt-4 text-center">
+                  <p className="text-sm text-gray-600 mb-2">Or sign up as:</p>
+                  <div className="flex space-x-2">
+                    <Button 
+                      asChild 
+                      variant="outline" 
+                      className="flex-1"
+                    >
+                      <a href="/signup?type=influencer">Influencer</a>
+                    </Button>
+                    <Button 
+                      asChild 
+                      variant="outline" 
+                      className="flex-1"
+                    >
+                      <a href="/signup?type=business">Business</a>
+                    </Button>
+                  </div>
+                </div>
               </CardContent>
             </Card>
           </TabsContent>
