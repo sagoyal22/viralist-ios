@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -8,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Upload, DollarSign } from 'lucide-react';
+import { ArrowLeft, Upload, DollarSign, Clock, CheckCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const TaskSubmission = () => {
@@ -20,6 +21,7 @@ const TaskSubmission = () => {
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
     proofUrl: '',
     message: ''
@@ -120,14 +122,7 @@ const TaskSubmission = () => {
       }
 
       console.log('Submission successful:', data);
-
-      toast({
-        title: "Submission Successful!",
-        description: "Your task submission has been sent for review. You'll be notified once it's approved.",
-      });
-
-      // Navigate back to businesses
-      navigate('/businesses');
+      setSubmitted(true);
 
     } catch (error: any) {
       console.error('Task submission error:', error);
@@ -145,6 +140,50 @@ const TaskSubmission = () => {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
         <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
+      </div>
+    );
+  }
+
+  if (submitted) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
+        <div className="max-w-2xl mx-auto pt-16">
+          <Card className="text-center">
+            <CardHeader className="pb-6">
+              <div className="w-16 h-16 mx-auto mb-4 bg-yellow-100 rounded-full flex items-center justify-center">
+                <Clock className="w-8 h-8 text-yellow-600" />
+              </div>
+              <CardTitle className="text-2xl text-gradient">Pending Review</CardTitle>
+              <CardDescription className="text-lg">
+                Your submission is being reviewed. You'll be notified once it's approved.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-6">
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <p className="text-blue-800 text-sm">
+                  <strong>What's next?</strong> Our team will review your submission within 24-48 hours. 
+                  You'll receive a notification once your task is approved and your reward is ready!
+                </p>
+              </div>
+              
+              <div className="flex flex-col sm:flex-row gap-3">
+                <Button
+                  onClick={() => navigate('/profile')}
+                  className="flex-1 bg-gradient-primary hover:opacity-90"
+                >
+                  View My Submissions
+                </Button>
+                <Button
+                  variant="outline"
+                  onClick={() => navigate('/businesses')}
+                  className="flex-1"
+                >
+                  Browse More Tasks
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
       </div>
     );
   }

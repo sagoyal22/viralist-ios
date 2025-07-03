@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserType } from '@/hooks/useUserType';
@@ -9,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   User, 
   Mail, 
@@ -17,8 +17,27 @@ import {
   Users, 
   Shield,
   AlertCircle,
-  CheckCircle
+  CheckCircle,
+  Clock,
+  ExternalLink,
+  Trophy
 } from 'lucide-react';
+
+interface TaskSubmission {
+  id: string;
+  status: 'pending' | 'approved' | 'rejected';
+  submitted_at: string;
+  proof_url: string;
+  tips_comments?: string;
+  tasks: {
+    title: string;
+    reward: number;
+    platform: string;
+    businesses: {
+      business_name: string;
+    };
+  };
+}
 
 const Profile = () => {
   const { user } = useAuth();
@@ -26,6 +45,9 @@ const Profile = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [resubmitting, setResubmitting] = useState(false);
+  const [submissions, setSubmissions] = useState<TaskSubmission[]>([]);
+  const [loadingSubmissions, setLoadingSubmissions] = useState(true);
+  const [showApprovalModal, setShowApprovalModal] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -38,6 +60,62 @@ const Profile = () => {
       return;
     }
   }, [user, userType, businessData, userTypeLoading, navigate]);
+
+  useEffect(() => {
+    const fetchSubmissions = async () => {
+      if (!user) return;
+
+      try {
+        console.log('Fetching user submissions for:', user.id);
+        
+        const { data, error } = await supabase
+          .from('task_submissions')
+          .select(`
+            *,
+            tasks (
+              title,
+              reward,
+              platform,
+              businesses (
+                business_name
+              )
+            )
+          `)
+          .eq('influencer_id', user.id)
+          .order('submitted_at', { ascending: false });
+
+        if (error) {
+          console.error('Error fetching submissions:', error);
+          throw error;
+        }
+
+        console.log('Fetched submissions:', data);
+        setSubmissions(data || []);
+
+        // Check for newly approved submissions
+        const newlyApproved = data?.filter(s => 
+          s.status === 'approved' && 
+          new Date(s.submitted_at).getTime() > Date.now() - 24 * 60 * 60 * 1000
+        );
+
+        if (newlyApproved && newlyApproved.length > 0) {
+          setShowApprovalModal(true);
+        }
+
+      } catch (error: any) {
+        console.error('Error fetching submissions:', error);
+        toast({
+          title: "Error",
+          description: "Failed to load your submissions",
+          variant: "destructive"
+        });
+      } finally {
+        setLoadingSubmissions(false);
+      }
+    };
+
+    fetchSubmissions();
+  }, [user, toast]);
 
   const handleResubmitVerification = async () => {
     if (!influencerData) return;
@@ -119,9 +197,42 @@ const Profile = () => {
     }
   };
 
+  const pendingSubmissions = submissions.filter(s => s.status === 'pending');
+  const approvedSubmissions = submissions.filter(s => s.status === 'approved');
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
-      <div className="max-w-4xl mx-auto pt-8">
+      {/* Approval Success Modal */}
+      {showApprovalModal && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+          <Card className="w-full max-w-md">
+            <CardContent className="text-center pt-6">
+              <div className="w-16 h-16 mx-auto mb-4 bg-green-100 rounded-full flex items-center justify-center">
+                <CheckCircle className="w-8 h-8 text-green-600" />
+              </div>
+              <h2 className="text-2xl font-bold mb-2 text-gradient">Task Approved! 🎉</h2>
+              <p className="text-gray-600 mb-6">Your task has been approved! Great work!</p>
+              <div className="space-y-2">
+                <Button 
+                  onClick={() => setShowApprovalModal(false)}
+                  className="w-full bg-gradient-primary hover:opacity-90"
+                >
+                  View My Rewards
+                </Button>
+                <Button 
+                  variant="outline" 
+                  onClick={() => setShowApprovalModal(false)}
+                  className="w-full"
+                >
+                  Continue
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      <div className="max-w-6xl mx-auto pt-8">
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
@@ -270,6 +381,110 @@ const Profile = () => {
             </CardContent>
           </Card>
         </div>
+
+        {/* My Submissions Section */}
+        <Card className="mt-6">
+          <CardHeader>
+            <CardTitle className="flex items-center space-x-2">
+              <Trophy className="w-5 h-5" />
+              <span>My Submissions</span>
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {loadingSubmissions ? (
+              <div className="text-center py-8">
+                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600 mx-auto"></div>
+              </div>
+            ) : (
+              <Tabs defaultValue="pending" className="w-full">
+                <TabsList className="grid w-full grid-cols-2">
+                  <TabsTrigger value="pending">
+                    Pending ({pendingSubmissions.length})
+                  </TabsTrigger>
+                  <TabsTrigger value="approved">
+                    Approved ({approvedSubmissions.length})
+                  </TabsTrigger>
+                </TabsList>
+                
+                <TabsContent value="pending" className="space-y-4 mt-6">
+                  {pendingSubmissions.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      <Clock className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                      <p>No pending submissions</p>
+                      <p className="text-sm mt-2">Complete a task to see it here!</p>
+                    </div>
+                  ) : (
+                    pendingSubmissions.map((submission) => (
+                      <Card key={submission.id} className="border-l-4 border-l-yellow-400">
+                        <CardContent className="pt-4">
+                          <div className="flex items-start justify-between mb-2">
+                            <div>
+                              <h4 className="font-semibold">{submission.tasks.title}</h4>
+                              <p className="text-sm text-gray-600">{submission.tasks.businesses.business_name}</p>
+                            </div>
+                            <Badge className="bg-yellow-100 text-yellow-800 flex items-center space-x-1">
+                              <Clock className="w-3 h-3" />
+                              <span>Pending</span>
+                            </Badge>
+                          </div>
+                          <div className="flex items-center justify-between text-sm text-gray-500">
+                            <span>Submitted: {new Date(submission.submitted_at).toLocaleDateString()}</span>
+                            <span className="font-medium">${submission.tasks.reward}</span>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))
+                  )}
+                </TabsContent>
+                
+                <TabsContent value="approved" className="space-y-4 mt-6">
+                  {approvedSubmissions.length === 0 ? (
+                    <div className="text-center py-8 text-gray-500">
+                      <CheckCircle className="w-12 h-12 mx-auto mb-4 text-gray-300" />
+                      <p>No approved submissions yet</p>
+                      <p className="text-sm mt-2">Your approved tasks will appear here!</p>
+                    </div>
+                  ) : (
+                    approvedSubmissions.map((submission) => (
+                      <Card key={submission.id} className="border-l-4 border-l-green-400">
+                        <CardContent className="pt-4">
+                          <div className="flex items-start justify-between mb-2">
+                            <div>
+                              <h4 className="font-semibold">{submission.tasks.title}</h4>
+                              <p className="text-sm text-gray-600">{submission.tasks.businesses.business_name}</p>
+                            </div>
+                            <Badge className="bg-green-100 text-green-800 flex items-center space-x-1">
+                              <CheckCircle className="w-3 h-3" />
+                              <span>Approved</span>
+                            </Badge>
+                          </div>
+                          <div className="flex items-center justify-between">
+                            <div className="text-sm text-gray-500">
+                              <span>Completed: {new Date(submission.submitted_at).toLocaleDateString()}</span>
+                            </div>
+                            <div className="flex items-center space-x-4">
+                              <span className="font-medium text-green-600">${submission.tasks.reward}</span>
+                              {submission.proof_url && (
+                                <a
+                                  href={submission.proof_url}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="text-blue-600 hover:text-blue-800 text-sm flex items-center"
+                                >
+                                  View Post <ExternalLink className="w-3 h-3 ml-1" />
+                                </a>
+                              )}
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))
+                  )}
+                </TabsContent>
+              </Tabs>
+            )}
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
