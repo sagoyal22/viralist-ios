@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -101,6 +100,7 @@ const TaskSubmission = () => {
         message: formData.message
       });
 
+      // Create task submission with proper structure for admin panel
       const { data, error } = await supabase
         .from('task_submissions')
         .insert({
@@ -108,7 +108,8 @@ const TaskSubmission = () => {
           influencer_id: user.id,
           proof_url: formData.proofUrl.trim(),
           tips_comments: formData.message.trim() || null,
-          status: 'pending'
+          status: 'pending',
+          submitted_at: new Date().toISOString()
         })
         .select()
         .single();

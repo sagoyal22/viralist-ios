@@ -142,7 +142,7 @@ const QRLanding = () => {
             size="lg" 
             className="px-8 py-4 text-lg bg-gradient-primary hover:opacity-90"
           >
-            {user ? 'View Available Tasks' : 'Get Started Now'}
+            {user ? 'See Active Tasks' : 'Get Started Now'}
           </Button>
           <p className="text-sm text-gray-500 mt-4">
             <Clock className="w-4 h-4 inline mr-1" />

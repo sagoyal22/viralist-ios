@@ -5,11 +5,8 @@ import {
   Gift, 
   BarChart3, 
   Shield, 
-  Clock, 
   MapPin,
-  Instagram,
-  Youtube,
-  Twitter
+  Instagram
 } from 'lucide-react';
 
 const Features = () => {
@@ -49,24 +46,6 @@ const Features = () => {
     }
   ];
 
-  const platformFeatures = [
-    {
-      icon: Clock,
-      title: "24/7 Monitoring",
-      description: "Automated post tracking ensures content stays live and compliant"
-    },
-    {
-      icon: Youtube,
-      title: "Anti-Fraud Protection",
-      description: "Sophisticated systems prevent fake accounts and fraudulent activity"
-    },
-    {
-      icon: Twitter,
-      title: "Seamless Integration",
-      description: "Easy setup with existing social media accounts and business systems"
-    }
-  ];
-
   return (
     <section id="features" className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
       <div className="max-w-7xl mx-auto">
@@ -76,7 +55,7 @@ const Features = () => {
             <span className="text-gradient"> Succeed</span>
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Powerful features designed for influencers, businesses, and platform administrators
+            Powerful features designed for influencers and businesses
           </p>
         </div>
 
@@ -107,24 +86,6 @@ const Features = () => {
                 <Card key={index} className="hover:shadow-lg transition-all transform hover:-translate-y-1">
                   <CardContent className="p-6 text-center">
                     <div className="w-16 h-16 gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
-                      <feature.icon className="w-8 h-8 text-white" />
-                    </div>
-                    <h4 className="text-xl font-semibold mb-3 text-black">{feature.title}</h4>
-                    <p className="text-gray-600">{feature.description}</p>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-
-          {/* Platform Features */}
-          <div>
-            <h3 className="text-2xl font-bold text-center mb-8 text-black">Platform Features</h3>
-            <div className="grid md:grid-cols-3 gap-8">
-              {platformFeatures.map((feature, index) => (
-                <Card key={index} className="hover:shadow-lg transition-all transform hover:-translate-y-1">
-                  <CardContent className="p-6 text-center">
-                    <div className="w-16 h-16 bg-gradient-to-r from-cyan-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
                       <feature.icon className="w-8 h-8 text-white" />
                     </div>
                     <h4 className="text-xl font-semibold mb-3 text-black">{feature.title}</h4>
