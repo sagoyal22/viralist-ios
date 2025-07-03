@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -54,18 +53,21 @@ const Signup = () => {
     setError('');
 
     try {
-      // Sign up the user and get the response data
+      console.log('Starting signup process for:', userType);
+      
+      // Sign up the user first
       const { data: signUpData, error: signUpError } = await signUp(formData.email, formData.password);
       
       if (signUpError) {
+        console.error('Signup error:', signUpError);
         setError(signUpError.message);
         return;
       }
 
-      // Get the user from the signup response
-      const newUser = signUpData?.user;
-      
-      if (!newUser) {
+      console.log('Signup successful, user data:', signUpData);
+
+      // Check if we have a confirmed user or if email confirmation is required
+      if (!signUpData?.user) {
         setError('Please check your email and confirm your account before continuing.');
         toast({
           title: "Email Confirmation Required",
@@ -74,23 +76,44 @@ const Signup = () => {
         return;
       }
 
+      // Wait a moment for the auth state to propagate
+      await new Promise(resolve => setTimeout(resolve, 1000));
+
+      // Get current session to ensure we're authenticated
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      
+      if (sessionError || !session) {
+        console.error('Session error:', sessionError);
+        setError('Authentication failed. Please try logging in.');
+        return;
+      }
+
+      console.log('Session confirmed, proceeding with profile creation');
+
       if (userType === 'business') {
-        // Create business profile
+        console.log('Creating business profile with user_id:', session.user.id);
+        
+        // Create business profile using the confirmed user ID
         const { error: businessError } = await supabase
           .from('businesses')
           .insert({
-            user_id: newUser.id,
+            user_id: session.user.id,
             business_name: formData.businessName,
             industry: formData.industry as any,
             location: formData.location,
             description: formData.bio
           });
 
-        if (businessError) throw businessError;
+        if (businessError) {
+          console.error('Business creation error:', businessError);
+          throw businessError;
+        }
 
+        console.log('Business profile created successfully');
+        
         toast({
           title: "Business Account Created",
-          description: "Please check your email to confirm your account!",
+          description: "Your business account has been created successfully!",
         });
         
         navigate('/auth');
@@ -104,7 +127,7 @@ const Signup = () => {
         const { error: influencerError } = await supabase
           .from('influencers')
           .insert({
-            user_id: newUser.id,
+            user_id: session.user.id,
             username: formData.fullName,
             full_name: formData.fullName,
             email: formData.email,
