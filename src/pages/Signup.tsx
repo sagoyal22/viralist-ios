@@ -75,16 +75,13 @@ const Signup = () => {
       console.log('Signup successful, user data:', signUpData);
 
       if (userType === 'business') {
-        // For businesses: proceed immediately if we have a user ID (session or unconfirmed user)
-        const userId = signUpData?.session?.user?.id || signUpData?.user?.id;
-        
-        if (userId) {
-          console.log('Creating business profile with user_id:', userId);
+        // For businesses: Check if we have a session (immediate login) or just user confirmation needed
+        if (signUpData?.session?.user) {
+          // User is immediately logged in (email confirmation disabled)
+          const userId = signUpData.session.user.id;
+          console.log('Creating business profile with session user_id:', userId);
           
-          // Wait a brief moment to ensure auth state is fully set
-          await new Promise(resolve => setTimeout(resolve, 1000));
-          
-          // Create business profile using the user ID
+          // Create business profile using the session user ID
           const { error: businessError } = await supabase
             .from('businesses')
             .insert({
@@ -107,10 +104,24 @@ const Signup = () => {
             description: "Your business account has been created successfully!",
           });
           
-          // Redirect to auth page for login
-          navigate('/auth');
+          // User is already authenticated, navigate to main page
+          navigate('/');
+        } else if (signUpData?.user && !signUpData.user.email_confirmed_at) {
+          // Email confirmation required for businesses
+          toast({
+            title: "Email Confirmation Required",
+            description: "Please check your email and click the confirmation link. After confirming, sign in to complete your business profile setup.",
+          });
+          
+          setError('Please check your email and confirm your account. After confirmation, sign in and we\'ll help you complete your business profile setup.');
+          
+          // Redirect to auth page after a short delay
+          setTimeout(() => {
+            navigate('/auth');
+          }, 3000);
+          return;
         } else {
-          throw new Error('Failed to get user ID for business signup');
+          throw new Error('Unexpected signup response for business account');
         }
       } else {
         // For influencers: require email confirmation
@@ -163,7 +174,7 @@ const Signup = () => {
             description: "Your account has been created successfully!",
           });
           
-          navigate('/auth');
+          navigate('/');
         }
       }
 
