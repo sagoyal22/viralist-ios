@@ -1,44 +1,70 @@
-import { QueryClient } from "@tanstack/react-query";
-import { BrowserRouter as Router, Route, Routes } from "react-router-dom";
-import { AuthProvider } from "@/hooks/useAuth";
-import Home from "@/pages/Home";
-import Auth from "@/pages/Auth";
-import Businesses from "@/pages/Businesses";
-import BusinessSignup from "@/pages/BusinessSignup";
-import Verification from "@/pages/Verification";
-import PendingVerification from "@/pages/PendingVerification";
-import { Toaster } from "@/components/ui/toaster";
-import TaskDetails from "@/pages/TaskDetails";
-import BusinessDashboard from "@/pages/BusinessDashboard";
-import CreateTask from "@/pages/CreateTask";
-import EditTask from "@/pages/EditTask";
-import AdminVerification from "@/pages/AdminVerification";
 
-function App() {
-  return (
-    <QueryClient>
-      <div className="min-h-screen bg-background">
-        <Router>
-          <AuthProvider>
-            <Routes>
-              <Route path="/" element={<Home />} />
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/businesses" element={<Businesses />} />
-              <Route path="/business-signup" element={<BusinessSignup />} />
-              <Route path="/verification" element={<Verification />} />
-              <Route path="/pending-verification" element={<PendingVerification />} />
-              <Route path="/tasks/:taskId" element={<TaskDetails />} />
-              <Route path="/businesses/:businessId" element={<BusinessDashboard />} />
-              <Route path="/businesses/:businessId/create-task" element={<CreateTask />} />
-              <Route path="/businesses/:businessId/edit-task/:taskId" element={<EditTask />} />
-              <Route path="/admin/verification" element={<AdminVerification />} />
-            </Routes>
-            <Toaster />
-          </AuthProvider>
-        </Router>
-      </div>
-    </QueryClient>
-  );
-}
+import { Toaster } from "@/components/ui/toaster";
+import { Toaster as Sonner } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/hooks/useAuth";
+import Index from "./pages/Index";
+import Auth from "./pages/Auth";
+import Onboarding from "./pages/Onboarding";
+import Verification from "./pages/Verification";
+import QRLanding from "./pages/QRLanding";
+import Businesses from "./pages/Businesses";
+import BusinessTasks from "./pages/BusinessTasks";
+import RewardScreen from "./pages/RewardScreen";
+import PostMonitor from "./pages/PostMonitor";
+import AdminVerification from "./pages/AdminVerification";
+import AdminDashboard from "./pages/AdminDashboard";
+import BusinessSignup from "./pages/BusinessSignup";
+import BusinessSuccess from "./pages/BusinessSuccess";
+import BusinessDashboard from "./pages/BusinessDashboard";
+import CreateTask from "./pages/CreateTask";
+import ManageTasks from "./pages/ManageTasks";
+import BusinessAnalytics from "./pages/BusinessAnalytics";
+import InfluencerSignup from "./pages/InfluencerSignup";
+import PendingVerification from "./pages/PendingVerification";
+import InfluencerBusinesses from "./pages/InfluencerBusinesses";
+import TaskSubmission from "./pages/TaskSubmission";
+import NotFound from "./pages/NotFound";
+
+const queryClient = new QueryClient();
+
+const App = () => (
+  <QueryClientProvider client={queryClient}>
+    <TooltipProvider>
+      <Toaster />
+      <Sonner />
+      <AuthProvider>
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/verification" element={<Verification />} />
+            <Route path="/signup/influencer" element={<InfluencerSignup />} />
+            <Route path="/pending-verification" element={<PendingVerification />} />
+            <Route path="/businesses" element={<InfluencerBusinesses />} />
+            <Route path="/tasks/:taskId/submit" element={<TaskSubmission />} />
+            <Route path="/qr/:businessId" element={<QRLanding />} />
+            <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
+            <Route path="/business-signup" element={<BusinessSignup />} />
+            <Route path="/business/:businessId/success" element={<BusinessSuccess />} />
+            <Route path="/business/:businessId/dashboard" element={<BusinessDashboard />} />
+            <Route path="/business/:businessId/create-task" element={<CreateTask />} />
+            <Route path="/business/:businessId/tasks-manage" element={<ManageTasks />} />
+            <Route path="/business/:businessId/analytics" element={<BusinessAnalytics />} />
+            <Route path="/reward/:submissionId" element={<RewardScreen />} />
+            <Route path="/monitor" element={<PostMonitor />} />
+            <Route path="/admin/verification" element={<AdminVerification />} />
+            <Route path="/admin" element={<AdminDashboard />} />
+            {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </AuthProvider>
+    </TooltipProvider>
+  </QueryClientProvider>
+);
 
 export default App;
