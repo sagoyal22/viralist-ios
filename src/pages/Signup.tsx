@@ -54,19 +54,23 @@ const Signup = () => {
     setError('');
 
     try {
-      // Sign up the user
-      const { error: signUpError } = await signUp(formData.email, formData.password);
+      // Sign up the user and get the response data
+      const { data: signUpData, error: signUpError } = await signUp(formData.email, formData.password);
       
       if (signUpError) {
         setError(signUpError.message);
         return;
       }
 
-      // Get the current user after signup
-      const { data: { user: newUser } } = await supabase.auth.getUser();
+      // Get the user from the signup response
+      const newUser = signUpData?.user;
       
       if (!newUser) {
-        setError('Failed to get user after signup');
+        setError('Please check your email and confirm your account before continuing.');
+        toast({
+          title: "Email Confirmation Required",
+          description: "Please check your email and confirm your account to complete registration.",
+        });
         return;
       }
 
