@@ -11,6 +11,7 @@ import QRCodeCard from '@/components/dashboard/QRCodeCard';
 import QuickStatsCard from '@/components/dashboard/QuickStatsCard';
 import QuickActionsCard from '@/components/dashboard/QuickActionsCard';
 import RecentTasksCard from '@/components/dashboard/RecentTasksCard';
+import { PendingSubmissionsCard } from '@/components/dashboard/PendingSubmissionsCard';
 
 const BusinessDashboard = () => {
   const { businessId } = useParams();
@@ -88,7 +89,7 @@ const BusinessDashboard = () => {
           businessId={business.id}
         />
 
-        <div className="grid lg:grid-cols-3 gap-6">
+        <div className="grid lg:grid-cols-3 gap-6 mb-6">
           <QRCodeCard businessId={business.id} />
           <QuickStatsCard 
             activeTasks={activeTasks}
@@ -98,7 +99,10 @@ const BusinessDashboard = () => {
           <QuickActionsCard businessId={business.id} />
         </div>
 
-        <RecentTasksCard tasks={tasks} businessId={business.id} />
+        <div className="grid lg:grid-cols-2 gap-6">
+          <RecentTasksCard tasks={tasks} businessId={business.id} />
+          <PendingSubmissionsCard businessId={business.id} />
+        </div>
       </div>
     </div>
   );

@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { SubmissionDetailModal } from '@/components/submissions/SubmissionDetailModal';
 import { 
   User, 
   Mail, 
@@ -20,7 +21,8 @@ import {
   CheckCircle,
   Clock,
   ExternalLink,
-  Trophy
+  Trophy,
+  Info
 } from 'lucide-react';
 
 interface TaskSubmission {
@@ -48,6 +50,8 @@ const Profile = () => {
   const [submissions, setSubmissions] = useState<TaskSubmission[]>([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(true);
   const [showApprovalModal, setShowApprovalModal] = useState(false);
+  const [selectedSubmission, setSelectedSubmission] = useState<any>(null);
+  const [showDetailModal, setShowDetailModal] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -76,8 +80,11 @@ const Profile = () => {
               title,
               reward,
               platform,
+              description,
               businesses (
-                business_name
+                business_name,
+                location,
+                logo_url
               )
             )
           `)
@@ -161,6 +168,17 @@ const Profile = () => {
     }
   };
 
+  const handleSubmissionClick = (submission: any) => {
+    setSelectedSubmission(submission);
+    setShowDetailModal(true);
+  };
+
+  const isToday = (dateString: string) => {
+    const today = new Date();
+    const submissionDate = new Date(dateString);
+    return today.toDateString() === submissionDate.toDateString();
+  };
+
   if (userTypeLoading) {
     return <LoadingSpinner />;
   }
@@ -198,7 +216,7 @@ const Profile = () => {
   };
 
   const pendingSubmissions = submissions.filter(s => s.status === 'pending');
-  const approvedSubmissions = submissions.filter(s => s.status === 'approved');
+  const approvedSubmissions = submissions.filter(s => s.status === 'approved' && isToday(s.submitted_at));
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
@@ -231,6 +249,13 @@ const Profile = () => {
           </Card>
         </div>
       )}
+
+      {/* Submission Detail Modal */}
+      <SubmissionDetailModal
+        submission={selectedSubmission}
+        isOpen={showDetailModal}
+        onClose={() => setShowDetailModal(false)}
+      />
 
       <div className="max-w-6xl mx-auto pt-8">
         {/* Header */}
@@ -402,7 +427,7 @@ const Profile = () => {
                     Pending ({pendingSubmissions.length})
                   </TabsTrigger>
                   <TabsTrigger value="approved">
-                    Approved ({approvedSubmissions.length})
+                    Approved Today ({approvedSubmissions.length})
                   </TabsTrigger>
                 </TabsList>
                 
@@ -415,7 +440,11 @@ const Profile = () => {
                     </div>
                   ) : (
                     pendingSubmissions.map((submission) => (
-                      <Card key={submission.id} className="border-l-4 border-l-yellow-400">
+                      <Card 
+                        key={submission.id} 
+                        className="border-l-4 border-l-yellow-400 cursor-pointer hover:shadow-md transition-shadow"
+                        onClick={() => handleSubmissionClick(submission)}
+                      >
                         <CardContent className="pt-4">
                           <div className="flex items-start justify-between mb-2">
                             <div>
@@ -431,6 +460,10 @@ const Profile = () => {
                             <span>Submitted: {new Date(submission.submitted_at).toLocaleDateString()}</span>
                             <span className="font-medium">${submission.tasks.reward}</span>
                           </div>
+                          <div className="mt-2 text-xs text-blue-600 flex items-center space-x-1">
+                            <Info className="w-3 h-3" />
+                            <span>Click to view details</span>
+                          </div>
                         </CardContent>
                       </Card>
                     ))
@@ -438,15 +471,26 @@ const Profile = () => {
                 </TabsContent>
                 
                 <TabsContent value="approved" className="space-y-4 mt-6">
+                  <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 mb-4">
+                    <p className="text-blue-800 text-sm flex items-center space-x-2">
+                      <Info className="w-4 h-4" />
+                      <span>Only tasks approved today are shown here</span>
+                    </p>
+                  </div>
+                  
                   {approvedSubmissions.length === 0 ? (
                     <div className="text-center py-8 text-gray-500">
                       <CheckCircle className="w-12 h-12 mx-auto mb-4 text-gray-300" />
-                      <p>No approved submissions yet</p>
-                      <p className="text-sm mt-2">Your approved tasks will appear here!</p>
+                      <p>No tasks approved today</p>
+                      <p className="text-sm mt-2">Approved tasks will appear here!</p>
                     </div>
                   ) : (
                     approvedSubmissions.map((submission) => (
-                      <Card key={submission.id} className="border-l-4 border-l-green-400">
+                      <Card 
+                        key={submission.id} 
+                        className="border-l-4 border-l-green-400 cursor-pointer hover:shadow-md transition-shadow"
+                        onClick={() => handleSubmissionClick(submission)}
+                      >
                         <CardContent className="pt-4">
                           <div className="flex items-start justify-between mb-2">
                             <div>
@@ -470,11 +514,16 @@ const Profile = () => {
                                   target="_blank"
                                   rel="noopener noreferrer"
                                   className="text-blue-600 hover:text-blue-800 text-sm flex items-center"
+                                  onClick={(e) => e.stopPropagation()}
                                 >
                                   View Post <ExternalLink className="w-3 h-3 ml-1" />
                                 </a>
                               )}
                             </div>
+                          </div>
+                          <div className="mt-2 text-xs text-blue-600 flex items-center space-x-1">
+                            <Info className="w-3 h-3" />
+                            <span>Click to view details</span>
                           </div>
                         </CardContent>
                       </Card>
