@@ -177,6 +177,55 @@ const AdminVerification = () => {
     }
   };
 
+  const removeInfluencer = async (queueId: string, userId: string) => {
+    try {
+      console.log('Removing influencer:', { queueId, userId });
+
+      // Soft delete by updating verification status and marking as removed
+      const { error: influencerError } = await supabase
+        .from('influencers')
+        .update({
+          verification_status: 'rejected',
+          is_verified: false,
+          pending_reason: 'Account removed by administrator'
+        })
+        .eq('user_id', userId);
+
+      if (influencerError) {
+        console.error('Influencer removal error:', influencerError);
+        throw influencerError;
+      }
+
+      // Update admin queue status if record exists
+      const { error: queueError } = await supabase
+        .from('admin_verification_queue')
+        .update({
+          status: 'rejected',
+          reviewed_at: new Date().toISOString(),
+          notes: 'Account removed by administrator'
+        })
+        .eq('id', queueId);
+
+      if (queueError) {
+        console.error('Queue update error (non-blocking):', queueError);
+      }
+
+      toast({
+        title: "Influencer Removed",
+        description: "Influencer account removed successfully",
+      });
+
+      fetchVerificationQueue();
+    } catch (error: any) {
+      console.error('Removal error:', error);
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  };
+
   const filteredQueue = verificationQueue.filter(item => {
     if (activeTab === 'pending') return item.status === 'pending';
     if (activeTab === 'approved') return item.status === 'approved';
@@ -226,6 +275,8 @@ const AdminVerification = () => {
                     item={item}
                     onApprove={approveUser}
                     onReject={rejectUser}
+                    onRemove={removeInfluencer}
+                    showRemove={activeTab === 'approved'}
                   />
                 ))
               )}

@@ -31,6 +31,7 @@ const AdminSubmissions = () => {
             title, 
             business_id, 
             reward,
+            platform,
             businesses!inner(business_name)
           ),
           influencers!inner(
@@ -197,6 +198,8 @@ const AdminSubmissions = () => {
                         By: {submission.influencers?.full_name} (@{submission.influencers?.instagram_handle})
                         <br />
                         Business: {submission.tasks?.businesses?.business_name}
+                        <br />
+                        Platform: {submission.tasks?.platform}
                         <br />
                         Reward: ${submission.tasks?.reward}
                         {!submission.influencers?.is_verified && (

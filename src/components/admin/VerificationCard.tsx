@@ -2,15 +2,17 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle, Clock, Users, Instagram } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, Users, Instagram, Trash2 } from 'lucide-react';
 
 interface VerificationCardProps {
   item: any;
   onApprove: (queueId: string, userId: string) => void;
   onReject: (queueId: string, userId: string) => void;
+  onRemove?: (queueId: string, userId: string) => void;
+  showRemove?: boolean;
 }
 
-export const VerificationCard = ({ item, onApprove, onReject }: VerificationCardProps) => {
+export const VerificationCard = ({ item, onApprove, onReject, onRemove, showRemove }: VerificationCardProps) => {
   return (
     <Card>
       <CardHeader>
@@ -70,6 +72,19 @@ export const VerificationCard = ({ item, onApprove, onReject }: VerificationCard
             >
               <XCircle className="w-4 h-4 mr-2" />
               Reject
+            </Button>
+          </div>
+        )}
+
+        {showRemove && onRemove && (
+          <div className="flex space-x-2">
+            <Button
+              onClick={() => onRemove(item.id, item.user_id)}
+              variant="destructive"
+              size="sm"
+            >
+              <Trash2 className="w-4 h-4 mr-2" />
+              Remove Influencer
             </Button>
           </div>
         )}
