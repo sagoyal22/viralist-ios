@@ -66,87 +66,86 @@ const Signup = () => {
 
       console.log('Signup successful, user data:', signUpData);
 
-      // Check if we have a confirmed user or if email confirmation is required
-      if (!signUpData?.user) {
-        setError('Please check your email and confirm your account before continuing.');
+      // Check if user needs email confirmation
+      if (!signUpData?.session && signUpData?.user && !signUpData.user.email_confirmed_at) {
+        // Email confirmation required - show message and redirect
         toast({
           title: "Email Confirmation Required",
-          description: "Please check your email and confirm your account to complete registration.",
+          description: "Please check your email and click the confirmation link to complete your registration.",
         });
-        return;
-      }
-
-      // Wait a moment for the auth state to propagate
-      await new Promise(resolve => setTimeout(resolve, 1000));
-
-      // Get current session to ensure we're authenticated
-      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
-      
-      if (sessionError || !session) {
-        console.error('Session error:', sessionError);
-        setError('Authentication failed. Please try logging in.');
-        return;
-      }
-
-      console.log('Session confirmed, proceeding with profile creation');
-
-      if (userType === 'business') {
-        console.log('Creating business profile with user_id:', session.user.id);
         
-        // Create business profile using the confirmed user ID
-        const { error: businessError } = await supabase
-          .from('businesses')
-          .insert({
-            user_id: session.user.id,
-            business_name: formData.businessName,
-            industry: formData.industry as any,
-            location: formData.location,
-            description: formData.bio
-          });
+        setError('Please check your email and confirm your account before continuing. After confirmation, you can sign in to complete your profile setup.');
+        
+        // Redirect to auth page after a short delay
+        setTimeout(() => {
+          navigate('/auth');
+        }, 3000);
+        return;
+      }
 
-        if (businessError) {
-          console.error('Business creation error:', businessError);
-          throw businessError;
+      // If we have a session, the user is immediately logged in (email confirmation disabled)
+      if (signUpData?.session?.user) {
+        const userId = signUpData.session.user.id;
+        console.log('User confirmed, proceeding with profile creation for user:', userId);
+
+        if (userType === 'business') {
+          console.log('Creating business profile with user_id:', userId);
+          
+          // Create business profile using the confirmed user ID
+          const { error: businessError } = await supabase
+            .from('businesses')
+            .insert({
+              user_id: userId,
+              business_name: formData.businessName,
+              industry: formData.industry as any,
+              location: formData.location,
+              description: formData.bio
+            });
+
+          if (businessError) {
+            console.error('Business creation error:', businessError);
+            throw businessError;
+          }
+
+          console.log('Business profile created successfully');
+          
+          toast({
+            title: "Business Account Created",
+            description: "Your business account has been created successfully!",
+          });
+          
+          navigate('/auth');
+        } else {
+          // Create influencer profile
+          const { data: viralUsername, error: usernameError } = await supabase
+            .rpc('generate_viral_username');
+
+          if (usernameError) throw usernameError;
+
+          const { error: influencerError } = await supabase
+            .from('influencers')
+            .insert({
+              user_id: userId,
+              username: formData.fullName,
+              full_name: formData.fullName,
+              email: formData.email,
+              platform: 'instagram',
+              terms_accepted: true,
+              verification_status: 'pending',
+              is_verified: false,
+              viral_username: viralUsername,
+              follows_viralist: false
+            });
+
+          if (influencerError) throw influencerError;
+
+          toast({
+            title: "Influencer Account Created",
+            description: "Your account has been created successfully!",
+          });
+          
+          navigate('/auth');
         }
-
-        console.log('Business profile created successfully');
-        
-        toast({
-          title: "Business Account Created",
-          description: "Your business account has been created successfully!",
-        });
-        
-        navigate('/auth');
-      } else {
-        // Create influencer profile
-        const { data: viralUsername, error: usernameError } = await supabase
-          .rpc('generate_viral_username');
-
-        if (usernameError) throw usernameError;
-
-        const { error: influencerError } = await supabase
-          .from('influencers')
-          .insert({
-            user_id: session.user.id,
-            username: formData.fullName,
-            full_name: formData.fullName,
-            email: formData.email,
-            platform: 'instagram',
-            terms_accepted: true,
-            verification_status: 'pending',
-            is_verified: false,
-            viral_username: viralUsername,
-            follows_viralist: false
-          });
-
-        if (influencerError) throw influencerError;
-
-        toast({
-          title: "Influencer Account Created",
-          description: "Please check your email to confirm your account!",
-        });
-        
-        navigate('/auth');
       }
 
     } catch (error: any) {
