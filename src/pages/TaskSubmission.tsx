@@ -30,29 +30,41 @@ const TaskSubmission = () => {
     const fetchTaskData = async () => {
       if (!taskId) return;
 
-      const { data: taskData, error: taskError } = await supabase
-        .from('tasks')
-        .select(`
-          *,
-          businesses (*)
-        `)
-        .eq('id', taskId)
-        .eq('status', 'live')
-        .single();
+      try {
+        const { data: taskData, error: taskError } = await supabase
+          .from('tasks')
+          .select(`
+            *,
+            businesses (*)
+          `)
+          .eq('id', taskId)
+          .eq('status', 'live')
+          .single();
 
-      if (taskError) {
+        if (taskError) {
+          console.error('Task fetch error:', taskError);
+          toast({
+            title: "Error",
+            description: "Task not found or no longer available",
+            variant: "destructive"
+          });
+          navigate('/businesses');
+          return;
+        }
+
+        setTask(taskData);
+        setBusiness(taskData.businesses);
+      } catch (error) {
+        console.error('Error fetching task:', error);
         toast({
           title: "Error",
-          description: "Task not found or no longer available",
+          description: "Failed to load task details",
           variant: "destructive"
         });
         navigate('/businesses');
-        return;
+      } finally {
+        setLoading(false);
       }
-
-      setTask(taskData);
-      setBusiness(taskData.businesses);
-      setLoading(false);
     };
 
     fetchTaskData();
@@ -70,34 +82,57 @@ const TaskSubmission = () => {
       return;
     }
 
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to submit tasks",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setSubmitting(true);
 
     try {
+      console.log('Submitting task:', {
+        taskId,
+        userId: user.id,
+        proofUrl: formData.proofUrl,
+        message: formData.message
+      });
+
       const { data, error } = await supabase
         .from('task_submissions')
         .insert({
           task_id: taskId!,
-          influencer_id: user!.id,
-          proof_url: formData.proofUrl,
+          influencer_id: user.id,
+          proof_url: formData.proofUrl.trim(),
+          tips_comments: formData.message.trim() || null,
           status: 'pending'
         })
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Submission error:', error);
+        throw error;
+      }
+
+      console.log('Submission successful:', data);
 
       toast({
         title: "Submission Successful!",
-        description: "Your task submission has been sent for review.",
+        description: "Your task submission has been sent for review. You'll be notified once it's approved.",
       });
 
       // Navigate back to businesses
       navigate('/businesses');
 
     } catch (error: any) {
+      console.error('Task submission error:', error);
       toast({
-        title: "Error",
-        description: error.message,
+        title: "Submission Failed",
+        description: error.message || "Failed to submit task. Please try again.",
         variant: "destructive"
       });
     } finally {
@@ -220,12 +255,13 @@ const TaskSubmission = () => {
                   variant="outline"
                   onClick={() => navigate('/businesses')}
                   className="flex-1"
+                  disabled={submitting}
                 >
                   Cancel
                 </Button>
                 <Button
                   type="submit"
-                  disabled={submitting}
+                  disabled={submitting || !formData.proofUrl.trim()}
                   className="flex-1 bg-gradient-primary hover:opacity-90"
                 >
                   {submitting ? 'Submitting...' : 'Submit Task'}

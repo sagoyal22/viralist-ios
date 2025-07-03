@@ -1,5 +1,7 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useUserType } from '@/hooks/useUserType';
 import { supabase } from '@/integrations/supabase/client';
 import { useNavigate } from 'react-router-dom';
 import BusinessCard from '@/components/BusinessCard';
@@ -10,6 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 
 const InfluencerBusinesses = () => {
   const { user } = useAuth();
+  const { userType, businessData } = useUserType();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [businesses, setBusinesses] = useState<any[]>([]);
@@ -19,7 +22,11 @@ const InfluencerBusinesses = () => {
   const [influencer, setInfluencer] = useState<any>(null);
 
   const handleProfileClick = () => {
-    navigate('/profile');
+    if (userType === 'business' && businessData) {
+      navigate(`/business/${businessData.id}/dashboard`);
+    } else {
+      navigate('/profile');
+    }
   };
 
   useEffect(() => {
@@ -29,49 +36,53 @@ const InfluencerBusinesses = () => {
     }
 
     const fetchData = async () => {
-      // Check influencer status
-      const { data: influencerData } = await supabase
-        .from('influencers')
-        .select('*')
-        .eq('user_id', user.id)
-        .single();
+      try {
+        // Check influencer status
+        const { data: influencerData } = await supabase
+          .from('influencers')
+          .select('*')
+          .eq('user_id', user.id)
+          .single();
 
-      if (influencerData) {
-        setInfluencer(influencerData);
+        if (influencerData) {
+          setInfluencer(influencerData);
+        }
+
+        // Fetch businesses
+        const { data: businessData, error: businessError } = await supabase
+          .from('businesses')
+          .select('*')
+          .eq('is_active', true)
+          .order('created_at', { ascending: false });
+
+        if (businessError) {
+          console.error('Error fetching businesses:', businessError);
+          toast({
+            title: "Error",
+            description: "Failed to load businesses",
+            variant: "destructive"
+          });
+        } else {
+          setBusinesses(businessData || []);
+        }
+
+        // Fetch all tasks
+        const { data: taskData, error: taskError } = await supabase
+          .from('tasks')
+          .select('*')
+          .eq('status', 'live')
+          .order('created_at', { ascending: false });
+
+        if (taskError) {
+          console.error('Error fetching tasks:', taskError);
+        } else {
+          setTasks(taskData || []);
+        }
+      } catch (error) {
+        console.error('Error fetching data:', error);
+      } finally {
+        setLoading(false);
       }
-
-      // Fetch businesses
-      const { data: businessData, error: businessError } = await supabase
-        .from('businesses')
-        .select('*')
-        .eq('is_active', true)
-        .order('created_at', { ascending: false });
-
-      if (businessError) {
-        console.error('Error fetching businesses:', businessError);
-        toast({
-          title: "Error",
-          description: "Failed to load businesses",
-          variant: "destructive"
-        });
-      } else {
-        setBusinesses(businessData || []);
-      }
-
-      // Fetch all tasks
-      const { data: taskData, error: taskError } = await supabase
-        .from('tasks')
-        .select('*')
-        .eq('status', 'live')
-        .order('created_at', { ascending: false });
-
-      if (taskError) {
-        console.error('Error fetching tasks:', taskError);
-      } else {
-        setTasks(taskData || []);
-      }
-
-      setLoading(false);
     };
 
     fetchData();

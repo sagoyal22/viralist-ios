@@ -6,7 +6,7 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle, Clock, ExternalLink } from 'lucide-react';
+import { CheckCircle, XCircle, Clock, ExternalLink, AlertTriangle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const AdminSubmissions = () => {
@@ -20,23 +20,51 @@ const AdminSubmissions = () => {
   }, []);
 
   const fetchSubmissions = async () => {
-    const { data, error } = await supabase
-      .from('task_submissions')
-      .select(`
-        *,
-        tasks!inner(title, business_id, businesses!inner(business_name)),
-        influencers!inner(full_name, instagram_handle)
-      `)
-      .order('submitted_at', { ascending: false });
+    try {
+      console.log('Fetching task submissions...');
+      
+      const { data, error } = await supabase
+        .from('task_submissions')
+        .select(`
+          *,
+          tasks!inner(
+            title, 
+            business_id, 
+            reward,
+            businesses!inner(business_name)
+          ),
+          influencers!inner(
+            full_name, 
+            instagram_handle,
+            verification_status,
+            is_verified
+          )
+        `)
+        .order('submitted_at', { ascending: false });
 
-    if (data) {
-      setSubmissions(data);
+      if (error) {
+        console.error('Submissions fetch error:', error);
+        throw error;
+      }
+
+      console.log('Fetched submissions:', data?.length || 0);
+      setSubmissions(data || []);
+    } catch (error: any) {
+      console.error('Error fetching submissions:', error);
+      toast({
+        title: "Error",
+        description: "Failed to load task submissions",
+        variant: "destructive"
+      });
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const approveSubmission = async (submissionId: string) => {
     try {
+      console.log('Approving submission:', submissionId);
+      
       const { error } = await supabase
         .from('task_submissions')
         .update({
@@ -54,6 +82,7 @@ const AdminSubmissions = () => {
 
       fetchSubmissions();
     } catch (error: any) {
+      console.error('Approval error:', error);
       toast({
         title: "Error",
         description: error.message,
@@ -64,6 +93,8 @@ const AdminSubmissions = () => {
 
   const rejectSubmission = async (submissionId: string) => {
     try {
+      console.log('Rejecting submission:', submissionId);
+      
       const { error } = await supabase
         .from('task_submissions')
         .update({
@@ -81,6 +112,7 @@ const AdminSubmissions = () => {
 
       fetchSubmissions();
     } catch (error: any) {
+      console.error('Rejection error:', error);
       toast({
         title: "Error",
         description: error.message,
@@ -129,6 +161,11 @@ const AdminSubmissions = () => {
                 <Card>
                   <CardContent className="text-center py-8">
                     <p className="text-gray-500">No {activeTab} submissions</p>
+                    {activeTab === 'pending' && (
+                      <p className="text-sm text-gray-400 mt-2">
+                        New task submissions will appear here for review
+                      </p>
+                    )}
                   </CardContent>
                 </Card>
               ) : (
@@ -145,6 +182,12 @@ const AdminSubmissions = () => {
                             {submission.status === 'rejected' && <XCircle className="w-4 h-4 mr-1" />}
                             {submission.status}
                           </Badge>
+                          {!submission.influencers?.is_verified && (
+                            <Badge variant="outline" className="text-orange-600 border-orange-300">
+                              <AlertTriangle className="w-3 h-3 mr-1" />
+                              Unverified User
+                            </Badge>
+                          )}
                         </CardTitle>
                         <div className="text-sm text-gray-500">
                           {new Date(submission.submitted_at).toLocaleDateString()}
@@ -154,6 +197,11 @@ const AdminSubmissions = () => {
                         By: {submission.influencers?.full_name} (@{submission.influencers?.instagram_handle})
                         <br />
                         Business: {submission.tasks?.businesses?.business_name}
+                        <br />
+                        Reward: ${submission.tasks?.reward}
+                        {!submission.influencers?.is_verified && (
+                          <span className="text-orange-600 font-medium"> • From unverified influencer</span>
+                        )}
                       </CardDescription>
                     </CardHeader>
                     <CardContent>

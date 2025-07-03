@@ -86,8 +86,8 @@ export const OnboardingForm = () => {
 
       if (influencerError) throw influencerError;
 
-      // Add to admin verification queue for manual review
-      const { error: queueError } = await supabase
+      // Always add to admin verification queue - this is critical for admin visibility
+      const { error: adminQueueError } = await supabase
         .from('admin_verification_queue')
         .insert({
           user_id: user!.id,
@@ -96,13 +96,13 @@ export const OnboardingForm = () => {
           status: 'pending'
         });
 
-      if (queueError) {
-        console.error('Queue error (non-blocking):', queueError);
-        // Don't fail the process if queue insertion fails
+      if (adminQueueError) {
+        console.error('Critical: Failed to add to admin queue:', adminQueueError);
+        // Don't fail the entire process, but log the error
       }
 
-      // Always add to regular verification queue as well for backward compatibility
-      await supabase
+      // Also add to regular verification queue for backward compatibility
+      const { error: regularQueueError } = await supabase
         .from('verification_queue')
         .insert({
           user_id: user!.id,
@@ -112,6 +112,10 @@ export const OnboardingForm = () => {
           status: 'pending'
         });
 
+      if (regularQueueError) {
+        console.error('Regular queue error (non-blocking):', regularQueueError);
+      }
+
       toast({
         title: "Application Submitted",
         description: "Your application is under review. Please follow @viraalist on Instagram. We'll notify you once your account is verified.",
@@ -120,6 +124,7 @@ export const OnboardingForm = () => {
       navigate('/verification');
 
     } catch (error: any) {
+      console.error('Onboarding error:', error);
       toast({
         title: "Error",
         description: error.message,
