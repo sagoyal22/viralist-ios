@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -6,7 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, Star, TrendingUp, Monitor, Users, Building2 } from 'lucide-react';
+import { MapPin, Star, TrendingUp, Monitor, Users, Building2, User } from 'lucide-react';
 import BusinessFilter from '@/components/BusinessFilter';
 
 const Businesses = () => {
@@ -75,6 +74,10 @@ const Businesses = () => {
     navigate(`/business/${businessId}/tasks`);
   };
 
+  const handleProfileClick = () => {
+    navigate('/profile');
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
@@ -107,6 +110,14 @@ const Businesses = () => {
             >
               <Monitor className="w-4 h-4" />
               <span>Post Monitor</span>
+            </Button>
+            <Button 
+              onClick={handleProfileClick}
+              variant="outline"
+              className="flex items-center space-x-2"
+            >
+              <User className="w-4 h-4" />
+              <span>Profile</span>
             </Button>
           </div>
         </div>

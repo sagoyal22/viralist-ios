@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -18,6 +17,10 @@ const InfluencerBusinesses = () => {
   const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [influencer, setInfluencer] = useState<any>(null);
+
+  const handleProfileClick = () => {
+    navigate('/profile');
+  };
 
   useEffect(() => {
     if (!user) {
@@ -119,7 +122,7 @@ const InfluencerBusinesses = () => {
             )}
             <Button
               variant="ghost"
-              onClick={() => navigate('/profile')}
+              onClick={handleProfileClick}
             >
               Profile
             </Button>

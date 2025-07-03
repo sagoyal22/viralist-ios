@@ -1,11 +1,14 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
+import { useUserType } from '@/hooks/useUserType';
 import { Link } from 'react-router-dom';
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
+  const { userType, businessData } = useUserType();
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -17,7 +20,11 @@ const Navigation = () => {
 
   const handleGetStarted = () => {
     if (user) {
-      window.location.href = '/businesses';
+      if (userType === 'business' && businessData) {
+        window.location.href = `/business/${businessData.id}/dashboard`;
+      } else {
+        window.location.href = '/businesses';
+      }
     } else {
       window.location.href = '/auth';
     }

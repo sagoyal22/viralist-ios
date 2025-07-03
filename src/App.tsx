@@ -1,3 +1,4 @@
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -28,6 +29,8 @@ import TaskSubmission from "./pages/TaskSubmission";
 import NotFound from "./pages/NotFound";
 import AdminSubmissions from "./pages/AdminSubmissions";
 import AdminBusinesses from "./pages/AdminBusinesses";
+import Profile from "./pages/Profile";
+import BusinessProfile from "./pages/BusinessProfile";
 
 const queryClient = new QueryClient();
 
@@ -43,6 +46,8 @@ const App = () => (
             <Route path="/auth" element={<Auth />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/verification" element={<Verification />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/business-profile" element={<BusinessProfile />} />
             <Route path="/signup/influencer" element={<InfluencerSignup />} />
             <Route path="/pending-verification" element={<PendingVerification />} />
             <Route path="/businesses" element={<InfluencerBusinesses />} />
