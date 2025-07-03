@@ -7,11 +7,13 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, Clock, ExternalLink } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const AdminSubmissions = () => {
   const { toast } = useToast();
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('pending');
 
   useEffect(() => {
     fetchSubmissions();
@@ -87,6 +89,13 @@ const AdminSubmissions = () => {
     }
   };
 
+  const filteredSubmissions = submissions.filter(submission => {
+    if (activeTab === 'pending') return submission.status === 'pending';
+    if (activeTab === 'approved') return submission.status === 'approved';
+    if (activeTab === 'rejected') return submission.status === 'rejected';
+    return true;
+  });
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
@@ -107,91 +116,101 @@ const AdminSubmissions = () => {
           <p className="text-gray-600">Review and approve influencer task submissions</p>
         </div>
 
-        <div className="space-y-4">
-          {submissions.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-8">
-                <p className="text-gray-500">No submissions to review</p>
-              </CardContent>
-            </Card>
-          ) : (
-            submissions.map((submission) => (
-              <Card key={submission.id}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center space-x-3">
-                      <span>{submission.tasks?.title}</span>
-                      <Badge variant={submission.status === 'pending' ? 'secondary' : 
-                                   submission.status === 'approved' ? 'default' : 'destructive'}>
-                        {submission.status === 'pending' && <Clock className="w-4 h-4 mr-1" />}
-                        {submission.status === 'approved' && <CheckCircle className="w-4 h-4 mr-1" />}
-                        {submission.status === 'rejected' && <XCircle className="w-4 h-4 mr-1" />}
-                        {submission.status}
-                      </Badge>
-                    </CardTitle>
-                    <div className="text-sm text-gray-500">
-                      {new Date(submission.submitted_at).toLocaleDateString()}
-                    </div>
-                  </div>
-                  <CardDescription>
-                    By: {submission.influencers?.full_name} (@{submission.influencers?.instagram_handle})
-                    <br />
-                    Business: {submission.tasks?.businesses?.business_name}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-4">
-                    {submission.proof_url && (
-                      <div>
-                        <span className="font-medium">Proof URL:</span>
-                        <a 
-                          href={submission.proof_url} 
-                          target="_blank" 
-                          rel="noopener noreferrer"
-                          className="ml-2 text-blue-600 hover:text-blue-800 inline-flex items-center"
-                        >
-                          View Submission <ExternalLink className="w-4 h-4 ml-1" />
-                        </a>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="pending">Pending ({submissions.filter(item => item.status === 'pending').length})</TabsTrigger>
+            <TabsTrigger value="approved">Approved ({submissions.filter(item => item.status === 'approved').length})</TabsTrigger>
+            <TabsTrigger value="rejected">Rejected ({submissions.filter(item => item.status === 'rejected').length})</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value={activeTab}>
+            <div className="space-y-4">
+              {filteredSubmissions.length === 0 ? (
+                <Card>
+                  <CardContent className="text-center py-8">
+                    <p className="text-gray-500">No {activeTab} submissions</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                filteredSubmissions.map((submission) => (
+                  <Card key={submission.id}>
+                    <CardHeader>
+                      <div className="flex items-center justify-between">
+                        <CardTitle className="flex items-center space-x-3">
+                          <span>{submission.tasks?.title}</span>
+                          <Badge variant={submission.status === 'pending' ? 'secondary' : 
+                                       submission.status === 'approved' ? 'default' : 'destructive'}>
+                            {submission.status === 'pending' && <Clock className="w-4 h-4 mr-1" />}
+                            {submission.status === 'approved' && <CheckCircle className="w-4 h-4 mr-1" />}
+                            {submission.status === 'rejected' && <XCircle className="w-4 h-4 mr-1" />}
+                            {submission.status}
+                          </Badge>
+                        </CardTitle>
+                        <div className="text-sm text-gray-500">
+                          {new Date(submission.submitted_at).toLocaleDateString()}
+                        </div>
                       </div>
-                    )}
-                    
-                    {submission.tips_comments && (
-                      <div>
-                        <span className="font-medium">Comments:</span>
-                        <p className="mt-1 text-gray-600">{submission.tips_comments}</p>
+                      <CardDescription>
+                        By: {submission.influencers?.full_name} (@{submission.influencers?.instagram_handle})
+                        <br />
+                        Business: {submission.tasks?.businesses?.business_name}
+                      </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                      <div className="space-y-4">
+                        {submission.proof_url && (
+                          <div>
+                            <span className="font-medium">Proof URL:</span>
+                            <a 
+                              href={submission.proof_url} 
+                              target="_blank" 
+                              rel="noopener noreferrer"
+                              className="ml-2 text-blue-600 hover:text-blue-800 inline-flex items-center"
+                            >
+                              View Submission <ExternalLink className="w-4 h-4 ml-1" />
+                            </a>
+                          </div>
+                        )}
+                        
+                        {submission.tips_comments && (
+                          <div>
+                            <span className="font-medium">Comments:</span>
+                            <p className="mt-1 text-gray-600">{submission.tips_comments}</p>
+                          </div>
+                        )}
+                        
+                        {submission.status === 'pending' && (
+                          <div className="flex space-x-2">
+                            <Button
+                              onClick={() => approveSubmission(submission.id)}
+                              className="bg-green-600 hover:bg-green-700"
+                            >
+                              <CheckCircle className="w-4 h-4 mr-2" />
+                              Approve
+                            </Button>
+                            <Button
+                              onClick={() => rejectSubmission(submission.id)}
+                              variant="destructive"
+                            >
+                              <XCircle className="w-4 h-4 mr-2" />
+                              Reject
+                            </Button>
+                          </div>
+                        )}
+                        
+                        {submission.reviewed_at && (
+                          <div className="text-sm text-gray-500">
+                            Reviewed: {new Date(submission.reviewed_at).toLocaleString()}
+                          </div>
+                        )}
                       </div>
-                    )}
-                    
-                    {submission.status === 'pending' && (
-                      <div className="flex space-x-2">
-                        <Button
-                          onClick={() => approveSubmission(submission.id)}
-                          className="bg-green-600 hover:bg-green-700"
-                        >
-                          <CheckCircle className="w-4 h-4 mr-2" />
-                          Approve
-                        </Button>
-                        <Button
-                          onClick={() => rejectSubmission(submission.id)}
-                          variant="destructive"
-                        >
-                          <XCircle className="w-4 h-4 mr-2" />
-                          Reject
-                        </Button>
-                      </div>
-                    )}
-                    
-                    {submission.reviewed_at && (
-                      <div className="text-sm text-gray-500">
-                        Reviewed: {new Date(submission.reviewed_at).toLocaleString()}
-                      </div>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
-        </div>
+                    </CardContent>
+                  </Card>
+                ))
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

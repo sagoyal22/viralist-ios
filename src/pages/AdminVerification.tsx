@@ -5,11 +5,13 @@ import { useToast } from '@/hooks/use-toast';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { VerificationCard } from '@/components/admin/VerificationCard';
 import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 const AdminVerification = () => {
   const { toast } = useToast();
   const [verificationQueue, setVerificationQueue] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('pending');
 
   useEffect(() => {
     fetchVerificationQueue();
@@ -113,6 +115,13 @@ const AdminVerification = () => {
     }
   };
 
+  const filteredQueue = verificationQueue.filter(item => {
+    if (activeTab === 'pending') return item.status === 'pending';
+    if (activeTab === 'approved') return item.status === 'approved';
+    if (activeTab === 'rejected') return item.status === 'rejected';
+    return true;
+  });
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
@@ -133,24 +142,34 @@ const AdminVerification = () => {
           <p className="text-gray-600">Review and approve influencer applications</p>
         </div>
 
-        <div className="space-y-4">
-          {verificationQueue.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-8">
-                <p className="text-gray-500">No pending verifications</p>
-              </CardContent>
-            </Card>
-          ) : (
-            verificationQueue.map((item) => (
-              <VerificationCard
-                key={item.id}
-                item={item}
-                onApprove={approveUser}
-                onReject={rejectUser}
-              />
-            ))
-          )}
-        </div>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="pending">Pending ({verificationQueue.filter(item => item.status === 'pending').length})</TabsTrigger>
+            <TabsTrigger value="approved">Approved ({verificationQueue.filter(item => item.status === 'approved').length})</TabsTrigger>
+            <TabsTrigger value="rejected">Rejected ({verificationQueue.filter(item => item.status === 'rejected').length})</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value={activeTab}>
+            <div className="space-y-4">
+              {filteredQueue.length === 0 ? (
+                <Card>
+                  <CardContent className="text-center py-8">
+                    <p className="text-gray-500">No {activeTab} verifications</p>
+                  </CardContent>
+                </Card>
+              ) : (
+                filteredQueue.map((item) => (
+                  <VerificationCard
+                    key={item.id}
+                    item={item}
+                    onApprove={approveUser}
+                    onReject={rejectUser}
+                  />
+                ))
+              )}
+            </div>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

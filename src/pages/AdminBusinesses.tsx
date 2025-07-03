@@ -6,7 +6,15 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Building, MapPin, Users, Pause, Play } from 'lucide-react';
+import { Building, MapPin, Users, Pause, Play, Calendar } from 'lucide-react';
+import { 
+  Table, 
+  TableBody, 
+  TableCell, 
+  TableHead, 
+  TableHeader, 
+  TableRow 
+} from '@/components/ui/table';
 
 const AdminBusinesses = () => {
   const { toast } = useToast();
@@ -20,7 +28,10 @@ const AdminBusinesses = () => {
   const fetchBusinesses = async () => {
     const { data, error } = await supabase
       .from('businesses')
-      .select('*')
+      .select(`
+        *,
+        tasks(id, status)
+      `)
       .order('created_at', { ascending: false });
 
     if (data) {
@@ -67,81 +78,100 @@ const AdminBusinesses = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
       <AdminHeader />
-      <div className="max-w-6xl mx-auto p-8">
+      <div className="max-w-7xl mx-auto p-8">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gradient mb-2">Business Management</h1>
           <p className="text-gray-600">Manage all registered businesses</p>
         </div>
 
-        <div className="grid gap-4">
-          {businesses.length === 0 ? (
-            <Card>
-              <CardContent className="text-center py-8">
-                <p className="text-gray-500">No businesses registered</p>
-              </CardContent>
-            </Card>
-          ) : (
-            businesses.map((business) => (
-              <Card key={business.id}>
-                <CardHeader>
-                  <div className="flex items-center justify-between">
-                    <CardTitle className="flex items-center space-x-3">
-                      <Building className="w-5 h-5" />
-                      <span>{business.business_name}</span>
-                      <Badge variant={business.is_active ? 'default' : 'secondary'}>
-                        {business.is_active ? 'Active' : 'Suspended'}
-                      </Badge>
-                    </CardTitle>
-                    <div className="text-sm text-gray-500">
-                      {new Date(business.created_at).toLocaleDateString()}
-                    </div>
-                  </div>
-                  <CardDescription>
-                    {business.description || 'No description provided'}
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                    <div className="flex items-center space-x-2">
-                      <MapPin className="w-4 h-4 text-gray-600" />
-                      <span className="font-medium">Location:</span>
-                      <span>{business.location}</span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <Users className="w-4 h-4 text-gray-600" />
-                      <span className="font-medium">Industry:</span>
-                      <span className="capitalize">{business.industry}</span>
-                    </div>
-                  </div>
-                  
-                  <div className="flex items-center justify-between">
-                    <div className="text-sm text-gray-500">
-                      Last active: {business.last_active ? new Date(business.last_active).toLocaleDateString() : 'Never'}
-                    </div>
-                    
-                    <Button
-                      onClick={() => toggleBusinessStatus(business.id, business.is_active)}
-                      variant={business.is_active ? "destructive" : "default"}
-                      size="sm"
-                    >
-                      {business.is_active ? (
-                        <>
-                          <Pause className="w-4 h-4 mr-2" />
-                          Suspend
-                        </>
-                      ) : (
-                        <>
-                          <Play className="w-4 h-4 mr-2" />
-                          Activate
-                        </>
-                      )}
-                    </Button>
-                  </div>
-                </CardContent>
-              </Card>
-            ))
-          )}
-        </div>
+        {businesses.length === 0 ? (
+          <Card>
+            <CardContent className="text-center py-8">
+              <p className="text-gray-500">No businesses registered</p>
+            </CardContent>
+          </Card>
+        ) : (
+          <Card>
+            <CardHeader>
+              <CardTitle>All Businesses ({businesses.length})</CardTitle>
+              <CardDescription>Complete list of registered business accounts</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Business Name</TableHead>
+                    <TableHead>Industry</TableHead>
+                    <TableHead>Location</TableHead>
+                    <TableHead>Live Tasks</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Join Date</TableHead>
+                    <TableHead>Actions</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {businesses.map((business) => (
+                    <TableRow key={business.id}>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Building className="w-4 h-4 text-gray-500" />
+                          <span className="font-medium">{business.business_name}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Users className="w-4 h-4 text-gray-500" />
+                          <span className="capitalize">{business.industry}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <MapPin className="w-4 h-4 text-gray-500" />
+                          <span>{business.location}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant="outline">
+                          {business.tasks?.filter((task: any) => task.status === 'live')?.length || 0} live
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <Badge variant={business.is_active ? 'default' : 'secondary'}>
+                          {business.is_active ? 'Active' : 'Suspended'}
+                        </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <div className="flex items-center space-x-2">
+                          <Calendar className="w-4 h-4 text-gray-500" />
+                          <span>{new Date(business.created_at).toLocaleDateString()}</span>
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <Button
+                          onClick={() => toggleBusinessStatus(business.id, business.is_active)}
+                          variant={business.is_active ? "destructive" : "default"}
+                          size="sm"
+                        >
+                          {business.is_active ? (
+                            <>
+                              <Pause className="w-4 h-4 mr-2" />
+                              Suspend
+                            </>
+                          ) : (
+                            <>
+                              <Play className="w-4 h-4 mr-2" />
+                              Activate
+                            </>
+                          )}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </CardContent>
+          </Card>
+        )}
       </div>
     </div>
   );
