@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -60,6 +61,13 @@ const Signup = () => {
       
       if (signUpError) {
         console.error('Signup error:', signUpError);
+        
+        // Handle rate limiting specifically
+        if (signUpError.message.includes('security purposes') || signUpError.message.includes('rate limit')) {
+          setError('Please wait a moment before trying again. For security purposes, there is a brief delay between signup attempts.');
+          return;
+        }
+        
         setError(signUpError.message);
         return;
       }
@@ -72,6 +80,9 @@ const Signup = () => {
         
         if (userId) {
           console.log('Creating business profile with user_id:', userId);
+          
+          // Wait a brief moment to ensure auth state is fully set
+          await new Promise(resolve => setTimeout(resolve, 1000));
           
           // Create business profile using the user ID
           const { error: businessError } = await supabase
