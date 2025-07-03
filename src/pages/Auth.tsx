@@ -2,189 +2,218 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { LogIn, UserPlus } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import BusinessProfileCompletion from '@/components/BusinessProfileCompletion';
 
 const Auth = () => {
-  const { user, signIn, loading: authLoading } = useAuth();
+  const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
-  const { toast } = useToast();
-  
-  const [isLogin, setIsLogin] = useState(true);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [showBusinessCompletion, setShowBusinessCompletion] = useState(false);
   
-  const [formData, setFormData] = useState({
+  const [signInData, setSignInData] = useState({ email: '', password: '' });
+  const [signUpData, setSignUpData] = useState({
     email: '',
-    password: ''
+    password: '',
   });
 
+  // Check user type and redirect accordingly
   useEffect(() => {
-    if (user && !authLoading) {
-      // Check if there's pending business signup data for this user
-      const pendingData = localStorage.getItem('pendingBusinessSignup');
-      if (pendingData) {
-        try {
-          const data = JSON.parse(pendingData);
-          if (user.email === data.userEmail) {
-            setShowBusinessCompletion(true);
-            return; // Don't navigate yet, show completion form
-          }
-        } catch (error) {
-          console.error('Error parsing pending business data:', error);
+    const checkUserTypeAndRedirect = async () => {
+      if (!user) return;
+
+      try {
+        // Check if user is a business
+        const { data: businessData } = await supabase
+          .from('businesses')
+          .select('id')
+          .eq('user_id', user.id)
+          .single();
+
+        if (businessData) {
+          navigate(`/business/${businessData.id}/dashboard`);
+          return;
         }
+
+        // Check if user is an influencer
+        const { data: influencerData } = await supabase
+          .from('influencers')
+          .select('id')
+          .eq('user_id', user.id)
+          .single();
+
+        if (influencerData) {
+          navigate('/businesses');
+          return;
+        }
+
+        // If neither, redirect to onboarding
+        navigate('/onboarding');
+      } catch (error) {
+        console.error('Error checking user type:', error);
+        navigate('/onboarding');
       }
-      
-      // Normal navigation for authenticated users
-      navigate('/');
+    };
+
+    if (user) {
+      checkUserTypeAndRedirect();
     }
-  }, [user, authLoading, navigate]);
+  }, [user, navigate]);
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
-    try {
-      const { error: signInError } = await signIn(formData.email, formData.password);
-      
-      if (signInError) {
-        console.error('Sign in error:', signInError);
-        setError(signInError.message);
-        return;
-      }
-
-      toast({
-        title: "Welcome back!",
-        description: "You have been successfully signed in.",
-      });
-
-    } catch (error: any) {
-      console.error('Auth error:', error);
-      setError(error.message || 'Authentication failed');
-    } finally {
-      setLoading(false);
+    const { error } = await signIn(signInData.email, signInData.password);
+    
+    if (error) {
+      setError(error.message);
     }
+    setLoading(false);
   };
 
-  const handleBusinessProfileComplete = () => {
-    setShowBusinessCompletion(false);
-    navigate('/');
-  };
+  const handleSignUp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
 
-  // Show business profile completion if needed
-  if (user && showBusinessCompletion) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <BusinessProfileCompletion onComplete={handleBusinessProfileComplete} />
-      </div>
-    );
-  }
+    const { error } = await signUp(signUpData.email, signUpData.password);
+    
+    if (error) {
+      setError(error.message);
+    } else {
+      setError('');
+      alert('Please check your email to confirm your account!');
+    }
+    setLoading(false);
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-            {isLogin ? <LogIn className="w-8 h-8 text-white" /> : <UserPlus className="w-8 h-8 text-white" />}
-          </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">
-            {isLogin ? 'Welcome Back' : 'Create Account'}
-          </h1>
-          <p className="text-gray-600">
-            {isLogin ? 'Sign in to your account' : 'Sign up to get started'}
-          </p>
+          <h1 className="text-3xl font-bold text-gradient mb-2">Welcome to Viralist</h1>
+          <p className="text-gray-600">Connect with local businesses and start earning rewards</p>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>{isLogin ? 'Sign In' : 'Create Account'}</CardTitle>
-            <CardDescription>
-              {isLogin ? 'Enter your credentials to access your account' : 'Choose your account type to get started'}
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {isLogin ? (
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
+        <Tabs defaultValue="signin" className="w-full">
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="signin">Sign In</TabsTrigger>
+            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+          </TabsList>
+          
+          <TabsContent value="signin">
+            <Card>
+              <CardHeader>
+                <CardTitle>Sign In</CardTitle>
+                <CardDescription>
+                  Enter your credentials to access your account
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSignIn} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-email">Email</Label>
+                    <Input
+                      id="signin-email"
+                      type="email"
+                      value={signInData.email}
+                      onChange={(e) => setSignInData({...signInData, email: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signin-password">Password</Label>
+                    <Input
+                      id="signin-password"
+                      type="password"
+                      value={signInData.password}
+                      onChange={(e) => setSignInData({...signInData, password: e.target.value})}
+                      required
+                    />
+                  </div>
+                  {error && (
+                    <Alert variant="destructive">
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  )}
+                  <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
+                    {loading ? 'Signing In...' : 'Sign In'}
+                  </Button>
+                </form>
+              </CardContent>
+            </Card>
+          </TabsContent>
+          
+          <TabsContent value="signup">
+            <Card>
+              <CardHeader>
+                <CardTitle>Sign Up</CardTitle>
+                <CardDescription>
+                  Create your account to get started
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleSignUp} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-email">Email</Label>
+                    <Input
+                      id="signup-email"
+                      type="email"
+                      value={signUpData.email}
+                      onChange={(e) => setSignUpData({...signUpData, email: e.target.value})}
+                      required
+                    />
+                  </div>
+                  <div className="space-y-2">
+                    <Label htmlFor="signup-password">Password</Label>
+                    <Input
+                      id="signup-password"
+                      type="password"
+                      value={signUpData.password}
+                      onChange={(e) => setSignUpData({...signUpData, password: e.target.value})}
+                      required
+                    />
+                  </div>
+                  {error && (
+                    <Alert variant="destructive">
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  )}
+                  <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
+                    {loading ? 'Creating Account...' : 'Sign Up'}
+                  </Button>
+                </form>
+                
+                <div className="mt-4 text-center">
+                  <p className="text-sm text-gray-600 mb-2">Or sign up as:</p>
+                  <div className="flex space-x-2">
+                    <Button 
+                      asChild 
+                      variant="outline" 
+                      className="flex-1"
+                    >
+                      <a href="/signup?type=influencer">Influencer</a>
+                    </Button>
+                    <Button 
+                      asChild 
+                      variant="outline" 
+                      className="flex-1"
+                    >
+                      <a href="/signup?type=business">Business</a>
+                    </Button>
+                  </div>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    name="password"
-                    type="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-
-                {error && (
-                  <Alert variant="destructive">
-                    <AlertDescription>{error}</AlertDescription>
-                  </Alert>
-                )}
-
-                <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
-                  {loading ? 'Signing In...' : 'Sign In'}
-                </Button>
-              </form>
-            ) : (
-              <div className="space-y-4">
-                <Button 
-                  onClick={() => navigate('/signup?type=influencer')}
-                  className="w-full bg-gradient-primary hover:opacity-90"
-                >
-                  Sign Up as Influencer
-                </Button>
-                <Button 
-                  onClick={() => navigate('/signup?type=business')}
-                  variant="outline"
-                  className="w-full"
-                >
-                  Sign Up as Business
-                </Button>
-              </div>
-            )}
-
-            <div className="mt-6 text-center">
-              <Button
-                variant="link"
-                onClick={() => {
-                  setIsLogin(!isLogin);
-                  setError('');
-                  setFormData({ email: '', password: '' });
-                }}
-                className="text-sm"
-              >
-                {isLogin ? "Don't have an account? Sign up" : "Already have an account? Sign in"}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
