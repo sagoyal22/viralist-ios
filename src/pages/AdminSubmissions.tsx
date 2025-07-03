@@ -23,7 +23,8 @@ const AdminSubmissions = () => {
     try {
       console.log('Fetching task submissions...');
       
-      const { data, error } = await supabase
+      // First, get task submissions with tasks data
+      const { data: submissionsData, error: submissionsError } = await supabase
         .from('task_submissions')
         .select(`
           *,
@@ -33,23 +34,53 @@ const AdminSubmissions = () => {
             reward,
             platform,
             businesses!inner(business_name)
-          ),
-          influencers!inner(
-            full_name, 
-            instagram_handle,
-            verification_status,
-            is_verified
           )
         `)
         .order('submitted_at', { ascending: false });
 
-      if (error) {
-        console.error('Submissions fetch error:', error);
-        throw error;
+      if (submissionsError) {
+        console.error('Submissions fetch error:', submissionsError);
+        throw submissionsError;
       }
 
-      console.log('Fetched submissions:', data?.length || 0);
-      setSubmissions(data || []);
+      console.log('Raw submissions data:', submissionsData);
+
+      // Now get influencer data separately for each submission
+      const enrichedSubmissions = [];
+      
+      for (const submission of submissionsData || []) {
+        console.log('Processing submission:', submission.id, 'for influencer:', submission.influencer_id);
+        
+        // Get influencer data using the influencer_id from auth.users
+        const { data: influencerData, error: influencerError } = await supabase
+          .from('influencers')
+          .select('full_name, instagram_handle, is_verified, verification_status, email')
+          .eq('user_id', submission.influencer_id)
+          .single();
+
+        if (influencerError) {
+          console.log('Could not find influencer data for user:', submission.influencer_id, influencerError);
+          // Still include the submission but with placeholder data
+          enrichedSubmissions.push({
+            ...submission,
+            influencer_info: {
+              full_name: 'Unknown User',
+              instagram_handle: 'unknown',
+              is_verified: false,
+              verification_status: 'pending',
+              email: 'unknown@email.com'
+            }
+          });
+        } else {
+          enrichedSubmissions.push({
+            ...submission,
+            influencer_info: influencerData
+          });
+        }
+      }
+
+      console.log('Enriched submissions:', enrichedSubmissions);
+      setSubmissions(enrichedSubmissions);
     } catch (error: any) {
       console.error('Error fetching submissions:', error);
       toast({
@@ -183,7 +214,7 @@ const AdminSubmissions = () => {
                             {submission.status === 'rejected' && <XCircle className="w-4 h-4 mr-1" />}
                             {submission.status}
                           </Badge>
-                          {!submission.influencers?.is_verified && (
+                          {!submission.influencer_info?.is_verified && (
                             <Badge variant="outline" className="text-orange-600 border-orange-300">
                               <AlertTriangle className="w-3 h-3 mr-1" />
                               Unverified User
@@ -195,14 +226,14 @@ const AdminSubmissions = () => {
                         </div>
                       </div>
                       <CardDescription>
-                        By: {submission.influencers?.full_name} (@{submission.influencers?.instagram_handle})
+                        By: {submission.influencer_info?.full_name} (@{submission.influencer_info?.instagram_handle})
                         <br />
                         Business: {submission.tasks?.businesses?.business_name}
                         <br />
                         Platform: {submission.tasks?.platform}
                         <br />
                         Reward: ${submission.tasks?.reward}
-                        {!submission.influencers?.is_verified && (
+                        {!submission.influencer_info?.is_verified && (
                           <span className="text-orange-600 font-medium"> • From unverified influencer</span>
                         )}
                       </CardDescription>
