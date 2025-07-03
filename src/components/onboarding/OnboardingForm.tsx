@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -111,6 +110,28 @@ export const OnboardingForm = () => {
           follows_viralist: false,
           status: 'pending'
         });
+
+      // Try automatic Instagram verification
+      try {
+        const { data, error } = await supabase.functions.invoke('verify-instagram-follower', {
+          body: {
+            userId: user!.id,
+            instagramHandle: formData.instagramHandle
+          }
+        });
+
+        if (data?.autoApproved) {
+          toast({
+            title: "Account Verified!",
+            description: "Your account has been automatically verified because you follow @viraalist!",
+          });
+          navigate('/businesses');
+          return;
+        }
+      } catch (verificationError) {
+        console.error('Auto-verification failed:', verificationError);
+        // Continue with manual verification process
+      }
 
       toast({
         title: "Application Submitted",
