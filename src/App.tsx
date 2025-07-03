@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -27,6 +26,8 @@ import PendingVerification from "./pages/PendingVerification";
 import InfluencerBusinesses from "./pages/InfluencerBusinesses";
 import TaskSubmission from "./pages/TaskSubmission";
 import NotFound from "./pages/NotFound";
+import AdminSubmissions from "./pages/AdminSubmissions";
+import AdminBusinesses from "./pages/AdminBusinesses";
 
 const queryClient = new QueryClient();
 
@@ -56,8 +57,10 @@ const App = () => (
             <Route path="/business/:businessId/analytics" element={<BusinessAnalytics />} />
             <Route path="/reward/:submissionId" element={<RewardScreen />} />
             <Route path="/monitor" element={<PostMonitor />} />
-            <Route path="/admin/verification" element={<AdminVerification />} />
             <Route path="/admin" element={<AdminDashboard />} />
+            <Route path="/admin/verification" element={<AdminVerification />} />
+            <Route path="/admin/submissions" element={<AdminSubmissions />} />
+            <Route path="/admin/businesses" element={<AdminBusinesses />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

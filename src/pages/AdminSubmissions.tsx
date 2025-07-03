@@ -1,0 +1,200 @@
+
+import { useState, useEffect } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { useToast } from '@/hooks/use-toast';
+import { AdminHeader } from '@/components/admin/AdminHeader';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
+import { CheckCircle, XCircle, Clock, ExternalLink } from 'lucide-react';
+
+const AdminSubmissions = () => {
+  const { toast } = useToast();
+  const [submissions, setSubmissions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchSubmissions();
+  }, []);
+
+  const fetchSubmissions = async () => {
+    const { data, error } = await supabase
+      .from('task_submissions')
+      .select(`
+        *,
+        tasks!inner(title, business_id, businesses!inner(business_name)),
+        influencers!inner(full_name, instagram_handle)
+      `)
+      .order('submitted_at', { ascending: false });
+
+    if (data) {
+      setSubmissions(data);
+    }
+    setLoading(false);
+  };
+
+  const approveSubmission = async (submissionId: string) => {
+    try {
+      const { error } = await supabase
+        .from('task_submissions')
+        .update({
+          status: 'approved',
+          reviewed_at: new Date().toISOString()
+        })
+        .eq('id', submissionId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Submission Approved",
+        description: "The task submission has been approved.",
+      });
+
+      fetchSubmissions();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  };
+
+  const rejectSubmission = async (submissionId: string) => {
+    try {
+      const { error } = await supabase
+        .from('task_submissions')
+        .update({
+          status: 'rejected',
+          reviewed_at: new Date().toISOString()
+        })
+        .eq('id', submissionId);
+
+      if (error) throw error;
+
+      toast({
+        title: "Submission Rejected",
+        description: "The task submission has been rejected.",
+      });
+
+      fetchSubmissions();
+    } catch (error: any) {
+      toast({
+        title: "Error",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
+        <AdminHeader />
+        <div className="flex items-center justify-center pt-20">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
+      <AdminHeader />
+      <div className="max-w-6xl mx-auto p-8">
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gradient mb-2">Task Submissions</h1>
+          <p className="text-gray-600">Review and approve influencer task submissions</p>
+        </div>
+
+        <div className="space-y-4">
+          {submissions.length === 0 ? (
+            <Card>
+              <CardContent className="text-center py-8">
+                <p className="text-gray-500">No submissions to review</p>
+              </CardContent>
+            </Card>
+          ) : (
+            submissions.map((submission) => (
+              <Card key={submission.id}>
+                <CardHeader>
+                  <div className="flex items-center justify-between">
+                    <CardTitle className="flex items-center space-x-3">
+                      <span>{submission.tasks?.title}</span>
+                      <Badge variant={submission.status === 'pending' ? 'secondary' : 
+                                   submission.status === 'approved' ? 'default' : 'destructive'}>
+                        {submission.status === 'pending' && <Clock className="w-4 h-4 mr-1" />}
+                        {submission.status === 'approved' && <CheckCircle className="w-4 h-4 mr-1" />}
+                        {submission.status === 'rejected' && <XCircle className="w-4 h-4 mr-1" />}
+                        {submission.status}
+                      </Badge>
+                    </CardTitle>
+                    <div className="text-sm text-gray-500">
+                      {new Date(submission.submitted_at).toLocaleDateString()}
+                    </div>
+                  </div>
+                  <CardDescription>
+                    By: {submission.influencers?.full_name} (@{submission.influencers?.instagram_handle})
+                    <br />
+                    Business: {submission.tasks?.businesses?.business_name}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <div className="space-y-4">
+                    {submission.proof_url && (
+                      <div>
+                        <span className="font-medium">Proof URL:</span>
+                        <a 
+                          href={submission.proof_url} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="ml-2 text-blue-600 hover:text-blue-800 inline-flex items-center"
+                        >
+                          View Submission <ExternalLink className="w-4 h-4 ml-1" />
+                        </a>
+                      </div>
+                    )}
+                    
+                    {submission.tips_comments && (
+                      <div>
+                        <span className="font-medium">Comments:</span>
+                        <p className="mt-1 text-gray-600">{submission.tips_comments}</p>
+                      </div>
+                    )}
+                    
+                    {submission.status === 'pending' && (
+                      <div className="flex space-x-2">
+                        <Button
+                          onClick={() => approveSubmission(submission.id)}
+                          className="bg-green-600 hover:bg-green-700"
+                        >
+                          <CheckCircle className="w-4 h-4 mr-2" />
+                          Approve
+                        </Button>
+                        <Button
+                          onClick={() => rejectSubmission(submission.id)}
+                          variant="destructive"
+                        >
+                          <XCircle className="w-4 h-4 mr-2" />
+                          Reject
+                        </Button>
+                      </div>
+                    )}
+                    
+                    {submission.reviewed_at && (
+                      <div className="text-sm text-gray-500">
+                        Reviewed: {new Date(submission.reviewed_at).toLocaleString()}
+                      </div>
+                    )}
+                  </div>
+                </CardContent>
+              </Card>
+            ))
+          )}
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default AdminSubmissions;
