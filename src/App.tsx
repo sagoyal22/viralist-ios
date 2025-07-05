@@ -1,5 +1,4 @@
 
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -54,32 +53,55 @@ const App = () => (
               <Route path="/signup" element={<Signup />} />
               <Route path="/business-signup" element={<BusinessSignup />} />
               <Route path="/influencer-signup" element={<InfluencerSignup />} />
+              
+              {/* Business Dashboard Routes */}
               <Route path="/business-dashboard" element={<BusinessDashboard />} />
+              <Route path="/business/:businessId/dashboard" element={<BusinessDashboard />} />
+              
+              {/* Task Management Routes */}
               <Route path="/create-task" element={<CreateTask />} />
+              <Route path="/business/:businessId/create-task" element={<CreateTask />} />
               <Route path="/manage-tasks" element={<ManageTasks />} />
               <Route path="/manage-business-tasks" element={<ManageBusinessTasks />} />
+              
+              {/* Business Pages */}
               <Route path="/businesses" element={<Businesses />} />
               <Route path="/influencer-businesses" element={<InfluencerBusinesses />} />
+              <Route path="/business-success" element={<BusinessSuccess />} />
+              <Route path="/business/:businessId/success" element={<BusinessSuccess />} />
+              <Route path="/business-profile" element={<BusinessProfile />} />
+              <Route path="/business/:businessId/profile" element={<BusinessProfile />} />
+              <Route path="/business-tasks" element={<BusinessTasks />} />
+              <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
+              <Route path="/business-analytics" element={<BusinessAnalytics />} />
+              <Route path="/business/:businessId/analytics" element={<BusinessAnalytics />} />
+              
+              {/* Task and Submission Routes */}
               <Route path="/task-submission/:taskId" element={<TaskSubmission />} />
+              
+              {/* User Routes */}
               <Route path="/profile" element={<Profile />} />
               <Route path="/onboarding" element={<Onboarding />} />
               <Route path="/pending-verification" element={<PendingVerification />} />
               <Route path="/verification" element={<Verification />} />
-              <Route path="/business-success" element={<BusinessSuccess />} />
-              <Route path="/business-profile" element={<BusinessProfile />} />
-              <Route path="/business-tasks" element={<BusinessTasks />} />
-              <Route path="/business-analytics" element={<BusinessAnalytics />} />
+              
+              {/* Monitoring and Rewards */}
               <Route path="/monitor" element={<PostMonitor />} />
-              <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
               <Route path="/post-monitor/:submissionId" element={<PostMonitor />} />
               <Route path="/reward/:submissionId" element={<RewardScreen />} />
+              
+              {/* QR Landing */}
               <Route path="/qr/:businessId" element={<QRLanding />} />
+              
+              {/* Admin Routes */}
               <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/verification" element={<AdminVerification />} />
               <Route path="/admin/submissions" element={<AdminSubmissions />} />
               <Route path="/admin/businesses" element={<AdminBusinesses />} />
               <Route path="/admin/users" element={<AdminUserManagement />} />
+              
+              {/* 404 Catch-all */}
               <Route path="*" element={<NotFound />} />
             </Routes>
           </BrowserRouter>
@@ -90,4 +112,3 @@ const App = () => (
 );
 
 export default App;
-
