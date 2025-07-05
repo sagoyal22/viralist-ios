@@ -14,7 +14,7 @@ import { TermsCheckbox } from './TermsCheckbox';
 import { SubmitButton } from './SubmitButton';
 
 export const OnboardingForm = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
@@ -130,9 +130,11 @@ export const OnboardingForm = () => {
 
       toast({
         title: "Application Submitted",
-        description: "Your application is under review. Please follow @viraalist on Instagram. We'll notify you once your account is verified.",
+        description: "Your application is under review. You'll be logged out and can log back in once verified.",
       });
       
+      // Log user out to prevent access until verification is complete
+      await signOut();
       navigate('/verification');
 
     } catch (error: any) {

@@ -9,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Upload, DollarSign, Clock, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Upload, DollarSign, Clock, Home } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const TaskSubmission = () => {
@@ -71,13 +71,36 @@ const TaskSubmission = () => {
     fetchTaskData();
   }, [taskId, navigate, toast]);
 
+  const validateUrl = (url: string, platform: string) => {
+    const instagramRegex = /^https?:\/\/(www\.)?(instagram\.com|instagr\.am)\/(p|reel)\/[A-Za-z0-9_-]+/;
+    const tiktokRegex = /^https?:\/\/(www\.)?(tiktok\.com|vm\.tiktok\.com)\/@[A-Za-z0-9._-]+\/(video\/\d+|[A-Za-z0-9_-]+)/;
+    
+    if (platform === 'instagram') {
+      return instagramRegex.test(url);
+    } else if (platform === 'tiktok') {
+      return tiktokRegex.test(url);
+    }
+    return false;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!formData.proofUrl.trim()) {
       toast({
-        title: "Proof Required",
+        title: "Post Link Required",
         description: "Please provide a link to your social media post",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate URL format based on platform
+    if (!validateUrl(formData.proofUrl.trim(), task.platform)) {
+      const platformName = task.platform === 'instagram' ? 'Instagram' : 'TikTok';
+      toast({
+        title: "Invalid Link",
+        description: `Please provide a valid ${platformName} post link`,
         variant: "destructive"
       });
       return;
@@ -102,7 +125,7 @@ const TaskSubmission = () => {
         message: formData.message
       });
 
-      // Create task submission with proper structure for admin panel
+      // Create task submission
       const { data, error } = await supabase
         .from('task_submissions')
         .insert({
@@ -119,6 +142,27 @@ const TaskSubmission = () => {
       if (error) {
         console.error('Submission error:', error);
         throw error;
+      }
+
+      // Create post monitoring entry that requires manual analytics input after 72 hours
+      const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
+      
+      const { error: monitoringError } = await supabase
+        .from('post_monitoring')
+        .insert({
+          submission_id: data.id,
+          post_url: formData.proofUrl.trim(),
+          platform: task.platform,
+          status: 'healthy',
+          expires_at: expiresAt,
+          manual_entry_required: true,
+          like_count: 0,
+          comment_count: 0,
+          final_update_completed: false
+        });
+        
+      if (monitoringError) {
+        console.error('Error creating post monitoring:', monitoringError);
       }
 
       console.log('Submission successful:', data);
@@ -153,30 +197,31 @@ const TaskSubmission = () => {
               <div className="w-16 h-16 mx-auto mb-4 bg-yellow-100 rounded-full flex items-center justify-center">
                 <Clock className="w-8 h-8 text-yellow-600" />
               </div>
-              <CardTitle className="text-2xl text-gradient">Pending Review</CardTitle>
+              <CardTitle className="text-2xl text-gradient">Submission Received!</CardTitle>
               <CardDescription className="text-lg">
-                Your submission is being reviewed. You'll be notified once it's approved.
+                Your task submission has been recorded. You'll need to provide analytics data in 72 hours.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-blue-50 p-4 rounded-lg">
                 <p className="text-blue-800 text-sm">
-                  <strong>What's next?</strong> Our team will review your submission within 24-48 hours. 
-                  You'll receive a notification once your task is approved and your reward is ready!
+                  <strong>Next Step:</strong> In 72 hours, you'll be prompted to manually enter the number of likes 
+                  and comments your post received. This information is required for business analytics and your reward approval.
                 </p>
               </div>
               
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button
-                  onClick={() => navigate('/profile')}
-                  className="flex-1 bg-gradient-primary hover:opacity-90"
+                  onClick={() => navigate('/')}
+                  className="flex-1"
+                  variant="outline"
                 >
-                  View My Submissions
+                  <Home className="w-4 h-4 mr-2" />
+                  Home
                 </Button>
                 <Button
-                  variant="outline"
                   onClick={() => navigate('/businesses')}
-                  className="flex-1"
+                  className="flex-1 bg-gradient-primary hover:opacity-90"
                 >
                   Browse More Tasks
                 </Button>
@@ -188,10 +233,23 @@ const TaskSubmission = () => {
     );
   }
 
+  const platformName = task?.platform === 'instagram' ? 'Instagram' : 'TikTok';
+  const platformExample = task?.platform === 'instagram' 
+    ? 'https://instagram.com/p/your-post-id' 
+    : 'https://tiktok.com/@username/video/1234567890';
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
       <div className="max-w-2xl mx-auto pt-8">
         <div className="flex items-center space-x-4 mb-8">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => navigate('/')}
+          >
+            <Home className="w-4 h-4 mr-2" />
+            Home
+          </Button>
           <Button 
             variant="ghost" 
             onClick={() => navigate('/businesses')}
@@ -248,27 +306,27 @@ const TaskSubmission = () => {
           <CardHeader>
             <CardTitle className="flex items-center space-x-2">
               <Upload className="w-5 h-5" />
-              <span>Submit Your Work</span>
+              <span>Submit Your {platformName} Post</span>
             </CardTitle>
             <CardDescription>
-              Provide proof of your completed task and any additional notes
+              Provide the link to your {platformName} post and any additional notes
             </CardDescription>
           </CardHeader>
           
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
-                <Label htmlFor="proof-url">Social Media Post Link *</Label>
+                <Label htmlFor="proof-url">{platformName} Post Link *</Label>
                 <Input
                   id="proof-url"
                   type="url"
-                  placeholder="https://instagram.com/p/your-post-id"
+                  placeholder={platformExample}
                   value={formData.proofUrl}
                   onChange={(e) => setFormData({...formData, proofUrl: e.target.value})}
                   required
                 />
                 <p className="text-sm text-gray-500">
-                  Paste the direct link to your Instagram post, TikTok video, or other social media content
+                  Paste the direct link to your {platformName} post. Only {platformName} links are accepted.
                 </p>
               </div>
 
@@ -283,9 +341,10 @@ const TaskSubmission = () => {
                 />
               </div>
 
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <p className="text-blue-800 text-sm">
-                  <strong>Important:</strong> Make sure your post includes all required hashtags and mentions as specified in the task description. Our team will review your submission within 24-48 hours.
+              <div className="bg-amber-50 p-4 rounded-lg">
+                <p className="text-amber-800 text-sm">
+                  <strong>Important:</strong> After submitting, you'll have 72 hours to provide the number of likes 
+                  and comments your post received. This data is required for analytics and reward approval.
                 </p>
               </div>
 
