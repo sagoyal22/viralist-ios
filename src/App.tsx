@@ -4,6 +4,7 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Signup from "./pages/Signup";
@@ -39,44 +40,46 @@ const queryClient = new QueryClient();
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="/auth" element={<Auth />} />
-          <Route path="/signup" element={<Signup />} />
-          <Route path="/business-signup" element={<BusinessSignup />} />
-          <Route path="/influencer-signup" element={<InfluencerSignup />} />
-          <Route path="/business-dashboard" element={<BusinessDashboard />} />
-          <Route path="/create-task" element={<CreateTask />} />
-          <Route path="/manage-tasks" element={<ManageTasks />} />
-          <Route path="/manage-business-tasks" element={<ManageBusinessTasks />} />
-          <Route path="/businesses" element={<Businesses />} />
-          <Route path="/influencer-businesses" element={<InfluencerBusinesses />} />
-          <Route path="/task-submission/:taskId" element={<TaskSubmission />} />
-          <Route path="/profile" element={<Profile />} />
-          <Route path="/onboarding" element={<Onboarding />} />
-          <Route path="/pending-verification" element={<PendingVerification />} />
-          <Route path="/verification" element={<Verification />} />
-          <Route path="/business-success" element={<BusinessSuccess />} />
-          <Route path="/business-profile" element={<BusinessProfile />} />
-          <Route path="/business-tasks" element={<BusinessTasks />} />
-          <Route path="/business-analytics" element={<BusinessAnalytics />} />
-          <Route path="/post-monitor/:submissionId" element={<PostMonitor />} />
-          <Route path="/reward/:submissionId" element={<RewardScreen />} />
-          <Route path="/qr/:businessId" element={<QRLanding />} />
-          <Route path="/admin/login" element={<AdminLogin />} />
-          <Route path="/admin/dashboard" element={<AdminDashboard />} />
-          <Route path="/admin/verification" element={<AdminVerification />} />
-          <Route path="/admin/submissions" element={<AdminSubmissions />} />
-          <Route path="/admin/businesses" element={<AdminBusinesses />} />
-          <Route path="/admin/users" element={<AdminUserManagement />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
+    <AuthProvider>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <BrowserRouter>
+          <Routes>
+            <Route path="/" element={<Index />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/signup" element={<Signup />} />
+            <Route path="/business-signup" element={<BusinessSignup />} />
+            <Route path="/influencer-signup" element={<InfluencerSignup />} />
+            <Route path="/business-dashboard" element={<BusinessDashboard />} />
+            <Route path="/create-task" element={<CreateTask />} />
+            <Route path="/manage-tasks" element={<ManageTasks />} />
+            <Route path="/manage-business-tasks" element={<ManageBusinessTasks />} />
+            <Route path="/businesses" element={<Businesses />} />
+            <Route path="/influencer-businesses" element={<InfluencerBusinesses />} />
+            <Route path="/task-submission/:taskId" element={<TaskSubmission />} />
+            <Route path="/profile" element={<Profile />} />
+            <Route path="/onboarding" element={<Onboarding />} />
+            <Route path="/pending-verification" element={<PendingVerification />} />
+            <Route path="/verification" element={<Verification />} />
+            <Route path="/business-success" element={<BusinessSuccess />} />
+            <Route path="/business-profile" element={<BusinessProfile />} />
+            <Route path="/business-tasks" element={<BusinessTasks />} />
+            <Route path="/business-analytics" element={<BusinessAnalytics />} />
+            <Route path="/post-monitor/:submissionId" element={<PostMonitor />} />
+            <Route path="/reward/:submissionId" element={<RewardScreen />} />
+            <Route path="/qr/:businessId" element={<QRLanding />} />
+            <Route path="/admin/login" element={<AdminLogin />} />
+            <Route path="/admin/dashboard" element={<AdminDashboard />} />
+            <Route path="/admin/verification" element={<AdminVerification />} />
+            <Route path="/admin/submissions" element={<AdminSubmissions />} />
+            <Route path="/admin/businesses" element={<AdminBusinesses />} />
+            <Route path="/admin/users" element={<AdminUserManagement />} />
+            <Route path="*" element={<NotFound />} />
+          </Routes>
+        </BrowserRouter>
+      </TooltipProvider>
+    </AuthProvider>
   </QueryClientProvider>
 );
 
