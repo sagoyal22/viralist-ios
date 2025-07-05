@@ -1,10 +1,11 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import AdminRoute from '@/components/admin/AdminRoute';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Users, Building, FileText, Clock, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Users, Building, FileText, Clock, TrendingUp, AlertTriangle, UserCog } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const AdminDashboard = () => {
@@ -168,7 +169,7 @@ const AdminDashboard = () => {
                 </CardDescription>
               </CardHeader>
               <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
                   <Link to="/admin/verification">
                     <div className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
                       <div className="flex items-center justify-between mb-2">
@@ -204,6 +205,14 @@ const AdminDashboard = () => {
                       <Building className="w-8 h-8 text-pink-600 mb-2" />
                       <h3 className="font-medium">Manage Businesses</h3>
                       <p className="text-sm text-gray-600">View and manage business accounts</p>
+                    </div>
+                  </Link>
+
+                  <Link to="/admin/users">
+                    <div className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                      <UserCog className="w-8 h-8 text-pink-600 mb-2" />
+                      <h3 className="font-medium">User Management</h3>
+                      <p className="text-sm text-gray-600">Delete users and manage accounts</p>
                     </div>
                   </Link>
                 </div>
