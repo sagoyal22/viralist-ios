@@ -29,12 +29,16 @@ const Auth = () => {
     const autoLogoutInDev = async () => {
       if (process.env.NODE_ENV === 'development' && user) {
         console.log('Development mode: Auto-logging out for testing');
-        await supabase.auth.signOut();
+        try {
+          await supabase.auth.signOut();
+        } catch (error) {
+          console.error('Error during auto-logout:', error);
+        }
       }
     };
     
     autoLogoutInDev();
-  }, []);
+  }, [user]);
 
   // Handle redirect after login
   useEffect(() => {
@@ -45,8 +49,19 @@ const Auth = () => {
         // Check if user is the hardcoded admin first
         if (user.email === 'viralist.llc@gmail.com') {
           console.log('Admin user detected, redirecting to admin dashboard');
-          navigate('/admin/dashboard');
-          return;
+          
+          // Check if they exist in admin_users table
+          const { data: adminData } = await supabase
+            .from('admin_users')
+            .select('role')
+            .eq('user_id', user.id)
+            .eq('role', 'developer')
+            .single();
+
+          if (adminData) {
+            navigate('/admin/dashboard');
+            return;
+          }
         }
 
         // Check for saved user type from signup
@@ -115,9 +130,9 @@ const Auth = () => {
       
       if (error) {
         console.error('Sign in error:', error);
-        setError(error.message);
+        setError(error.message || 'An error occurred during sign in');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Unexpected sign in error:', err);
       setError('An unexpected error occurred during sign in');
     } finally {
@@ -153,13 +168,13 @@ const Auth = () => {
       
       if (error) {
         console.error('Sign up error:', error);
-        setError(error.message);
+        setError(error.message || 'An error occurred during sign up');
         localStorage.removeItem('signupUserType'); // Clean up on error
       } else {
         setError('');
         alert('Please check your email to confirm your account!');
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error('Unexpected sign up error:', err);
       setError('An unexpected error occurred during sign up');
       localStorage.removeItem('signupUserType');

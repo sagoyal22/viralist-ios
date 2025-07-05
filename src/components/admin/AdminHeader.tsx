@@ -9,11 +9,20 @@ export const AdminHeader = () => {
   const location = useLocation();
 
   const navItems = [
-    { path: '/admin', label: 'Dashboard', icon: Shield },
+    { path: '/admin/dashboard', label: 'Dashboard', icon: Shield },
     { path: '/admin/verification', label: 'Influencer Verification', icon: Users },
     { path: '/admin/submissions', label: 'Task Submissions', icon: FileText },
     { path: '/admin/businesses', label: 'Business Management', icon: Building },
   ];
+
+  const handleSignOut = async () => {
+    console.log('Admin signing out');
+    try {
+      await signOutAdmin();
+    } catch (error) {
+      console.error('Error signing out admin:', error);
+    }
+  };
 
   return (
     <div className="bg-white shadow-sm border-b">
@@ -42,7 +51,7 @@ export const AdminHeader = () => {
               })}
             </nav>
           </div>
-          <Button onClick={signOutAdmin} variant="outline">
+          <Button onClick={handleSignOut} variant="outline">
             Sign Out
           </Button>
         </div>
