@@ -23,7 +23,7 @@ const AdminLogin = () => {
   // Redirect if already logged in as admin
   useEffect(() => {
     if (isAdmin && !loading) {
-      navigate('/admin');
+      navigate('/admin/dashboard');
     }
   }, [isAdmin, loading, navigate]);
 
@@ -32,12 +32,21 @@ const AdminLogin = () => {
     setLoginLoading(true);
     setError('');
 
-    const { error } = await signInAdmin(loginData.email, loginData.password);
-    
-    if (error) {
-      setError('Access denied. Invalid credentials.');
+    console.log('Admin login attempt for:', loginData.email);
+
+    try {
+      const { error } = await signInAdmin(loginData.email, loginData.password);
+      
+      if (error) {
+        console.error('Admin login error:', error);
+        setError('Access denied. Invalid credentials.');
+      }
+    } catch (err) {
+      console.error('Unexpected admin login error:', err);
+      setError('An unexpected error occurred during login');
+    } finally {
+      setLoginLoading(false);
     }
-    setLoginLoading(false);
   };
 
   if (loading) {

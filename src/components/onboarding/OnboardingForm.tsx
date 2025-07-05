@@ -31,6 +31,18 @@ export const OnboardingForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    // Prevent admin from creating influencer profile
+    if (user?.email === 'viralist.llc@gmail.com') {
+      console.error('Admin user attempting to create influencer profile');
+      toast({
+        title: "Access Denied",
+        description: "Admin users cannot create influencer profiles.",
+        variant: "destructive"
+      });
+      navigate('/admin/dashboard');
+      return;
+    }
+    
     if (!formData.termsAccepted) {
       toast({
         title: "Terms Required",

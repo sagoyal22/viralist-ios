@@ -20,16 +20,9 @@ const Onboarding = () => {
       }
 
       try {
-        // Check if user is an admin
-        const { data: adminData } = await supabase
-          .from('admin_users')
-          .select('role')
-          .eq('user_id', user.id)
-          .eq('role', 'developer')
-          .single();
-
-        if (adminData) {
-          // Admin users should not access onboarding
+        // Immediately redirect admin users - don't allow them in onboarding
+        if (user.email === 'viralist.llc@gmail.com') {
+          console.log('Admin user detected in onboarding, redirecting to admin dashboard');
           navigate('/admin/dashboard');
           return;
         }

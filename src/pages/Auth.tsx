@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -23,21 +24,27 @@ const Auth = () => {
     password: '',
   });
 
+  // Auto-logout in development mode for testing
+  useEffect(() => {
+    const autoLogoutInDev = async () => {
+      if (process.env.NODE_ENV === 'development' && user) {
+        console.log('Development mode: Auto-logging out for testing');
+        await supabase.auth.signOut();
+      }
+    };
+    
+    autoLogoutInDev();
+  }, []);
+
   // Handle redirect after login
   useEffect(() => {
     const checkUserAndRedirect = async () => {
       if (!user) return;
 
       try {
-        // First check if user is an admin
-        const { data: adminData } = await supabase
-          .from('admin_users')
-          .select('role')
-          .eq('user_id', user.id)
-          .eq('role', 'developer')
-          .single();
-
-        if (adminData) {
+        // Check if user is the hardcoded admin first
+        if (user.email === 'viralist.llc@gmail.com') {
+          console.log('Admin user detected, redirecting to admin dashboard');
           navigate('/admin/dashboard');
           return;
         }
@@ -101,12 +108,21 @@ const Auth = () => {
     setLoading(true);
     setError('');
 
-    const { error } = await signIn(signInData.email, signInData.password);
-    
-    if (error) {
-      setError(error.message);
+    console.log('Attempting sign in with:', signInData.email);
+
+    try {
+      const { error } = await signIn(signInData.email, signInData.password);
+      
+      if (error) {
+        console.error('Sign in error:', error);
+        setError(error.message);
+      }
+    } catch (err) {
+      console.error('Unexpected sign in error:', err);
+      setError('An unexpected error occurred during sign in');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -114,25 +130,42 @@ const Auth = () => {
     setLoading(true);
     setError('');
 
+    // Prevent admin email from signing up through public flow
+    if (signUpData.email === 'viralist.llc@gmail.com') {
+      setError('This email cannot be used for public signup. Please contact support.');
+      setLoading(false);
+      return;
+    }
+
     if (!userType) {
       setError('Please select whether you are an Influencer or a Business');
       setLoading(false);
       return;
     }
 
-    // Save user type to localStorage before signup
-    localStorage.setItem('signupUserType', userType);
+    console.log('Attempting sign up with:', signUpData.email, 'as', userType);
 
-    const { error } = await signUp(signUpData.email, signUpData.password);
-    
-    if (error) {
-      setError(error.message);
-      localStorage.removeItem('signupUserType'); // Clean up on error
-    } else {
-      setError('');
-      alert('Please check your email to confirm your account!');
+    try {
+      // Save user type to localStorage before signup
+      localStorage.setItem('signupUserType', userType);
+
+      const { error } = await signUp(signUpData.email, signUpData.password);
+      
+      if (error) {
+        console.error('Sign up error:', error);
+        setError(error.message);
+        localStorage.removeItem('signupUserType'); // Clean up on error
+      } else {
+        setError('');
+        alert('Please check your email to confirm your account!');
+      }
+    } catch (err) {
+      console.error('Unexpected sign up error:', err);
+      setError('An unexpected error occurred during sign up');
+      localStorage.removeItem('signupUserType');
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   return (
