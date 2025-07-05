@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -30,6 +29,19 @@ const Auth = () => {
       if (!user) return;
 
       try {
+        // First check if user is an admin
+        const { data: adminData } = await supabase
+          .from('admin_users')
+          .select('role')
+          .eq('user_id', user.id)
+          .eq('role', 'developer')
+          .single();
+
+        if (adminData) {
+          navigate('/admin/dashboard');
+          return;
+        }
+
         // Check for saved user type from signup
         const savedUserType = localStorage.getItem('signupUserType');
         
@@ -41,7 +53,7 @@ const Auth = () => {
         
         if (savedUserType === 'influencer') {
           localStorage.removeItem('signupUserType');
-          navigate('/businesses');
+          navigate('/onboarding');
           return;
         }
 
@@ -74,8 +86,8 @@ const Auth = () => {
         navigate('/onboarding');
       } catch (error) {
         console.error('Error checking user type:', error);
-        // Default redirect for errors
-        navigate('/businesses');
+        // Default redirect for errors - go to onboarding for new users
+        navigate('/onboarding');
       }
     };
 
