@@ -1,4 +1,5 @@
 
+
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -68,6 +69,8 @@ const App = () => (
               <Route path="/business-profile" element={<BusinessProfile />} />
               <Route path="/business-tasks" element={<BusinessTasks />} />
               <Route path="/business-analytics" element={<BusinessAnalytics />} />
+              <Route path="/monitor" element={<PostMonitor />} />
+              <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
               <Route path="/post-monitor/:submissionId" element={<PostMonitor />} />
               <Route path="/reward/:submissionId" element={<RewardScreen />} />
               <Route path="/qr/:businessId" element={<QRLanding />} />
@@ -87,3 +90,4 @@ const App = () => (
 );
 
 export default App;
+
