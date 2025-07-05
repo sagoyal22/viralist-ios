@@ -13,6 +13,7 @@ import BusinessSignup from "./pages/BusinessSignup";
 import InfluencerSignup from "./pages/InfluencerSignup";
 import BusinessDashboard from "./pages/BusinessDashboard";
 import CreateTask from "./pages/CreateTask";
+import EditTask from "./pages/EditTask";
 import ManageTasks from "./pages/ManageTasks";
 import ManageBusinessTasks from "./pages/ManageBusinessTasks";
 import Businesses from "./pages/Businesses";
