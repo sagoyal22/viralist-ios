@@ -28,6 +28,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
 
     // Hardcoded check for the specific admin email
     if (currentUser.email === 'viralist.llc@gmail.com') {
+      console.log('Checking admin status for:', currentUser.email);
       try {
         // Verify the admin exists in the admin_users table
         const { data: adminData, error } = await supabase
@@ -38,8 +39,10 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
           .single();
 
         if (adminData && !error) {
+          console.log('Admin verified in database');
           setIsAdmin(true);
         } else {
+          console.log('Admin not found in database or error:', error);
           setIsAdmin(false);
         }
       } catch (error) {
@@ -55,6 +58,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        console.log('Admin auth state change:', event, session?.user?.email);
         setSession(session);
         setUser(session?.user ?? null);
         await checkAdminStatus(session?.user ?? null);
@@ -64,6 +68,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
 
     // Check for existing session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
+      console.log('Admin initial session check:', session?.user?.email);
       setSession(session);
       setUser(session?.user ?? null);
       await checkAdminStatus(session?.user ?? null);
@@ -79,14 +84,23 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
       return { error: { message: 'Access denied' } };
     }
 
+    console.log('Attempting admin sign in for:', email);
     const { error } = await supabase.auth.signInWithPassword({
       email,
       password
     });
+
+    if (error) {
+      console.error('Admin sign in error:', error);
+    } else {
+      console.log('Admin sign in successful');
+    }
+
     return { error };
   };
 
   const signOutAdmin = async () => {
+    console.log('Admin signing out');
     await supabase.auth.signOut();
     setIsAdmin(false);
   };
