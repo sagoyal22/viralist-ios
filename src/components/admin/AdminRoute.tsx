@@ -13,6 +13,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
 
   useEffect(() => {
     if (!loading && !isAdmin) {
+      console.log('Not admin, redirecting to login');
       navigate('/admin/login');
     }
   }, [isAdmin, loading, navigate]);
@@ -20,7 +21,10 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Verifying admin access...</p>
+        </div>
       </div>
     );
   }

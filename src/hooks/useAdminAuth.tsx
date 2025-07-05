@@ -23,6 +23,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
   const checkAdminStatus = async (currentUser: User | null) => {
     if (!currentUser) {
       setIsAdmin(false);
+      setLoading(false);
       return;
     }
 
@@ -36,7 +37,7 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
           .select('role')
           .eq('user_id', currentUser.id)
           .eq('role', 'developer')
-          .single();
+          .maybeSingle();
 
         if (adminData && !error) {
           console.log('Admin verified in database');
@@ -52,27 +53,34 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
     } else {
       setIsAdmin(false);
     }
+    setLoading(false);
   };
 
   useEffect(() => {
     // Set up auth state listener
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
+      (event, session) => {
         console.log('Admin auth state change:', event, session?.user?.email);
         setSession(session);
         setUser(session?.user ?? null);
-        await checkAdminStatus(session?.user ?? null);
-        setLoading(false);
+        
+        // Use setTimeout to prevent blocking the auth state change
+        setTimeout(() => {
+          checkAdminStatus(session?.user ?? null);
+        }, 0);
       }
     );
 
     // Check for existing session
-    supabase.auth.getSession().then(async ({ data: { session } }) => {
+    supabase.auth.getSession().then(({ data: { session } }) => {
       console.log('Admin initial session check:', session?.user?.email);
       setSession(session);
       setUser(session?.user ?? null);
-      await checkAdminStatus(session?.user ?? null);
-      setLoading(false);
+      
+      // Use setTimeout to prevent blocking
+      setTimeout(() => {
+        checkAdminStatus(session?.user ?? null);
+      }, 0);
     });
 
     return () => subscription.unsubscribe();
@@ -101,8 +109,17 @@ export const AdminAuthProvider = ({ children }: { children: React.ReactNode }) =
 
   const signOutAdmin = async () => {
     console.log('Admin signing out');
-    await supabase.auth.signOut();
-    setIsAdmin(false);
+    setLoading(true);
+    try {
+      await supabase.auth.signOut();
+      setIsAdmin(false);
+      setUser(null);
+      setSession(null);
+    } catch (error) {
+      console.error('Error signing out admin:', error);
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

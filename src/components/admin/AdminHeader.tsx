@@ -1,12 +1,13 @@
 
 import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Button } from '@/components/ui/button';
-import { Link, useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Shield, Users, FileText, Building } from 'lucide-react';
 
 export const AdminHeader = () => {
   const { signOutAdmin } = useAdminAuth();
   const location = useLocation();
+  const navigate = useNavigate();
 
   const navItems = [
     { path: '/admin/dashboard', label: 'Dashboard', icon: Shield },
@@ -19,6 +20,8 @@ export const AdminHeader = () => {
     console.log('Admin signing out');
     try {
       await signOutAdmin();
+      // Navigate to admin login page after successful sign out
+      navigate('/admin/login');
     } catch (error) {
       console.error('Error signing out admin:', error);
     }
