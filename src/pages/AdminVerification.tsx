@@ -20,7 +20,7 @@ const AdminVerification = () => {
     try {
       console.log('Fetching influencers for verification...');
       
-      // Get influencers directly from influencers table
+      // Get all influencers directly from influencers table
       const { data: influencersData, error: influencersError } = await supabase
         .from('influencers')
         .select('*')
@@ -34,26 +34,31 @@ const AdminVerification = () => {
       console.log('Raw influencers data:', influencersData);
 
       // Transform influencers data to match expected format
-      const transformedData = influencersData?.map(influencer => ({
-        id: influencer.id,
-        user_id: influencer.user_id,
-        instagram_handle: influencer.instagram_handle,
-        follower_count: influencer.follower_count,
-        status: influencer.verification_status || 'pending',
-        created_at: influencer.created_at,
-        reviewed_at: null,
-        notes: influencer.pending_reason,
-        influencers: {
-          full_name: influencer.full_name,
-          email: influencer.email,
-          verification_status: influencer.verification_status,
-          is_verified: influencer.is_verified,
+      const transformedData = influencersData?.map(influencer => {
+        // Determine status - treat null verification_status as pending
+        const status = influencer.verification_status || 'pending';
+        
+        return {
+          id: influencer.id,
+          user_id: influencer.user_id,
           instagram_handle: influencer.instagram_handle,
-          tiktok_handle: influencer.tiktok_handle,
           follower_count: influencer.follower_count,
-          created_at: influencer.created_at
-        }
-      })) || [];
+          status: status,
+          created_at: influencer.created_at,
+          reviewed_at: null,
+          notes: influencer.pending_reason,
+          influencers: {
+            full_name: influencer.full_name,
+            email: influencer.email,
+            verification_status: status,
+            is_verified: influencer.is_verified,
+            instagram_handle: influencer.instagram_handle,
+            tiktok_handle: influencer.tiktok_handle,
+            follower_count: influencer.follower_count,
+            created_at: influencer.created_at
+          }
+        };
+      }) || [];
 
       console.log('Transformed verification data:', transformedData);
       setVerificationQueue(transformedData);

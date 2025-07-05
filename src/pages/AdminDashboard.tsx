@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AdminHeader } from '@/components/admin/AdminHeader';
@@ -25,11 +24,26 @@ const AdminDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      // Fetch pending influencers from influencers table directly
-      const { count: pendingInfluencers } = await supabase
+      console.log('Fetching admin dashboard stats...');
+      
+      // Fetch all influencers first to debug
+      const { data: allInfluencers, error: allInfluencersError } = await supabase
         .from('influencers')
-        .select('*', { count: 'exact', head: true })
-        .eq('verification_status', 'pending');
+        .select('*');
+
+      if (allInfluencersError) {
+        console.error('Error fetching all influencers:', allInfluencersError);
+      } else {
+        console.log('All influencers:', allInfluencers);
+      }
+
+      // Fetch pending influencers - check both 'pending' status and null status
+      const { data: pendingInfluencersData, error: pendingError } = await supabase
+        .from('influencers')
+        .select('*')
+        .or('verification_status.eq.pending,verification_status.is.null');
+
+      console.log('Pending influencers query result:', { pendingInfluencersData, pendingError });
 
       // Fetch total influencers
       const { count: totalInfluencers } = await supabase
@@ -40,7 +54,7 @@ const AdminDashboard = () => {
       const { count: verifiedInfluencers } = await supabase
         .from('influencers')
         .select('*', { count: 'exact', head: true })
-        .eq('is_verified', true);
+        .eq('verification_status', 'approved');
 
       // Fetch total businesses
       const { count: totalBusinesses } = await supabase
@@ -59,8 +73,10 @@ const AdminDashboard = () => {
         .select('*', { count: 'exact', head: true })
         .eq('status', 'pending');
 
-      console.log('Dashboard stats:', {
-        pendingInfluencers,
+      const pendingCount = pendingInfluencersData?.length || 0;
+
+      console.log('Dashboard stats calculated:', {
+        pendingInfluencers: pendingCount,
         totalInfluencers,
         verifiedInfluencers,
         totalBusinesses,
@@ -69,7 +85,7 @@ const AdminDashboard = () => {
       });
 
       setStats({
-        pendingInfluencers: pendingInfluencers || 0,
+        pendingInfluencers: pendingCount,
         totalInfluencers: totalInfluencers || 0,
         verifiedInfluencers: verifiedInfluencers || 0,
         totalBusinesses: totalBusinesses || 0,
