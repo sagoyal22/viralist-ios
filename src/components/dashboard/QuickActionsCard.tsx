@@ -22,7 +22,7 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
           </Link>
         </Button>
         <Button asChild variant="outline" className="w-full">
-          <Link to={`/manage-tasks`}>
+          <Link to={`/business/${businessId}/manage-tasks`}>
             <Settings className="w-4 h-4 mr-2" />
             Manage Tasks
           </Link>

@@ -1,235 +1,166 @@
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { toast } from '@/components/ui/use-toast';
-import { Building2 } from 'lucide-react';
-import LogoUpload from '@/components/LogoUpload';
-import type { Database } from '@/integrations/supabase/types';
-
-type IndustryType = Database['public']['Enums']['industry_type'];
-
-interface FormData {
-  businessName: string;
-  industry: string;
-  location: string;
-  description: string;
-  menuUrl: string;
-  instagram: string;
-  facebook: string;
-  website: string;
-  logoUrl: string;
-}
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useToast } from '@/hooks/use-toast';
+import { ArrowLeft } from 'lucide-react';
+import ImageUpload from '@/components/ImageUpload';
 
 const BusinessSignup = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
-  const [formData, setFormData] = useState<FormData>({
-    businessName: '',
-    industry: '',
-    location: '',
-    description: '',
-    menuUrl: '',
-    instagram: '',
-    facebook: '',
-    website: '',
-    logoUrl: '',
-  });
+  const { toast } = useToast();
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (!user) {
-      navigate('/auth');
-      return;
-    }
-  }, [user, navigate]);
-
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target;
-    setFormData(prev => ({ ...prev, [name]: value }));
-  };
-
-  const handleSelectChange = (value: string) => {
-    setFormData(prev => ({ ...prev, industry: value }));
-  };
-
-  const handleLogoUpload = (url: string) => {
-    setFormData(prev => ({ ...prev, logoUrl: url }));
-  };
+  const [formData, setFormData] = useState({
+    businessName: '',
+    location: '',
+    industry: '',
+    description: '',
+    logoUrl: ''
+  });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to create a business profile",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('businesses')
         .insert({
-          user_id: user?.id,
+          user_id: user.id,
           business_name: formData.businessName,
-          industry: formData.industry as IndustryType,
           location: formData.location,
+          industry: formData.industry as any,
           description: formData.description,
-          logo_url: formData.logoUrl || null,
-          menu_url: formData.menuUrl || null,
-          social_links: {
-            instagram: formData.instagram || null,
-            facebook: formData.facebook || null,
-            website: formData.website || null
-          }
-        })
-        .select()
-        .single();
+          logo_url: formData.logoUrl
+        });
 
       if (error) throw error;
 
-      // Redirect to success page
-      navigate(`/business/${data.id}/success`);
+      toast({
+        title: "Business Created",
+        description: "Your business profile has been created successfully!",
+      });
+
+      navigate('/business-dashboard');
     } catch (error: any) {
-      console.error('Business signup error:', error);
-      setError(error.message || 'Failed to create business profile');
       toast({
         title: "Error",
-        description: error.message || 'Failed to create business profile',
-        variant: "destructive",
-      })
+        description: error.message,
+        variant: "destructive"
+      });
     } finally {
       setLoading(false);
     }
   };
 
-  const industries = [
-    'restaurant', 'retail', 'fitness', 'beauty', 'entertainment', 
-    'healthcare', 'education', 'technology', 'other'
-  ];
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
       <div className="max-w-2xl mx-auto pt-8">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Building2 className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">List Your Business</h1>
-          <p className="text-gray-600">Showcase your business and connect with our community</p>
+        <div className="flex items-center space-x-4 mb-8">
+          <Button
+            variant="ghost"
+            onClick={() => navigate('/signup')}
+            className="p-2"
+          >
+            <ArrowLeft className="w-5 h-5" />
+          </Button>
+          <h1 className="text-3xl font-bold text-gradient">Create Business Profile</h1>
         </div>
 
-        {/* Signup Form */}
-        <div className="bg-white rounded-lg shadow-md p-8">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <Label htmlFor="businessName">Business Name</Label>
-              <Input
-                type="text"
-                id="businessName"
-                name="businessName"
-                value={formData.businessName}
-                onChange={handleChange}
-                placeholder="Enter business name"
-                required
+        <Card>
+          <CardHeader>
+            <CardTitle>Business Information</CardTitle>
+            <CardDescription>
+              Tell us about your business to start working with influencers
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <ImageUpload
+                onImageUpload={(url) => setFormData({ ...formData, logoUrl: url })}
+                currentImage={formData.logoUrl}
+                bucketName="business-logos"
+                label="Business Logo"
               />
-            </div>
 
-            <LogoUpload 
-              onLogoUpload={handleLogoUpload}
-              currentLogo={formData.logoUrl}
-            />
+              <div>
+                <Label htmlFor="businessName">Business Name</Label>
+                <Input
+                  id="businessName"
+                  value={formData.businessName}
+                  onChange={(e) => setFormData({ ...formData, businessName: e.target.value })}
+                  placeholder="Enter your business name"
+                  required
+                />
+              </div>
 
-            <div>
-              <Label htmlFor="industry">Industry</Label>
-              <Select onValueChange={handleSelectChange}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select an industry" />
-                </SelectTrigger>
-                <SelectContent>
-                  {industries.map(industry => (
-                    <SelectItem key={industry} value={industry}>
-                      {industry.charAt(0).toUpperCase() + industry.slice(1)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
+              <div>
+                <Label htmlFor="location">Location</Label>
+                <Input
+                  id="location"
+                  value={formData.location}
+                  onChange={(e) => setFormData({ ...formData, location: e.target.value })}
+                  placeholder="City, State"
+                  required
+                />
+              </div>
 
-            <div>
-              <Label htmlFor="location">Location</Label>
-              <Input
-                type="text"
-                id="location"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="Enter location"
-                required
-              />
-            </div>
+              <div>
+                <Label htmlFor="industry">Industry</Label>
+                <Select value={formData.industry} onValueChange={(value) => setFormData({ ...formData, industry: value })}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select your industry" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="restaurant">Restaurant</SelectItem>
+                    <SelectItem value="retail">Retail</SelectItem>
+                    <SelectItem value="fitness">Fitness</SelectItem>
+                    <SelectItem value="beauty">Beauty</SelectItem>
+                    <SelectItem value="technology">Technology</SelectItem>
+                    <SelectItem value="entertainment">Entertainment</SelectItem>
+                    <SelectItem value="other">Other</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                placeholder="Enter description"
-                rows={4}
-              />
-            </div>
+              <div>
+                <Label htmlFor="description">Business Description</Label>
+                <Textarea
+                  id="description"
+                  value={formData.description}
+                  onChange={(e) => setFormData({ ...formData, description: e.target.value })}
+                  placeholder="Tell influencers about your business..."
+                  rows={3}
+                />
+              </div>
 
-            <div>
-              <Label htmlFor="menuUrl">Menu URL (Optional)</Label>
-              <Input
-                type="url"
-                id="menuUrl"
-                name="menuUrl"
-                value={formData.menuUrl}
-                onChange={handleChange}
-                placeholder="Enter menu URL"
-              />
-            </div>
-
-            <div>
-              <Label>Social Links (Optional)</Label>
-              <Input
-                type="url"
-                name="instagram"
-                value={formData.instagram}
-                onChange={handleChange}
-                placeholder="Instagram URL"
-                className="mb-2"
-              />
-              <Input
-                type="url"
-                name="facebook"
-                value={formData.facebook}
-                onChange={handleChange}
-                placeholder="Facebook URL"
-                className="mb-2"
-              />
-              <Input
-                type="url"
-                name="website"
-                value={formData.website}
-                onChange={handleChange}
-                placeholder="Website URL"
-              />
-            </div>
-
-            {error && <p className="text-red-500">{error}</p>}
-
-            <Button disabled={loading} className="w-full bg-gradient-primary hover:opacity-90">
-              {loading ? 'Submitting...' : 'Submit'}
-            </Button>
-          </form>
-        </div>
+              <Button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-gradient-primary hover:opacity-90"
+              >
+                {loading ? 'Creating Profile...' : 'Create Business Profile'}
+              </Button>
+            </form>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );

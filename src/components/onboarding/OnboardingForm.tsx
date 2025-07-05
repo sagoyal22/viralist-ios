@@ -12,6 +12,7 @@ import { FollowerCountSection } from './FollowerCountSection';
 import { VerificationAlert } from './VerificationAlert';
 import { TermsCheckbox } from './TermsCheckbox';
 import { SubmitButton } from './SubmitButton';
+import ImageUpload from '@/components/ImageUpload';
 
 export const OnboardingForm = () => {
   const { user, signOut } = useAuth();
@@ -25,7 +26,8 @@ export const OnboardingForm = () => {
     tiktokHandle: '',
     followerCount: '',
     primaryPlatform: 'instagram',
-    termsAccepted: false
+    termsAccepted: false,
+    profileImageUrl: ''
   });
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -93,7 +95,8 @@ export const OnboardingForm = () => {
           is_verified: false,
           pending_reason: pendingReason,
           follows_viralist: false, // Will be verified manually
-          viral_username: viralUsername
+          viral_username: viralUsername,
+          profile_image_url: formData.profileImageUrl
         });
 
       if (influencerError) throw influencerError;
@@ -155,6 +158,13 @@ export const OnboardingForm = () => {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
+      <ImageUpload
+        onImageUpload={(url) => updateFormData({ profileImageUrl: url })}
+        currentImage={formData.profileImageUrl}
+        bucketName="profile-images"
+        label="Profile Picture"
+        className="mb-4"
+      />
       <PersonalInfoSection formData={formData} updateFormData={updateFormData} />
       <PlatformSection formData={formData} updateFormData={updateFormData} />
       <SocialHandlesSection formData={formData} updateFormData={updateFormData} />

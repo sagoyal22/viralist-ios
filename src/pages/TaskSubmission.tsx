@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -95,12 +94,12 @@ const TaskSubmission = () => {
       return;
     }
 
-    // Validate URL format based on platform
+    // Validate URL format based on platform - ONLY Instagram and TikTok allowed
     if (!validateUrl(formData.proofUrl.trim(), task.platform)) {
       const platformName = task.platform === 'instagram' ? 'Instagram' : 'TikTok';
       toast({
         title: "Invalid Link",
-        description: `Please provide a valid ${platformName} post link`,
+        description: `Please provide a valid ${platformName} post link. Only Instagram and TikTok links are allowed.`,
         variant: "destructive"
       });
       return;
@@ -309,7 +308,7 @@ const TaskSubmission = () => {
               <span>Submit Your {platformName} Post</span>
             </CardTitle>
             <CardDescription>
-              Provide the link to your {platformName} post and any additional notes
+              Provide the link to your {platformName} post and any additional notes. Only Instagram and TikTok links are accepted.
             </CardDescription>
           </CardHeader>
           
@@ -326,7 +325,7 @@ const TaskSubmission = () => {
                   required
                 />
                 <p className="text-sm text-gray-500">
-                  Paste the direct link to your {platformName} post. Only {platformName} links are accepted.
+                  Paste the direct link to your {platformName} post. Only Instagram and TikTok links are accepted.
                 </p>
               </div>
 
