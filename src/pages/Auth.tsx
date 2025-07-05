@@ -46,22 +46,11 @@ const Auth = () => {
       if (!user) return;
 
       try {
-        // Check if user is the hardcoded admin first
+        // Check if user is the hardcoded admin first - redirect immediately
         if (user.email === 'viralist.llc@gmail.com') {
           console.log('Admin user detected, redirecting to admin dashboard');
-          
-          // Check if they exist in admin_users table
-          const { data: adminData } = await supabase
-            .from('admin_users')
-            .select('role')
-            .eq('user_id', user.id)
-            .eq('role', 'developer')
-            .single();
-
-          if (adminData) {
-            navigate('/admin/dashboard');
-            return;
-          }
+          navigate('/admin/dashboard');
+          return;
         }
 
         // Check for saved user type from signup
