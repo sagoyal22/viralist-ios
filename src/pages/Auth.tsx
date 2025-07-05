@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -22,22 +23,6 @@ const Auth = () => {
     email: '',
     password: '',
   });
-
-  // Auto-logout in development mode for testing - but NOT for admin users
-  useEffect(() => {
-    const autoLogoutInDev = async () => {
-      if (process.env.NODE_ENV === 'development' && user && user.email !== 'viralist.llc@gmail.com') {
-        console.log('Development mode: Auto-logging out for testing (non-admin user)');
-        try {
-          await supabase.auth.signOut();
-        } catch (error) {
-          console.error('Error during auto-logout:', error);
-        }
-      }
-    };
-    
-    autoLogoutInDev();
-  }, [user]);
 
   // Handle redirect after login
   useEffect(() => {
