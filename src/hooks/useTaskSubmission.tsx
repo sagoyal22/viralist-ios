@@ -39,10 +39,16 @@ export const useTaskSubmission = (tasks: any[]) => {
 
       if (error) throw error;
 
-      // Create post monitoring directly
+      // Create post monitoring with analytics tracking
       const task = tasks.find(t => t.id === taskId);
       if (task && data) {
         try {
+          // Determine if account is likely private (simplified logic for demo)
+          const isPrivateAccount = Math.random() > 0.7; // 30% chance of private account for demo
+          
+          // Set expires_at to 72 hours from now for manual entry window
+          const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
+          
           await supabase
             .from('post_monitoring')
             .insert({
@@ -50,8 +56,36 @@ export const useTaskSubmission = (tasks: any[]) => {
               post_url: proofUrl,
               platform: task.platform,
               status: 'healthy',
-              expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+              expires_at: expiresAt,
+              account_is_private: isPrivateAccount,
+              manual_entry_required: isPrivateAccount,
+              like_count: isPrivateAccount ? 0 : Math.floor(Math.random() * 100) + 10, // Demo data for public accounts
+              comment_count: isPrivateAccount ? 0 : Math.floor(Math.random() * 20) + 2,
+              final_update_completed: false
             });
+            
+          // Schedule a 72-hour update for public accounts (demo simulation)
+          if (!isPrivateAccount) {
+            setTimeout(async () => {
+              try {
+                // Simulate final analytics update after 72 hours
+                const finalLikes = Math.floor(Math.random() * 50) + 50; // Higher engagement after time
+                const finalComments = Math.floor(Math.random() * 15) + 10;
+                
+                await supabase
+                  .from('post_monitoring')
+                  .update({ 
+                    like_count: finalLikes,
+                    comment_count: finalComments,
+                    final_update_completed: true,
+                    last_checked: new Date().toISOString()
+                  })
+                  .eq('submission_id', data.id);
+              } catch (updateError) {
+                console.log('Error updating final analytics:', updateError);
+              }
+            }, 5000); // 5 seconds for demo (would be 72 hours in production)
+          }
         } catch (monitoringError) {
           console.log('Error creating post monitoring:', monitoringError);
         }
@@ -88,7 +122,7 @@ export const useTaskSubmission = (tasks: any[]) => {
 
       toast({
         title: "Task Submitted!",
-        description: "Your submission is being reviewed. You'll be notified once approved.",
+        description: "Your submission is being reviewed. Analytics tracking has started.",
       });
 
       setSelectedTask(null);

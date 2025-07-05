@@ -6,8 +6,9 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, AlertTriangle, XCircle, Clock, ExternalLink, ArrowLeft } from 'lucide-react';
+import { CheckCircle, AlertTriangle, XCircle, Clock, ExternalLink, ArrowLeft, BarChart3, Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { ManualAnalyticsModal } from '@/components/analytics/ManualAnalyticsModal';
 
 type PostStatus = 'healthy' | 'tag_missing' | 'deleted' | 'expired';
 
@@ -17,6 +18,8 @@ const PostMonitor = () => {
   const { toast } = useToast();
   const [posts, setPosts] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [selectedPost, setSelectedPost] = useState<any>(null);
+  const [showAnalyticsModal, setShowAnalyticsModal] = useState(false);
 
   useEffect(() => {
     const fetchPosts = async () => {
@@ -89,6 +92,11 @@ const PostMonitor = () => {
     }
   };
 
+  const handleManualAnalytics = (post: any) => {
+    setSelectedPost(post);
+    setShowAnalyticsModal(true);
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'healthy': return 'bg-green-100 text-green-800';
@@ -120,6 +128,11 @@ const PostMonitor = () => {
     return `${diffHours}h ${diffMinutes}m remaining`;
   };
 
+  const needsManualEntry = (post: any) => {
+    return post.manual_entry_required && !post.manual_entry_completed && 
+           new Date() > new Date(post.expires_at);
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
@@ -141,7 +154,7 @@ const PostMonitor = () => {
           </Button>
           <div>
             <h1 className="text-3xl font-bold text-gradient">Post Monitor</h1>
-            <p className="text-gray-600">Track your submitted posts for 24 hours</p>
+            <p className="text-gray-600">Track your submitted posts and their performance</p>
           </div>
         </div>
 
@@ -154,12 +167,21 @@ const PostMonitor = () => {
                     <CardTitle className="text-lg">{post.task_submissions.tasks.title}</CardTitle>
                     <CardDescription className="mt-1">
                       Platform: {post.platform} • Submitted: {new Date(post.created_at).toLocaleDateString()}
+                      {post.account_is_private && <span className="text-orange-600"> • Private Account</span>}
                     </CardDescription>
                   </div>
-                  <Badge className={getStatusColor(post.status)}>
-                    {getStatusIcon(post.status)}
-                    <span className="ml-2 capitalize">{post.status.replace('_', ' ')}</span>
-                  </Badge>
+                  <div className="flex items-center space-x-2">
+                    <Badge className={getStatusColor(post.status)}>
+                      {getStatusIcon(post.status)}
+                      <span className="ml-2 capitalize">{post.status.replace('_', ' ')}</span>
+                    </Badge>
+                    {needsManualEntry(post) && (
+                      <Badge variant="outline" className="text-orange-600 border-orange-300">
+                        <Upload className="w-3 h-3 mr-1" />
+                        Manual Entry Required
+                      </Badge>
+                    )}
+                  </div>
                 </div>
               </CardHeader>
               
@@ -180,6 +202,26 @@ const PostMonitor = () => {
                     </a>
                   </div>
 
+                  {/* Analytics Data */}
+                  {(post.like_count > 0 || post.comment_count > 0) && (
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="p-3 bg-blue-50 rounded-lg">
+                        <div className="flex items-center space-x-2">
+                          <BarChart3 className="w-4 h-4 text-blue-600" />
+                          <span className="text-sm font-medium">Likes</span>
+                        </div>
+                        <p className="text-xl font-bold text-blue-600">{post.like_count}</p>
+                      </div>
+                      <div className="p-3 bg-green-50 rounded-lg">
+                        <div className="flex items-center space-x-2">
+                          <BarChart3 className="w-4 h-4 text-green-600" />
+                          <span className="text-sm font-medium">Comments</span>
+                        </div>
+                        <p className="text-xl font-bold text-green-600">{post.comment_count}</p>
+                      </div>
+                    </div>
+                  )}
+
                   <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                     <div className="flex items-center space-x-2">
                       <Clock className="w-4 h-4 text-gray-600" />
@@ -189,6 +231,27 @@ const PostMonitor = () => {
                       {getTimeRemaining(post.expires_at)}
                     </span>
                   </div>
+
+                  {needsManualEntry(post) && (
+                    <div className="p-4 bg-orange-50 border border-orange-200 rounded-lg">
+                      <div className="flex items-start space-x-3">
+                        <Upload className="w-5 h-5 text-orange-600 mt-0.5" />
+                        <div className="flex-1">
+                          <h4 className="font-medium text-orange-800">Manual Analytics Required</h4>
+                          <p className="text-sm text-orange-700 mt-1">
+                            Since your account is private, please manually enter your post's current analytics data.
+                          </p>
+                          <Button
+                            onClick={() => handleManualAnalytics(post)}
+                            className="mt-3 bg-orange-600 hover:bg-orange-700"
+                            size="sm"
+                          >
+                            Enter Analytics Data
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   {post.status === 'tag_missing' && (
                     <div className="p-3 bg-yellow-50 rounded-lg">
@@ -242,6 +305,17 @@ const PostMonitor = () => {
           )}
         </div>
       </div>
+
+      {/* Manual Analytics Modal */}
+      <ManualAnalyticsModal
+        isOpen={showAnalyticsModal}
+        onClose={() => setShowAnalyticsModal(false)}
+        postMonitoring={selectedPost}
+        onSuccess={() => {
+          // Refresh posts data
+          window.location.reload();
+        }}
+      />
     </div>
   );
 };

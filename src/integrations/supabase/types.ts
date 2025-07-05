@@ -98,6 +98,8 @@ export type Database = {
       }
       business_analytics: {
         Row: {
+          avg_comments_per_post: number | null
+          avg_likes_per_post: number | null
           business_id: string
           created_at: string | null
           followers_gained: number | null
@@ -106,8 +108,13 @@ export type Database = {
           page_views: number | null
           qr_scans: number | null
           tasks_completed: number | null
+          total_comments: number | null
+          total_likes: number | null
+          total_submissions: number | null
         }
         Insert: {
+          avg_comments_per_post?: number | null
+          avg_likes_per_post?: number | null
           business_id: string
           created_at?: string | null
           followers_gained?: number | null
@@ -116,8 +123,13 @@ export type Database = {
           page_views?: number | null
           qr_scans?: number | null
           tasks_completed?: number | null
+          total_comments?: number | null
+          total_likes?: number | null
+          total_submissions?: number | null
         }
         Update: {
+          avg_comments_per_post?: number | null
+          avg_likes_per_post?: number | null
           business_id?: string
           created_at?: string | null
           followers_gained?: number | null
@@ -126,6 +138,9 @@ export type Database = {
           page_views?: number | null
           qr_scans?: number | null
           tasks_completed?: number | null
+          total_comments?: number | null
+          total_likes?: number | null
+          total_submissions?: number | null
         }
         Relationships: [
           {
@@ -260,36 +275,98 @@ export type Database = {
         }
         Relationships: []
       }
+      manual_analytics_entries: {
+        Row: {
+          comment_count: number
+          created_at: string
+          id: string
+          like_count: number
+          post_monitoring_id: string
+          proof_screenshot_url: string | null
+          submitted_at: string
+          user_id: string
+        }
+        Insert: {
+          comment_count: number
+          created_at?: string
+          id?: string
+          like_count: number
+          post_monitoring_id: string
+          proof_screenshot_url?: string | null
+          submitted_at?: string
+          user_id: string
+        }
+        Update: {
+          comment_count?: number
+          created_at?: string
+          id?: string
+          like_count?: number
+          post_monitoring_id?: string
+          proof_screenshot_url?: string | null
+          submitted_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_analytics_entries_post_monitoring_id_fkey"
+            columns: ["post_monitoring_id"]
+            isOneToOne: true
+            referencedRelation: "post_monitoring"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       post_monitoring: {
         Row: {
+          account_is_private: boolean | null
+          comment_count: number | null
           created_at: string | null
           expires_at: string | null
+          final_update_completed: boolean | null
           id: string
           last_checked: string | null
+          like_count: number | null
+          manual_entry_completed: boolean | null
+          manual_entry_required: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           post_url: string
+          proof_screenshot_url: string | null
           status: Database["public"]["Enums"]["post_status"] | null
           submission_id: string
           warning_sent: boolean | null
         }
         Insert: {
+          account_is_private?: boolean | null
+          comment_count?: number | null
           created_at?: string | null
           expires_at?: string | null
+          final_update_completed?: boolean | null
           id?: string
           last_checked?: string | null
+          like_count?: number | null
+          manual_entry_completed?: boolean | null
+          manual_entry_required?: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           post_url: string
+          proof_screenshot_url?: string | null
           status?: Database["public"]["Enums"]["post_status"] | null
           submission_id: string
           warning_sent?: boolean | null
         }
         Update: {
+          account_is_private?: boolean | null
+          comment_count?: number | null
           created_at?: string | null
           expires_at?: string | null
+          final_update_completed?: boolean | null
           id?: string
           last_checked?: string | null
+          like_count?: number | null
+          manual_entry_completed?: boolean | null
+          manual_entry_required?: boolean | null
           platform?: Database["public"]["Enums"]["platform_type"]
           post_url?: string
+          proof_screenshot_url?: string | null
           status?: Database["public"]["Enums"]["post_status"] | null
           submission_id?: string
           warning_sent?: boolean | null
@@ -533,6 +610,10 @@ export type Database = {
       generate_viral_username: {
         Args: Record<PropertyKey, never>
         Returns: string
+      }
+      update_business_analytics_monthly: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
       }
     }
     Enums: {
