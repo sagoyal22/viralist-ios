@@ -53,7 +53,8 @@ const AdminUserManagement = () => {
 
   const fetchUsers = async () => {
     try {
-      console.log('Fetching users with associated data...');
+      console.log('AdminUserManagement: Starting to fetch users with associated data...');
+      setLoading(true);
       
       // Get all influencers with user data
       const { data: influencers, error: influencersError } = await supabase
@@ -61,7 +62,9 @@ const AdminUserManagement = () => {
         .select('user_id, full_name, instagram_handle, tiktok_handle, verification_status, is_verified');
 
       if (influencersError) {
-        console.error('Error fetching influencers:', influencersError);
+        console.error('AdminUserManagement: Error fetching influencers:', influencersError);
+      } else {
+        console.log('AdminUserManagement: Influencers data:', influencers);
       }
 
       // Get all businesses with user data
@@ -70,15 +73,52 @@ const AdminUserManagement = () => {
         .select('user_id, business_name, industry, is_active');
 
       if (businessesError) {
-        console.error('Error fetching businesses:', businessesError);
+        console.error('AdminUserManagement: Error fetching businesses:', businessesError);
+      } else {
+        console.log('AdminUserManagement: Businesses data:', businesses);
       }
 
-      // Get auth users (this will only show users we have permission to see)
-      const { data: { users: authUsers }, error: usersError } = await supabase.auth.admin.listUsers();
+      // Try to get auth users - this might fail if we don't have admin privileges
+      let authUsers: any[] = [];
+      try {
+        const { data: authData, error: usersError } = await supabase.auth.admin.listUsers();
+        
+        if (usersError) {
+          console.error('AdminUserManagement: Error fetching auth users (expected if not service role):', usersError);
+          
+          // Fallback: create synthetic user data from influencers and businesses
+          const allUserIds = new Set([
+            ...(influencers?.map(i => i.user_id) || []),
+            ...(businesses?.map(b => b.user_id) || [])
+          ]);
 
-      if (usersError) {
-        console.error('Error fetching auth users:', usersError);
-        throw usersError;
+          authUsers = Array.from(allUserIds).map(userId => ({
+            id: userId,
+            email: 'Email not accessible',
+            created_at: new Date().toISOString(),
+            last_sign_in_at: null
+          }));
+
+          console.log('AdminUserManagement: Using fallback user data:', authUsers);
+        } else {
+          authUsers = authData.users || [];
+          console.log('AdminUserManagement: Auth users data:', authUsers);
+        }
+      } catch (error) {
+        console.error('AdminUserManagement: Auth users fetch failed, using fallback:', error);
+        
+        // Fallback approach
+        const allUserIds = new Set([
+          ...(influencers?.map(i => i.user_id) || []),
+          ...(businesses?.map(b => b.user_id) || [])
+        ]);
+
+        authUsers = Array.from(allUserIds).map(userId => ({
+          id: userId,
+          email: 'Email not accessible',
+          created_at: new Date().toISOString(),
+          last_sign_in_at: null
+        }));
       }
 
       // Combine the data
@@ -88,7 +128,7 @@ const AdminUserManagement = () => {
 
         return {
           id: user.id,
-          email: user.email || 'No email',
+          email: user.email || 'Email not accessible',
           created_at: user.created_at,
           last_sign_in_at: user.last_sign_in_at || '',
           influencer: influencer || undefined,
@@ -96,43 +136,74 @@ const AdminUserManagement = () => {
         };
       });
 
-      console.log('Combined users data:', combinedUsers);
+      console.log('AdminUserManagement: Combined users data:', combinedUsers);
+      console.log('AdminUserManagement: Total users loaded:', combinedUsers.length);
+      
       setUsers(combinedUsers);
     } catch (error: any) {
-      console.error('Error fetching users:', error);
+      console.error('AdminUserManagement: Error in fetchUsers:', error);
       toast({
         title: "Error",
-        description: "Failed to load users data",
+        description: "Failed to load users data. Check console for details.",
         variant: "destructive"
       });
     } finally {
       setLoading(false);
+      console.log('AdminUserManagement: Finished loading users');
     }
   };
 
   const deleteUser = async (userId: string, userEmail: string) => {
     try {
       setDeleting(userId);
-      console.log('Deleting user:', userId, userEmail);
+      console.log('AdminUserManagement: Deleting user:', userId, userEmail);
 
-      // Use Supabase Admin API to delete user
-      // This will trigger CASCADE DELETE for all related records
-      const { error } = await supabase.auth.admin.deleteUser(userId);
+      // Try to use Supabase Admin API to delete user
+      try {
+        const { error } = await supabase.auth.admin.deleteUser(userId);
 
-      if (error) {
-        console.error('Error deleting user:', error);
-        throw error;
+        if (error) {
+          console.error('AdminUserManagement: Error deleting user via admin API:', error);
+          throw error;
+        }
+
+        toast({
+          title: "User Deleted",
+          description: `User ${userEmail} has been permanently deleted along with all associated data.`,
+        });
+      } catch (adminError) {
+        console.error('AdminUserManagement: Admin delete failed, trying manual cleanup:', adminError);
+        
+        // Fallback: manually delete from our tables
+        const { error: influencerError } = await supabase
+          .from('influencers')
+          .delete()
+          .eq('user_id', userId);
+
+        if (influencerError) {
+          console.error('AdminUserManagement: Error deleting influencer:', influencerError);
+        }
+
+        const { error: businessError } = await supabase
+          .from('businesses')
+          .delete()
+          .eq('user_id', userId);
+
+        if (businessError) {
+          console.error('AdminUserManagement: Error deleting business:', businessError);
+        }
+
+        toast({
+          title: "Partial Delete",
+          description: `Removed ${userEmail} from local tables. User may still exist in auth system.`,
+          variant: "destructive"
+        });
       }
-
-      toast({
-        title: "User Deleted",
-        description: `User ${userEmail} has been permanently deleted along with all associated data.`,
-      });
 
       // Refresh the users list
       fetchUsers();
     } catch (error: any) {
-      console.error('Deletion error:', error);
+      console.error('AdminUserManagement: Deletion error:', error);
       toast({
         title: "Error",
         description: `Failed to delete user: ${error.message}`,
@@ -154,7 +225,10 @@ const AdminUserManagement = () => {
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
         <AdminHeader />
         <div className="flex items-center justify-center pt-20">
-          <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
+          <div className="text-center">
+            <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600 mx-auto mb-4"></div>
+            <p className="text-gray-600">Loading user data...</p>
+          </div>
         </div>
       </div>
     );

@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AdminHeader } from '@/components/admin/AdminHeader';
@@ -24,7 +25,7 @@ const AdminDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      console.log('Fetching admin dashboard stats...');
+      console.log('AdminDashboard: Fetching admin dashboard stats...');
       
       // Fetch pending influencers from admin_verification_queue table
       const { data: pendingInfluencersData, error: pendingError } = await supabase
@@ -32,10 +33,10 @@ const AdminDashboard = () => {
         .select('*')
         .eq('status', 'pending');
 
-      console.log('Pending influencers query result:', { pendingInfluencersData, pendingError });
+      console.log('AdminDashboard: Pending influencers query result:', { pendingInfluencersData, pendingError });
 
       if (pendingError) {
-        console.error('Error fetching pending influencers:', pendingError);
+        console.error('AdminDashboard: Error fetching pending influencers:', pendingError);
       }
 
       // Fetch total influencers
@@ -43,16 +44,30 @@ const AdminDashboard = () => {
         .from('influencers')
         .select('*', { count: 'exact', head: true });
 
-      // Fetch verified influencers
+      console.log('AdminDashboard: Total influencers count:', totalInfluencers);
+
+      // Fetch verified influencers - check for both 'approved' status and is_verified = true
       const { count: verifiedInfluencers } = await supabase
         .from('influencers')
         .select('*', { count: 'exact', head: true })
         .eq('verification_status', 'approved');
 
+      console.log('AdminDashboard: Verified influencers count (by status):', verifiedInfluencers);
+
+      // Also check by is_verified flag for debugging
+      const { count: verifiedByFlag } = await supabase
+        .from('influencers')
+        .select('*', { count: 'exact', head: true })
+        .eq('is_verified', true);
+
+      console.log('AdminDashboard: Verified influencers count (by flag):', verifiedByFlag);
+
       // Fetch total businesses
       const { count: totalBusinesses } = await supabase
         .from('businesses')
         .select('*', { count: 'exact', head: true });
+
+      console.log('AdminDashboard: Total businesses count:', totalBusinesses);
 
       // Fetch active businesses
       const { count: activeBusinesses } = await supabase
@@ -60,33 +75,32 @@ const AdminDashboard = () => {
         .select('*', { count: 'exact', head: true })
         .eq('is_active', true);
 
+      console.log('AdminDashboard: Active businesses count:', activeBusinesses);
+
       // Fetch pending submissions
       const { count: pendingSubmissions } = await supabase
         .from('task_submissions')
         .select('*', { count: 'exact', head: true })
         .eq('status', 'pending');
 
+      console.log('AdminDashboard: Pending submissions count:', pendingSubmissions);
+
       const pendingCount = pendingInfluencersData?.length || 0;
 
-      console.log('Dashboard stats calculated:', {
-        pendingInfluencers: pendingCount,
-        totalInfluencers,
-        verifiedInfluencers,
-        totalBusinesses,
-        activeBusinesses,
-        pendingSubmissions
-      });
-
-      setStats({
+      const finalStats = {
         pendingInfluencers: pendingCount,
         totalInfluencers: totalInfluencers || 0,
         verifiedInfluencers: verifiedInfluencers || 0,
         totalBusinesses: totalBusinesses || 0,
         activeBusinesses: activeBusinesses || 0,
         pendingSubmissions: pendingSubmissions || 0
-      });
+      };
+
+      console.log('AdminDashboard: Final dashboard stats calculated:', finalStats);
+
+      setStats(finalStats);
     } catch (error: any) {
-      console.error('Error fetching stats:', error);
+      console.error('AdminDashboard: Error fetching stats:', error);
     } finally {
       setLoading(false);
     }
