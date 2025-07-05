@@ -1,8 +1,10 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserType } from '@/hooks/useUserType';
 import { Link } from 'react-router-dom';
+import { Home } from 'lucide-react';
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -33,10 +35,21 @@ const Navigation = () => {
     <nav className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <div className="flex items-center">
+          <div className="flex items-center space-x-4">
             <Link to="/" className="text-2xl font-bold text-gradient">
               Viralist
             </Link>
+            <Button
+              asChild
+              variant="ghost"
+              size="sm"
+              className="text-gray-600 hover:text-pink-600"
+            >
+              <Link to="/">
+                <Home className="w-4 h-4 mr-2" />
+                Home
+              </Link>
+            </Button>
           </div>
           
           <div className="hidden md:block">
@@ -120,6 +133,16 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+              <Button 
+                asChild
+                variant="ghost"
+                className="w-full justify-start"
+              >
+                <Link to="/">
+                  <Home className="w-4 h-4 mr-2" />
+                  Home
+                </Link>
+              </Button>
               <button 
                 onClick={() => scrollToSection('features')}
                 className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"

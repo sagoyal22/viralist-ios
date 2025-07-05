@@ -39,17 +39,18 @@ export const useTaskSubmission = (tasks: any[]) => {
 
       if (error) throw error;
 
-      // Create post monitoring with analytics tracking
+      // Create post monitoring for analytics tracking
       const task = tasks.find(t => t.id === taskId);
       if (task && data) {
         try {
-          // Determine if account is likely private (simplified logic for demo)
-          const isPrivateAccount = Math.random() > 0.7; // 30% chance of private account for demo
+          // Determine if we should attempt to scrape or require manual entry
+          // For now, we'll simulate the detection of private vs public accounts
+          const isLikelyPrivate = Math.random() > 0.7; // 30% chance for demo
           
           // Set expires_at to 72 hours from now for manual entry window
           const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
           
-          await supabase
+          const { error: monitoringError } = await supabase
             .from('post_monitoring')
             .insert({
               submission_id: data.id,
@@ -57,41 +58,49 @@ export const useTaskSubmission = (tasks: any[]) => {
               platform: task.platform,
               status: 'healthy',
               expires_at: expiresAt,
-              account_is_private: isPrivateAccount,
-              manual_entry_required: isPrivateAccount,
-              like_count: isPrivateAccount ? 0 : Math.floor(Math.random() * 100) + 10, // Demo data for public accounts
-              comment_count: isPrivateAccount ? 0 : Math.floor(Math.random() * 20) + 2,
+              account_is_private: isLikelyPrivate,
+              manual_entry_required: isLikelyPrivate,
+              like_count: isLikelyPrivate ? 0 : null, // Don't set initial counts for public accounts
+              comment_count: isLikelyPrivate ? 0 : null,
               final_update_completed: false
             });
             
-          // Schedule a 72-hour update for public accounts (demo simulation)
-          if (!isPrivateAccount) {
+          if (monitoringError) {
+            console.error('Error creating post monitoring:', monitoringError);
+          }
+
+          // For public accounts, we would normally trigger a scraping service here
+          // For demo purposes, we'll simulate analytics data after a delay for public accounts
+          if (!isLikelyPrivate) {
             setTimeout(async () => {
               try {
-                // Simulate final analytics update after 72 hours
-                const finalLikes = Math.floor(Math.random() * 50) + 50; // Higher engagement after time
-                const finalComments = Math.floor(Math.random() * 15) + 10;
+                // Simulate scraped analytics data
+                const scrapedLikes = Math.floor(Math.random() * 200) + 50;
+                const scrapedComments = Math.floor(Math.random() * 30) + 5;
                 
                 await supabase
                   .from('post_monitoring')
                   .update({ 
-                    like_count: finalLikes,
-                    comment_count: finalComments,
+                    like_count: scrapedLikes,
+                    comment_count: scrapedComments,
                     final_update_completed: true,
                     last_checked: new Date().toISOString()
                   })
                   .eq('submission_id', data.id);
+
+                console.log(`Analytics updated for submission ${data.id}: ${scrapedLikes} likes, ${scrapedComments} comments`);
               } catch (updateError) {
-                console.log('Error updating final analytics:', updateError);
+                console.error('Error updating scraped analytics:', updateError);
               }
-            }, 5000); // 5 seconds for demo (would be 72 hours in production)
+            }, 5000); // 5 seconds for demo (would be actual scraping interval in production)
           }
+          
         } catch (monitoringError) {
-          console.log('Error creating post monitoring:', monitoringError);
+          console.error('Error setting up post monitoring:', monitoringError);
         }
       }
 
-      // Auto-approve for demo purposes (simulate instant approval)
+      // Auto-approve for demo purposes
       setTimeout(async () => {
         try {
           await supabase
@@ -116,7 +125,7 @@ export const useTaskSubmission = (tasks: any[]) => {
             )
           });
         } catch (approvalError) {
-          console.log('Error auto-approving:', approvalError);
+          console.error('Error auto-approving:', approvalError);
         }
       }, 3000);
 

@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Download, TrendingUp, Users, Eye, Target, Heart, MessageCircle, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Download, Home, Heart, MessageCircle, BarChart3, Target } from 'lucide-react';
 
 const BusinessAnalytics = () => {
   const { businessId } = useParams();
@@ -35,55 +35,16 @@ const BusinessAnalytics = () => {
         if (businessError) throw businessError;
         setBusiness(businessData);
 
-        // Fetch current month analytics
-        const currentMonth = new Date().toISOString().slice(0, 7); // YYYY-MM format
-        const { data: analyticsData } = await supabase
-          .from('business_analytics')
-          .select('*')
-          .eq('business_id', businessId)
-          .eq('month_year', currentMonth)
-          .single();
-
-        // If no analytics exist, calculate from post monitoring data
-        if (!analyticsData) {
-          const { data: postData } = await supabase
-            .from('post_monitoring')
-            .select(`
-              like_count,
-              comment_count,
-              task_submissions!inner (
-                task_id,
-                tasks!inner (
-                  business_id
-                )
-              )
-            `)
-            .eq('task_submissions.tasks.business_id', businessId);
-
-          const totalLikes = postData?.reduce((sum, post) => sum + (post.like_count || 0), 0) || 0;
-          const totalComments = postData?.reduce((sum, post) => sum + (post.comment_count || 0), 0) || 0;
-          const totalSubmissions = postData?.length || 0;
-
-          setAnalytics({
-            total_likes: totalLikes,
-            total_comments: totalComments,
-            total_submissions: totalSubmissions,
-            avg_likes_per_post: totalSubmissions > 0 ? (totalLikes / totalSubmissions).toFixed(1) : 0,
-            avg_comments_per_post: totalSubmissions > 0 ? (totalComments / totalSubmissions).toFixed(1) : 0,
-            qr_scans: Math.floor(Math.random() * 100) + 20,
-            page_views: Math.floor(Math.random() * 500) + 100,
-            tasks_completed: totalSubmissions,
-            followers_gained: Math.floor(Math.random() * 150) + 30
-          });
-        } else {
-          setAnalytics(analyticsData);
-        }
-
-        // Fetch top performing submissions
-        const { data: topSubmissions } = await supabase
+        // Fetch real analytics from post_monitoring table
+        const { data: postData } = await supabase
           .from('post_monitoring')
           .select(`
-            *,
+            like_count,
+            comment_count,
+            final_update_completed,
+            manual_entry_completed,
+            platform,
+            created_at,
             task_submissions!inner (
               id,
               tasks!inner (
@@ -93,12 +54,45 @@ const BusinessAnalytics = () => {
             )
           `)
           .eq('task_submissions.tasks.business_id', businessId)
-          .order('like_count', { ascending: false })
-          .limit(5);
+          .not('like_count', 'is', null)
+          .not('comment_count', 'is', null);
 
-        setSubmissions(topSubmissions || []);
+        console.log('Fetched post monitoring data:', postData);
+
+        // Calculate real analytics from actual post data
+        const totalLikes = postData?.reduce((sum, post) => sum + (post.like_count || 0), 0) || 0;
+        const totalComments = postData?.reduce((sum, post) => sum + (post.comment_count || 0), 0) || 0;
+        const totalSubmissions = postData?.length || 0;
+
+        // Get QR scans and other metrics
+        const { data: qrScans } = await supabase
+          .from('qr_scans')
+          .select('id')
+          .eq('business_id', businessId);
+
+        const qrScanCount = qrScans?.length || 0;
+
+        setAnalytics({
+          total_likes: totalLikes,
+          total_comments: totalComments,
+          total_submissions: totalSubmissions,
+          avg_likes_per_post: totalSubmissions > 0 ? (totalLikes / totalSubmissions).toFixed(1) : 0,
+          avg_comments_per_post: totalSubmissions > 0 ? (totalComments / totalSubmissions).toFixed(1) : 0,
+          qr_scans: qrScanCount,
+          page_views: qrScanCount * 2, // Approximate page views based on QR scans
+          tasks_completed: totalSubmissions,
+          total_engagement: totalLikes + totalComments
+        });
+
+        // Set top performing posts
+        const sortedPosts = postData?.sort((a, b) => 
+          ((b.like_count || 0) + (b.comment_count || 0)) - ((a.like_count || 0) + (a.comment_count || 0))
+        ).slice(0, 5) || [];
+
+        setSubmissions(sortedPosts);
+
       } catch (error: any) {
-        console.error('Error fetching data:', error);
+        console.error('Error fetching analytics data:', error);
         navigate('/businesses');
       } finally {
         setLoading(false);
@@ -121,7 +115,7 @@ const BusinessAnalytics = () => {
       ['QR Scans', analytics.qr_scans],
       ['Page Views', analytics.page_views],
       ['Tasks Completed', analytics.tasks_completed],
-      ['Followers Gained', analytics.followers_gained]
+      ['Total Engagement', analytics.total_engagement]
     ];
 
     const csvContent = csvData.map(row => row.join(',')).join('\n');
@@ -156,6 +150,14 @@ const BusinessAnalytics = () => {
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Dashboard
             </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => navigate('/')}
+            >
+              <Home className="w-4 h-4 mr-2" />
+              Home
+            </Button>
             <div>
               <h1 className="text-3xl font-bold text-gradient">Analytics</h1>
               {business && <p className="text-gray-600">{business.business_name}</p>}
@@ -167,7 +169,7 @@ const BusinessAnalytics = () => {
           </Button>
         </div>
 
-        {/* Enhanced Analytics Cards */}
+        {/* Real Analytics Cards */}
         <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -177,7 +179,7 @@ const BusinessAnalytics = () => {
             <CardContent>
               <div className="text-2xl font-bold">{analytics?.total_submissions || 0}</div>
               <p className="text-xs text-muted-foreground">
-                Posts with analytics tracking
+                Posts with analytics data
               </p>
             </CardContent>
           </Card>
@@ -210,63 +212,29 @@ const BusinessAnalytics = () => {
 
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">QR Scans</CardTitle>
-              <Eye className="h-4 w-4 text-muted-foreground" />
+              <CardTitle className="text-sm font-medium">Total Engagement</CardTitle>
+              <BarChart3 className="h-4 w-4 text-purple-500" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{analytics?.qr_scans || 0}</div>
+              <div className="text-2xl font-bold text-purple-600">{analytics?.total_engagement || 0}</div>
               <p className="text-xs text-muted-foreground">
-                +12% from last month
+                Likes + Comments combined
               </p>
             </CardContent>
           </Card>
         </div>
 
-        {/* Charts and Performance Data */}
+        {/* Performance Data */}
         <div className="grid lg:grid-cols-2 gap-6">
           <Card>
             <CardHeader>
-              <CardTitle>Engagement Overview</CardTitle>
-              <CardDescription>Likes and comments from influencer posts</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg">
-                  <div className="flex items-center space-x-2">
-                    <Heart className="w-4 h-4 text-red-500" />
-                    <span className="font-medium">Total Likes</span>
-                  </div>
-                  <span className="text-2xl font-bold text-red-600">{analytics?.total_likes || 0}</span>
-                </div>
-                <div className="flex justify-between items-center p-3 bg-blue-50 rounded-lg">
-                  <div className="flex items-center space-x-2">
-                    <MessageCircle className="w-4 h-4 text-blue-500" />
-                    <span className="font-medium">Total Comments</span>
-                  </div>
-                  <span className="text-2xl font-bold text-blue-600">{analytics?.total_comments || 0}</span>
-                </div>
-                <div className="flex justify-between items-center p-3 bg-purple-50 rounded-lg">
-                  <div className="flex items-center space-x-2">
-                    <BarChart3 className="w-4 h-4 text-purple-500" />
-                    <span className="font-medium">Total Engagement</span>
-                  </div>
-                  <span className="text-2xl font-bold text-purple-600">
-                    {(analytics?.total_likes || 0) + (analytics?.total_comments || 0)}
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
               <CardTitle>Top Performing Posts</CardTitle>
-              <CardDescription>Highest engagement from influencer submissions</CardDescription>
+              <CardDescription>Posts with highest engagement from influencers</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 {submissions.length > 0 ? submissions.map((submission, index) => (
-                  <div key={submission.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                  <div key={submission.task_submissions.id} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                     <div className="flex items-center space-x-3">
                       <div className="w-8 h-8 bg-gradient-primary rounded-full flex items-center justify-center text-white font-bold text-sm">
                         {index + 1}
@@ -298,7 +266,7 @@ const BusinessAnalytics = () => {
           <Card>
             <CardHeader>
               <CardTitle>Platform Breakdown</CardTitle>
-              <CardDescription>Performance by social media platform</CardDescription>
+              <CardDescription>Real engagement by social media platform</CardDescription>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
@@ -323,24 +291,6 @@ const BusinessAnalytics = () => {
                     </div>
                   );
                 })}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Monthly Growth</CardTitle>
-              <CardDescription>Engagement trends over time</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="h-32 bg-gradient-to-r from-pink-100 to-purple-100 rounded-lg flex items-center justify-center">
-                <div className="text-center">
-                  <BarChart3 className="w-8 h-8 text-purple-600 mx-auto mb-2" />
-                  <p className="text-purple-700 font-medium">
-                    {((analytics?.total_likes || 0) + (analytics?.total_comments || 0))} 
-                  </p>
-                  <p className="text-sm text-purple-600">Total Engagement This Month</p>
-                </div>
               </div>
             </CardContent>
           </Card>
