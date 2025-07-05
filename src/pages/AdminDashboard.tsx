@@ -24,11 +24,11 @@ const AdminDashboard = () => {
 
   const fetchStats = async () => {
     try {
-      // Fetch pending influencers
+      // Fetch pending influencers from influencers table directly
       const { count: pendingInfluencers } = await supabase
-        .from('admin_verification_queue')
+        .from('influencers')
         .select('*', { count: 'exact', head: true })
-        .eq('status', 'pending');
+        .eq('verification_status', 'pending');
 
       // Fetch total influencers
       const { count: totalInfluencers } = await supabase
@@ -57,6 +57,15 @@ const AdminDashboard = () => {
         .from('task_submissions')
         .select('*', { count: 'exact', head: true })
         .eq('status', 'pending');
+
+      console.log('Dashboard stats:', {
+        pendingInfluencers,
+        totalInfluencers,
+        verifiedInfluencers,
+        totalBusinesses,
+        activeBusinesses,
+        pendingSubmissions
+      });
 
       setStats({
         pendingInfluencers: pendingInfluencers || 0,
