@@ -26,24 +26,17 @@ const AdminDashboard = () => {
     try {
       console.log('Fetching admin dashboard stats...');
       
-      // Fetch all influencers first to debug
-      const { data: allInfluencers, error: allInfluencersError } = await supabase
-        .from('influencers')
-        .select('*');
-
-      if (allInfluencersError) {
-        console.error('Error fetching all influencers:', allInfluencersError);
-      } else {
-        console.log('All influencers:', allInfluencers);
-      }
-
-      // Fetch pending influencers - check both 'pending' status and null status
+      // Fetch pending influencers from admin_verification_queue table
       const { data: pendingInfluencersData, error: pendingError } = await supabase
-        .from('influencers')
+        .from('admin_verification_queue')
         .select('*')
-        .or('verification_status.eq.pending,verification_status.is.null');
+        .eq('status', 'pending');
 
       console.log('Pending influencers query result:', { pendingInfluencersData, pendingError });
+
+      if (pendingError) {
+        console.error('Error fetching pending influencers:', pendingError);
+      }
 
       // Fetch total influencers
       const { count: totalInfluencers } = await supabase
@@ -92,7 +85,7 @@ const AdminDashboard = () => {
         activeBusinesses: activeBusinesses || 0,
         pendingSubmissions: pendingSubmissions || 0
       });
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error fetching stats:', error);
     } finally {
       setLoading(false);
