@@ -218,6 +218,7 @@ export type Database = {
           last_active: string | null
           pending_reason: string | null
           platform: Database["public"]["Enums"]["platform_type"]
+          profile_image_url: string | null
           terms_accepted: boolean | null
           tiktok_handle: string | null
           user_id: string
@@ -241,6 +242,7 @@ export type Database = {
           last_active?: string | null
           pending_reason?: string | null
           platform: Database["public"]["Enums"]["platform_type"]
+          profile_image_url?: string | null
           terms_accepted?: boolean | null
           tiktok_handle?: string | null
           user_id: string
@@ -264,6 +266,7 @@ export type Database = {
           last_active?: string | null
           pending_reason?: string | null
           platform?: Database["public"]["Enums"]["platform_type"]
+          profile_image_url?: string | null
           terms_accepted?: boolean | null
           tiktok_handle?: string | null
           user_id?: string

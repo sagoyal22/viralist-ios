@@ -13,11 +13,44 @@ export const useTaskSubmission = (tasks: any[]) => {
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [selectedTask, setSelectedTask] = useState<string | null>(null);
 
+  const validateUrl = (url: string, platform: string) => {
+    const instagramRegex = /^https?:\/\/(www\.)?(instagram\.com|instagr\.am)\/(p|reel)\/[A-Za-z0-9_-]+/;
+    const tiktokRegex = /^https?:\/\/(www\.)?(tiktok\.com|vm\.tiktok\.com)\/@[A-Za-z0-9._-]+\/(video\/\d+|[A-Za-z0-9_-]+)/;
+    
+    if (platform === 'instagram') {
+      return instagramRegex.test(url);
+    } else if (platform === 'tiktok') {
+      return tiktokRegex.test(url);
+    }
+    return false;
+  };
+
   const handleSubmitTask = async (taskId: string, proofUrl: string) => {
     if (!proofUrl.trim()) {
       toast({
         title: "Error",
         description: "Please provide proof URL",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const task = tasks.find(t => t.id === taskId);
+    if (!task) {
+      toast({
+        title: "Error",
+        description: "Task not found",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Validate URL format - ONLY Instagram and TikTok allowed
+    if (!validateUrl(proofUrl.trim(), task.platform)) {
+      const platformName = task.platform === 'instagram' ? 'Instagram' : 'TikTok';
+      toast({
+        title: "Invalid Link",
+        description: `Please provide a valid ${platformName} post link. Only Instagram and TikTok links are allowed.`,
         variant: "destructive"
       });
       return;
@@ -39,14 +72,9 @@ export const useTaskSubmission = (tasks: any[]) => {
 
       if (error) throw error;
 
-      // Create post monitoring for analytics tracking
-      const task = tasks.find(t => t.id === taskId);
-      if (task && data) {
+      // Create post monitoring for manual analytics tracking
+      if (data) {
         try {
-          // Determine if we should attempt to scrape or require manual entry
-          // For now, we'll simulate the detection of private vs public accounts
-          const isLikelyPrivate = Math.random() > 0.7; // 30% chance for demo
-          
           // Set expires_at to 72 hours from now for manual entry window
           const expiresAt = new Date(Date.now() + 72 * 60 * 60 * 1000).toISOString();
           
@@ -58,41 +86,14 @@ export const useTaskSubmission = (tasks: any[]) => {
               platform: task.platform,
               status: 'healthy',
               expires_at: expiresAt,
-              account_is_private: isLikelyPrivate,
-              manual_entry_required: isLikelyPrivate,
-              like_count: isLikelyPrivate ? 0 : null, // Don't set initial counts for public accounts
-              comment_count: isLikelyPrivate ? 0 : null,
+              manual_entry_required: true,
+              like_count: 0,
+              comment_count: 0,
               final_update_completed: false
             });
             
           if (monitoringError) {
             console.error('Error creating post monitoring:', monitoringError);
-          }
-
-          // For public accounts, we would normally trigger a scraping service here
-          // For demo purposes, we'll simulate analytics data after a delay for public accounts
-          if (!isLikelyPrivate) {
-            setTimeout(async () => {
-              try {
-                // Simulate scraped analytics data
-                const scrapedLikes = Math.floor(Math.random() * 200) + 50;
-                const scrapedComments = Math.floor(Math.random() * 30) + 5;
-                
-                await supabase
-                  .from('post_monitoring')
-                  .update({ 
-                    like_count: scrapedLikes,
-                    comment_count: scrapedComments,
-                    final_update_completed: true,
-                    last_checked: new Date().toISOString()
-                  })
-                  .eq('submission_id', data.id);
-
-                console.log(`Analytics updated for submission ${data.id}: ${scrapedLikes} likes, ${scrapedComments} comments`);
-              } catch (updateError) {
-                console.error('Error updating scraped analytics:', updateError);
-              }
-            }, 5000); // 5 seconds for demo (would be actual scraping interval in production)
           }
           
         } catch (monitoringError) {
@@ -113,14 +114,14 @@ export const useTaskSubmission = (tasks: any[]) => {
 
           toast({
             title: "Task Approved! 🎉",
-            description: "Your submission has been approved! Click to view your reward.",
+            description: "Your submission has been approved! You'll need to submit analytics data in 72 hours.",
             action: (
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => navigate(`/reward/${data.id}`)}
+                onClick={() => navigate(`/post-monitor/${data.id}`)}
               >
-                View Reward
+                View Post
               </Button>
             )
           });
@@ -131,7 +132,7 @@ export const useTaskSubmission = (tasks: any[]) => {
 
       toast({
         title: "Task Submitted!",
-        description: "Your submission is being reviewed. Analytics tracking has started.",
+        description: "Your submission is being reviewed. You'll need to provide analytics data in 72 hours.",
       });
 
       setSelectedTask(null);

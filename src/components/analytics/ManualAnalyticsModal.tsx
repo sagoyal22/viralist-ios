@@ -4,8 +4,6 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Upload } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -104,6 +102,7 @@ export const ManualAnalyticsModal = ({ isOpen, onClose, postMonitoring, onSucces
               placeholder="Enter like count"
               value={likeCount}
               onChange={(e) => setLikeCount(e.target.value)}
+              min="0"
             />
           </div>
 
@@ -115,6 +114,7 @@ export const ManualAnalyticsModal = ({ isOpen, onClose, postMonitoring, onSucces
               placeholder="Enter comment count"
               value={commentCount}
               onChange={(e) => setCommentCount(e.target.value)}
+              min="0"
             />
           </div>
 
@@ -132,7 +132,7 @@ export const ManualAnalyticsModal = ({ isOpen, onClose, postMonitoring, onSucces
             </p>
           </div>
 
-          <div className="flex space-x-2">
+          <div className="flex space-x-2 pt-4">
             <Button
               onClick={handleSubmit}
               disabled={submitting}
@@ -140,7 +140,7 @@ export const ManualAnalyticsModal = ({ isOpen, onClose, postMonitoring, onSucces
             >
               {submitting ? 'Submitting...' : 'Submit Analytics'}
             </Button>
-            <Button variant="outline" onClick={onClose}>
+            <Button variant="outline" onClick={onClose} disabled={submitting}>
               Cancel
             </Button>
           </div>
