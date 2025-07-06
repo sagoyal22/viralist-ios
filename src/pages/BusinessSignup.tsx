@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
@@ -39,6 +38,8 @@ const BusinessSignup = () => {
     setLoading(true);
 
     try {
+      console.log('Starting business signup process...');
+      
       // First create the user account
       const { data: authData, error: authError } = await supabase.auth.signUp({
         email: formData.email,
@@ -49,6 +50,7 @@ const BusinessSignup = () => {
       });
 
       if (authError) {
+        console.error('Auth error:', authError);
         throw authError;
       }
 
@@ -56,8 +58,32 @@ const BusinessSignup = () => {
         throw new Error('Failed to create user account');
       }
 
-      // Wait a moment for auth to settle
-      await new Promise(resolve => setTimeout(resolve, 1000));
+      console.log('User created successfully:', authData.user.id);
+
+      // Wait longer for auth to settle and get session
+      await new Promise(resolve => setTimeout(resolve, 2000));
+
+      // Get the current session to ensure we're authenticated
+      const { data: sessionData } = await supabase.auth.getSession();
+      
+      if (!sessionData.session) {
+        console.log('No session found, signing in...');
+        // If no session, try to sign in
+        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
+          email: formData.email,
+          password: formData.password
+        });
+        
+        if (signInError) {
+          console.error('Sign in error:', signInError);
+          throw signInError;
+        }
+        
+        // Wait a bit more after sign in
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+
+      console.log('Creating business record...');
 
       // Create business record
       const { error: businessError } = await supabase
@@ -76,6 +102,8 @@ const BusinessSignup = () => {
         console.error('Business creation error:', businessError);
         throw businessError;
       }
+
+      console.log('Business created successfully');
 
       toast({
         title: "Success!",

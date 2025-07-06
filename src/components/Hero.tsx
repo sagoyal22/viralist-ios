@@ -22,7 +22,7 @@ const Hero = () => {
             <Button 
               asChild
               size="lg" 
-              className="bg-gradient-primary text-white px-8 py-4 text-lg hover:opacity-90 transition-all transform hover:scale-105"
+              className="bg-gradient-primary text-white px-8 py-4 text-lg"
             >
               <Link to="/auth">
                 Start as Influencer
@@ -33,7 +33,7 @@ const Hero = () => {
               asChild
               size="lg" 
               variant="outline" 
-              className="px-8 py-4 text-lg bg-white hover:bg-gray-50 transition-all"
+              className="px-8 py-4 text-lg bg-white hover:bg-gray-50"
             >
               <Link to="/business-signup">
                 Join as Business

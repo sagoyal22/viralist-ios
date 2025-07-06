@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -10,6 +9,18 @@ const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const { userType, businessData } = useUserType();
+
+  const handleSignOut = async () => {
+    console.log('Navigation: Signing out user');
+    try {
+      await signOut();
+      // Navigation will be handled by the auth state change in useAuth
+    } catch (error) {
+      console.error('Sign out error:', error);
+      // Force redirect on error
+      window.location.href = '/';
+    }
+  };
 
   const scrollToSection = (sectionId: string) => {
     const element = document.getElementById(sectionId);
@@ -86,7 +97,7 @@ const Navigation = () => {
                     Dashboard
                   </Button>
                   <Button 
-                    onClick={signOut}
+                    onClick={handleSignOut}
                     variant="outline"
                   >
                     Sign Out
@@ -171,7 +182,7 @@ const Navigation = () => {
                       Dashboard
                     </Button>
                     <Button 
-                      onClick={signOut}
+                      onClick={handleSignOut}
                       variant="outline"
                       className="w-full"
                     >

@@ -30,6 +30,7 @@ const Verification = () => {
 
       if (data) {
         setInfluencer(data);
+        console.log('Current influencer data:', data);
         
         // Auto-redirect if verified
         if (data.verification_status === 'approved' && data.is_verified) {

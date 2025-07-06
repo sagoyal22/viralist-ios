@@ -33,6 +33,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setSession(session);
         setUser(session?.user ?? null);
         
+        // Handle sign out event
+        if (event === 'SIGNED_OUT') {
+          console.log('User signed out, redirecting to home');
+          // Force reload to clear any cached state
+          window.location.href = '/';
+          return;
+        }
+        
         // Only do verification checks for SIGNED_IN events
         if (event === 'SIGNED_IN' && session?.user) {
           // Defer verification check to avoid blocking auth state
@@ -156,7 +164,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signOut = async () => {
     console.log('Signing out user');
+    setLoading(true);
     await supabase.auth.signOut();
+    // Clear local state immediately
+    setUser(null);
+    setSession(null);
+    setLoading(false);
   };
 
   return (
