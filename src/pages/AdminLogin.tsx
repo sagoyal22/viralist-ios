@@ -24,7 +24,7 @@ const AdminLogin = () => {
   useEffect(() => {
     if (isAdmin && !loading) {
       console.log('Admin already logged in, redirecting to dashboard');
-      navigate('/admin/dashboard');
+      navigate('/admin/dashboard', { replace: true });
     }
   }, [isAdmin, loading, navigate]);
 
@@ -42,8 +42,9 @@ const AdminLogin = () => {
         console.error('Admin login error:', error);
         setError('Access denied. Invalid credentials.');
       } else {
-        // Login successful - the useEffect will handle redirect when isAdmin becomes true
-        console.log('Admin login successful, waiting for redirect...');
+        // Login successful - redirect immediately
+        console.log('Admin login successful, redirecting...');
+        navigate('/admin/dashboard', { replace: true });
       }
     } catch (err) {
       console.error('Unexpected admin login error:', err);

@@ -1,4 +1,3 @@
-
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { useNavigate } from 'react-router-dom';
@@ -19,6 +18,44 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
+
+  const checkVerifiedWithRetry = async (userId: string, maxRetries = 3, delay = 500): Promise<boolean> => {
+    for (let i = 0; i < maxRetries; i++) {
+      try {
+        const { data, error } = await supabase
+          .from('influencers')
+          .select('is_verified')
+          .eq('user_id', userId)
+          .maybeSingle();
+
+        if (error) {
+          console.error(`Verification check attempt ${i + 1} failed:`, error);
+          if (i === maxRetries - 1) {
+            // On final attempt, return true to avoid signing out on database errors
+            return true;
+          }
+          await new Promise((resolve) => setTimeout(resolve, delay));
+          continue;
+        }
+
+        if (data?.is_verified === true) {
+          return true;
+        }
+
+        if (i < maxRetries - 1) {
+          await new Promise((resolve) => setTimeout(resolve, delay));
+        }
+      } catch (error) {
+        console.error(`Verification check attempt ${i + 1} error:`, error);
+        if (i === maxRetries - 1) {
+          return true; // Don't sign out on errors
+        }
+        await new Promise((resolve) => setTimeout(resolve, delay));
+      }
+    }
+
+    return false;
+  };
 
   const checkUserTypeAndVerification = async (userId: string): Promise<boolean> => {
     console.log(`Checking user type and verification for user: ${userId}`);
@@ -69,32 +106,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // User is an influencer - check verification with retry logic
       console.log(`Influencer verification data:`, influencerData);
       
-      if (influencerData.is_verified === true) {
+      // Use retry logic for verification check
+      const isVerified = await checkVerifiedWithRetry(userId);
+      
+      if (isVerified) {
         console.log('Influencer is verified, allowing access');
-        return true;
-      }
-
-      // Retry verification check for influencers with short delay
-      console.log('Initial verification check failed, retrying...');
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      
-      // Refresh session to get latest data
-      await supabase.auth.refreshSession();
-      
-      const { data: retryData, error: retryError } = await supabase
-        .from('influencers')
-        .select('is_verified')
-        .eq('user_id', userId)
-        .maybeSingle();
-
-      if (retryError) {
-        console.error('Retry verification check failed:', retryError);
-        // Don't sign out on errors
-        return true;
-      }
-
-      if (retryData?.is_verified === true) {
-        console.log('Retry verification successful');
         return true;
       }
 

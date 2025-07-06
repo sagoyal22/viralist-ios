@@ -186,22 +186,18 @@ const AdminVerification = () => {
     try {
       console.log('AdminVerification: Rejecting user:', { queueId, userId });
 
-      // Update influencer verification status
-      const { error: influencerError } = await supabase
+      // Delete the influencer record completely to allow re-signup
+      const { error: deleteInfluencerError } = await supabase
         .from('influencers')
-        .update({
-          verification_status: 'rejected',
-          is_verified: false,
-          pending_reason: 'Application rejected after manual review. Please ensure you follow @viraalist and have at least 100 followers.'
-        })
+        .delete()
         .eq('user_id', userId);
 
-      if (influencerError) {
-        console.error('AdminVerification: Influencer update error:', influencerError);
-        throw influencerError;
+      if (deleteInfluencerError) {
+        console.error('AdminVerification: Error deleting influencer:', deleteInfluencerError);
+        throw deleteInfluencerError;
       }
 
-      // Update queue status
+      // Update queue status to rejected
       const { error: queueError } = await supabase
         .from('admin_verification_queue')
         .update({
@@ -215,9 +211,15 @@ const AdminVerification = () => {
         throw queueError;
       }
 
+      // Also clean up regular verification queue
+      await supabase
+        .from('verification_queue')
+        .delete()
+        .eq('user_id', userId);
+
       toast({
         title: "User Rejected",
-        description: "The user application has been rejected.",
+        description: "The user application has been rejected and their account cleaned up. They can now re-signup.",
       });
 
       fetchVerificationQueue();
@@ -235,19 +237,15 @@ const AdminVerification = () => {
     try {
       console.log('AdminVerification: Removing influencer:', { queueId, userId });
 
-      // Update influencer verification status
-      const { error: influencerError } = await supabase
+      // Delete the influencer record completely
+      const { error: deleteInfluencerError } = await supabase
         .from('influencers')
-        .update({
-          verification_status: 'rejected',
-          is_verified: false,
-          pending_reason: 'Account removed by administrator'
-        })
+        .delete()
         .eq('user_id', userId);
 
-      if (influencerError) {
-        console.error('AdminVerification: Influencer removal error:', influencerError);
-        throw influencerError;
+      if (deleteInfluencerError) {
+        console.error('AdminVerification: Influencer removal error:', deleteInfluencerError);
+        throw deleteInfluencerError;
       }
 
       // Update queue status
@@ -266,7 +264,7 @@ const AdminVerification = () => {
 
       toast({
         title: "Influencer Removed",
-        description: "Influencer account removed successfully",
+        description: "Influencer account removed successfully and can now re-signup",
       });
 
       fetchVerificationQueue();

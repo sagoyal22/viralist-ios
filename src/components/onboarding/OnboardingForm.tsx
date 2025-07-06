@@ -33,6 +33,15 @@ export const OnboardingForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    if (!user) {
+      toast({
+        title: "Authentication Error",
+        description: "Please sign in to continue.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     // Prevent admin from creating influencer profile
     if (user?.email === 'viralist.llc@gmail.com') {
       console.error('Admin user attempting to create influencer profile');
@@ -82,7 +91,7 @@ export const OnboardingForm = () => {
       const { error: influencerError } = await supabase
         .from('influencers')
         .insert({
-          user_id: user!.id,
+          user_id: user.id,
           username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
           full_name: formData.fullName,
           email: formData.email,
@@ -105,7 +114,7 @@ export const OnboardingForm = () => {
       const { error: adminQueueError } = await supabase
         .from('admin_verification_queue')
         .insert({
-          user_id: user!.id,
+          user_id: user.id,
           instagram_handle: formData.instagramHandle,
           follower_count: followerCount,
           status: 'pending'
@@ -120,7 +129,7 @@ export const OnboardingForm = () => {
       const { error: regularQueueError } = await supabase
         .from('verification_queue')
         .insert({
-          user_id: user!.id,
+          user_id: user.id,
           instagram_handle: formData.instagramHandle,
           follower_count: followerCount,
           follows_viralist: false,
@@ -136,9 +145,8 @@ export const OnboardingForm = () => {
         description: "Your application is under review. You'll be logged out and can log back in once verified.",
       });
       
-      // Log user out to prevent access until verification is complete
-      await signOut();
-      navigate('/verification');
+      // Navigate to pending verification page instead of signing out
+      navigate('/pending-verification');
 
     } catch (error: any) {
       console.error('Onboarding error:', error);
