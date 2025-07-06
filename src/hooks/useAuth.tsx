@@ -1,4 +1,3 @@
-
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { useNavigate } from 'react-router-dom';
@@ -58,12 +57,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return false;
   };
 
-  const checkUserTypeAndVerification = async (userId: string): Promise<boolean> => {
-    console.log(`Checking user type and verification for user: ${userId}`);
+  const checkUserTypeAndVerification = async (userId: string, userEmail: string): Promise<boolean> => {
+    console.log(`Checking user type and verification for user: ${userId}, email: ${userEmail}`);
     
     try {
-      // Admin user bypass - check FIRST before any other checks
-      if (session?.user?.email === 'viralist.llc@gmail.com') {
+      // Admin user bypass - check FIRST before any other checks using the passed email
+      if (userEmail === 'viralist.llc@gmail.com') {
         console.log('Admin user detected, bypassing all verification checks');
         return true;
       }
@@ -160,7 +159,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             if (!mounted) return;
             
             try {
-              const shouldAllowAccess = await checkUserTypeAndVerification(session.user.id);
+              const shouldAllowAccess = await checkUserTypeAndVerification(session.user.id, session.user.email || '');
               
               if (!shouldAllowAccess) {
                 console.log('User verification failed, signing out');
@@ -199,7 +198,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (!mounted) return;
           
           try {
-            const shouldAllowAccess = await checkUserTypeAndVerification(session.user.id);
+            const shouldAllowAccess = await checkUserTypeAndVerification(session.user.id, session.user.email || '');
             
             if (!shouldAllowAccess) {
               console.log('Initial session: User verification failed, signing out');
