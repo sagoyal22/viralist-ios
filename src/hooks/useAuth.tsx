@@ -20,12 +20,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    let mounted = true;
+
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
       async (event, session) => {
+        if (!mounted) return;
+        
         console.log('Auth state change:', event, session?.user?.email);
         
-        // Always update session and user
+        // Always update session and user immediately
         setSession(session);
         setUser(session?.user ?? null);
         
@@ -33,6 +37,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (event === 'SIGNED_IN' && session?.user) {
           // Defer verification check to avoid blocking auth state
           setTimeout(async () => {
+            if (!mounted) return;
+            
             try {
               // Admin users bypass verification
               const isAdmin = session.user.email === 'viralist.llc@gmail.com';
@@ -43,7 +49,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                   .from('businesses')
                   .select('id')
                   .eq('user_id', session.user.id)
-                  .single();
+                  .maybeSingle();
 
                 if (!businessData) {
                   // Check influencer verification status
@@ -51,7 +57,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                     .from('influencers')
                     .select('verification_status, is_verified')
                     .eq('user_id', session.user.id)
-                    .single();
+                    .maybeSingle();
 
                   if (influencerData && 
                       (influencerData.verification_status === 'pending' || !influencerData.is_verified)) {
@@ -75,6 +81,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     // THEN check for existing session
     supabase.auth.getSession().then(async ({ data: { session } }) => {
+      if (!mounted) return;
+      
       console.log('Initial session check:', session?.user?.email);
       
       setSession(session);
@@ -83,6 +91,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // Do verification check for existing sessions
       if (session?.user) {
         setTimeout(async () => {
+          if (!mounted) return;
+          
           try {
             const isAdmin = session.user.email === 'viralist.llc@gmail.com';
             
@@ -91,14 +101,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                 .from('businesses')
                 .select('id')
                 .eq('user_id', session.user.id)
-                .single();
+                .maybeSingle();
 
               if (!businessData) {
                 const { data: influencerData } = await supabase
                   .from('influencers')
                   .select('verification_status, is_verified')
                   .eq('user_id', session.user.id)
-                  .single();
+                  .maybeSingle();
 
                 if (influencerData && 
                     (influencerData.verification_status === 'pending' || !influencerData.is_verified)) {
@@ -117,7 +127,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setLoading(false);
     });
 
-    return () => subscription.unsubscribe();
+    return () => {
+      mounted = false;
+      subscription.unsubscribe();
+    };
   }, []);
 
   const signUp = async (email: string, password: string) => {

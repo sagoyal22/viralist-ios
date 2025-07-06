@@ -12,11 +12,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2 } from 'lucide-react';
 
 const Auth = () => {
-  const { user, signIn, signUp } = useAuth();
+  const { user, signIn, signUp, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [userType, setUserType] = useState<'influencer' | 'business' | null>(null);
+  const [redirecting, setRedirecting] = useState(false);
   
   const [signInData, setSignInData] = useState({ email: '', password: '' });
   const [signUpData, setSignUpData] = useState({
@@ -24,16 +25,19 @@ const Auth = () => {
     password: '',
   });
 
-  // Handle redirect after login - simplified logic
+  // Handle redirect after login - simplified and more robust
   useEffect(() => {
-    const checkUserAndRedirect = async () => {
-      if (!user) return;
+    const handleRedirect = async () => {
+      if (!user || redirecting) return;
+
+      console.log('Processing redirect for user:', user.email);
+      setRedirecting(true);
 
       try {
         // Check if user is the hardcoded admin first
         if (user.email === 'viralist.llc@gmail.com') {
           console.log('Admin user detected, redirecting to admin dashboard');
-          navigate('/admin/dashboard');
+          navigate('/admin/dashboard', { replace: true });
           return;
         }
 
@@ -42,13 +46,13 @@ const Auth = () => {
         
         if (savedUserType === 'business') {
           localStorage.removeItem('signupUserType');
-          navigate('/business-signup');
+          navigate('/business-signup', { replace: true });
           return;
         }
         
         if (savedUserType === 'influencer') {
           localStorage.removeItem('signupUserType');
-          navigate('/onboarding');
+          navigate('/onboarding', { replace: true });
           return;
         }
 
@@ -57,10 +61,10 @@ const Auth = () => {
           .from('businesses')
           .select('id')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (businessData) {
-          navigate(`/business/${businessData.id}/dashboard`);
+          navigate(`/business/${businessData.id}/dashboard`, { replace: true });
           return;
         }
 
@@ -69,31 +73,35 @@ const Auth = () => {
           .from('influencers')
           .select('id, is_verified, verification_status')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (influencerData) {
           // Only redirect verified influencers
           if (influencerData.is_verified && influencerData.verification_status === 'approved') {
-            navigate('/businesses');
+            navigate('/businesses', { replace: true });
           } else {
-            navigate('/pending-verification');
+            navigate('/pending-verification', { replace: true });
           }
           return;
         }
 
         // If neither, redirect to onboarding
-        navigate('/onboarding');
+        navigate('/onboarding', { replace: true });
       } catch (error) {
-        console.error('Error checking user type:', error);
-        // Default redirect for errors - go to onboarding for new users
-        navigate('/onboarding');
+        console.error('Error during redirect:', error);
+        // On error, default to onboarding for new users
+        navigate('/onboarding', { replace: true });
+      } finally {
+        setRedirecting(false);
       }
     };
 
-    if (user) {
-      checkUserAndRedirect();
+    // Only run redirect logic if user exists and we're not already processing
+    if (user && !redirecting) {
+      // Small delay to ensure auth state is fully settled
+      setTimeout(handleRedirect, 100);
     }
-  }, [user, navigate]);
+  }, [user, navigate, redirecting]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,7 +116,7 @@ const Auth = () => {
       if (error) {
         console.error('Sign in error:', error);
         setError(error.message || 'An error occurred during sign in');
-        setLoading(false); // Reset loading state on error
+        setLoading(false);
       }
       // Don't reset loading here on success - let the redirect handle it
     } catch (err: any) {
@@ -162,8 +170,22 @@ const Auth = () => {
     }
   };
 
-  // Don't render anything if user is already logged in (prevents flash)
-  if (user) {
+  // Show loading screen while auth is loading or redirecting
+  if (authLoading || (user && redirecting)) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">
+            {authLoading ? 'Loading...' : 'Redirecting...'}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  // Don't render auth form if user is already logged in (should have redirected)
+  if (user && !redirecting) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
         <div className="text-center">
