@@ -60,17 +60,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                   .maybeSingle();
 
                 if (!businessData) {
-                  // Check influencer verification status
+                  // Check influencer verification status - both conditions must be true
                   const { data: influencerData } = await supabase
                     .from('influencers')
                     .select('verification_status, is_verified')
                     .eq('user_id', session.user.id)
                     .maybeSingle();
 
+                  console.log('Influencer verification data:', influencerData);
+
+                  // User is not verified if BOTH conditions are not met
                   if (influencerData && 
-                      (influencerData.verification_status === 'pending' || !influencerData.is_verified)) {
-                    // User exists but is not verified - sign them out
-                    console.log('User not verified, signing out');
+                      (influencerData.verification_status !== 'approved' || !influencerData.is_verified)) {
+                    console.log('User not fully verified, signing out. Status:', influencerData.verification_status, 'Is verified:', influencerData.is_verified);
                     await supabase.auth.signOut();
                     return;
                   }
@@ -118,9 +120,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
                   .eq('user_id', session.user.id)
                   .maybeSingle();
 
+                console.log('Initial session - Influencer verification data:', influencerData);
+
+                // User is not verified if BOTH conditions are not met
                 if (influencerData && 
-                    (influencerData.verification_status === 'pending' || !influencerData.is_verified)) {
-                  console.log('Initial session: User not verified, signing out');
+                    (influencerData.verification_status !== 'approved' || !influencerData.is_verified)) {
+                  console.log('Initial session: User not fully verified, signing out. Status:', influencerData.verification_status, 'Is verified:', influencerData.is_verified);
                   await supabase.auth.signOut();
                   return;
                 }
@@ -165,11 +170,22 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const signOut = async () => {
     console.log('Signing out user');
     setLoading(true);
-    await supabase.auth.signOut();
-    // Clear local state immediately
-    setUser(null);
-    setSession(null);
-    setLoading(false);
+    
+    try {
+      await supabase.auth.signOut();
+      // Clear local state immediately
+      setUser(null);
+      setSession(null);
+      
+      // Force redirect to home page
+      window.location.href = '/';
+    } catch (error) {
+      console.error('Error during sign out:', error);
+      // Force redirect even on error
+      window.location.href = '/';
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

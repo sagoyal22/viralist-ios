@@ -103,7 +103,7 @@ const AdminVerification = () => {
     try {
       console.log('AdminVerification: Approving user:', { queueId, userId });
 
-      // Update influencer verification status
+      // Update influencer verification status - BOTH fields must be set to true
       const { error: influencerError } = await supabase
         .from('influencers')
         .update({
@@ -132,6 +132,8 @@ const AdminVerification = () => {
         console.error('AdminVerification: Queue update error:', queueError);
         throw queueError;
       }
+
+      console.log('AdminVerification: Successfully approved user. Both verification_status and is_verified set to true.');
 
       toast({
         title: "User Approved",

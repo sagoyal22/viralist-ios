@@ -32,8 +32,9 @@ const Verification = () => {
         setInfluencer(data);
         console.log('Current influencer data:', data);
         
-        // Auto-redirect if verified
-        if (data.verification_status === 'approved' && data.is_verified) {
+        // Auto-redirect if BOTH conditions are met for verification
+        if (data.verification_status === 'approved' && data.is_verified === true) {
+          console.log('User is fully verified, redirecting to businesses...');
           toast({
             title: "Welcome back!",
             description: "Your account is verified. Redirecting to businesses...",
@@ -73,7 +74,8 @@ const Verification = () => {
       console.log('Updated influencer data:', data);
       setInfluencer(data);
       
-      if (data.verification_status === 'approved' && data.is_verified) {
+      // Check if BOTH verification conditions are met
+      if (data.verification_status === 'approved' && data.is_verified === true) {
         toast({
           title: "Verification Approved!",
           description: "Your account has been verified. You can now access all features!",
@@ -118,6 +120,9 @@ const Verification = () => {
       default: return <Clock className="w-5 h-5" />;
     }
   };
+
+  // Check if user is fully verified (both conditions must be true)
+  const isFullyVerified = influencer?.verification_status === 'approved' && influencer?.is_verified === true;
 
   if (loading) {
     return (
@@ -232,14 +237,14 @@ const Verification = () => {
               </div>
             )}
 
-            {influencer?.verification_status === 'approved' && (
+            {isFullyVerified && (
               <div className="space-y-4">
                 <div className="p-4 bg-green-50 rounded-lg">
                   <p className="text-green-800 text-sm">🎉 Congratulations! Your account has been verified by our team.</p>
                 </div>
                 <Button
                   onClick={() => navigate('/businesses')}
-                  className="w-full bg-gradient-primary hover:opacity-90"
+                  className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600"
                 >
                   Explore Businesses
                 </Button>

@@ -1,4 +1,3 @@
-
 import { Button } from '@/components/ui/button';
 import { ArrowRight, QrCode, Users, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -22,7 +21,7 @@ const Hero = () => {
             <Button 
               asChild
               size="lg" 
-              className="bg-gradient-primary text-white px-8 py-4 text-lg"
+              className="bg-gradient-to-r from-pink-500 to-purple-500 text-white px-8 py-4 text-lg hover:from-pink-600 hover:to-purple-600"
             >
               <Link to="/auth">
                 Start as Influencer
