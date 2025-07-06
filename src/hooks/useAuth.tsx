@@ -25,37 +25,50 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       async (event, session) => {
         console.log('Auth state change:', event, session?.user?.email);
         
-        if (session?.user) {
-          // Check if user has completed verification before allowing access
-          const { data: influencerData } = await supabase
-            .from('influencers')
-            .select('verification_status, is_verified')
-            .eq('user_id', session.user.id)
-            .single();
-
-          const { data: businessData } = await supabase
-            .from('businesses')
-            .select('id')
-            .eq('user_id', session.user.id)
-            .single();
-
-          // Admin users bypass verification
-          const isAdmin = session.user.email === 'viralist.llc@gmail.com';
-
-          if (!isAdmin && !businessData && influencerData && 
-              (influencerData.verification_status === 'pending' || !influencerData.is_verified)) {
-            // User exists but is not verified - sign them out
-            console.log('User not verified, signing out');
-            await supabase.auth.signOut();
-            setSession(null);
-            setUser(null);
-            setLoading(false);
-            return;
-          }
-        }
-
+        // Always update session and user
         setSession(session);
         setUser(session?.user ?? null);
+        
+        // Only do verification checks for SIGNED_IN events
+        if (event === 'SIGNED_IN' && session?.user) {
+          // Defer verification check to avoid blocking auth state
+          setTimeout(async () => {
+            try {
+              // Admin users bypass verification
+              const isAdmin = session.user.email === 'viralist.llc@gmail.com';
+              
+              if (!isAdmin) {
+                // Check if user is a business (businesses don't need verification)
+                const { data: businessData } = await supabase
+                  .from('businesses')
+                  .select('id')
+                  .eq('user_id', session.user.id)
+                  .single();
+
+                if (!businessData) {
+                  // Check influencer verification status
+                  const { data: influencerData } = await supabase
+                    .from('influencers')
+                    .select('verification_status, is_verified')
+                    .eq('user_id', session.user.id)
+                    .single();
+
+                  if (influencerData && 
+                      (influencerData.verification_status === 'pending' || !influencerData.is_verified)) {
+                    // User exists but is not verified - sign them out
+                    console.log('User not verified, signing out');
+                    await supabase.auth.signOut();
+                    return;
+                  }
+                }
+              }
+            } catch (error) {
+              console.error('Error checking verification status:', error);
+              // Don't sign out on errors, just log them
+            }
+          }, 100);
+        }
+        
         setLoading(false);
       }
     );
@@ -64,37 +77,43 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     supabase.auth.getSession().then(async ({ data: { session } }) => {
       console.log('Initial session check:', session?.user?.email);
       
-      if (session?.user) {
-        // Check verification status on initial load
-        const { data: influencerData } = await supabase
-          .from('influencers')
-          .select('verification_status, is_verified')
-          .eq('user_id', session.user.id)
-          .single();
-
-        const { data: businessData } = await supabase
-          .from('businesses')
-          .select('id')
-          .eq('user_id', session.user.id)
-          .single();
-
-        // Admin users bypass verification
-        const isAdmin = session.user.email === 'viralist.llc@gmail.com';
-
-        if (!isAdmin && !businessData && influencerData && 
-            (influencerData.verification_status === 'pending' || !influencerData.is_verified)) {
-          // User exists but is not verified - sign them out
-          console.log('Initial session: User not verified, signing out');
-          await supabase.auth.signOut();
-          setSession(null);
-          setUser(null);
-          setLoading(false);
-          return;
-        }
-      }
-
       setSession(session);
       setUser(session?.user ?? null);
+      
+      // Do verification check for existing sessions
+      if (session?.user) {
+        setTimeout(async () => {
+          try {
+            const isAdmin = session.user.email === 'viralist.llc@gmail.com';
+            
+            if (!isAdmin) {
+              const { data: businessData } = await supabase
+                .from('businesses')
+                .select('id')
+                .eq('user_id', session.user.id)
+                .single();
+
+              if (!businessData) {
+                const { data: influencerData } = await supabase
+                  .from('influencers')
+                  .select('verification_status, is_verified')
+                  .eq('user_id', session.user.id)
+                  .single();
+
+                if (influencerData && 
+                    (influencerData.verification_status === 'pending' || !influencerData.is_verified)) {
+                  console.log('Initial session: User not verified, signing out');
+                  await supabase.auth.signOut();
+                  return;
+                }
+              }
+            }
+          } catch (error) {
+            console.error('Error checking initial verification status:', error);
+          }
+        }, 100);
+      }
+      
       setLoading(false);
     });
 

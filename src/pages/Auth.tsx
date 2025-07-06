@@ -24,13 +24,13 @@ const Auth = () => {
     password: '',
   });
 
-  // Handle redirect after login
+  // Handle redirect after login - simplified logic
   useEffect(() => {
     const checkUserAndRedirect = async () => {
       if (!user) return;
 
       try {
-        // Check if user is the hardcoded admin first - redirect immediately
+        // Check if user is the hardcoded admin first
         if (user.email === 'viralist.llc@gmail.com') {
           console.log('Admin user detected, redirecting to admin dashboard');
           navigate('/admin/dashboard');
@@ -52,7 +52,6 @@ const Auth = () => {
           return;
         }
 
-        // If no saved type, check existing user data
         // Check if user is a business
         const { data: businessData } = await supabase
           .from('businesses')
@@ -68,12 +67,17 @@ const Auth = () => {
         // Check if user is an influencer
         const { data: influencerData } = await supabase
           .from('influencers')
-          .select('id')
+          .select('id, is_verified, verification_status')
           .eq('user_id', user.id)
           .single();
 
         if (influencerData) {
-          navigate('/businesses');
+          // Only redirect verified influencers
+          if (influencerData.is_verified && influencerData.verification_status === 'approved') {
+            navigate('/businesses');
+          } else {
+            navigate('/pending-verification');
+          }
           return;
         }
 
@@ -104,11 +108,12 @@ const Auth = () => {
       if (error) {
         console.error('Sign in error:', error);
         setError(error.message || 'An error occurred during sign in');
+        setLoading(false); // Reset loading state on error
       }
+      // Don't reset loading here on success - let the redirect handle it
     } catch (err: any) {
       console.error('Unexpected sign in error:', err);
       setError('An unexpected error occurred during sign in');
-    } finally {
       setLoading(false);
     }
   };
@@ -143,18 +148,31 @@ const Auth = () => {
         console.error('Sign up error:', error);
         setError(error.message || 'An error occurred during sign up');
         localStorage.removeItem('signupUserType'); // Clean up on error
+        setLoading(false);
       } else {
         setError('');
+        setLoading(false);
         alert('Please check your email to confirm your account!');
       }
     } catch (err: any) {
       console.error('Unexpected sign up error:', err);
       setError('An unexpected error occurred during sign up');
       localStorage.removeItem('signupUserType');
-    } finally {
       setLoading(false);
     }
   };
+
+  // Don't render anything if user is already logged in (prevents flash)
+  if (user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600 mx-auto mb-4"></div>
+          <p className="text-gray-600">Redirecting...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
@@ -188,6 +206,7 @@ const Auth = () => {
                       value={signInData.email}
                       onChange={(e) => setSignInData({...signInData, email: e.target.value})}
                       required
+                      disabled={loading}
                     />
                   </div>
                   <div className="space-y-2">
@@ -198,6 +217,7 @@ const Auth = () => {
                       value={signInData.password}
                       onChange={(e) => setSignInData({...signInData, password: e.target.value})}
                       required
+                      disabled={loading}
                     />
                   </div>
                   {error && (
@@ -205,7 +225,11 @@ const Auth = () => {
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
                   )}
-                  <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
+                  <Button 
+                    type="submit" 
+                    className="w-full bg-gradient-primary hover:opacity-90" 
+                    disabled={loading}
+                  >
                     {loading ? 'Signing In...' : 'Sign In'}
                   </Button>
                 </form>
@@ -231,6 +255,7 @@ const Auth = () => {
                       value={signUpData.email}
                       onChange={(e) => setSignUpData({...signUpData, email: e.target.value})}
                       required
+                      disabled={loading}
                     />
                   </div>
                   <div className="space-y-2">
@@ -241,6 +266,7 @@ const Auth = () => {
                       value={signUpData.password}
                       onChange={(e) => setSignUpData({...signUpData, password: e.target.value})}
                       required
+                      disabled={loading}
                     />
                   </div>
 
@@ -253,6 +279,7 @@ const Auth = () => {
                         onClick={() => setUserType('influencer')}
                         variant={userType === 'influencer' ? 'default' : 'outline'}
                         className="flex flex-col items-center p-4 h-auto"
+                        disabled={loading}
                       >
                         <User className="w-6 h-6 mb-2" />
                         <span>Influencer</span>
@@ -262,6 +289,7 @@ const Auth = () => {
                         onClick={() => setUserType('business')}
                         variant={userType === 'business' ? 'default' : 'outline'}
                         className="flex flex-col items-center p-4 h-auto"
+                        disabled={loading}
                       >
                         <Building2 className="w-6 h-6 mb-2" />
                         <span>Business</span>
