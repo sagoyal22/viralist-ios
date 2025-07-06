@@ -20,10 +20,12 @@ export const AdminHeader = () => {
     console.log('Admin signing out');
     try {
       await signOutAdmin();
-      // Navigate to admin login page after successful sign out
-      navigate('/admin/login');
+      // Navigate to homepage instead of non-existent admin login page
+      navigate('/');
     } catch (error) {
       console.error('Error signing out admin:', error);
+      // On error, still navigate to homepage
+      navigate('/');
     }
   };
 

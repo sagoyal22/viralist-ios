@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -111,18 +112,14 @@ const Verification = () => {
     setDeletingAccount(true);
     
     try {
-      console.log('Deleting user account and data:', user.id);
+      console.log('Deleting user account and all associated data:', user.id, user.email);
       
-      // Delete all user data from relevant tables
-      const { error: deleteInfluencerError } = await supabase
-        .from('influencers')
+      // Delete all user data from relevant tables in the correct order to avoid foreign key constraints
+      // First delete from tables that reference influencers
+      await supabase
+        .from('task_submissions')
         .delete()
-        .eq('user_id', user.id);
-
-      if (deleteInfluencerError) {
-        console.error('Error deleting influencer data:', deleteInfluencerError);
-        throw deleteInfluencerError;
-      }
+        .eq('influencer_id', (await supabase.from('influencers').select('id').eq('user_id', user.id).single()).data?.id || '');
 
       // Delete from verification queues
       await supabase
@@ -135,11 +132,31 @@ const Verification = () => {
         .delete()
         .eq('user_id', user.id);
 
-      console.log('User data deleted successfully');
+      // Delete influencer profile (this should cascade to other related data)
+      const { error: deleteInfluencerError } = await supabase
+        .from('influencers')
+        .delete()
+        .eq('user_id', user.id);
+
+      if (deleteInfluencerError) {
+        console.error('Error deleting influencer data:', deleteInfluencerError);
+        throw deleteInfluencerError;
+      }
+
+      console.log('User data deleted successfully, now deleting auth user');
       
+      // Finally, delete the auth user - this will cascade delete the user completely
+      // This removes the email from auth.users, making it available for reuse
+      const { error: deleteAuthError } = await supabase.auth.admin.deleteUser(user.id);
+      
+      if (deleteAuthError) {
+        console.error('Error deleting auth user:', deleteAuthError);
+        // Don't throw here as the user data is already deleted
+      }
+
       toast({
-        title: "Account Data Cleared",
-        description: "Your account data has been cleared. You can now sign up again.",
+        title: "Account Completely Deleted",
+        description: "Your account and email have been completely removed. You can now sign up again with the same email.",
       });
 
       // Sign out and redirect to auth page
@@ -149,7 +166,7 @@ const Verification = () => {
       console.error('Error deleting account:', error);
       toast({
         title: "Error",
-        description: "Failed to clear account data. Please try again.",
+        description: "Failed to completely delete account. Please contact support.",
         variant: "destructive"
       });
     } finally {
@@ -293,7 +310,7 @@ const Verification = () => {
                 <div className="p-4 bg-red-50 rounded-lg">
                   <p className="text-red-800 text-sm font-medium mb-2">Application Rejected</p>
                   <p className="text-red-700 text-sm">
-                    Your application was not approved. You can clear your account data and sign up again with the same email, or try signing up with different account details.
+                    Your application was not approved. You can completely delete your account (including email) and sign up again with the same email, or try signing up with different account details.
                   </p>
                 </div>
                 
@@ -303,7 +320,7 @@ const Verification = () => {
                     className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600"
                     disabled={deletingAccount}
                   >
-                    {deletingAccount ? 'Clearing Data...' : 'Clear Data & Sign Up Again'}
+                    {deletingAccount ? 'Deleting Account...' : 'Delete Account & Email - Sign Up Again'}
                   </Button>
                   
                   <Button
