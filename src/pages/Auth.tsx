@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -25,7 +24,7 @@ const Auth = () => {
     password: '',
   });
 
-  // Handle redirect after login - simplified and more robust
+  // Handle redirect after login - improved with React Router navigation
   useEffect(() => {
     const handleRedirect = async () => {
       if (!user || redirecting) return;
@@ -249,7 +248,7 @@ const Auth = () => {
                   )}
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-primary hover:opacity-90" 
+                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600" 
                     disabled={loading}
                   >
                     {loading ? 'Signing In...' : 'Sign In'}
@@ -326,7 +325,7 @@ const Auth = () => {
                   )}
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-primary hover:opacity-90" 
+                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600" 
                     disabled={!userType || loading}
                   >
                     {loading ? 'Creating Account...' : 'Create Account'}

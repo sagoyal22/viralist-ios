@@ -121,12 +121,12 @@ const AdminVerification = () => {
 
       console.log('AdminVerification: Found existing influencer:', existingInfluencer);
 
-      // Update influencer verification status - BOTH fields must be set to true
+      // CRITICAL: Update influencer verification status - BOTH fields must be set correctly
       const { data: updatedInfluencer, error: influencerError } = await supabase
         .from('influencers')
         .update({
           verification_status: 'approved',
-          is_verified: true,
+          is_verified: true,  // This is critical - must be set to true
           follows_viralist: true,
           pending_reason: null
         })
@@ -141,10 +141,10 @@ const AdminVerification = () => {
 
       console.log('AdminVerification: Successfully updated influencer:', updatedInfluencer);
 
-      // Verify the update was successful
+      // Verify the update was successful - BOTH fields must be correct
       if (!updatedInfluencer || updatedInfluencer.is_verified !== true || updatedInfluencer.verification_status !== 'approved') {
         console.error('AdminVerification: Update verification failed - data not as expected:', updatedInfluencer);
-        throw new Error('Verification update was not successful');
+        throw new Error('Verification update was not successful - both is_verified and verification_status must be set correctly');
       }
 
       // Update queue status

@@ -1,5 +1,7 @@
+
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
+import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 
 interface AuthContextType {
@@ -18,8 +20,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const checkVerificationStatusWithRetry = async (userId: string, retries = 3): Promise<boolean> => {
-    console.log(`Checking verification status for user: ${userId} (attempt ${4 - retries})`);
+  const checkVerifiedWithRetry = async (userId: string, maxRetries = 3, delay = 500): Promise<boolean> => {
+    console.log(`Checking verification status for user: ${userId}`);
     
     try {
       // Admin user bypass
@@ -40,59 +42,57 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         return true;
       }
 
-      // Refresh session to ensure we have the latest data
-      await supabase.auth.refreshSession();
-
-      // Force fresh fetch from database
-      const { data: influencerData, error } = await supabase
-        .from('influencers')
-        .select('is_verified, verification_status, user_id')
-        .eq('user_id', userId)
-        .maybeSingle();
-
-      if (error) {
-        console.error('Error fetching influencer verification status:', error);
+      // Retry logic for influencer verification check
+      for (let i = 0; i < maxRetries; i++) {
+        console.log(`Verification check attempt ${i + 1}/${maxRetries}`);
         
-        // If we have retries left and it's a network/temporary error, try again
-        if (retries > 1) {
-          console.log(`Retrying verification check in 500ms... (${retries - 1} retries left)`);
-          await new Promise(resolve => setTimeout(resolve, 500));
-          return checkVerificationStatusWithRetry(userId, retries - 1);
+        // Refresh session to ensure we have the latest data
+        if (i > 0) {
+          await supabase.auth.refreshSession();
         }
-        
-        return false;
-      }
 
-      console.log('Fresh influencer verification data:', influencerData);
+        const { data: influencerData, error } = await supabase
+          .from('influencers')
+          .select('is_verified, verification_status, user_id')
+          .eq('user_id', userId)
+          .maybeSingle();
 
-      if (!influencerData) {
-        console.log('No influencer record found');
-        return false;
-      }
+        if (error) {
+          console.error(`Verification check failed on attempt ${i + 1}:`, error);
+          // If this is the last attempt and we have an error, don't sign out - just allow continuation
+          if (i === maxRetries - 1) {
+            console.error("All verification checks failed due to errors, allowing user to continue");
+            return true; // Allow user to stay logged in if verification check fails due to errors
+          }
+          continue;
+        }
 
-      // Use only is_verified field for simpler logic
-      const isVerified = influencerData.is_verified === true;
-      console.log(`User verification status: is_verified=${isVerified}`);
-      
-      // If not verified and we have retries left, wait and try again (handles sync delays)
-      if (!isVerified && retries > 1) {
-        console.log(`User not verified, retrying in 500ms... (${retries - 1} retries left)`);
-        await new Promise(resolve => setTimeout(resolve, 500));
-        return checkVerificationStatusWithRetry(userId, retries - 1);
+        console.log(`Attempt ${i + 1} - Influencer verification data:`, influencerData);
+
+        if (!influencerData) {
+          console.log('No influencer record found');
+          return false;
+        }
+
+        // Check if user is verified - use only is_verified for simpler logic
+        if (influencerData.is_verified === true) {
+          console.log(`User verification confirmed: is_verified=${influencerData.is_verified}`);
+          return true;
+        }
+
+        // If not verified and we have retries left, wait and try again
+        if (i < maxRetries - 1) {
+          console.log(`User not verified, waiting ${delay}ms before retry...`);
+          await new Promise(resolve => setTimeout(resolve, delay));
+        }
       }
       
-      return isVerified;
-    } catch (error) {
-      console.error('Error in verification check:', error);
-      
-      // If we have retries left, try again
-      if (retries > 1) {
-        console.log(`Retrying verification check due to error... (${retries - 1} retries left)`);
-        await new Promise(resolve => setTimeout(resolve, 500));
-        return checkVerificationStatusWithRetry(userId, retries - 1);
-      }
-      
+      console.log('User not verified after all retries');
       return false;
+    } catch (error) {
+      console.error('Error during verification check:', error);
+      // Don't sign out users if verification check fails due to errors
+      return true;
     }
   };
 
@@ -112,8 +112,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         
         // Handle sign out event
         if (event === 'SIGNED_OUT') {
-          console.log('User signed out, redirecting to home');
-          window.location.href = '/';
+          console.log('User signed out');
           return;
         }
         
@@ -121,12 +120,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         if (event === 'SIGNED_IN' && session?.user) {
           console.log('User signed in, starting verification check...');
           
-          // Use longer delay and retry mechanism for better reliability
+          // Use delay and retry mechanism for better reliability
           setTimeout(async () => {
             if (!mounted) return;
             
             try {
-              const isVerified = await checkVerificationStatusWithRetry(session.user.id);
+              const isVerified = await checkVerifiedWithRetry(session.user.id);
               
               if (!isVerified) {
                 console.log('User not verified after all retries, signing out');
@@ -136,10 +135,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
               
               console.log('User is verified, allowing login');
             } catch (error) {
-              console.error('Error during verification check, signing out for safety:', error);
-              await supabase.auth.signOut();
+              console.error('Error during verification check, allowing user to continue:', error);
+              // Don't sign out on verification errors
             }
-          }, 1000); // Increased initial delay
+          }, 1000);
         }
         
         setLoading(false);
@@ -163,7 +162,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (!mounted) return;
           
           try {
-            const isVerified = await checkVerificationStatusWithRetry(session.user.id);
+            const isVerified = await checkVerifiedWithRetry(session.user.id);
             
             if (!isVerified) {
               console.log('Initial session: User not verified after all retries, signing out');
@@ -173,10 +172,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             
             console.log('Initial session: User is verified');
           } catch (error) {
-            console.error('Error during initial verification check, signing out for safety:', error);
-            await supabase.auth.signOut();
+            console.error('Error during initial verification check, allowing user to continue:', error);
+            // Don't sign out on verification errors
           }
-        }, 1000); // Increased initial delay
+        }, 1000);
       }
       
       setLoading(false);
@@ -218,13 +217,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // Clear local state immediately
       setUser(null);
       setSession(null);
-      
-      // Force redirect to home page
-      window.location.href = '/';
     } catch (error) {
       console.error('Error during sign out:', error);
-      // Force redirect even on error
-      window.location.href = '/';
     } finally {
       setLoading(false);
     }
