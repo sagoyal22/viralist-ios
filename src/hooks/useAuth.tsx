@@ -1,3 +1,4 @@
+
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { useNavigate } from 'react-router-dom';
@@ -101,6 +102,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       if (!influencerData) {
         console.log('User is not an influencer and not a business - likely a new user, allowing access');
         return true;
+      }
+
+      // Check if influencer was rejected - if so, sign them out
+      if (influencerData.verification_status === 'rejected') {
+        console.log('Influencer was rejected, signing out to force re-signup');
+        return false;
       }
 
       // User is an influencer - check verification with retry logic

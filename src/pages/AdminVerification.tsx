@@ -186,15 +186,19 @@ const AdminVerification = () => {
     try {
       console.log('AdminVerification: Rejecting user:', { queueId, userId });
 
-      // Delete the influencer record completely to allow re-signup
-      const { error: deleteInfluencerError } = await supabase
+      // Update influencer record to rejected status (don't delete - let auth handle it)
+      const { error: updateInfluencerError } = await supabase
         .from('influencers')
-        .delete()
+        .update({
+          verification_status: 'rejected',
+          is_verified: false,
+          pending_reason: 'Your application was rejected. Please sign up again with a new account.'
+        })
         .eq('user_id', userId);
 
-      if (deleteInfluencerError) {
-        console.error('AdminVerification: Error deleting influencer:', deleteInfluencerError);
-        throw deleteInfluencerError;
+      if (updateInfluencerError) {
+        console.error('AdminVerification: Error updating influencer:', updateInfluencerError);
+        throw updateInfluencerError;
       }
 
       // Update queue status to rejected
@@ -214,12 +218,14 @@ const AdminVerification = () => {
       // Also clean up regular verification queue
       await supabase
         .from('verification_queue')
-        .delete()
+        .update({
+          status: 'rejected'
+        })
         .eq('user_id', userId);
 
       toast({
         title: "User Rejected",
-        description: "The user application has been rejected and their account cleaned up. They can now re-signup.",
+        description: "The user application has been rejected. They will be signed out and need to sign up again.",
       });
 
       fetchVerificationQueue();

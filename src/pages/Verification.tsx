@@ -11,7 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { hasBasicRequirements } from '@/utils/verificationUtils';
 
 const Verification = () => {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [influencer, setInfluencer] = useState<any>(null);
@@ -105,6 +105,20 @@ const Verification = () => {
     }
   };
 
+  const handleSignUpAgain = async () => {
+    try {
+      await signOut();
+      navigate('/auth');
+    } catch (error) {
+      console.error('Error signing out:', error);
+      toast({
+        title: "Error",
+        description: "Failed to sign out. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'approved': return 'bg-green-100 text-green-800';
@@ -123,6 +137,7 @@ const Verification = () => {
 
   // Check if user is fully verified (both conditions must be true)
   const isFullyVerified = influencer?.verification_status === 'approved' && influencer?.is_verified === true;
+  const isRejected = influencer?.verification_status === 'rejected';
 
   if (loading) {
     return (
@@ -140,7 +155,9 @@ const Verification = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gradient mb-2">Account Verification</h1>
-          <p className="text-gray-600">Your application is being reviewed</p>
+          <p className="text-gray-600">
+            {isRejected ? 'Your application was not approved' : 'Your application is being reviewed'}
+          </p>
         </div>
 
         <Card>
@@ -219,20 +236,19 @@ const Verification = () => {
               </div>
             )}
 
-            {influencer?.verification_status === 'rejected' && (
+            {isRejected && (
               <div className="space-y-4">
                 <div className="p-4 bg-red-50 rounded-lg">
-                  <p className="text-red-800 text-sm">
-                    {influencer.pending_reason || "Your application was not approved. Please ensure you follow @viraalist on Instagram and have at least 100 followers, then contact support."}
+                  <p className="text-red-800 text-sm font-medium mb-2">Application Rejected</p>
+                  <p className="text-red-700 text-sm">
+                    Your application was not approved. Please ensure you follow @viraalist on Instagram and have at least 100 followers, then sign up again with a new account.
                   </p>
                 </div>
                 <Button
-                  onClick={refreshStatus}
-                  className="w-full"
-                  variant="outline"
-                  disabled={refreshing}
+                  onClick={handleSignUpAgain}
+                  className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600"
                 >
-                  {refreshing ? 'Checking...' : 'Check Status Again'}
+                  Sign Up Again
                 </Button>
               </div>
             )}
