@@ -31,7 +31,6 @@ import PostMonitor from "./pages/PostMonitor";
 import RewardScreen from "./pages/RewardScreen";
 import QRLanding from "./pages/QRLanding";
 import NotFound from "./pages/NotFound";
-import AdminLogin from "./pages/AdminLogin";
 import AdminDashboard from "./pages/AdminDashboard";
 import AdminVerification from "./pages/AdminVerification";
 import AdminSubmissions from "./pages/AdminSubmissions";
@@ -97,7 +96,6 @@ const App = () => (
               <Route path="/qr/:businessId" element={<QRLanding />} />
               
               {/* Admin Routes */}
-              <Route path="/admin/login" element={<AdminLogin />} />
               <Route path="/admin/dashboard" element={<AdminDashboard />} />
               <Route path="/admin/verification" element={<AdminVerification />} />
               <Route path="/admin/submissions" element={<AdminSubmissions />} />
