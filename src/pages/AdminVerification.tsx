@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -101,10 +100,29 @@ const AdminVerification = () => {
 
   const approveUser = async (queueId: string, userId: string) => {
     try {
-      console.log('AdminVerification: Approving user:', { queueId, userId });
+      console.log('AdminVerification: Starting approval process for user:', { queueId, userId });
+
+      // First, verify the user exists in influencers table
+      const { data: existingInfluencer, error: checkError } = await supabase
+        .from('influencers')
+        .select('id, user_id, is_verified, verification_status')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (checkError) {
+        console.error('AdminVerification: Error checking existing influencer:', checkError);
+        throw new Error(`Failed to check existing influencer: ${checkError.message}`);
+      }
+
+      if (!existingInfluencer) {
+        console.error('AdminVerification: No influencer found for user_id:', userId);
+        throw new Error('Influencer record not found');
+      }
+
+      console.log('AdminVerification: Found existing influencer:', existingInfluencer);
 
       // Update influencer verification status - BOTH fields must be set to true
-      const { error: influencerError } = await supabase
+      const { data: updatedInfluencer, error: influencerError } = await supabase
         .from('influencers')
         .update({
           verification_status: 'approved',
@@ -112,32 +130,45 @@ const AdminVerification = () => {
           follows_viralist: true,
           pending_reason: null
         })
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .select('*')
+        .single();
 
       if (influencerError) {
         console.error('AdminVerification: Influencer update error:', influencerError);
-        throw influencerError;
+        throw new Error(`Failed to update influencer: ${influencerError.message}`);
+      }
+
+      console.log('AdminVerification: Successfully updated influencer:', updatedInfluencer);
+
+      // Verify the update was successful
+      if (!updatedInfluencer || updatedInfluencer.is_verified !== true || updatedInfluencer.verification_status !== 'approved') {
+        console.error('AdminVerification: Update verification failed - data not as expected:', updatedInfluencer);
+        throw new Error('Verification update was not successful');
       }
 
       // Update queue status
-      const { error: queueError } = await supabase
+      const { data: updatedQueue, error: queueError } = await supabase
         .from('admin_verification_queue')
         .update({
           status: 'approved',
           reviewed_at: new Date().toISOString()
         })
-        .eq('id', queueId);
+        .eq('id', queueId)
+        .select('*')
+        .single();
 
       if (queueError) {
         console.error('AdminVerification: Queue update error:', queueError);
-        throw queueError;
+        throw new Error(`Failed to update queue: ${queueError.message}`);
       }
 
-      console.log('AdminVerification: Successfully approved user. Both verification_status and is_verified set to true.');
+      console.log('AdminVerification: Successfully updated queue:', updatedQueue);
+      console.log('AdminVerification: Approval process completed successfully for user:', userId);
 
       toast({
         title: "User Approved",
-        description: "The user has been successfully verified and can now access all features.",
+        description: `User has been successfully verified. is_verified=${updatedInfluencer.is_verified}, status=${updatedInfluencer.verification_status}`,
       });
 
       fetchVerificationQueue();
@@ -145,7 +176,7 @@ const AdminVerification = () => {
       console.error('AdminVerification: Approval error:', error);
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || 'Failed to approve user',
         variant: "destructive"
       });
     }
