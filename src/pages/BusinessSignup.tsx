@@ -11,6 +11,9 @@ import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import ImageUpload from '@/components/ImageUpload';
 import { ArrowLeft } from 'lucide-react';
+import type { Database } from '@/integrations/supabase/types';
+
+type IndustryType = Database['public']['Enums']['industry_type'];
 
 const BusinessSignup = () => {
   const navigate = useNavigate();
@@ -21,7 +24,7 @@ const BusinessSignup = () => {
     password: '',
     businessName: '',
     location: '',
-    industry: '',
+    industry: '' as IndustryType,
     description: '',
     logoUrl: '',
     menuUrl: ''
@@ -168,7 +171,7 @@ const BusinessSignup = () => {
                 </div>
                 <div className="space-y-2">
                   <Label htmlFor="industry">Industry</Label>
-                  <Select value={formData.industry} onValueChange={(value) => setFormData(prev => ({ ...prev, industry: value }))}>
+                  <Select value={formData.industry} onValueChange={(value: IndustryType) => setFormData(prev => ({ ...prev, industry: value }))}>
                     <SelectTrigger>
                       <SelectValue placeholder="Select industry" />
                     </SelectTrigger>
@@ -178,7 +181,9 @@ const BusinessSignup = () => {
                       <SelectItem value="fitness">Fitness</SelectItem>
                       <SelectItem value="beauty">Beauty</SelectItem>
                       <SelectItem value="entertainment">Entertainment</SelectItem>
-                      <SelectItem value="services">Services</SelectItem>
+                      <SelectItem value="healthcare">Healthcare</SelectItem>
+                      <SelectItem value="education">Education</SelectItem>
+                      <SelectItem value="technology">Technology</SelectItem>
                       <SelectItem value="other">Other</SelectItem>
                     </SelectContent>
                   </Select>
