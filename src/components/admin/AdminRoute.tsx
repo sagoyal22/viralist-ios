@@ -13,8 +13,8 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
 
   useEffect(() => {
     if (!loading && !isAdmin) {
-      console.log('Not admin, redirecting to login');
-      navigate('/admin/login');
+      console.log('Not admin, redirecting to home');
+      navigate('/');
     }
   }, [isAdmin, loading, navigate]);
 
