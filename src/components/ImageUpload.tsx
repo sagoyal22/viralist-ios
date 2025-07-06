@@ -34,19 +34,21 @@ const ImageUpload = ({
 
       const file = event.target.files[0];
       const fileExt = file.name.split('.').pop();
-      const { data: userData } = await supabase.auth.getUser();
       
-      if (!userData.user) {
-        throw new Error('Not authenticated');
-      }
+      // Generate a unique filename
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
 
-      const fileName = `${userData.user.id}/${Math.random()}.${fileExt}`;
+      console.log('Uploading to bucket:', bucketName, 'with filename:', fileName);
 
       const { error: uploadError } = await supabase.storage
         .from(bucketName)
-        .upload(fileName, file);
+        .upload(fileName, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
 
       if (uploadError) {
+        console.error('Upload error:', uploadError);
         throw uploadError;
       }
 
@@ -54,6 +56,7 @@ const ImageUpload = ({
         .from(bucketName)
         .getPublicUrl(fileName);
 
+      console.log('Upload successful, public URL:', data.publicUrl);
       onImageUpload(data.publicUrl);
       
       toast({
@@ -61,9 +64,10 @@ const ImageUpload = ({
         description: "Image uploaded successfully!",
       });
     } catch (error: any) {
+      console.error('Upload error:', error);
       toast({
-        title: "Error",
-        description: error.message,
+        title: "Upload Error",
+        description: error.message || "Failed to upload image",
         variant: "destructive"
       });
     } finally {

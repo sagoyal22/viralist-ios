@@ -16,6 +16,7 @@ const Verification = () => {
   const { toast } = useToast();
   const [influencer, setInfluencer] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
 
   useEffect(() => {
     const fetchInfluencer = async () => {
@@ -29,37 +30,75 @@ const Verification = () => {
 
       if (data) {
         setInfluencer(data);
+        
+        // Auto-redirect if verified
+        if (data.verification_status === 'approved' && data.is_verified) {
+          toast({
+            title: "Welcome back!",
+            description: "Your account is verified. Redirecting to businesses...",
+          });
+          setTimeout(() => navigate('/businesses'), 1500);
+        }
       }
       setLoading(false);
     };
 
     fetchInfluencer();
-  }, [user]);
+  }, [user, navigate, toast]);
 
   const refreshStatus = async () => {
     if (!user) return;
 
-    const { data, error } = await supabase
-      .from('influencers')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
+    setRefreshing(true);
+    console.log('Refreshing verification status for user:', user.id);
 
-    if (data) {
+    try {
+      const { data, error } = await supabase
+        .from('influencers')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+
+      if (error) {
+        console.error('Error fetching updated status:', error);
+        toast({
+          title: "Error",
+          description: "Failed to refresh status. Please try again.",
+          variant: "destructive"
+        });
+        return;
+      }
+
+      console.log('Updated influencer data:', data);
       setInfluencer(data);
       
-      if (data.verification_status === 'approved') {
+      if (data.verification_status === 'approved' && data.is_verified) {
         toast({
           title: "Verification Approved!",
           description: "Your account has been verified. You can now access all features!",
         });
-        navigate('/businesses');
-      } else {
+        setTimeout(() => navigate('/businesses'), 2000);
+      } else if (data.verification_status === 'rejected') {
         toast({
           title: "Status Updated",
+          description: "Your application status has been updated.",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Status Refreshed",
           description: "Your verification status has been refreshed.",
         });
       }
+    } catch (error) {
+      console.error('Unexpected error:', error);
+      toast({
+        title: "Error",
+        description: "An unexpected error occurred.",
+        variant: "destructive"
+      });
+    } finally {
+      setRefreshing(false);
     }
   };
 
@@ -158,8 +197,9 @@ const Verification = () => {
                   onClick={refreshStatus}
                   className="w-full"
                   variant="outline"
+                  disabled={refreshing}
                 >
-                  Check Status
+                  {refreshing ? 'Checking...' : 'Check Status'}
                 </Button>
                 <div className="text-center">
                   <Button
@@ -184,8 +224,9 @@ const Verification = () => {
                   onClick={refreshStatus}
                   className="w-full"
                   variant="outline"
+                  disabled={refreshing}
                 >
-                  Check Status Again
+                  {refreshing ? 'Checking...' : 'Check Status Again'}
                 </Button>
               </div>
             )}
