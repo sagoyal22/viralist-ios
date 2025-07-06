@@ -103,10 +103,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         return true;
       }
 
-      // Check if influencer was rejected - if so, sign them out
+      // Check if influencer was rejected - allow them to stay signed in but they'll see rejection page
       if (influencerData.verification_status === 'rejected') {
-        console.log('Influencer was rejected, signing out to force re-signup');
-        return false;
+        console.log('Influencer was rejected, allowing them to stay signed in to see rejection status');
+        return true; // Changed from false to true - let them stay signed in
       }
 
       // User is an influencer - check verification with retry logic

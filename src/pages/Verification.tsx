@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -17,6 +16,7 @@ const Verification = () => {
   const [influencer, setInfluencer] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
+  const [deletingAccount, setDeletingAccount] = useState(false);
 
   useEffect(() => {
     const fetchInfluencer = async () => {
@@ -102,6 +102,58 @@ const Verification = () => {
       });
     } finally {
       setRefreshing(false);
+    }
+  };
+
+  const handleDeleteAccountAndSignUpAgain = async () => {
+    if (!user) return;
+    
+    setDeletingAccount(true);
+    
+    try {
+      console.log('Deleting user account and data:', user.id);
+      
+      // Delete all user data from relevant tables
+      const { error: deleteInfluencerError } = await supabase
+        .from('influencers')
+        .delete()
+        .eq('user_id', user.id);
+
+      if (deleteInfluencerError) {
+        console.error('Error deleting influencer data:', deleteInfluencerError);
+        throw deleteInfluencerError;
+      }
+
+      // Delete from verification queues
+      await supabase
+        .from('verification_queue')
+        .delete()
+        .eq('user_id', user.id);
+
+      await supabase
+        .from('admin_verification_queue')
+        .delete()
+        .eq('user_id', user.id);
+
+      console.log('User data deleted successfully');
+      
+      toast({
+        title: "Account Data Cleared",
+        description: "Your account data has been cleared. You can now sign up again.",
+      });
+
+      // Sign out and redirect to auth page
+      await signOut();
+      navigate('/auth');
+    } catch (error) {
+      console.error('Error deleting account:', error);
+      toast({
+        title: "Error",
+        description: "Failed to clear account data. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setDeletingAccount(false);
     }
   };
 
@@ -241,15 +293,27 @@ const Verification = () => {
                 <div className="p-4 bg-red-50 rounded-lg">
                   <p className="text-red-800 text-sm font-medium mb-2">Application Rejected</p>
                   <p className="text-red-700 text-sm">
-                    Your application was not approved. Please ensure you follow @viraalist on Instagram and have at least 100 followers, then sign up again with a new account.
+                    Your application was not approved. You can clear your account data and sign up again with the same email, or try signing up with different account details.
                   </p>
                 </div>
-                <Button
-                  onClick={handleSignUpAgain}
-                  className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600"
-                >
-                  Sign Up Again
-                </Button>
+                
+                <div className="space-y-2">
+                  <Button
+                    onClick={handleDeleteAccountAndSignUpAgain}
+                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600"
+                    disabled={deletingAccount}
+                  >
+                    {deletingAccount ? 'Clearing Data...' : 'Clear Data & Sign Up Again'}
+                  </Button>
+                  
+                  <Button
+                    onClick={handleSignUpAgain}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    Sign Up with Different Account
+                  </Button>
+                </div>
               </div>
             )}
 
