@@ -62,9 +62,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     console.log(`Checking user type and verification for user: ${userId}`);
     
     try {
-      // Admin user bypass
+      // Admin user bypass - check FIRST before any other checks
       if (session?.user?.email === 'viralist.llc@gmail.com') {
-        console.log('Admin user detected, allowing access');
+        console.log('Admin user detected, bypassing all verification checks');
         return true;
       }
 
