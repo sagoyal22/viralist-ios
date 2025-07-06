@@ -221,6 +221,7 @@ export type Database = {
           profile_image_url: string | null
           terms_accepted: boolean | null
           tiktok_handle: string | null
+          user_account_id: string | null
           user_id: string
           username: string
           verification_status:
@@ -245,6 +246,7 @@ export type Database = {
           profile_image_url?: string | null
           terms_accepted?: boolean | null
           tiktok_handle?: string | null
+          user_account_id?: string | null
           user_id: string
           username: string
           verification_status?:
@@ -269,6 +271,7 @@ export type Database = {
           profile_image_url?: string | null
           terms_accepted?: boolean | null
           tiktok_handle?: string | null
+          user_account_id?: string | null
           user_id?: string
           username?: string
           verification_status?:
@@ -276,7 +279,15 @@ export type Database = {
             | null
           viral_username?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "influencers_user_account_id_fkey"
+            columns: ["user_account_id"]
+            isOneToOne: false
+            referencedRelation: "user_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       manual_analytics_entries: {
         Row: {
@@ -524,6 +535,36 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      user_accounts: {
+        Row: {
+          created_at: string | null
+          email: string
+          id: string
+          instagram_handle: string | null
+          tiktok_handle: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          id?: string
+          instagram_handle?: string | null
+          tiktok_handle?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          id?: string
+          instagram_handle?: string | null
+          tiktok_handle?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
       }
       user_warnings: {
         Row: {

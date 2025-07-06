@@ -143,6 +143,17 @@ const Verification = () => {
         throw deleteInfluencerError;
       }
 
+      // Delete user_accounts entry (contains email and social media handles)
+      const { error: deleteUserAccountError } = await supabase
+        .from('user_accounts')
+        .delete()
+        .eq('user_id', user.id);
+
+      if (deleteUserAccountError) {
+        console.error('Error deleting user account data:', deleteUserAccountError);
+        throw deleteUserAccountError;
+      }
+
       console.log('User data deleted successfully, now deleting auth user');
       
       // Finally, delete the auth user - this will cascade delete the user completely
@@ -156,7 +167,7 @@ const Verification = () => {
 
       toast({
         title: "Account Completely Deleted",
-        description: "Your account and email have been completely removed. You can now sign up again with the same email.",
+        description: "Your account, email, and social media handles have been completely removed. You can now sign up again with the same email.",
       });
 
       // Sign out and redirect to auth page
@@ -216,9 +227,6 @@ const Verification = () => {
     );
   }
 
-  const meetsBasicRequirements = influencer?.instagram_handle && 
-    hasBasicRequirements(influencer.instagram_handle, influencer.follower_count || 0);
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
@@ -256,9 +264,9 @@ const Verification = () => {
               <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
                 <div className="flex items-center space-x-3">
                   <Instagram className="w-5 h-5 text-gray-600" />
-                  <span className="font-medium">Instagram Handle Provided</span>
+                  <span className="font-medium">Social Media Handle Provided</span>
                 </div>
-                {influencer?.instagram_handle ? (
+                {(influencer?.instagram_handle || influencer?.tiktok_handle) ? (
                   <CheckCircle className="w-5 h-5 text-green-600" />
                 ) : (
                   <XCircle className="w-5 h-5 text-red-600" />
@@ -310,7 +318,7 @@ const Verification = () => {
                 <div className="p-4 bg-red-50 rounded-lg">
                   <p className="text-red-800 text-sm font-medium mb-2">Application Rejected</p>
                   <p className="text-red-700 text-sm">
-                    Your application was not approved. You can completely delete your account (including email) and sign up again with the same email, or try signing up with different account details.
+                    Your application was not approved. You can completely delete your account (including email and social media handles) and sign up again with the same email, or try signing up with different account details.
                   </p>
                 </div>
                 
@@ -320,7 +328,7 @@ const Verification = () => {
                     className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600"
                     disabled={deletingAccount}
                   >
-                    {deletingAccount ? 'Deleting Account...' : 'Delete Account & Email - Sign Up Again'}
+                    {deletingAccount ? 'Deleting Account...' : 'Clear Data & Sign Up Again'}
                   </Button>
                   
                   <Button

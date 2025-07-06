@@ -59,6 +59,20 @@ const InfluencerSignupForm = () => {
     setLoading(true);
 
     try {
+      // Create user account entry first
+      const { data: userAccount, error: userAccountError } = await supabase
+        .from('user_accounts')
+        .insert({
+          user_id: user!.id,
+          email: formData.email,
+          instagram_handle: formData.instagramHandle || null,
+          tiktok_handle: formData.tiktokHandle || null
+        })
+        .select()
+        .single();
+
+      if (userAccountError) throw userAccountError;
+
       // Generate viral username
       const { data: viralUsername, error: usernameError } = await supabase
         .rpc('generate_viral_username');
@@ -70,11 +84,10 @@ const InfluencerSignupForm = () => {
         .from('influencers')
         .insert({
           user_id: user!.id,
+          user_account_id: userAccount.id,
           username: formData.instagramHandle || formData.tiktokHandle || formData.name,
           full_name: formData.name,
           email: formData.email,
-          instagram_handle: formData.instagramHandle,
-          tiktok_handle: formData.tiktokHandle,
           platform: formData.platform,
           terms_accepted: formData.termsAccepted,
           verification_status: 'pending',
@@ -182,6 +195,9 @@ const InfluencerSignupForm = () => {
                   value={formData.tiktokHandle}
                   onChange={(e) => setFormData({...formData, tiktokHandle: e.target.value})}
                 />
+                <p className="text-xs text-gray-500">
+                  At least one social media handle is required.
+                </p>
               </div>
 
               <div className="flex items-center space-x-2">

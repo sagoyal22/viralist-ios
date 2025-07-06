@@ -19,10 +19,9 @@ export const SocialHandlesSection = ({ formData, updateFormData }: SocialHandles
           placeholder="@your_handle"
           value={formData.instagramHandle}
           onChange={(e) => updateFormData({ instagramHandle: e.target.value })}
-          required
         />
         <p className="text-xs text-gray-500">
-          Required for verification. You must follow @viraalist to be approved.
+          You must follow @viraalist to be approved.
         </p>
       </div>
 
@@ -35,6 +34,9 @@ export const SocialHandlesSection = ({ formData, updateFormData }: SocialHandles
           value={formData.tiktokHandle}
           onChange={(e) => updateFormData({ tiktokHandle: e.target.value })}
         />
+        <p className="text-xs text-gray-500">
+          At least one social media handle is required.
+        </p>
       </div>
     </>
   );

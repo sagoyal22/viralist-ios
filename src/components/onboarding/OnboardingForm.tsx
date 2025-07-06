@@ -63,10 +63,10 @@ export const OnboardingForm = () => {
       return;
     }
 
-    if (!formData.instagramHandle.trim()) {
+    if (!formData.instagramHandle.trim() && !formData.tiktokHandle.trim()) {
       toast({
-        title: "Instagram Handle Required",
-        description: "Please provide your Instagram handle for verification.",
+        title: "Social Media Handle Required",
+        description: "Please provide at least one social media handle for verification.",
         variant: "destructive"
       });
       return;
@@ -83,20 +83,33 @@ export const OnboardingForm = () => {
 
       if (usernameError) throw usernameError;
       
+      // Create user account entry first
+      const { data: userAccount, error: userAccountError } = await supabase
+        .from('user_accounts')
+        .insert({
+          user_id: user.id,
+          email: formData.email,
+          instagram_handle: formData.instagramHandle || null,
+          tiktok_handle: formData.tiktokHandle || null
+        })
+        .select()
+        .single();
+
+      if (userAccountError) throw userAccountError;
+
       // All users start as pending for manual verification
       const verificationStatus = 'pending';
       const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
       
-      // Create influencer profile - all users are pending by default
+      // Create influencer profile linked to user account
       const { error: influencerError } = await supabase
         .from('influencers')
         .insert({
           user_id: user.id,
+          user_account_id: userAccount.id,
           username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
           full_name: formData.fullName,
           email: formData.email,
-          instagram_handle: formData.instagramHandle,
-          tiktok_handle: formData.tiktokHandle,
           follower_count: followerCount,
           platform: formData.primaryPlatform as any,
           terms_accepted: formData.termsAccepted,
@@ -115,7 +128,7 @@ export const OnboardingForm = () => {
         .from('admin_verification_queue')
         .insert({
           user_id: user.id,
-          instagram_handle: formData.instagramHandle,
+          instagram_handle: formData.instagramHandle || null,
           follower_count: followerCount,
           status: 'pending'
         });
@@ -130,7 +143,8 @@ export const OnboardingForm = () => {
         .from('verification_queue')
         .insert({
           user_id: user.id,
-          instagram_handle: formData.instagramHandle,
+          instagram_handle: formData.instagramHandle || null,
+          tiktok_handle: formData.tiktokHandle || null,
           follower_count: followerCount,
           follows_viralist: false,
           status: 'pending'
