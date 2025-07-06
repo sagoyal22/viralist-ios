@@ -20,77 +20,88 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const checkVerifiedWithRetry = async (userId: string, maxRetries = 3, delay = 500): Promise<boolean> => {
-    console.log(`Checking verification status for user: ${userId}`);
+  const checkUserTypeAndVerification = async (userId: string): Promise<boolean> => {
+    console.log(`Checking user type and verification for user: ${userId}`);
     
     try {
       // Admin user bypass
       if (session?.user?.email === 'viralist.llc@gmail.com') {
-        console.log('Admin user detected, bypassing verification');
+        console.log('Admin user detected, allowing access');
         return true;
       }
 
-      // Business user bypass
-      const { data: businessData } = await supabase
+      // Check if user is a business first
+      const { data: businessData, error: businessError } = await supabase
         .from('businesses')
         .select('id')
         .eq('user_id', userId)
         .maybeSingle();
 
-      if (businessData) {
-        console.log('User is a business, bypassing verification');
+      if (businessError) {
+        console.error('Error checking business data:', businessError);
+        // Don't sign out on database errors
         return true;
       }
 
-      // Retry logic for influencer verification check
-      for (let i = 0; i < maxRetries; i++) {
-        console.log(`Verification check attempt ${i + 1}/${maxRetries}`);
-        
-        // Refresh session to ensure we have the latest data
-        if (i > 0) {
-          await supabase.auth.refreshSession();
-        }
-
-        const { data: influencerData, error } = await supabase
-          .from('influencers')
-          .select('is_verified, verification_status, user_id')
-          .eq('user_id', userId)
-          .maybeSingle();
-
-        if (error) {
-          console.error(`Verification check failed on attempt ${i + 1}:`, error);
-          // If this is the last attempt and we have an error, don't sign out - just allow continuation
-          if (i === maxRetries - 1) {
-            console.error("All verification checks failed due to errors, allowing user to continue");
-            return true; // Allow user to stay logged in if verification check fails due to errors
-          }
-          continue;
-        }
-
-        console.log(`Attempt ${i + 1} - Influencer verification data:`, influencerData);
-
-        if (!influencerData) {
-          console.log('No influencer record found');
-          return false;
-        }
-
-        // Check if user is verified - use only is_verified for simpler logic
-        if (influencerData.is_verified === true) {
-          console.log(`User verification confirmed: is_verified=${influencerData.is_verified}`);
-          return true;
-        }
-
-        // If not verified and we have retries left, wait and try again
-        if (i < maxRetries - 1) {
-          console.log(`User not verified, waiting ${delay}ms before retry...`);
-          await new Promise(resolve => setTimeout(resolve, delay));
-        }
+      if (businessData) {
+        console.log('User is a business, allowing access');
+        return true;
       }
+
+      // Check if user is an influencer
+      const { data: influencerData, error: influencerError } = await supabase
+        .from('influencers')
+        .select('is_verified, verification_status, user_id')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (influencerError) {
+        console.error('Error checking influencer data:', influencerError);
+        // Don't sign out on database errors - allow user to continue
+        return true;
+      }
+
+      if (!influencerData) {
+        console.log('User is not an influencer and not a business - likely a new user, allowing access');
+        return true;
+      }
+
+      // User is an influencer - check verification with retry logic
+      console.log(`Influencer verification data:`, influencerData);
       
-      console.log('User not verified after all retries');
+      if (influencerData.is_verified === true) {
+        console.log('Influencer is verified, allowing access');
+        return true;
+      }
+
+      // Retry verification check for influencers with short delay
+      console.log('Initial verification check failed, retrying...');
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      
+      // Refresh session to get latest data
+      await supabase.auth.refreshSession();
+      
+      const { data: retryData, error: retryError } = await supabase
+        .from('influencers')
+        .select('is_verified')
+        .eq('user_id', userId)
+        .maybeSingle();
+
+      if (retryError) {
+        console.error('Retry verification check failed:', retryError);
+        // Don't sign out on errors
+        return true;
+      }
+
+      if (retryData?.is_verified === true) {
+        console.log('Retry verification successful');
+        return true;
+      }
+
+      console.log('Influencer not verified after retry, requiring sign out');
       return false;
     } catch (error) {
-      console.error('Error during verification check:', error);
+      console.error('Error during user type and verification check:', error);
       // Don't sign out users if verification check fails due to errors
       return true;
     }
@@ -113,6 +124,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         // Handle sign out event
         if (event === 'SIGNED_OUT') {
           console.log('User signed out');
+          setLoading(false);
           return;
         }
         
@@ -125,23 +137,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             if (!mounted) return;
             
             try {
-              const isVerified = await checkVerifiedWithRetry(session.user.id);
+              const shouldAllowAccess = await checkUserTypeAndVerification(session.user.id);
               
-              if (!isVerified) {
-                console.log('User not verified after all retries, signing out');
+              if (!shouldAllowAccess) {
+                console.log('User verification failed, signing out');
                 await supabase.auth.signOut();
                 return;
               }
               
-              console.log('User is verified, allowing login');
+              console.log('User verification passed, allowing access');
             } catch (error) {
               console.error('Error during verification check, allowing user to continue:', error);
               // Don't sign out on verification errors
             }
+            
+            setLoading(false);
           }, 1000);
+        } else {
+          setLoading(false);
         }
-        
-        setLoading(false);
       }
     );
 
@@ -162,23 +176,25 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           if (!mounted) return;
           
           try {
-            const isVerified = await checkVerifiedWithRetry(session.user.id);
+            const shouldAllowAccess = await checkUserTypeAndVerification(session.user.id);
             
-            if (!isVerified) {
-              console.log('Initial session: User not verified after all retries, signing out');
+            if (!shouldAllowAccess) {
+              console.log('Initial session: User verification failed, signing out');
               await supabase.auth.signOut();
               return;
             }
             
-            console.log('Initial session: User is verified');
+            console.log('Initial session: User verification passed');
           } catch (error) {
             console.error('Error during initial verification check, allowing user to continue:', error);
             // Don't sign out on verification errors
           }
+          
+          setLoading(false);
         }, 1000);
+      } else {
+        setLoading(false);
       }
-      
-      setLoading(false);
     });
 
     return () => {
