@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -53,14 +54,49 @@ const AdminSubmissions = () => {
         for (const submission of submissionsData) {
           console.log('Processing submission:', submission.id, 'with influencer_id:', submission.influencer_id);
           
-          // Get influencer data by matching user_id with influencer_id
-          const { data: influencerData } = await supabase
+          // First try to get influencer data by matching user_id with influencer_id
+          let { data: influencerData } = await supabase
             .from('influencers')
             .select('full_name, instagram_handle, is_verified, verification_status, email')
             .eq('user_id', submission.influencer_id)
             .maybeSingle();
 
-          console.log('Found influencer data:', influencerData);
+          console.log('Found influencer data by user_id:', influencerData);
+
+          // If no data found by user_id, try to get by id (in case influencer_id is the influencer record id)
+          if (!influencerData) {
+            console.log('No influencer found by user_id, trying by influencer id...');
+            const { data: influencerByIdData } = await supabase
+              .from('influencers')
+              .select('full_name, instagram_handle, is_verified, verification_status, email')
+              .eq('id', submission.influencer_id)
+              .maybeSingle();
+            
+            console.log('Found influencer data by id:', influencerByIdData);
+            influencerData = influencerByIdData;
+          }
+
+          // If still no data, try to get auth user data from user_accounts table
+          if (!influencerData) {
+            console.log('No influencer found, trying user_accounts table...');
+            const { data: userAccountData } = await supabase
+              .from('user_accounts')
+              .select('email, instagram_handle')
+              .eq('user_id', submission.influencer_id)
+              .maybeSingle();
+            
+            console.log('Found user account data:', userAccountData);
+            
+            if (userAccountData) {
+              influencerData = {
+                full_name: userAccountData.email?.split('@')[0] || 'User',
+                instagram_handle: userAccountData.instagram_handle || 'unknown',
+                is_verified: false,
+                verification_status: 'pending',
+                email: userAccountData.email
+              };
+            }
+          }
 
           enrichedSubmissions.push({
             ...submission,
@@ -235,6 +271,9 @@ const AdminSubmissions = () => {
                       </div>
                       <CardDescription>
                         By: {submission.influencers?.full_name || 'Unknown User'} (@{submission.influencers?.instagram_handle || 'unknown'})
+                        {submission.influencers?.email && (
+                          <span className="text-sm text-gray-500"> • {submission.influencers.email}</span>
+                        )}
                         <br />
                         Business: {submission.tasks?.businesses?.business_name || 'Unknown Business'}
                         <br />
