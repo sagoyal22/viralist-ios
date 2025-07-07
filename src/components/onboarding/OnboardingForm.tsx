@@ -153,59 +153,79 @@ export const OnboardingForm = () => {
         console.log('Influencer profile created successfully:', influencerData);
       }
 
+      // CRITICAL: Always ensure admin queue entry exists
+      console.log('=== ADMIN QUEUE MANAGEMENT START ===');
+      
       // Check if admin queue entry already exists for this user
       console.log('Checking for existing admin queue entry...');
-      const { data: existingAdminQueue } = await supabase
+      const { data: existingAdminQueue, error: checkError } = await supabase
         .from('admin_verification_queue')
         .select('id, status')
         .eq('user_id', user.id)
         .maybeSingle();
 
+      if (checkError && checkError.code !== 'PGRST116') {
+        console.error('Error checking admin queue:', checkError);
+        throw checkError;
+      }
+
       console.log('Existing admin queue entry:', existingAdminQueue);
 
       if (existingAdminQueue) {
-        console.log('Admin queue entry already exists, updating...');
+        console.log('Admin queue entry already exists, updating status to pending...');
         // Update existing admin queue entry
         const { data: updatedQueue, error: updateAdminError } = await supabase
           .from('admin_verification_queue')
           .update({
             instagram_handle: formData.instagramHandle,
             follower_count: followerCount,
-            status: 'pending'
+            status: 'pending',
+            notes: null,
+            reviewed_at: null,
+            reviewed_by: null
           })
           .eq('user_id', user.id)
           .select();
 
         if (updateAdminError) {
-          console.error('Admin queue update error:', updateAdminError);
+          console.error('CRITICAL: Failed to update admin queue:', updateAdminError);
+          console.error('Admin queue update error details:', JSON.stringify(updateAdminError, null, 2));
           throw updateAdminError;
         }
         console.log('Admin queue entry updated successfully:', updatedQueue);
       } else {
         console.log('Creating new admin verification queue entry...');
-        // Create new admin queue entry
-        const { data: adminQueueData, error: adminQueueError } = await supabase
+        // Create new admin queue entry with detailed logging
+        const adminQueueData = {
+          user_id: user.id,
+          instagram_handle: formData.instagramHandle,
+          follower_count: followerCount,
+          status: 'pending' as const
+        };
+        
+        console.log('Admin queue data to insert:', adminQueueData);
+        
+        const { data: adminQueueResult, error: adminQueueError } = await supabase
           .from('admin_verification_queue')
-          .insert({
-            user_id: user.id,
-            instagram_handle: formData.instagramHandle,
-            follower_count: followerCount,
-            status: 'pending'
-          })
+          .insert(adminQueueData)
           .select()
           .single();
 
         if (adminQueueError) {
           console.error('CRITICAL: Failed to add to admin queue:', adminQueueError);
           console.error('Admin queue error details:', JSON.stringify(adminQueueError, null, 2));
+          console.error('User ID being inserted:', user.id);
+          console.error('Instagram handle being inserted:', formData.instagramHandle);
           throw adminQueueError;
         }
 
-        console.log('Successfully added to admin verification queue:', adminQueueData);
+        console.log('Successfully added to admin verification queue:', adminQueueResult);
       }
 
+      console.log('=== ADMIN QUEUE MANAGEMENT COMPLETE ===');
+
       // Also add/update regular verification queue for backward compatibility
-      console.log('Checking regular verification queue...');
+      console.log('Managing regular verification queue...');
       const { data: existingRegularQueue } = await supabase
         .from('verification_queue')
         .select('id')
@@ -235,6 +255,7 @@ export const OnboardingForm = () => {
       }
 
       console.log('=== ONBOARDING COMPLETED SUCCESSFULLY ===');
+      console.log('User should now appear in admin verification queue with status: pending');
 
       toast({
         title: "Application Submitted",
@@ -249,7 +270,7 @@ export const OnboardingForm = () => {
       console.error('Error details:', JSON.stringify(error, null, 2));
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || "Failed to submit application. Please try again.",
         variant: "destructive"
       });
     } finally {
