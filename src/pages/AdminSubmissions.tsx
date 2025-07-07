@@ -63,12 +63,14 @@ const AdminSubmissions = () => {
 
             if (!profileError && profileData) {
               console.log('Auto-created or found influencer profile:', profileData);
+              // Type cast the Json response to access properties
+              const profile = profileData as any;
               influencerData = {
-                full_name: profileData.full_name,
-                instagram_handle: profileData.instagram_handle,
-                is_verified: profileData.is_verified,
-                verification_status: profileData.verification_status,
-                email: profileData.email
+                full_name: profile.full_name,
+                instagram_handle: profile.instagram_handle,
+                is_verified: profile.is_verified,
+                verification_status: profile.verification_status,
+                email: profile.email
               };
             }
           } catch (error) {
