@@ -67,29 +67,28 @@ const AdminVerification = () => {
             .eq('user_id', queueItem.user_id)
             .maybeSingle();
           
-          if (matchingInfluencer) {
-            console.log('Found matching influencer for:', queueItem.user_id);
-            fullName = matchingInfluencer.full_name || fullName;
-            userEmail = matchingInfluencer.email || userEmail;
-          } else {
-            console.log('No matching influencer found for:', queueItem.user_id);
-          }
+          console.log('Matching influencer for', queueItem.user_id, ':', matchingInfluencer);
+          
+          // Create influencer object whether we found a match or not
+          const influencerData = matchingInfluencer || {
+            full_name: fullName,
+            email: userEmail,
+            verification_status: queueItem.status || 'pending',
+            is_verified: false,
+            instagram_handle: queueItem.instagram_handle,
+            follower_count: queueItem.follower_count || 0
+          };
           
           return {
             id: queueItem.id,
             user_id: queueItem.user_id,
-            instagram_handle: queueItem.instagram_handle || (matchingInfluencer?.instagram_handle),
-            follower_count: queueItem.follower_count || (matchingInfluencer?.follower_count) || 0,
+            instagram_handle: queueItem.instagram_handle || influencerData.instagram_handle,
+            follower_count: queueItem.follower_count || influencerData.follower_count || 0,
             status: queueItem.status || 'pending',
             created_at: queueItem.created_at,
             reviewed_at: queueItem.reviewed_at,
             notes: queueItem.notes,
-            influencers: matchingInfluencer || {
-              full_name: fullName,
-              email: userEmail,
-              verification_status: queueItem.status || 'pending',
-              is_verified: false
-            }
+            influencers: influencerData
           };
         })
       );
