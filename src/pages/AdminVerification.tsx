@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -40,50 +39,60 @@ const AdminVerification = () => {
         return;
       }
 
-      // Fetch all influencers data
-      const { data: influencersData, error: influencersError } = await supabase
-        .from('influencers')
-        .select('*')
-        .order('created_at', { ascending: false });
-
-      if (influencersError && influencersError.code !== 'PGRST116') {
-        console.error('Error fetching influencers:', influencersError);
-        throw influencersError;
-      }
-
-      console.log('Found influencers:', influencersData?.length || 0);
-      console.log('Influencers data:', influencersData);
-
-      // Transform admin queue data and try to match with influencer data
-      const transformedData = adminQueueData.map(queueItem => {
-        console.log('Processing queue item:', queueItem);
-        
-        // Try to find matching influencer
-        const matchingInfluencer = influencersData?.find(inf => inf.user_id === queueItem.user_id);
-        
-        if (matchingInfluencer) {
-          console.log('Found matching influencer for:', queueItem.user_id);
-        } else {
-          console.log('No matching influencer found for:', queueItem.user_id, 'Creating placeholder');
-        }
-        
-        return {
-          id: queueItem.id,
-          user_id: queueItem.user_id,
-          instagram_handle: queueItem.instagram_handle || (matchingInfluencer?.instagram_handle),
-          follower_count: queueItem.follower_count || (matchingInfluencer?.follower_count) || 0,
-          status: queueItem.status || 'pending',
-          created_at: queueItem.created_at,
-          reviewed_at: queueItem.reviewed_at,
-          notes: queueItem.notes,
-          influencers: matchingInfluencer || {
-            full_name: 'Unknown User',
-            email: `user-${queueItem.user_id}@unknown.com`,
-            verification_status: queueItem.status || 'pending',
-            is_verified: false
+      // For each queue item, try to get user email and create a proper display record
+      const transformedData = await Promise.all(
+        adminQueueData.map(async (queueItem) => {
+          console.log('Processing queue item:', queueItem);
+          
+          // Try to get user email from Supabase function
+          let userEmail = `user-${queueItem.user_id}@unknown.com`;
+          let fullName = 'Unknown User';
+          
+          try {
+            const { data: emailData } = await supabase.rpc('get_user_email', {
+              user_id: queueItem.user_id
+            });
+            if (emailData) {
+              userEmail = emailData;
+              fullName = emailData.split('@')[0];
+            }
+          } catch (emailError) {
+            console.error('Could not fetch user email:', emailError);
           }
-        };
-      });
+
+          // Try to find matching influencer data
+          const { data: matchingInfluencer } = await supabase
+            .from('influencers')
+            .select('*')
+            .eq('user_id', queueItem.user_id)
+            .maybeSingle();
+          
+          if (matchingInfluencer) {
+            console.log('Found matching influencer for:', queueItem.user_id);
+            fullName = matchingInfluencer.full_name || fullName;
+            userEmail = matchingInfluencer.email || userEmail;
+          } else {
+            console.log('No matching influencer found for:', queueItem.user_id);
+          }
+          
+          return {
+            id: queueItem.id,
+            user_id: queueItem.user_id,
+            instagram_handle: queueItem.instagram_handle || (matchingInfluencer?.instagram_handle),
+            follower_count: queueItem.follower_count || (matchingInfluencer?.follower_count) || 0,
+            status: queueItem.status || 'pending',
+            created_at: queueItem.created_at,
+            reviewed_at: queueItem.reviewed_at,
+            notes: queueItem.notes,
+            influencers: matchingInfluencer || {
+              full_name: fullName,
+              email: userEmail,
+              verification_status: queueItem.status || 'pending',
+              is_verified: false
+            }
+          };
+        })
+      );
 
       console.log('Transformed verification queue:', transformedData.length, 'items');
       console.log('Pending items:', transformedData.filter(item => item.status === 'pending').length);

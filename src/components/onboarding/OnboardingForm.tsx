@@ -55,6 +55,7 @@ export const OnboardingForm = () => {
       const followerCount = parseInt(formData.followerCount) || 0;
       
       console.log('Starting onboarding process for user:', user!.id);
+      console.log('User email:', user!.email);
       
       // Generate viral username
       const { data: viralUsername, error: usernameError } = await supabase
@@ -70,73 +71,136 @@ export const OnboardingForm = () => {
       // Always set to pending for manual verification
       const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
       
-      // Create influencer profile - ensure verification_status is set to 'pending'
-      const { data: influencerData, error: influencerError } = await supabase
+      // First, check if influencer already exists
+      const { data: existingInfluencer } = await supabase
         .from('influencers')
-        .insert({
-          user_id: user!.id,
-          username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
-          full_name: formData.fullName,
-          email: formData.email,
-          instagram_handle: formData.instagramHandle,
-          tiktok_handle: formData.tiktokHandle,
-          follower_count: followerCount,
-          platform: formData.primaryPlatform as any,
-          terms_accepted: formData.termsAccepted,
-          verification_status: 'pending', // Explicitly set to pending
-          is_verified: false, // Explicitly set to false
-          pending_reason: pendingReason,
-          follows_viralist: false, // Will be verified manually
-          viral_username: viralUsername
-        })
-        .select()
-        .single();
+        .select('id')
+        .eq('user_id', user!.id)
+        .maybeSingle();
 
-      if (influencerError) {
-        console.error('Influencer creation error:', influencerError);
-        throw influencerError;
+      if (existingInfluencer) {
+        console.log('Influencer profile already exists, updating...');
+        // Update existing profile
+        const { error: updateError } = await supabase
+          .from('influencers')
+          .update({
+            username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
+            full_name: formData.fullName,
+            email: formData.email,
+            instagram_handle: formData.instagramHandle,
+            tiktok_handle: formData.tiktokHandle,
+            follower_count: followerCount,
+            platform: formData.primaryPlatform as any,
+            terms_accepted: formData.termsAccepted,
+            verification_status: 'pending',
+            is_verified: false,
+            pending_reason: pendingReason,
+            follows_viralist: false
+          })
+          .eq('user_id', user!.id);
+
+        if (updateError) {
+          console.error('Influencer update error:', updateError);
+          throw updateError;
+        }
+      } else {
+        // Create new influencer profile
+        const { data: influencerData, error: influencerError } = await supabase
+          .from('influencers')
+          .insert({
+            user_id: user!.id,
+            username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
+            full_name: formData.fullName,
+            email: formData.email,
+            instagram_handle: formData.instagramHandle,
+            tiktok_handle: formData.tiktokHandle,
+            follower_count: followerCount,
+            platform: formData.primaryPlatform as any,
+            terms_accepted: formData.termsAccepted,
+            verification_status: 'pending',
+            is_verified: false,
+            pending_reason: pendingReason,
+            follows_viralist: false,
+            viral_username: viralUsername
+          })
+          .select()
+          .single();
+
+        if (influencerError) {
+          console.error('Influencer creation error:', influencerError);
+          throw influencerError;
+        }
+
+        console.log('Influencer profile created successfully:', influencerData);
       }
 
-      console.log('Influencer profile created successfully:', influencerData);
-
-      // CRITICAL: Always add to admin verification queue
-      console.log('Adding to admin verification queue...');
-      const { data: adminQueueData, error: adminQueueError } = await supabase
+      // Check if admin queue entry already exists for this user
+      const { data: existingAdminQueue } = await supabase
         .from('admin_verification_queue')
-        .insert({
-          user_id: user!.id,
-          instagram_handle: formData.instagramHandle,
-          follower_count: followerCount,
-          status: 'pending'
-        })
-        .select()
-        .single();
+        .select('id')
+        .eq('user_id', user!.id)
+        .maybeSingle();
 
-      if (adminQueueError) {
-        console.error('CRITICAL: Failed to add to admin queue:', adminQueueError);
-        // This is critical - we should still show an error but not fail completely
-        toast({
-          title: "Warning",
-          description: "Profile created but verification queue entry failed. Please contact support.",
-          variant: "destructive"
-        });
+      if (existingAdminQueue) {
+        console.log('Admin queue entry already exists, updating...');
+        // Update existing admin queue entry
+        const { error: updateAdminError } = await supabase
+          .from('admin_verification_queue')
+          .update({
+            instagram_handle: formData.instagramHandle,
+            follower_count: followerCount,
+            status: 'pending'
+          })
+          .eq('user_id', user!.id);
+
+        if (updateAdminError) {
+          console.error('Admin queue update error:', updateAdminError);
+          throw updateAdminError;
+        }
+        console.log('Admin queue entry updated successfully');
       } else {
+        // Create new admin queue entry
+        console.log('Creating new admin verification queue entry...');
+        const { data: adminQueueData, error: adminQueueError } = await supabase
+          .from('admin_verification_queue')
+          .insert({
+            user_id: user!.id,
+            instagram_handle: formData.instagramHandle,
+            follower_count: followerCount,
+            status: 'pending'
+          })
+          .select()
+          .single();
+
+        if (adminQueueError) {
+          console.error('CRITICAL: Failed to add to admin queue:', adminQueueError);
+          throw adminQueueError;
+        }
+
         console.log('Successfully added to admin verification queue:', adminQueueData);
       }
 
-      // Also add to regular verification queue for backward compatibility
-      const { error: regularQueueError } = await supabase
+      // Also add/update regular verification queue for backward compatibility
+      const { data: existingRegularQueue } = await supabase
         .from('verification_queue')
-        .insert({
-          user_id: user!.id,
-          instagram_handle: formData.instagramHandle,
-          follower_count: followerCount,
-          follows_viralist: false,
-          status: 'pending'
-        });
+        .select('id')
+        .eq('user_id', user!.id)
+        .maybeSingle();
 
-      if (regularQueueError) {
-        console.error('Regular queue error (non-blocking):', regularQueueError);
+      if (!existingRegularQueue) {
+        const { error: regularQueueError } = await supabase
+          .from('verification_queue')
+          .insert({
+            user_id: user!.id,
+            instagram_handle: formData.instagramHandle,
+            follower_count: followerCount,
+            follows_viralist: false,
+            status: 'pending'
+          });
+
+        if (regularQueueError) {
+          console.error('Regular queue error (non-blocking):', regularQueueError);
+        }
       }
 
       toast({
