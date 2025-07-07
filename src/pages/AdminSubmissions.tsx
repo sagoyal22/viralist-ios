@@ -23,17 +23,17 @@ const AdminSubmissions = () => {
     try {
       console.log('Fetching task submissions...');
       
-      // First, get task submissions with tasks data
+      // First, get all task submissions
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('task_submissions')
         .select(`
           *,
-          tasks!inner(
+          tasks (
             title, 
             business_id, 
             reward,
             platform,
-            businesses!inner(business_name)
+            businesses (business_name)
           )
         `)
         .order('submitted_at', { ascending: false });
@@ -45,13 +45,13 @@ const AdminSubmissions = () => {
 
       console.log('Raw submissions data:', submissionsData);
 
-      // Now get influencer data separately for each submission
+      // Now get influencer data for each submission
       const enrichedSubmissions = [];
       
       for (const submission of submissionsData || []) {
         console.log('Processing submission:', submission.id, 'for influencer:', submission.influencer_id);
         
-        // Get influencer data using the influencer_id from auth.users
+        // Get influencer data using the influencer_id
         const { data: influencerData, error: influencerError } = await supabase
           .from('influencers')
           .select('full_name, instagram_handle, is_verified, verification_status, email')
@@ -60,15 +60,17 @@ const AdminSubmissions = () => {
 
         if (influencerError) {
           console.log('Could not find influencer data for user:', submission.influencer_id, influencerError);
-          // Still include the submission but with placeholder data
+          // Try to get user data from auth users as fallback
+          const { data: userData, error: userError } = await supabase.auth.admin.getUserById(submission.influencer_id);
+          
           enrichedSubmissions.push({
             ...submission,
             influencer_info: {
-              full_name: 'Unknown User',
+              full_name: userData?.user?.email || 'Unknown User',
               instagram_handle: 'unknown',
               is_verified: false,
               verification_status: 'pending',
-              email: 'unknown@email.com'
+              email: userData?.user?.email || 'unknown@email.com'
             }
           });
         } else {
@@ -178,6 +180,7 @@ const AdminSubmissions = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gradient mb-2">Task Submissions</h1>
           <p className="text-gray-600">Review and approve influencer task submissions</p>
+          <p className="text-sm text-gray-500 mt-2">Total submissions found: {submissions.length}</p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
@@ -206,7 +209,7 @@ const AdminSubmissions = () => {
                     <CardHeader>
                       <div className="flex items-center justify-between">
                         <CardTitle className="flex items-center space-x-3">
-                          <span>{submission.tasks?.title}</span>
+                          <span>{submission.tasks?.title || 'Unknown Task'}</span>
                           <Badge variant={submission.status === 'pending' ? 'secondary' : 
                                        submission.status === 'approved' ? 'default' : 'destructive'}>
                             {submission.status === 'pending' && <Clock className="w-4 h-4 mr-1" />}
@@ -228,7 +231,7 @@ const AdminSubmissions = () => {
                       <CardDescription>
                         By: {submission.influencer_info?.full_name} (@{submission.influencer_info?.instagram_handle})
                         <br />
-                        Business: {submission.tasks?.businesses?.business_name}
+                        Business: {submission.tasks?.businesses?.business_name || 'Unknown Business'}
                         <br />
                         Platform: {submission.tasks?.platform}
                         <br />
