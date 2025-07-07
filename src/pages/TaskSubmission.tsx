@@ -95,29 +95,35 @@ const TaskSubmission = () => {
     setSubmitting(true);
 
     try {
-      console.log('Submitting task:', {
-        taskId,
-        userId: user.id,
-        proofUrl: formData.proofUrl,
-        message: formData.message
-      });
+      console.log('=== TASK SUBMISSION DEBUG ===');
+      console.log('Task ID:', taskId);
+      console.log('User ID:', user.id);
+      console.log('Proof URL:', formData.proofUrl);
+      console.log('User object:', user);
 
       // CRITICAL: Insert into task_submissions table
+      const submissionData = {
+        task_id: taskId!,
+        influencer_id: user.id,
+        proof_url: formData.proofUrl.trim(),
+        tips_comments: formData.message.trim() || null,
+        status: 'pending' as const,
+        submitted_at: new Date().toISOString()
+      };
+
+      console.log('Inserting submission data:', submissionData);
+
       const { data, error } = await supabase
         .from('task_submissions')
-        .insert({
-          task_id: taskId!,
-          influencer_id: user.id,
-          proof_url: formData.proofUrl.trim(),
-          tips_comments: formData.message.trim() || null,
-          status: 'pending',
-          submitted_at: new Date().toISOString()
-        })
+        .insert(submissionData)
         .select()
         .single();
 
       if (error) {
         console.error('Task submission error:', error);
+        console.error('Error details:', error.details);
+        console.error('Error hint:', error.hint);
+        console.error('Error message:', error.message);
         throw error;
       }
 
@@ -126,25 +132,41 @@ const TaskSubmission = () => {
       // Create post monitoring entry
       if (task && data) {
         try {
-          await supabase
+          const monitoringData = {
+            submission_id: data.id,
+            post_url: formData.proofUrl.trim(),
+            platform: task.platform,
+            status: 'healthy' as const,
+            expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+          };
+
+          console.log('Creating post monitoring:', monitoringData);
+
+          const { error: monitoringError } = await supabase
             .from('post_monitoring')
-            .insert({
-              submission_id: data.id,
-              post_url: formData.proofUrl.trim(),
-              platform: task.platform,
-              status: 'healthy',
-              expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-            });
+            .insert(monitoringData);
+
+          if (monitoringError) {
+            console.log('Post monitoring creation failed:', monitoringError);
+            // Don't fail the submission if monitoring fails
+          } else {
+            console.log('Post monitoring created successfully');
+          }
         } catch (monitoringError) {
-          console.log('Post monitoring creation failed:', monitoringError);
+          console.log('Error creating post monitoring:', monitoringError);
           // Don't fail the submission if monitoring fails
         }
       }
 
+      toast({
+        title: "Task Submitted Successfully!",
+        description: "Your submission is being reviewed. You'll be notified once approved.",
+      });
+
       setSubmitted(true);
 
     } catch (error: any) {
-      console.error('Task submission error:', error);
+      console.error('Task submission failed:', error);
       toast({
         title: "Submission Failed",
         description: error.message || "Failed to submit task. Please try again.",
@@ -172,15 +194,15 @@ const TaskSubmission = () => {
               <div className="w-16 h-16 mx-auto mb-4 bg-yellow-100 rounded-full flex items-center justify-center">
                 <Clock className="w-8 h-8 text-yellow-600" />
               </div>
-              <CardTitle className="text-2xl text-gradient">Pending Review</CardTitle>
+              <CardTitle className="text-2xl text-gradient">Submission Under Review</CardTitle>
               <CardDescription className="text-lg">
-                Your submission is being reviewed. You'll be notified once it's approved.
+                Your task submission has been received and is being reviewed by our team.
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-6">
               <div className="bg-blue-50 p-4 rounded-lg">
                 <p className="text-blue-800 text-sm">
-                  <strong>What's next?</strong> Our team will review your submission within 24-48 hours. 
+                  <strong>What happens next?</strong> Our admin team will review your submission within 24-48 hours. 
                   You'll receive a notification once your task is approved and your reward is ready!
                 </p>
               </div>

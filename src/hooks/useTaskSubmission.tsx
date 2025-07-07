@@ -1,14 +1,11 @@
 
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Button } from '@/components/ui/button';
 
 export const useTaskSubmission = (tasks: any[]) => {
   const { user } = useAuth();
-  const navigate = useNavigate();
   const { toast } = useToast();
   const [submitting, setSubmitting] = useState<string | null>(null);
   const [selectedTask, setSelectedTask] = useState<string | null>(null);
@@ -35,47 +32,61 @@ export const useTaskSubmission = (tasks: any[]) => {
     setSubmitting(taskId);
 
     try {
-      console.log('Submitting task:', {
-        taskId,
-        userId: user.id,
-        proofUrl: proofUrl.trim()
-      });
+      console.log('=== HOOK TASK SUBMISSION DEBUG ===');
+      console.log('Task ID:', taskId);
+      console.log('User ID:', user.id);
+      console.log('Proof URL:', proofUrl.trim());
 
       // Insert task submission into database
+      const submissionData = {
+        task_id: taskId,
+        influencer_id: user.id,
+        proof_url: proofUrl.trim(),
+        status: 'pending' as const,
+        submitted_at: new Date().toISOString()
+      };
+
+      console.log('Hook inserting submission data:', submissionData);
+
       const { data, error } = await supabase
         .from('task_submissions')
-        .insert({
-          task_id: taskId,
-          influencer_id: user.id,
-          proof_url: proofUrl.trim(),
-          status: 'pending',
-          submitted_at: new Date().toISOString()
-        })
+        .insert(submissionData)
         .select()
         .single();
 
       if (error) {
-        console.error('Submission error:', error);
+        console.error('Hook submission error:', error);
         throw error;
       }
 
-      console.log('Task submission successful:', data);
+      console.log('Hook task submission successful:', data);
 
       // Create post monitoring entry
       const task = tasks.find(t => t.id === taskId);
       if (task && data) {
         try {
-          await supabase
+          const monitoringData = {
+            submission_id: data.id,
+            post_url: proofUrl.trim(),
+            platform: task.platform,
+            status: 'healthy' as const,
+            expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+          };
+
+          console.log('Hook creating post monitoring:', monitoringData);
+
+          const { error: monitoringError } = await supabase
             .from('post_monitoring')
-            .insert({
-              submission_id: data.id,
-              post_url: proofUrl.trim(),
-              platform: task.platform,
-              status: 'healthy',
-              expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-            });
+            .insert(monitoringData);
+
+          if (monitoringError) {
+            console.log('Hook monitoring error:', monitoringError);
+            // Don't fail the submission if monitoring fails
+          } else {
+            console.log('Hook post monitoring created successfully');
+          }
         } catch (monitoringError) {
-          console.log('Error creating post monitoring:', monitoringError);
+          console.log('Hook error creating post monitoring:', monitoringError);
           // Don't fail the submission if monitoring fails
         }
       }
@@ -87,7 +98,7 @@ export const useTaskSubmission = (tasks: any[]) => {
 
       setSelectedTask(null);
     } catch (error: any) {
-      console.error('Task submission failed:', error);
+      console.error('Hook task submission failed:', error);
       toast({
         title: "Submission Failed",
         description: error.message || "Failed to submit task. Please try again.",
