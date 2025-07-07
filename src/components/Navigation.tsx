@@ -6,6 +6,7 @@ import { Link, useNavigate } from 'react-router-dom';
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [isSigningOut, setIsSigningOut] = useState(false);
   const { user, signOut } = useAuth();
   const { userType, businessData } = useUserType();
   const navigate = useNavigate();
@@ -23,7 +24,10 @@ const Navigation = () => {
   };
 
   const handleSignOut = async () => {
+    if (isSigningOut) return; // Prevent multiple simultaneous sign out attempts
+    
     try {
+      setIsSigningOut(true);
       console.log('Attempting to sign out...');
       await signOut();
       console.log('Sign out successful, redirecting...');
@@ -33,6 +37,8 @@ const Navigation = () => {
       console.error('Error signing out:', error);
       // Force redirect even if there's an error to ensure user is logged out
       window.location.href = '/';
+    } finally {
+      setIsSigningOut(false);
     }
   };
 
@@ -59,8 +65,9 @@ const Navigation = () => {
                   <Button 
                     onClick={handleSignOut}
                     variant="outline"
+                    disabled={isSigningOut}
                   >
-                    Sign Out
+                    {isSigningOut ? 'Signing Out...' : 'Sign Out'}
                   </Button>
                 </div>
               ) : (
@@ -117,8 +124,9 @@ const Navigation = () => {
                       onClick={handleSignOut}
                       variant="outline"
                       className="w-full"
+                      disabled={isSigningOut}
                     >
-                      Sign Out
+                      {isSigningOut ? 'Signing Out...' : 'Sign Out'}
                     </Button>
                   </>
                 ) : (
