@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -98,15 +97,38 @@ const AdminSubmissions = () => {
             }
           }
 
-          enrichedSubmissions.push({
-            ...submission,
-            influencers: influencerData || {
-              full_name: 'Unknown User',
-              instagram_handle: 'unknown',
+          // Final fallback: Try to get email from auth metadata (this requires admin privileges)
+          if (!influencerData) {
+            console.log('Still no data found, checking if user exists in any table...');
+            
+            // Let's also check if there are ANY records for this user_id across tables
+            const { data: allInfluencers } = await supabase
+              .from('influencers')
+              .select('user_id, full_name, email, instagram_handle')
+              .limit(5);
+            
+            const { data: allUserAccounts } = await supabase
+              .from('user_accounts')
+              .select('user_id, email, instagram_handle')
+              .limit(5);
+            
+            console.log('Sample influencers data:', allInfluencers);
+            console.log('Sample user accounts data:', allUserAccounts);
+            console.log('Looking for user_id:', submission.influencer_id);
+            
+            // Create a minimal fallback entry
+            influencerData = {
+              full_name: `User ${submission.influencer_id.slice(0, 8)}`,
+              instagram_handle: 'Not found',
               is_verified: false,
               verification_status: 'pending',
-              email: 'unknown@email.com'
-            }
+              email: 'Not found'
+            };
+          }
+
+          enrichedSubmissions.push({
+            ...submission,
+            influencers: influencerData
           });
         }
 
@@ -283,6 +305,8 @@ const AdminSubmissions = () => {
                         {!submission.influencers?.is_verified && (
                           <span className="text-orange-600 font-medium"> • From unverified influencer</span>
                         )}
+                        <br />
+                        <span className="text-xs text-gray-400">User ID: {submission.influencer_id}</span>
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
