@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -20,7 +21,7 @@ const AdminVerification = () => {
     try {
       console.log('Fetching verification queue...');
       
-      // First, let's check the admin_verification_queue table directly
+      // Fetch admin verification queue data
       const { data: adminQueueData, error: adminQueueError } = await supabase
         .from('admin_verification_queue')
         .select('*')
@@ -28,17 +29,24 @@ const AdminVerification = () => {
 
       if (adminQueueError) {
         console.error('Error fetching admin queue:', adminQueueError);
-      } else {
-        console.log('Admin verification queue data:', adminQueueData);
+        throw adminQueueError;
       }
 
-      // Get all influencers with detailed logging
+      console.log('Admin verification queue data:', adminQueueData);
+
+      if (!adminQueueData || adminQueueData.length === 0) {
+        console.log('No admin queue data found');
+        setVerificationQueue([]);
+        return;
+      }
+
+      // Fetch all influencers data
       const { data: influencersData, error: influencersError } = await supabase
         .from('influencers')
         .select('*')
         .order('created_at', { ascending: false });
 
-      if (influencersError) {
+      if (influencersError && influencersError.code !== 'PGRST116') {
         console.error('Error fetching influencers:', influencersError);
         throw influencersError;
       }
@@ -46,59 +54,36 @@ const AdminVerification = () => {
       console.log('Found influencers:', influencersData?.length || 0);
       console.log('Influencers data:', influencersData);
 
-      // If we have influencers but no admin queue entries, create them
-      if (influencersData && influencersData.length > 0) {
-        for (const influencer of influencersData) {
-          // Check if this influencer already has an admin queue entry
-          const existingEntry = adminQueueData?.find(entry => entry.user_id === influencer.user_id);
-          
-          if (!existingEntry) {
-            console.log('Creating missing admin queue entry for:', influencer.user_id);
-            const { error: createError } = await supabase
-              .from('admin_verification_queue')
-              .insert({
-                user_id: influencer.user_id,
-                instagram_handle: influencer.instagram_handle,
-                follower_count: influencer.follower_count || 0,
-                status: influencer.verification_status || 'pending'
-              });
-            
-            if (createError) {
-              console.error('Error creating admin queue entry:', createError);
-            }
-          }
+      // Transform admin queue data and try to match with influencer data
+      const transformedData = adminQueueData.map(queueItem => {
+        console.log('Processing queue item:', queueItem);
+        
+        // Try to find matching influencer
+        const matchingInfluencer = influencersData?.find(inf => inf.user_id === queueItem.user_id);
+        
+        if (matchingInfluencer) {
+          console.log('Found matching influencer for:', queueItem.user_id);
+        } else {
+          console.log('No matching influencer found for:', queueItem.user_id, 'Creating placeholder');
         }
         
-        // Refetch admin queue after creating missing entries
-        const { data: updatedAdminQueue } = await supabase
-          .from('admin_verification_queue')
-          .select('*')
-          .order('created_at', { ascending: false });
-        
-        console.log('Updated admin queue:', updatedAdminQueue);
-      }
-
-      // Transform influencers data to match expected format for VerificationCard
-      const transformedData = influencersData?.map(influencer => {
-        console.log('Processing influencer:', {
-          id: influencer.id,
-          email: influencer.email,
-          verification_status: influencer.verification_status,
-          is_verified: influencer.is_verified
-        });
-        
         return {
-          id: influencer.id,
-          user_id: influencer.user_id,
-          instagram_handle: influencer.instagram_handle,
-          follower_count: influencer.follower_count,
-          status: influencer.verification_status || 'pending',
-          created_at: influencer.created_at,
-          reviewed_at: null,
-          notes: influencer.pending_reason,
-          influencers: influencer // Include full influencer data
+          id: queueItem.id,
+          user_id: queueItem.user_id,
+          instagram_handle: queueItem.instagram_handle || (matchingInfluencer?.instagram_handle),
+          follower_count: queueItem.follower_count || (matchingInfluencer?.follower_count) || 0,
+          status: queueItem.status || 'pending',
+          created_at: queueItem.created_at,
+          reviewed_at: queueItem.reviewed_at,
+          notes: queueItem.notes,
+          influencers: matchingInfluencer || {
+            full_name: 'Unknown User',
+            email: `user-${queueItem.user_id}@unknown.com`,
+            verification_status: queueItem.status || 'pending',
+            is_verified: false
+          }
         };
-      }) || [];
+      });
 
       console.log('Transformed verification queue:', transformedData.length, 'items');
       console.log('Pending items:', transformedData.filter(item => item.status === 'pending').length);
@@ -121,7 +106,7 @@ const AdminVerification = () => {
     try {
       console.log('Approving user:', { queueId, userId });
 
-      // Update influencer verification status
+      // Update influencer verification status if record exists
       const { error: influencerError } = await supabase
         .from('influencers')
         .update({
@@ -132,12 +117,12 @@ const AdminVerification = () => {
         })
         .eq('user_id', userId);
 
-      if (influencerError) {
+      if (influencerError && influencerError.code !== 'PGRST116') {
         console.error('Influencer update error:', influencerError);
-        throw influencerError;
+        // Don't fail if no influencer record exists
       }
 
-      // Try to update admin queue status if record exists
+      // Update admin queue status
       const { error: queueError } = await supabase
         .from('admin_verification_queue')
         .update({
@@ -148,8 +133,8 @@ const AdminVerification = () => {
         .eq('user_id', userId);
 
       if (queueError) {
-        console.error('Queue update error (non-blocking):', queueError);
-        // Don't fail the process if queue update fails
+        console.error('Queue update error:', queueError);
+        throw queueError;
       }
 
       toast({
@@ -172,7 +157,7 @@ const AdminVerification = () => {
     try {
       console.log('Rejecting user:', { queueId, userId });
 
-      // Update influencer verification status
+      // Update influencer verification status if record exists
       const { error: influencerError } = await supabase
         .from('influencers')
         .update({
@@ -182,12 +167,12 @@ const AdminVerification = () => {
         })
         .eq('user_id', userId);
 
-      if (influencerError) {
+      if (influencerError && influencerError.code !== 'PGRST116') {
         console.error('Influencer update error:', influencerError);
-        throw influencerError;
+        // Don't fail if no influencer record exists
       }
 
-      // Try to update admin queue status if record exists
+      // Update admin queue status
       const { error: queueError } = await supabase
         .from('admin_verification_queue')
         .update({
@@ -198,8 +183,8 @@ const AdminVerification = () => {
         .eq('user_id', userId);
 
       if (queueError) {
-        console.error('Queue update error (non-blocking):', queueError);
-        // Don't fail the process if queue update fails
+        console.error('Queue update error:', queueError);
+        throw queueError;
       }
 
       toast({
@@ -222,7 +207,7 @@ const AdminVerification = () => {
     try {
       console.log('Removing influencer:', { queueId, userId });
 
-      // Soft delete by updating verification status and marking as removed
+      // Update influencer if record exists
       const { error: influencerError } = await supabase
         .from('influencers')
         .update({
@@ -232,12 +217,12 @@ const AdminVerification = () => {
         })
         .eq('user_id', userId);
 
-      if (influencerError) {
+      if (influencerError && influencerError.code !== 'PGRST116') {
         console.error('Influencer removal error:', influencerError);
-        throw influencerError;
+        // Don't fail if no influencer record exists
       }
 
-      // Try to update admin queue status if record exists
+      // Update admin queue status
       const { error: queueError } = await supabase
         .from('admin_verification_queue')
         .update({
@@ -248,7 +233,8 @@ const AdminVerification = () => {
         .eq('user_id', userId);
 
       if (queueError) {
-        console.error('Queue update error (non-blocking):', queueError);
+        console.error('Queue update error:', queueError);
+        throw queueError;
       }
 
       toast({
@@ -295,15 +281,12 @@ const AdminVerification = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gradient mb-2">Influencer Verification</h1>
           <p className="text-gray-600">Review and approve influencer applications</p>
-          <p className="text-sm text-gray-500 mt-2">Total influencers: {verificationQueue.length}</p>
+          <p className="text-sm text-gray-500 mt-2">Total applications: {verificationQueue.length}</p>
           {verificationQueue.length === 0 && (
             <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
               <p className="text-yellow-800 text-sm">
-                No influencers found. If you just created an account, make sure:
-                <br />• The account email was confirmed
-                <br />• The influencer profile was created with verification_status = 'pending'
-                <br />• Check the browser console for detailed logs
-                <br />• The page will auto-create missing admin queue entries
+                No applications found. New influencer signups should appear here automatically.
+                <br />Check the browser console for detailed logs if you expect to see applications.
               </p>
             </div>
           )}
@@ -321,7 +304,7 @@ const AdminVerification = () => {
               {filteredQueue.length === 0 ? (
                 <Card>
                   <CardContent className="text-center py-8">
-                    <p className="text-gray-500">No {activeTab} verifications</p>
+                    <p className="text-gray-500">No {activeTab} applications</p>
                   </CardContent>
                 </Card>
               ) : (
