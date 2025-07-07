@@ -1,4 +1,3 @@
-
 import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
@@ -8,6 +7,7 @@ import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
 import Signup from "./pages/Signup";
+import UnifiedSignup from "./pages/UnifiedSignup";
 import Onboarding from "./pages/Onboarding";
 import Verification from "./pages/Verification";
 import QRLanding from "./pages/QRLanding";
@@ -46,6 +46,7 @@ const App = () => (
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/unified-signup" element={<UnifiedSignup />} />
             <Route path="/onboarding" element={<Onboarding />} />
             <Route path="/verification" element={<Verification />} />
             <Route path="/profile" element={<Profile />} />
