@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -276,21 +275,36 @@ const AdminSubmissions = () => {
                         </div>
                       </div>
                       <CardDescription>
-                        By: {submission.influencers?.full_name || 'Unknown User'} (@{submission.influencers?.instagram_handle || 'unknown'})
-                        {submission.influencers?.email && (
-                          <span className="text-sm text-gray-500"> • {submission.influencers.email}</span>
-                        )}
-                        <br />
-                        Business: {submission.tasks?.businesses?.business_name || 'Unknown Business'}
-                        <br />
-                        Platform: {submission.tasks?.platform}
-                        <br />
-                        Reward: ${submission.tasks?.reward}
-                        {!submission.influencers?.is_verified && (
-                          <span className="text-orange-600 font-medium"> • From unverified influencer</span>
-                        )}
-                        <br />
-                        <span className="text-xs text-gray-400">User ID: {submission.influencer_id}</span>
+                        <div className="space-y-1">
+                          <div>
+                            <strong>Influencer:</strong> {submission.influencers?.full_name || 'Unknown User'}
+                            {submission.influencers?.instagram_handle && submission.influencers.instagram_handle !== 'Not provided' && submission.influencers.instagram_handle !== 'Profile not found' && (
+                              <span className="text-blue-600 font-medium"> (@{submission.influencers.instagram_handle})</span>
+                            )}
+                          </div>
+                          {submission.influencers?.email && (
+                            <div className="text-sm text-gray-500">
+                              <strong>Email:</strong> {submission.influencers.email}
+                            </div>
+                          )}
+                          <div>
+                            <strong>Business:</strong> {submission.tasks?.businesses?.business_name || 'Unknown Business'}
+                          </div>
+                          <div>
+                            <strong>Platform:</strong> {submission.tasks?.platform}
+                          </div>
+                          <div>
+                            <strong>Reward:</strong> ${submission.tasks?.reward}
+                          </div>
+                          {!submission.influencers?.is_verified && (
+                            <div className="text-orange-600 font-medium">
+                              ⚠️ From unverified influencer
+                            </div>
+                          )}
+                          <div className="text-xs text-gray-400 mt-2">
+                            User ID: {submission.influencer_id}
+                          </div>
+                        </div>
                       </CardDescription>
                     </CardHeader>
                     <CardContent>
