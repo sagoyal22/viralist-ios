@@ -94,6 +94,14 @@ const BusinessDashboard = () => {
           businessId={business.id}
         />
 
+        {/* Business Profile Section - Moved to top */}
+        <div className="mb-6">
+          <BusinessProfileCard 
+            business={business}
+            onUpdate={handleBusinessUpdate}
+          />
+        </div>
+
         <div className="grid lg:grid-cols-3 gap-6 mb-6">
           <QRCodeCard businessId={business.id} />
           <QuickStatsCard 
@@ -107,13 +115,6 @@ const BusinessDashboard = () => {
         <div className="grid lg:grid-cols-2 gap-6 mb-6">
           <RecentTasksCard tasks={tasks} businessId={business.id} />
           <PendingSubmissionsCard businessId={business.id} />
-        </div>
-
-        <div className="mb-6">
-          <BusinessProfileCard 
-            business={business}
-            onUpdate={handleBusinessUpdate}
-          />
         </div>
       </div>
     </div>
