@@ -63,19 +63,30 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const signOut = async () => {
     try {
-      // Clear local state immediately to prevent UI issues
+      console.log('Starting sign out process...');
+      
+      // Clear local state first
       setUser(null);
       setSession(null);
+      setLoading(false);
       
-      // Then sign out from Supabase
-      const { error } = await supabase.auth.signOut();
-      if (error) {
-        console.error('Sign out error:', error);
-        // Don't throw the error, just log it - we've already cleared local state
+      // Clear localStorage manually as a backup
+      localStorage.removeItem('sb-uugudxpmmyqjyarxhtds-auth-token');
+      
+      // Attempt to sign out from Supabase, but don't fail if session is missing
+      try {
+        const { error } = await supabase.auth.signOut({ scope: 'local' });
+        if (error && error.message !== 'Auth session missing!') {
+          console.warn('Supabase sign out warning:', error);
+        }
+      } catch (supabaseError) {
+        console.warn('Supabase sign out failed (expected if session expired):', supabaseError);
       }
+      
+      console.log('Sign out completed successfully');
+      
     } catch (error) {
-      console.error('Sign out error:', error);
-      // Don't re-throw, as we've already cleared the local state
+      console.error('Unexpected error during sign out:', error);
     }
   };
 

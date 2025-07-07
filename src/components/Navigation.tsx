@@ -24,21 +24,24 @@ const Navigation = () => {
   };
 
   const handleSignOut = async () => {
-    if (isSigningOut) return; // Prevent multiple simultaneous sign out attempts
+    if (isSigningOut) return;
     
     try {
       setIsSigningOut(true);
-      console.log('Attempting to sign out...');
+      console.log('Navigation: Starting sign out...');
+      
       await signOut();
-      console.log('Sign out successful, redirecting...');
-      // Force a page reload to ensure complete state reset
+      
+      console.log('Navigation: Sign out successful, redirecting...');
+      // Force a complete page reload to clear all state
       window.location.href = '/';
+      
     } catch (error) {
-      console.error('Error signing out:', error);
-      // Force redirect even if there's an error to ensure user is logged out
+      console.error('Navigation: Error during sign out:', error);
+      // Force redirect regardless of error
       window.location.href = '/';
     } finally {
-      setIsSigningOut(false);
+      // Don't set isSigningOut to false here since we're redirecting
     }
   };
 
