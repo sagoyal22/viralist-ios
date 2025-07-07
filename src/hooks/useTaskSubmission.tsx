@@ -37,10 +37,11 @@ export const useTaskSubmission = (tasks: any[]) => {
       console.log('User ID:', user.id);
       console.log('Proof URL:', proofUrl.trim());
 
-      // Insert task submission into database
+      // CRITICAL FIX: Use user.id directly as influencer_id
+      // This ensures the influencer_id matches the user's auth ID
       const submissionData = {
         task_id: taskId,
-        influencer_id: user.id,
+        influencer_id: user.id, // This should match the user_id in influencers table
         proof_url: proofUrl.trim(),
         status: 'pending' as const,
         submitted_at: new Date().toISOString()

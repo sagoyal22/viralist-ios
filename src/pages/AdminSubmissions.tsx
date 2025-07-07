@@ -51,12 +51,16 @@ const AdminSubmissions = () => {
         const enrichedSubmissions = [];
         
         for (const submission of submissionsData) {
+          console.log('Processing submission:', submission.id, 'with influencer_id:', submission.influencer_id);
+          
           // Get influencer data by matching user_id with influencer_id
           const { data: influencerData } = await supabase
             .from('influencers')
             .select('full_name, instagram_handle, is_verified, verification_status, email')
             .eq('user_id', submission.influencer_id)
             .maybeSingle();
+
+          console.log('Found influencer data:', influencerData);
 
           enrichedSubmissions.push({
             ...submission,
@@ -100,14 +104,18 @@ const AdminSubmissions = () => {
         })
         .eq('id', submissionId);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Approval error details:', error);
+        throw error;
+      }
 
       toast({
         title: "Submission Approved",
         description: "The task submission has been approved.",
       });
 
-      fetchSubmissions();
+      // Refresh the submissions list
+      await fetchSubmissions();
     } catch (error: any) {
       console.error('Approval error:', error);
       toast({
@@ -130,14 +138,18 @@ const AdminSubmissions = () => {
         })
         .eq('id', submissionId);
 
-      if (error) throw error;
+      if (error) {
+        console.error('Rejection error details:', error);
+        throw error;
+      }
 
       toast({
         title: "Submission Rejected",
         description: "The task submission has been rejected.",
       });
 
-      fetchSubmissions();
+      // Refresh the submissions list
+      await fetchSubmissions();
     } catch (error: any) {
       console.error('Rejection error:', error);
       toast({
