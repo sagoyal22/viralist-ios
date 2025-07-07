@@ -19,56 +19,42 @@ const AdminVerification = () => {
 
   const fetchVerificationQueue = async () => {
     try {
-      // First, try to get data from admin_verification_queue
-      const { data: adminQueueData, error: adminError } = await supabase
-        .from('admin_verification_queue')
-        .select(`
-          *,
-          influencers!inner(
-            full_name, 
-            email, 
-            verification_status, 
-            is_verified,
-            instagram_handle,
-            tiktok_handle,
-            follower_count,
-            created_at
-          )
-        `)
+      console.log('Fetching verification queue...');
+      
+      // Get all influencers
+      const { data: influencersData, error: influencersError } = await supabase
+        .from('influencers')
+        .select('*')
         .order('created_at', { ascending: false });
 
-      if (adminError) {
-        console.error('Admin queue error:', adminError);
-        // Fallback: Get directly from influencers table
-        const { data: influencersData, error: influencersError } = await supabase
-          .from('influencers')
-          .select('*')
-          .order('created_at', { ascending: false });
-
-        if (influencersError) throw influencersError;
-
-        // Transform influencers data to match expected format
-        const transformedData = influencersData?.map(influencer => ({
-          id: influencer.id,
-          user_id: influencer.user_id,
-          instagram_handle: influencer.instagram_handle,
-          follower_count: influencer.follower_count,
-          status: influencer.verification_status || 'pending',
-          created_at: influencer.created_at,
-          reviewed_at: null,
-          notes: influencer.pending_reason,
-          influencers: influencer
-        })) || [];
-
-        setVerificationQueue(transformedData);
-      } else {
-        setVerificationQueue(adminQueueData || []);
+      if (influencersError) {
+        console.error('Error fetching influencers:', influencersError);
+        throw influencersError;
       }
+
+      console.log('Found influencers:', influencersData?.length || 0);
+
+      // Transform influencers data to match expected format for VerificationCard
+      const transformedData = influencersData?.map(influencer => ({
+        id: influencer.id,
+        user_id: influencer.user_id,
+        instagram_handle: influencer.instagram_handle,
+        follower_count: influencer.follower_count,
+        status: influencer.verification_status || 'pending',
+        created_at: influencer.created_at,
+        reviewed_at: null,
+        notes: influencer.pending_reason,
+        influencers: influencer // Include full influencer data
+      })) || [];
+
+      console.log('Transformed verification queue:', transformedData.length, 'items');
+      setVerificationQueue(transformedData);
+      
     } catch (error: any) {
       console.error('Error fetching verification queue:', error);
       toast({
         title: "Error",
-        description: "Failed to load verification queue",
+        description: `Failed to load verification queue: ${error.message}`,
         variant: "destructive"
       });
     } finally {
@@ -96,7 +82,7 @@ const AdminVerification = () => {
         throw influencerError;
       }
 
-      // Update admin queue status if record exists
+      // Try to update admin queue status if record exists
       const { error: queueError } = await supabase
         .from('admin_verification_queue')
         .update({
@@ -104,7 +90,7 @@ const AdminVerification = () => {
           reviewed_at: new Date().toISOString(),
           notes: 'Manually approved by admin'
         })
-        .eq('id', queueId);
+        .eq('user_id', userId);
 
       if (queueError) {
         console.error('Queue update error (non-blocking):', queueError);
@@ -146,7 +132,7 @@ const AdminVerification = () => {
         throw influencerError;
       }
 
-      // Update admin queue status if record exists
+      // Try to update admin queue status if record exists
       const { error: queueError } = await supabase
         .from('admin_verification_queue')
         .update({
@@ -154,7 +140,7 @@ const AdminVerification = () => {
           reviewed_at: new Date().toISOString(),
           notes: 'Rejected by admin'
         })
-        .eq('id', queueId);
+        .eq('user_id', userId);
 
       if (queueError) {
         console.error('Queue update error (non-blocking):', queueError);
@@ -196,7 +182,7 @@ const AdminVerification = () => {
         throw influencerError;
       }
 
-      // Update admin queue status if record exists
+      // Try to update admin queue status if record exists
       const { error: queueError } = await supabase
         .from('admin_verification_queue')
         .update({
@@ -204,7 +190,7 @@ const AdminVerification = () => {
           reviewed_at: new Date().toISOString(),
           notes: 'Account removed by administrator'
         })
-        .eq('id', queueId);
+        .eq('user_id', userId);
 
       if (queueError) {
         console.error('Queue update error (non-blocking):', queueError);
@@ -251,6 +237,7 @@ const AdminVerification = () => {
         <div className="text-center mb-8">
           <h1 className="text-3xl font-bold text-gradient mb-2">Influencer Verification</h1>
           <p className="text-gray-600">Review and approve influencer applications</p>
+          <p className="text-sm text-gray-500 mt-2">Total influencers: {verificationQueue.length}</p>
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
