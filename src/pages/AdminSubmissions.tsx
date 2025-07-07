@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -13,7 +14,6 @@ const AdminSubmissions = () => {
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('pending');
-  const [debugInfo, setDebugInfo] = useState<any>(null);
 
   useEffect(() => {
     fetchSubmissions();
@@ -21,31 +21,8 @@ const AdminSubmissions = () => {
 
   const fetchSubmissions = async () => {
     try {
-      console.log('=== DEBUGGING ADMIN SUBMISSIONS ===');
+      console.log('Fetching task submissions for admin dashboard...');
       
-      // Step 1: Check if we can access task_submissions at all
-      console.log('Step 1: Testing basic task_submissions access...');
-      const { data: basicTest, error: basicError } = await supabase
-        .from('task_submissions')
-        .select('*')
-        .limit(5);
-      
-      console.log('Basic task_submissions query result:', { data: basicTest, error: basicError });
-      
-      // Step 2: Check current user and admin status
-      const { data: { user } } = await supabase.auth.getUser();
-      console.log('Current admin user:', user?.id, user?.email);
-      
-      // Step 3: Check admin_users table
-      const { data: adminCheck, error: adminError } = await supabase
-        .from('admin_users')
-        .select('*')
-        .eq('user_id', user?.id);
-      
-      console.log('Admin user check:', { data: adminCheck, error: adminError });
-      
-      // Step 4: Try the full query with detailed logging
-      console.log('Step 4: Attempting full query...');
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('task_submissions')
         .select(`
@@ -64,34 +41,17 @@ const AdminSubmissions = () => {
         `)
         .order('submitted_at', { ascending: false });
 
-      console.log('Full query result:', { 
-        dataLength: submissionsData?.length || 0, 
-        data: submissionsData, 
-        error: submissionsError 
-      });
-
       if (submissionsError) {
-        console.error('Full query error details:', submissionsError);
-        setDebugInfo({
-          basicTest,
-          basicError,
-          adminCheck,
-          adminError,
-          submissionsError,
-          user: user?.id
-        });
+        console.error('Error fetching submissions:', submissionsError);
         throw submissionsError;
       }
 
-      // Step 5: Process submissions if we have any
+      console.log('Successfully fetched', submissionsData?.length || 0, 'submissions');
+
       if (submissionsData && submissionsData.length > 0) {
-        console.log('Processing', submissionsData.length, 'submissions...');
-        
         const enrichedSubmissions = [];
         
         for (const submission of submissionsData) {
-          console.log('Processing submission:', submission.id, 'for influencer:', submission.influencer_id);
-          
           // Try to get influencer data
           const { data: influencerData, error: influencerError } = await supabase
             .from('influencers')
@@ -120,19 +80,10 @@ const AdminSubmissions = () => {
           });
         }
 
-        console.log('Final enriched submissions:', enrichedSubmissions);
         setSubmissions(enrichedSubmissions);
       } else {
-        console.log('No submissions found');
         setSubmissions([]);
       }
-
-      setDebugInfo({
-        basicTestCount: basicTest?.length || 0,
-        adminStatus: adminCheck?.length > 0,
-        submissionsCount: submissionsData?.length || 0,
-        user: user?.id
-      });
 
     } catch (error: any) {
       console.error('Error in fetchSubmissions:', error);
@@ -232,19 +183,6 @@ const AdminSubmissions = () => {
           <h1 className="text-3xl font-bold text-gradient mb-2">Task Submissions</h1>
           <p className="text-gray-600">Review and approve influencer task submissions</p>
           <p className="text-sm text-gray-500 mt-2">Total submissions found: {submissions.length}</p>
-          
-          {/* Debug Info Panel */}
-          {debugInfo && (
-            <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-left">
-              <h4 className="font-semibold text-yellow-800 mb-2">Debug Information:</h4>
-              <ul className="text-sm text-yellow-700 space-y-1">
-                <li>• Basic task_submissions access: {debugInfo.basicTestCount} rows found</li>
-                <li>• Admin status: {debugInfo.adminStatus ? 'Verified admin' : 'Not an admin'}</li>
-                <li>• Current user ID: {debugInfo.user}</li>
-                <li>• Submissions query result: {debugInfo.submissionsCount} rows</li>
-              </ul>
-            </div>
-          )}
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
