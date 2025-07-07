@@ -26,7 +26,8 @@ const Navigation = () => {
   const handleSignOut = async () => {
     try {
       await signOut();
-      navigate('/');
+      // Force a page reload to ensure complete state reset
+      window.location.href = '/';
     } catch (error) {
       console.error('Error signing out:', error);
     }
