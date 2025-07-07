@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -21,31 +22,10 @@ const AdminVerification = () => {
       console.log('AdminVerification: Fetching verification queue...');
       setLoading(true);
       
-      // Fetch queue entries with a LEFT JOIN to get all available data
+      // Fetch queue entries first
       const { data: queueData, error: queueError } = await supabase
         .from('admin_verification_queue')
-        .select(`
-          *,
-          influencers!left (
-            id,
-            full_name,
-            email,
-            instagram_handle,
-            tiktok_handle,
-            follower_count,
-            verification_status,
-            is_verified,
-            created_at,
-            profile_image_url,
-            viral_username
-          ),
-          user_accounts!left (
-            id,
-            email,
-            instagram_handle,
-            tiktok_handle
-          )
-        `)
+        .select('*')
         .order('created_at', { ascending: false });
 
       if (queueError) {
@@ -53,7 +33,7 @@ const AdminVerification = () => {
         throw queueError;
       }
 
-      console.log('AdminVerification: Raw queue data with joins:', queueData);
+      console.log('AdminVerification: Raw queue data:', queueData);
 
       if (!queueData || queueData.length === 0) {
         console.log('AdminVerification: No queue entries found');
@@ -61,13 +41,39 @@ const AdminVerification = () => {
         return;
       }
 
+      // Get all user IDs from the queue
+      const userIds = queueData.map(item => item.user_id);
+
+      // Fetch influencer data for these users
+      const { data: influencersData, error: influencersError } = await supabase
+        .from('influencers')
+        .select('*')
+        .in('user_id', userIds);
+
+      if (influencersError) {
+        console.error('AdminVerification: Influencers fetch error:', influencersError);
+      }
+
+      // Fetch user account data for these users
+      const { data: userAccountsData, error: userAccountsError } = await supabase
+        .from('user_accounts')
+        .select('*')
+        .in('user_id', userIds);
+
+      if (userAccountsError) {
+        console.error('AdminVerification: User accounts fetch error:', userAccountsError);
+      }
+
+      console.log('AdminVerification: Influencers data:', influencersData);
+      console.log('AdminVerification: User accounts data:', userAccountsData);
+
       // Process the data to create enriched entries
       const enrichedEntries = queueData.map(queueItem => {
         console.log(`Processing queue item:`, queueItem);
         
-        // Get the best available data from either source
-        const influencerData = queueItem.influencers;
-        const userAccountData = queueItem.user_accounts;
+        // Find matching influencer and user account data
+        const influencerData = influencersData?.find(inf => inf.user_id === queueItem.user_id);
+        const userAccountData = userAccountsData?.find(acc => acc.user_id === queueItem.user_id);
         
         // Determine the best email source
         const email = influencerData?.email || 
