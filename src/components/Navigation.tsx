@@ -1,4 +1,3 @@
-
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -25,11 +24,15 @@ const Navigation = () => {
 
   const handleSignOut = async () => {
     try {
+      console.log('Attempting to sign out...');
       await signOut();
+      console.log('Sign out successful, redirecting...');
       // Force a page reload to ensure complete state reset
       window.location.href = '/';
     } catch (error) {
       console.error('Error signing out:', error);
+      // Force redirect even if there's an error to ensure user is logged out
+      window.location.href = '/';
     }
   };
 
