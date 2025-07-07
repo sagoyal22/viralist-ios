@@ -96,6 +96,12 @@ export const OnboardingForm = () => {
 
     try {
       console.log('Starting influencer onboarding for user:', user.id);
+      console.log('Form data:', {
+        fullName: formData.fullName,
+        email: formData.email,
+        instagramHandle: formData.instagramHandle,
+        followerCount: followerCount
+      });
       
       // Generate viral username
       const { data: viralUsername, error: usernameError } = await supabase
@@ -105,6 +111,8 @@ export const OnboardingForm = () => {
         console.error('Error generating viral username:', usernameError);
         throw usernameError;
       }
+
+      console.log('Generated viral username:', viralUsername);
       
       // Create user account entry first (this is critical for admin panel display)
       const { data: userAccount, error: userAccountError } = await supabase
@@ -119,11 +127,11 @@ export const OnboardingForm = () => {
         .single();
 
       if (userAccountError) {
-        console.error('Error creating user account:', userAccountError);
-        throw userAccountError;
+        console.error('CRITICAL: Failed to create user account:', userAccountError);
+        throw new Error(`Failed to create user account: ${userAccountError.message}`);
       }
 
-      console.log('Created user account:', userAccount);
+      console.log('Successfully created user account:', userAccount);
 
       // Create influencer profile - NEVER auto-approve, always set to pending
       const { data: influencerProfile, error: influencerError } = await supabase
@@ -150,29 +158,60 @@ export const OnboardingForm = () => {
         .single();
 
       if (influencerError) {
-        console.error('Error creating influencer profile:', influencerError);
-        throw influencerError;
+        console.error('CRITICAL: Failed to create influencer profile:', influencerError);
+        // If influencer creation fails, clean up user account
+        await supabase.from('user_accounts').delete().eq('id', userAccount.id);
+        throw new Error(`Failed to create influencer profile: ${influencerError.message}`);
       }
 
-      console.log('Created influencer profile:', influencerProfile);
+      console.log('Successfully created influencer profile:', influencerProfile);
 
       // Add to admin verification queue - this is critical for admin visibility
-      const { error: adminQueueError } = await supabase
+      console.log('Adding to admin verification queue...');
+      const { data: queueData, error: adminQueueError } = await supabase
         .from('admin_verification_queue')
         .insert({
           user_id: user.id,
           instagram_handle: formData.instagramHandle,
           follower_count: followerCount,
           status: 'pending'
-        });
+        })
+        .select()
+        .single();
 
       if (adminQueueError) {
-        console.error('Critical: Failed to add to admin queue:', adminQueueError);
+        console.error('CRITICAL: Failed to add to admin queue:', adminQueueError);
+        console.error('This means admin will NOT see this user for approval!');
         // This is critical - if we can't add to admin queue, we should fail the process
         throw new Error('Failed to submit for admin review. Please try again.');
       }
 
-      console.log('Successfully added to admin verification queue');
+      console.log('Successfully added to admin verification queue:', queueData);
+
+      // Final verification - let's check what we actually inserted
+      const { data: verificationCheck } = await supabase
+        .from('admin_verification_queue')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+      
+      console.log('Verification check - queue entry exists:', verificationCheck);
+
+      const { data: influencerCheck } = await supabase
+        .from('influencers')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+      
+      console.log('Verification check - influencer entry exists:', influencerCheck);
+
+      const { data: userAccountCheck } = await supabase
+        .from('user_accounts')
+        .select('*')
+        .eq('user_id', user.id)
+        .single();
+      
+      console.log('Verification check - user account entry exists:', userAccountCheck);
 
       toast({
         title: "Application Submitted Successfully",

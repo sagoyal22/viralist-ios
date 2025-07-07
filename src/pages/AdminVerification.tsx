@@ -39,11 +39,14 @@ const AdminVerification = () => {
 
       // For each queue entry, fetch the corresponding data and validate
       const validEntries = [];
+      const invalidEntries = [];
       
       if (queueData && queueData.length > 0) {
         console.log('AdminVerification: Processing queue entries...');
         
         for (const queueItem of queueData) {
+          console.log(`Processing queue item for user: ${queueItem.user_id}`);
+          
           // Fetch influencer data for this user
           const { data: influencerData, error: influencerError } = await supabase
             .from('influencers')
@@ -53,6 +56,7 @@ const AdminVerification = () => {
 
           if (influencerError) {
             console.error('AdminVerification: Error fetching influencer for user:', queueItem.user_id, influencerError);
+            invalidEntries.push({ queueItem, reason: 'influencer_fetch_error', error: influencerError });
             continue;
           }
 
@@ -65,9 +69,10 @@ const AdminVerification = () => {
 
           if (userAccountError) {
             console.error('AdminVerification: Error fetching user account for user:', queueItem.user_id, userAccountError);
+            invalidEntries.push({ queueItem, reason: 'user_account_fetch_error', error: userAccountError });
           }
 
-          // Only include entries that have BOTH influencer profile AND user account data
+          // Detailed validation logging
           const hasValidInfluencerData = influencerData && 
             influencerData.full_name && 
             influencerData.email && 
@@ -77,14 +82,35 @@ const AdminVerification = () => {
             userAccountData.email && 
             userAccountData.instagram_handle;
 
+          console.log(`Validation for user ${queueItem.user_id}:`, {
+            hasInfluencerRecord: !!influencerData,
+            hasUserAccountRecord: !!userAccountData,
+            hasValidInfluencerData,
+            hasValidUserAccountData,
+            influencerData: influencerData ? {
+              hasFullName: !!influencerData.full_name,
+              hasEmail: !!influencerData.email,
+              hasInstagramHandle: !!influencerData.instagram_handle
+            } : null,
+            userAccountData: userAccountData ? {
+              hasEmail: !!userAccountData.email,
+              hasInstagramHandle: !!userAccountData.instagram_handle
+            } : null
+          });
+
           if (!hasValidInfluencerData || !hasValidUserAccountData) {
-            console.log('AdminVerification: Skipping invalid entry for user:', queueItem.user_id, {
-              hasValidInfluencerData,
-              hasValidUserAccountData,
-              influencerData: influencerData ? 'exists' : 'missing',
-              userAccountData: userAccountData ? 'exists' : 'missing'
+            console.log('AdminVerification: Invalid entry for user:', queueItem.user_id);
+            invalidEntries.push({ 
+              queueItem, 
+              reason: 'missing_data', 
+              details: {
+                hasValidInfluencerData,
+                hasValidUserAccountData,
+                influencerData: influencerData ? 'exists' : 'missing',
+                userAccountData: userAccountData ? 'exists' : 'missing'
+              }
             });
-            continue; // Skip invalid entries
+            continue;
           }
 
           // Transform to expected format for valid entries only
@@ -116,6 +142,12 @@ const AdminVerification = () => {
       }
 
       console.log('AdminVerification: Valid entries processed:', validEntries.length);
+      console.log('AdminVerification: Invalid entries found:', invalidEntries.length);
+      
+      if (invalidEntries.length > 0) {
+        console.log('AdminVerification: Invalid entries details:', invalidEntries);
+      }
+      
       setVerificationQueue(validEntries);
       
     } catch (error: any) {
@@ -170,6 +202,7 @@ const AdminVerification = () => {
 
         if (!hasValidData) {
           invalidEntryIds.push(entry.id);
+          console.log(`Marking entry ${entry.id} for cleanup - missing data for user ${entry.user_id}`);
         }
       }
 
@@ -186,6 +219,8 @@ const AdminVerification = () => {
         } else {
           console.log('AdminVerification: Successfully cleaned up', invalidEntryIds.length, 'invalid entries');
         }
+      } else {
+        console.log('AdminVerification: No invalid entries found to clean up');
       }
     } catch (error) {
       console.error('AdminVerification: Error during cleanup:', error);
