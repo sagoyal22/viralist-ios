@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2 } from 'lucide-react';
 
@@ -18,7 +19,8 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   
-  const userType = searchParams.get('type') as 'influencer' | 'business' || 'influencer';
+  const urlUserType = searchParams.get('type') as 'influencer' | 'business';
+  const [accountType, setAccountType] = useState<'influencer' | 'business'>(urlUserType || 'influencer');
   
   const [signInData, setSignInData] = useState({ email: '', password: '' });
   const [signUpData, setSignUpData] = useState({
@@ -101,7 +103,7 @@ const Auth = () => {
     setError('');
 
     // Save user type to localStorage before signup
-    localStorage.setItem('signupUserType', userType);
+    localStorage.setItem('signupUserType', accountType);
 
     const { error } = await signUp(signUpData.email, signUpData.password);
     
@@ -120,11 +122,11 @@ const Auth = () => {
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-            {userType === 'business' ? <Building2 className="w-8 h-8 text-white" /> : <User className="w-8 h-8 text-white" />}
+            {accountType === 'business' ? <Building2 className="w-8 h-8 text-white" /> : <User className="w-8 h-8 text-white" />}
           </div>
           <h1 className="text-3xl font-bold text-gradient mb-2">Welcome to Viralist</h1>
           <p className="text-gray-600">
-            {userType === 'business' 
+            {accountType === 'business' 
               ? 'Join as a business and connect with influencers' 
               : 'Start as an influencer and earn rewards'
             }
@@ -183,13 +185,44 @@ const Auth = () => {
           <TabsContent value="signup">
             <Card>
               <CardHeader>
-                <CardTitle>Sign Up as {userType === 'business' ? 'Business' : 'Influencer'}</CardTitle>
+                <CardTitle>Create Your Account</CardTitle>
                 <CardDescription>
-                  Create your account to get started
+                  Choose your account type and get started
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <form onSubmit={handleSignUp} className="space-y-4">
+                  {/* Account Type Selection */}
+                  <div className="space-y-3">
+                    <Label>I want to join as:</Label>
+                    <RadioGroup
+                      value={accountType}
+                      onValueChange={(value) => setAccountType(value as 'influencer' | 'business')}
+                      className="flex flex-col space-y-2"
+                    >
+                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+                        <RadioGroupItem value="influencer" id="influencer" />
+                        <div className="flex items-center space-x-2">
+                          <User className="w-5 h-5 text-pink-600" />
+                          <div>
+                            <Label htmlFor="influencer" className="font-medium">Influencer</Label>
+                            <p className="text-sm text-gray-500">Connect with businesses and earn rewards</p>
+                          </div>
+                        </div>
+                      </div>
+                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
+                        <RadioGroupItem value="business" id="business" />
+                        <div className="flex items-center space-x-2">
+                          <Building2 className="w-5 h-5 text-blue-600" />
+                          <div>
+                            <Label htmlFor="business" className="font-medium">Business</Label>
+                            <p className="text-sm text-gray-500">Find influencers to promote your business</p>
+                          </div>
+                        </div>
+                      </div>
+                    </RadioGroup>
+                  </div>
+
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
                     <Input
@@ -221,7 +254,7 @@ const Auth = () => {
                     className="w-full bg-gradient-primary hover:opacity-90" 
                     disabled={loading}
                   >
-                    {loading ? 'Creating Account...' : `Create ${userType === 'business' ? 'Business' : 'Influencer'} Account`}
+                    {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
                   </Button>
                 </form>
               </CardContent>
