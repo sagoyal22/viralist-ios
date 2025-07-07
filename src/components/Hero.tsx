@@ -24,7 +24,7 @@ const Hero = () => {
               size="lg" 
               className="gradient-primary text-white px-8 py-4 text-lg hover:opacity-90 transition-all transform hover:scale-105"
             >
-              <Link to="/auth">
+              <Link to="/auth?type=influencer">
                 Start as Influencer
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
@@ -35,7 +35,7 @@ const Hero = () => {
               variant="outline" 
               className="px-8 py-4 text-lg hover:bg-gray-50 transition-all"
             >
-              <Link to="/business-signup">
+              <Link to="/auth?type=business">
                 Join as Business
               </Link>
             </Button>

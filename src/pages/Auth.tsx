@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -14,9 +14,11 @@ import { User, Building2 } from 'lucide-react';
 const Auth = () => {
   const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
-  const [userType, setUserType] = useState<'influencer' | 'business' | null>(null);
+  
+  const userType = searchParams.get('type') as 'influencer' | 'business' || 'influencer';
   
   const [signInData, setSignInData] = useState({ email: '', password: '' });
   const [signUpData, setSignUpData] = useState({
@@ -29,29 +31,19 @@ const Auth = () => {
     const checkUserAndRedirect = async () => {
       if (!user) return;
 
-      try {
-        // Check for saved user type from signup
-        const savedUserType = localStorage.getItem('signupUserType');
-        
-        if (savedUserType === 'business') {
-          localStorage.removeItem('signupUserType');
-          navigate('/business-signup');
-          return;
-        }
-        
-        if (savedUserType === 'influencer') {
-          localStorage.removeItem('signupUserType');
-          navigate('/businesses');
-          return;
-        }
+      // Check for admin credentials
+      if (user.email === 'viralist.llc@gmail.com') {
+        navigate('/admin');
+        return;
+      }
 
-        // If no saved type, check existing user data
+      try {
         // Check if user is a business
         const { data: businessData } = await supabase
           .from('businesses')
           .select('id')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (businessData) {
           navigate(`/business/${businessData.id}/dashboard`);
@@ -63,18 +55,24 @@ const Auth = () => {
           .from('influencers')
           .select('id')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (influencerData) {
           navigate('/businesses');
           return;
         }
 
-        // If neither, redirect to onboarding
-        navigate('/onboarding');
+        // If neither business nor influencer exists, redirect to appropriate signup
+        const savedUserType = localStorage.getItem('signupUserType');
+        if (savedUserType === 'business') {
+          localStorage.removeItem('signupUserType');
+          navigate('/business-signup');
+        } else {
+          localStorage.removeItem('signupUserType');
+          navigate('/influencer-signup');
+        }
       } catch (error) {
         console.error('Error checking user type:', error);
-        // Default redirect for errors
         navigate('/businesses');
       }
     };
@@ -102,12 +100,6 @@ const Auth = () => {
     setLoading(true);
     setError('');
 
-    if (!userType) {
-      setError('Please select whether you are an Influencer or a Business');
-      setLoading(false);
-      return;
-    }
-
     // Save user type to localStorage before signup
     localStorage.setItem('signupUserType', userType);
 
@@ -127,8 +119,16 @@ const Auth = () => {
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
+          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+            {userType === 'business' ? <Building2 className="w-8 h-8 text-white" /> : <User className="w-8 h-8 text-white" />}
+          </div>
           <h1 className="text-3xl font-bold text-gradient mb-2">Welcome to Viralist</h1>
-          <p className="text-gray-600">Connect with local businesses and start earning rewards</p>
+          <p className="text-gray-600">
+            {userType === 'business' 
+              ? 'Join as a business and connect with influencers' 
+              : 'Start as an influencer and earn rewards'
+            }
+          </p>
         </div>
 
         <Tabs defaultValue="signin" className="w-full">
@@ -183,7 +183,7 @@ const Auth = () => {
           <TabsContent value="signup">
             <Card>
               <CardHeader>
-                <CardTitle>Sign Up</CardTitle>
+                <CardTitle>Sign Up as {userType === 'business' ? 'Business' : 'Influencer'}</CardTitle>
                 <CardDescription>
                   Create your account to get started
                 </CardDescription>
@@ -211,31 +211,6 @@ const Auth = () => {
                     />
                   </div>
 
-                  {/* User Type Selection */}
-                  <div className="space-y-3">
-                    <Label>I am a:</Label>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Button
-                        type="button"
-                        onClick={() => setUserType('influencer')}
-                        variant={userType === 'influencer' ? 'default' : 'outline'}
-                        className="flex flex-col items-center p-4 h-auto"
-                      >
-                        <User className="w-6 h-6 mb-2" />
-                        <span>Influencer</span>
-                      </Button>
-                      <Button
-                        type="button"
-                        onClick={() => setUserType('business')}
-                        variant={userType === 'business' ? 'default' : 'outline'}
-                        className="flex flex-col items-center p-4 h-auto"
-                      >
-                        <Building2 className="w-6 h-6 mb-2" />
-                        <span>Business</span>
-                      </Button>
-                    </div>
-                  </div>
-
                   {error && (
                     <Alert variant="destructive">
                       <AlertDescription>{error}</AlertDescription>
@@ -244,9 +219,9 @@ const Auth = () => {
                   <Button 
                     type="submit" 
                     className="w-full bg-gradient-primary hover:opacity-90" 
-                    disabled={!userType || loading}
+                    disabled={loading}
                   >
-                    {loading ? 'Creating Account...' : 'Create Account'}
+                    {loading ? 'Creating Account...' : `Create ${userType === 'business' ? 'Business' : 'Influencer'} Account`}
                   </Button>
                 </form>
               </CardContent>

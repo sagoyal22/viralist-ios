@@ -46,7 +46,7 @@ const BusinessSignup = () => {
 
   useEffect(() => {
     if (!user) {
-      navigate('/auth');
+      navigate('/auth?type=business');
       return;
     }
   }, [user, navigate]);
@@ -90,8 +90,13 @@ const BusinessSignup = () => {
 
       if (error) throw error;
 
-      // Redirect to success page
-      navigate(`/business/${data.id}/success`);
+      toast({
+        title: "Success",
+        description: "Your business profile has been created successfully!",
+      });
+
+      // Redirect to business dashboard
+      navigate(`/business/${data.id}/dashboard`);
     } catch (error: any) {
       console.error('Business signup error:', error);
       setError(error.message || 'Failed to create business profile');
@@ -110,6 +115,8 @@ const BusinessSignup = () => {
     'healthcare', 'education', 'technology', 'other'
   ];
 
+  if (!user) return null;
+
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
       <div className="max-w-2xl mx-auto pt-8">
@@ -118,8 +125,8 @@ const BusinessSignup = () => {
           <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
             <Building2 className="w-8 h-8 text-white" />
           </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">List Your Business</h1>
-          <p className="text-gray-600">Showcase your business and connect with our community</p>
+          <h1 className="text-3xl font-bold text-gradient mb-2">Complete Your Business Profile</h1>
+          <p className="text-gray-600">Tell us about your business to get started</p>
         </div>
 
         {/* Signup Form */}
@@ -179,7 +186,7 @@ const BusinessSignup = () => {
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                placeholder="Enter description"
+                placeholder="Tell us about your business..."
                 rows={4}
               />
             </div>
@@ -226,7 +233,7 @@ const BusinessSignup = () => {
             {error && <p className="text-red-500">{error}</p>}
 
             <Button disabled={loading} className="w-full bg-gradient-primary hover:opacity-90">
-              {loading ? 'Submitting...' : 'Submit'}
+              {loading ? 'Creating Profile...' : 'Complete Profile'}
             </Button>
           </form>
         </div>

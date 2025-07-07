@@ -7,6 +7,11 @@ export type Json =
   | Json[]
 
 export type Database = {
+  // Allows to automatically instanciate createClient with right options
+  // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
+  __InternalSupabase: {
+    PostgrestVersion: "12.2.3 (519615d)"
+  }
   public: {
     Tables: {
       admin_audit_log: {
@@ -98,6 +103,8 @@ export type Database = {
       }
       business_analytics: {
         Row: {
+          avg_comments_per_post: number | null
+          avg_likes_per_post: number | null
           business_id: string
           created_at: string | null
           followers_gained: number | null
@@ -106,8 +113,13 @@ export type Database = {
           page_views: number | null
           qr_scans: number | null
           tasks_completed: number | null
+          total_comments: number | null
+          total_likes: number | null
+          total_submissions: number | null
         }
         Insert: {
+          avg_comments_per_post?: number | null
+          avg_likes_per_post?: number | null
           business_id: string
           created_at?: string | null
           followers_gained?: number | null
@@ -116,8 +128,13 @@ export type Database = {
           page_views?: number | null
           qr_scans?: number | null
           tasks_completed?: number | null
+          total_comments?: number | null
+          total_likes?: number | null
+          total_submissions?: number | null
         }
         Update: {
+          avg_comments_per_post?: number | null
+          avg_likes_per_post?: number | null
           business_id?: string
           created_at?: string | null
           followers_gained?: number | null
@@ -126,6 +143,9 @@ export type Database = {
           page_views?: number | null
           qr_scans?: number | null
           tasks_completed?: number | null
+          total_comments?: number | null
+          total_likes?: number | null
+          total_submissions?: number | null
         }
         Relationships: [
           {
@@ -203,8 +223,10 @@ export type Database = {
           last_active: string | null
           pending_reason: string | null
           platform: Database["public"]["Enums"]["platform_type"]
+          profile_image_url: string | null
           terms_accepted: boolean | null
           tiktok_handle: string | null
+          user_account_id: string | null
           user_id: string
           username: string
           verification_status:
@@ -226,8 +248,10 @@ export type Database = {
           last_active?: string | null
           pending_reason?: string | null
           platform: Database["public"]["Enums"]["platform_type"]
+          profile_image_url?: string | null
           terms_accepted?: boolean | null
           tiktok_handle?: string | null
+          user_account_id?: string | null
           user_id: string
           username: string
           verification_status?:
@@ -249,8 +273,10 @@ export type Database = {
           last_active?: string | null
           pending_reason?: string | null
           platform?: Database["public"]["Enums"]["platform_type"]
+          profile_image_url?: string | null
           terms_accepted?: boolean | null
           tiktok_handle?: string | null
+          user_account_id?: string | null
           user_id?: string
           username?: string
           verification_status?:
@@ -258,38 +284,108 @@ export type Database = {
             | null
           viral_username?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "influencers_user_account_id_fkey"
+            columns: ["user_account_id"]
+            isOneToOne: false
+            referencedRelation: "user_accounts"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      manual_analytics_entries: {
+        Row: {
+          comment_count: number
+          created_at: string
+          id: string
+          like_count: number
+          post_monitoring_id: string
+          proof_screenshot_url: string | null
+          submitted_at: string
+          user_id: string
+        }
+        Insert: {
+          comment_count: number
+          created_at?: string
+          id?: string
+          like_count: number
+          post_monitoring_id: string
+          proof_screenshot_url?: string | null
+          submitted_at?: string
+          user_id: string
+        }
+        Update: {
+          comment_count?: number
+          created_at?: string
+          id?: string
+          like_count?: number
+          post_monitoring_id?: string
+          proof_screenshot_url?: string | null
+          submitted_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_analytics_entries_post_monitoring_id_fkey"
+            columns: ["post_monitoring_id"]
+            isOneToOne: true
+            referencedRelation: "post_monitoring"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       post_monitoring: {
         Row: {
+          account_is_private: boolean | null
+          comment_count: number | null
           created_at: string | null
           expires_at: string | null
+          final_update_completed: boolean | null
           id: string
           last_checked: string | null
+          like_count: number | null
+          manual_entry_completed: boolean | null
+          manual_entry_required: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           post_url: string
+          proof_screenshot_url: string | null
           status: Database["public"]["Enums"]["post_status"] | null
           submission_id: string
           warning_sent: boolean | null
         }
         Insert: {
+          account_is_private?: boolean | null
+          comment_count?: number | null
           created_at?: string | null
           expires_at?: string | null
+          final_update_completed?: boolean | null
           id?: string
           last_checked?: string | null
+          like_count?: number | null
+          manual_entry_completed?: boolean | null
+          manual_entry_required?: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           post_url: string
+          proof_screenshot_url?: string | null
           status?: Database["public"]["Enums"]["post_status"] | null
           submission_id: string
           warning_sent?: boolean | null
         }
         Update: {
+          account_is_private?: boolean | null
+          comment_count?: number | null
           created_at?: string | null
           expires_at?: string | null
+          final_update_completed?: boolean | null
           id?: string
           last_checked?: string | null
+          like_count?: number | null
+          manual_entry_completed?: boolean | null
+          manual_entry_required?: boolean | null
           platform?: Database["public"]["Enums"]["platform_type"]
           post_url?: string
+          proof_screenshot_url?: string | null
           status?: Database["public"]["Enums"]["post_status"] | null
           submission_id?: string
           warning_sent?: boolean | null
@@ -445,6 +541,36 @@ export type Database = {
           },
         ]
       }
+      user_accounts: {
+        Row: {
+          created_at: string | null
+          email: string
+          id: string
+          instagram_handle: string | null
+          tiktok_handle: string | null
+          updated_at: string | null
+          user_id: string
+        }
+        Insert: {
+          created_at?: string | null
+          email: string
+          id?: string
+          instagram_handle?: string | null
+          tiktok_handle?: string | null
+          updated_at?: string | null
+          user_id: string
+        }
+        Update: {
+          created_at?: string | null
+          email?: string
+          id?: string
+          instagram_handle?: string | null
+          tiktok_handle?: string | null
+          updated_at?: string | null
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_warnings: {
         Row: {
           created_at: string | null
@@ -534,6 +660,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      update_business_analytics_monthly: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
     }
     Enums: {
       admin_role: "viewer" | "moderator" | "developer"
@@ -559,21 +689,25 @@ export type Database = {
   }
 }
 
-type DefaultSchema = Database[Extract<keyof Database, "public">]
+type DatabaseWithoutInternals = Omit<Database, "__InternalSupabase">
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, "public">]
 
 export type Tables<
   DefaultSchemaTableNameOrOptions extends
     | keyof (DefaultSchema["Tables"] & DefaultSchema["Views"])
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-        Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? (Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
-      Database[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Views"])[TableName] extends {
       Row: infer R
     }
     ? R
@@ -591,14 +725,16 @@ export type Tables<
 export type TablesInsert<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Insert: infer I
     }
     ? I
@@ -614,14 +750,16 @@ export type TablesInsert<
 export type TablesUpdate<
   DefaultSchemaTableNameOrOptions extends
     | keyof DefaultSchema["Tables"]
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   TableName extends DefaultSchemaTableNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"]
     : never = never,
-> = DefaultSchemaTableNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions["schema"]]["Tables"][TableName] extends {
       Update: infer U
     }
     ? U
@@ -637,14 +775,16 @@ export type TablesUpdate<
 export type Enums<
   DefaultSchemaEnumNameOrOptions extends
     | keyof DefaultSchema["Enums"]
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   EnumName extends DefaultSchemaEnumNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"]
     : never = never,
-> = DefaultSchemaEnumNameOrOptions extends { schema: keyof Database }
-  ? Database[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions["schema"]]["Enums"][EnumName]
   : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema["Enums"]
     ? DefaultSchema["Enums"][DefaultSchemaEnumNameOrOptions]
     : never
@@ -652,14 +792,16 @@ export type Enums<
 export type CompositeTypes<
   PublicCompositeTypeNameOrOptions extends
     | keyof DefaultSchema["CompositeTypes"]
-    | { schema: keyof Database },
+    | { schema: keyof DatabaseWithoutInternals },
   CompositeTypeName extends PublicCompositeTypeNameOrOptions extends {
-    schema: keyof Database
+    schema: keyof DatabaseWithoutInternals
   }
-    ? keyof Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"]
     : never = never,
-> = PublicCompositeTypeNameOrOptions extends { schema: keyof Database }
-  ? Database[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions["schema"]]["CompositeTypes"][CompositeTypeName]
   : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema["CompositeTypes"]
     ? DefaultSchema["CompositeTypes"][PublicCompositeTypeNameOrOptions]
     : never

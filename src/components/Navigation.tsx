@@ -26,7 +26,7 @@ const Navigation = () => {
         window.location.href = '/businesses';
       }
     } else {
-      window.location.href = '/signup?type=influencer';
+      window.location.href = '/auth?type=influencer';
     }
   };
 
@@ -60,12 +60,6 @@ const Navigation = () => {
               >
                 Community
               </button>
-              <Link
-                to="/admin"
-                className="text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                Admin
-              </Link>
             </div>
           </div>
 
@@ -95,17 +89,17 @@ const Navigation = () => {
                     <Link to="/auth">Sign In</Link>
                   </Button>
                   <Button 
-                    onClick={handleGetStarted}
+                    asChild
                     className="bg-gradient-primary hover:opacity-90"
                   >
-                    Start as Influencer
+                    <Link to="/auth?type=influencer">Start as Influencer</Link>
                   </Button>
                   <Button 
                     asChild
                     variant="outline"
                     className="ml-2"
                   >
-                    <Link to="/signup?type=business">Join as Business</Link>
+                    <Link to="/auth?type=business">Join as Business</Link>
                   </Button>
                 </div>
               )}
@@ -172,17 +166,17 @@ const Navigation = () => {
                       <Link to="/auth">Sign In</Link>
                     </Button>
                     <Button 
-                      onClick={handleGetStarted}
+                      asChild
                       className="w-full bg-gradient-primary hover:opacity-90"
                     >
-                      Start as Influencer
+                      <Link to="/auth?type=influencer">Start as Influencer</Link>
                     </Button>
                     <Button 
                       asChild
                       variant="outline"
                       className="w-full"
                     >
-                      <Link to="/signup?type=business">Join as Business</Link>
+                      <Link to="/auth?type=business">Join as Business</Link>
                     </Button>
                   </>
                 )}
