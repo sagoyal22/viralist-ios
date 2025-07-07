@@ -3,20 +3,13 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserType } from '@/hooks/useUserType';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 const Navigation = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
   const { userType, businessData } = useUserType();
-
-  const scrollToSection = (sectionId: string) => {
-    const element = document.getElementById(sectionId);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth' });
-    }
-    setIsMenuOpen(false);
-  };
+  const navigate = useNavigate();
 
   const handleGetStarted = () => {
     if (user) {
@@ -30,6 +23,15 @@ const Navigation = () => {
     }
   };
 
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      navigate('/');
+    } catch (error) {
+      console.error('Error signing out:', error);
+    }
+  };
+
   return (
     <nav className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -38,29 +40,6 @@ const Navigation = () => {
             <Link to="/" className="text-2xl font-bold text-gradient">
               Viralist
             </Link>
-          </div>
-          
-          <div className="hidden md:block">
-            <div className="ml-10 flex items-baseline space-x-8">
-              <button 
-                onClick={() => scrollToSection('features')}
-                className="text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                Features
-              </button>
-              <button 
-                onClick={() => scrollToSection('how-it-works')}
-                className="text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                How It Works
-              </button>
-              <button 
-                onClick={() => scrollToSection('community')}
-                className="text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                Community
-              </button>
-            </div>
           </div>
 
           <div className="hidden md:block">
@@ -74,7 +53,7 @@ const Navigation = () => {
                     Dashboard
                   </Button>
                   <Button 
-                    onClick={signOut}
+                    onClick={handleSignOut}
                     variant="outline"
                   >
                     Sign Out
@@ -121,24 +100,6 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
-              <button 
-                onClick={() => scrollToSection('features')}
-                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                Features
-              </button>
-              <button 
-                onClick={() => scrollToSection('how-it-works')}
-                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                How It Works
-              </button>
-              <button 
-                onClick={() => scrollToSection('community')}
-                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
-              >
-                Community
-              </button>
               <div className="pt-2 space-y-2">
                 {user ? (
                   <>
@@ -149,7 +110,7 @@ const Navigation = () => {
                       Dashboard
                     </Button>
                     <Button 
-                      onClick={signOut}
+                      onClick={handleSignOut}
                       variant="outline"
                       className="w-full"
                     >
