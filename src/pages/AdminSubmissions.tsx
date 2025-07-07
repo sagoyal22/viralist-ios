@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -14,6 +13,7 @@ const AdminSubmissions = () => {
   const [submissions, setSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState('pending');
+  const [debugInfo, setDebugInfo] = useState<any>(null);
 
   useEffect(() => {
     fetchSubmissions();
@@ -21,9 +21,31 @@ const AdminSubmissions = () => {
 
   const fetchSubmissions = async () => {
     try {
-      console.log('Fetching task submissions...');
+      console.log('=== DEBUGGING ADMIN SUBMISSIONS ===');
       
-      // Get all task submissions with their related task and business data
+      // Step 1: Check if we can access task_submissions at all
+      console.log('Step 1: Testing basic task_submissions access...');
+      const { data: basicTest, error: basicError } = await supabase
+        .from('task_submissions')
+        .select('*')
+        .limit(5);
+      
+      console.log('Basic task_submissions query result:', { data: basicTest, error: basicError });
+      
+      // Step 2: Check current user and admin status
+      const { data: { user } } = await supabase.auth.getUser();
+      console.log('Current admin user:', user?.id, user?.email);
+      
+      // Step 3: Check admin_users table
+      const { data: adminCheck, error: adminError } = await supabase
+        .from('admin_users')
+        .select('*')
+        .eq('user_id', user?.id);
+      
+      console.log('Admin user check:', { data: adminCheck, error: adminError });
+      
+      // Step 4: Try the full query with detailed logging
+      console.log('Step 4: Attempting full query...');
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('task_submissions')
         .select(`
@@ -42,54 +64,45 @@ const AdminSubmissions = () => {
         `)
         .order('submitted_at', { ascending: false });
 
+      console.log('Full query result:', { 
+        dataLength: submissionsData?.length || 0, 
+        data: submissionsData, 
+        error: submissionsError 
+      });
+
       if (submissionsError) {
-        console.error('Submissions fetch error:', submissionsError);
+        console.error('Full query error details:', submissionsError);
+        setDebugInfo({
+          basicTest,
+          basicError,
+          adminCheck,
+          adminError,
+          submissionsError,
+          user: user?.id
+        });
         throw submissionsError;
       }
 
-      console.log('Raw submissions data:', submissionsData);
-
-      // Enrich submissions with influencer data
-      const enrichedSubmissions = [];
-      
-      for (const submission of submissionsData || []) {
-        console.log('Processing submission:', submission.id, 'for influencer:', submission.influencer_id);
+      // Step 5: Process submissions if we have any
+      if (submissionsData && submissionsData.length > 0) {
+        console.log('Processing', submissionsData.length, 'submissions...');
         
-        // Try to get influencer data first
-        const { data: influencerData, error: influencerError } = await supabase
-          .from('influencers')
-          .select('full_name, instagram_handle, is_verified, verification_status, email')
-          .eq('user_id', submission.influencer_id)
-          .maybeSingle();
-
-        let influencerInfo;
+        const enrichedSubmissions = [];
         
-        if (influencerError || !influencerData) {
-          console.log('Could not find influencer data for user:', submission.influencer_id, 'Error:', influencerError);
+        for (const submission of submissionsData) {
+          console.log('Processing submission:', submission.id, 'for influencer:', submission.influencer_id);
           
-          // Try to get basic user data from auth as fallback
-          try {
-            const { data: userData, error: userError } = await supabase.auth.admin.getUserById(submission.influencer_id);
-            
-            if (userData?.user) {
-              influencerInfo = {
-                full_name: userData.user.email?.split('@')[0] || 'Unknown User',
-                instagram_handle: 'unknown',
-                is_verified: false,
-                verification_status: 'pending',
-                email: userData.user.email || 'unknown@email.com'
-              };
-            } else {
-              influencerInfo = {
-                full_name: 'Unknown User',
-                instagram_handle: 'unknown',
-                is_verified: false,
-                verification_status: 'pending',
-                email: 'unknown@email.com'
-              };
-            }
-          } catch (authError) {
-            console.error('Auth user fetch error:', authError);
+          // Try to get influencer data
+          const { data: influencerData, error: influencerError } = await supabase
+            .from('influencers')
+            .select('full_name, instagram_handle, is_verified, verification_status, email')
+            .eq('user_id', submission.influencer_id)
+            .maybeSingle();
+
+          let influencerInfo;
+          
+          if (influencerError || !influencerData) {
+            console.log('No influencer data found, using fallback for user:', submission.influencer_id);
             influencerInfo = {
               full_name: 'Unknown User',
               instagram_handle: 'unknown',
@@ -97,24 +110,35 @@ const AdminSubmissions = () => {
               verification_status: 'pending',
               email: 'unknown@email.com'
             };
+          } else {
+            influencerInfo = influencerData;
           }
-        } else {
-          influencerInfo = influencerData;
+
+          enrichedSubmissions.push({
+            ...submission,
+            influencer_info: influencerInfo
+          });
         }
 
-        enrichedSubmissions.push({
-          ...submission,
-          influencer_info: influencerInfo
-        });
+        console.log('Final enriched submissions:', enrichedSubmissions);
+        setSubmissions(enrichedSubmissions);
+      } else {
+        console.log('No submissions found');
+        setSubmissions([]);
       }
 
-      console.log('Enriched submissions:', enrichedSubmissions);
-      setSubmissions(enrichedSubmissions);
+      setDebugInfo({
+        basicTestCount: basicTest?.length || 0,
+        adminStatus: adminCheck?.length > 0,
+        submissionsCount: submissionsData?.length || 0,
+        user: user?.id
+      });
+
     } catch (error: any) {
-      console.error('Error fetching submissions:', error);
+      console.error('Error in fetchSubmissions:', error);
       toast({
         title: "Error",
-        description: "Failed to load task submissions",
+        description: "Failed to load task submissions: " + error.message,
         variant: "destructive"
       });
     } finally {
@@ -208,6 +232,19 @@ const AdminSubmissions = () => {
           <h1 className="text-3xl font-bold text-gradient mb-2">Task Submissions</h1>
           <p className="text-gray-600">Review and approve influencer task submissions</p>
           <p className="text-sm text-gray-500 mt-2">Total submissions found: {submissions.length}</p>
+          
+          {/* Debug Info Panel */}
+          {debugInfo && (
+            <div className="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg text-left">
+              <h4 className="font-semibold text-yellow-800 mb-2">Debug Information:</h4>
+              <ul className="text-sm text-yellow-700 space-y-1">
+                <li>• Basic task_submissions access: {debugInfo.basicTestCount} rows found</li>
+                <li>• Admin status: {debugInfo.adminStatus ? 'Verified admin' : 'Not an admin'}</li>
+                <li>• Current user ID: {debugInfo.user}</li>
+                <li>• Submissions query result: {debugInfo.submissionsCount} rows</li>
+              </ul>
+            </div>
+          )}
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
