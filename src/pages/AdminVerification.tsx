@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -22,10 +21,31 @@ const AdminVerification = () => {
       console.log('AdminVerification: Fetching verification queue...');
       setLoading(true);
       
-      // First fetch all queue entries
+      // Fetch queue entries with a LEFT JOIN to get all available data
       const { data: queueData, error: queueError } = await supabase
         .from('admin_verification_queue')
-        .select('*')
+        .select(`
+          *,
+          influencers!left (
+            id,
+            full_name,
+            email,
+            instagram_handle,
+            tiktok_handle,
+            follower_count,
+            verification_status,
+            is_verified,
+            created_at,
+            profile_image_url,
+            viral_username
+          ),
+          user_accounts!left (
+            id,
+            email,
+            instagram_handle,
+            tiktok_handle
+          )
+        `)
         .order('created_at', { ascending: false });
 
       if (queueError) {
@@ -33,7 +53,7 @@ const AdminVerification = () => {
         throw queueError;
       }
 
-      console.log('AdminVerification: Raw queue data:', queueData);
+      console.log('AdminVerification: Raw queue data with joins:', queueData);
 
       if (!queueData || queueData.length === 0) {
         console.log('AdminVerification: No queue entries found');
@@ -41,72 +61,62 @@ const AdminVerification = () => {
         return;
       }
 
-      // For each queue entry, fetch the corresponding influencer data
-      const enrichedEntries = [];
-      
-      for (const queueItem of queueData) {
-        console.log(`Processing queue item for user: ${queueItem.user_id}`);
+      // Process the data to create enriched entries
+      const enrichedEntries = queueData.map(queueItem => {
+        console.log(`Processing queue item:`, queueItem);
         
-        // Fetch influencer data
-        const { data: influencerData, error: influencerError } = await supabase
-          .from('influencers')
-          .select('*')
-          .eq('user_id', queueItem.user_id)
-          .maybeSingle();
+        // Get the best available data from either source
+        const influencerData = queueItem.influencers;
+        const userAccountData = queueItem.user_accounts;
+        
+        // Determine the best email source
+        const email = influencerData?.email || 
+                     userAccountData?.email || 
+                     'No email';
+        
+        // Determine the best name source
+        const fullName = influencerData?.full_name || 
+                        'Missing Profile Data';
+        
+        // Determine the best Instagram handle
+        const instagramHandle = influencerData?.instagram_handle || 
+                               userAccountData?.instagram_handle || 
+                               queueItem.instagram_handle || 
+                               'Not provided';
+        
+        // Determine follower count
+        const followerCount = influencerData?.follower_count || 
+                             queueItem.follower_count || 
+                             0;
 
-        if (influencerError) {
-          console.error('Error fetching influencer data:', influencerError);
-          continue;
-        }
-
-        // Fetch user account data
-        const { data: userAccountData, error: userAccountError } = await supabase
-          .from('user_accounts')
-          .select('*')
-          .eq('user_id', queueItem.user_id)
-          .maybeSingle();
-
-        if (userAccountError) {
-          console.error('Error fetching user account data:', userAccountError);
-          continue;
-        }
-
-        // Create enriched entry - even if some data is missing, still show it
         const enrichedItem = {
           id: queueItem.id,
           user_id: queueItem.user_id,
-          instagram_handle: queueItem.instagram_handle || influencerData?.instagram_handle || 'Not provided',
-          follower_count: queueItem.follower_count || influencerData?.follower_count || 0,
+          instagram_handle: instagramHandle,
+          follower_count: followerCount,
           status: queueItem.status,
           created_at: queueItem.created_at,
           reviewed_at: queueItem.reviewed_at,
           notes: queueItem.notes,
           has_influencer_record: !!influencerData,
           has_user_account_record: !!userAccountData,
-          influencers: influencerData ? {
-            full_name: influencerData.full_name || 'Unknown',
-            email: influencerData.email || userAccountData?.email || 'No email',
-            verification_status: influencerData.verification_status,
-            is_verified: influencerData.is_verified,
-            instagram_handle: influencerData.instagram_handle,
-            tiktok_handle: influencerData.tiktok_handle,
-            follower_count: influencerData.follower_count,
-            created_at: influencerData.created_at
-          } : {
-            full_name: 'Missing Profile Data',
-            email: userAccountData?.email || 'No email',
-            verification_status: 'pending',
-            is_verified: false,
-            instagram_handle: queueItem.instagram_handle,
-            tiktok_handle: null,
-            follower_count: queueItem.follower_count,
-            created_at: queueItem.created_at
+          influencers: {
+            full_name: fullName,
+            email: email,
+            verification_status: influencerData?.verification_status || 'pending',
+            is_verified: influencerData?.is_verified || false,
+            instagram_handle: instagramHandle,
+            tiktok_handle: influencerData?.tiktok_handle || userAccountData?.tiktok_handle,
+            follower_count: followerCount,
+            created_at: influencerData?.created_at || queueItem.created_at,
+            profile_image_url: influencerData?.profile_image_url,
+            viral_username: influencerData?.viral_username
           }
         };
 
-        enrichedEntries.push(enrichedItem);
-        console.log(`Added enriched entry for user ${queueItem.user_id}:`, enrichedItem);
-      }
+        console.log(`Created enriched entry:`, enrichedItem);
+        return enrichedItem;
+      });
 
       console.log('AdminVerification: Total enriched entries:', enrichedEntries.length);
       setVerificationQueue(enrichedEntries);
