@@ -37,6 +37,13 @@ const AdminSubmissions = () => {
               business_name,
               location
             )
+          ),
+          influencers (
+            full_name,
+            instagram_handle,
+            is_verified,
+            verification_status,
+            email
           )
         `)
         .order('submitted_at', { ascending: false });
@@ -47,43 +54,7 @@ const AdminSubmissions = () => {
       }
 
       console.log('Successfully fetched', submissionsData?.length || 0, 'submissions');
-
-      if (submissionsData && submissionsData.length > 0) {
-        const enrichedSubmissions = [];
-        
-        for (const submission of submissionsData) {
-          // Try to get influencer data
-          const { data: influencerData, error: influencerError } = await supabase
-            .from('influencers')
-            .select('full_name, instagram_handle, is_verified, verification_status, email')
-            .eq('user_id', submission.influencer_id)
-            .maybeSingle();
-
-          let influencerInfo;
-          
-          if (influencerError || !influencerData) {
-            console.log('No influencer data found, using fallback for user:', submission.influencer_id);
-            influencerInfo = {
-              full_name: 'Unknown User',
-              instagram_handle: 'unknown',
-              is_verified: false,
-              verification_status: 'pending',
-              email: 'unknown@email.com'
-            };
-          } else {
-            influencerInfo = influencerData;
-          }
-
-          enrichedSubmissions.push({
-            ...submission,
-            influencer_info: influencerInfo
-          });
-        }
-
-        setSubmissions(enrichedSubmissions);
-      } else {
-        setSubmissions([]);
-      }
+      setSubmissions(submissionsData || []);
 
     } catch (error: any) {
       console.error('Error in fetchSubmissions:', error);
@@ -219,7 +190,7 @@ const AdminSubmissions = () => {
                             {submission.status === 'rejected' && <XCircle className="w-4 h-4 mr-1" />}
                             {submission.status}
                           </Badge>
-                          {!submission.influencer_info?.is_verified && (
+                          {!submission.influencers?.is_verified && (
                             <Badge variant="outline" className="text-orange-600 border-orange-300">
                               <AlertTriangle className="w-3 h-3 mr-1" />
                               Unverified User
@@ -231,14 +202,14 @@ const AdminSubmissions = () => {
                         </div>
                       </div>
                       <CardDescription>
-                        By: {submission.influencer_info?.full_name} (@{submission.influencer_info?.instagram_handle})
+                        By: {submission.influencers?.full_name || 'Unknown User'} (@{submission.influencers?.instagram_handle || 'unknown'})
                         <br />
                         Business: {submission.tasks?.businesses?.business_name || 'Unknown Business'}
                         <br />
                         Platform: {submission.tasks?.platform}
                         <br />
                         Reward: ${submission.tasks?.reward}
-                        {!submission.influencer_info?.is_verified && (
+                        {!submission.influencers?.is_verified && (
                           <span className="text-orange-600 font-medium"> • From unverified influencer</span>
                         )}
                       </CardDescription>
