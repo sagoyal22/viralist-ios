@@ -31,6 +31,20 @@ export const OnboardingForm = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
+    console.log('=== ONBOARDING FORM SUBMISSION START ===');
+    console.log('Current user:', user);
+    console.log('Form data:', formData);
+    
+    if (!user || !user.id) {
+      console.error('User or user ID is missing');
+      toast({
+        title: "Auth Error",
+        description: "User session invalid. Please re-login.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     if (!formData.termsAccepted) {
       toast({
         title: "Terms Required",
@@ -54,8 +68,8 @@ export const OnboardingForm = () => {
     try {
       const followerCount = parseInt(formData.followerCount) || 0;
       
-      console.log('Starting onboarding process for user:', user!.id);
-      console.log('User email:', user!.email);
+      console.log('Starting onboarding process for user:', user.id);
+      console.log('User email:', user.email);
       
       // Generate viral username
       const { data: viralUsername, error: usernameError } = await supabase
@@ -72,11 +86,14 @@ export const OnboardingForm = () => {
       const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
       
       // First, check if influencer already exists
+      console.log('Checking for existing influencer...');
       const { data: existingInfluencer } = await supabase
         .from('influencers')
         .select('id')
-        .eq('user_id', user!.id)
+        .eq('user_id', user.id)
         .maybeSingle();
+
+      console.log('Existing influencer found:', existingInfluencer);
 
       if (existingInfluencer) {
         console.log('Influencer profile already exists, updating...');
@@ -97,18 +114,20 @@ export const OnboardingForm = () => {
             pending_reason: pendingReason,
             follows_viralist: false
           })
-          .eq('user_id', user!.id);
+          .eq('user_id', user.id);
 
         if (updateError) {
           console.error('Influencer update error:', updateError);
           throw updateError;
         }
+        console.log('Influencer profile updated successfully');
       } else {
+        console.log('Creating new influencer profile...');
         // Create new influencer profile
         const { data: influencerData, error: influencerError } = await supabase
           .from('influencers')
           .insert({
-            user_id: user!.id,
+            user_id: user.id,
             username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
             full_name: formData.fullName,
             email: formData.email,
@@ -135,36 +154,40 @@ export const OnboardingForm = () => {
       }
 
       // Check if admin queue entry already exists for this user
+      console.log('Checking for existing admin queue entry...');
       const { data: existingAdminQueue } = await supabase
         .from('admin_verification_queue')
-        .select('id')
-        .eq('user_id', user!.id)
+        .select('id, status')
+        .eq('user_id', user.id)
         .maybeSingle();
+
+      console.log('Existing admin queue entry:', existingAdminQueue);
 
       if (existingAdminQueue) {
         console.log('Admin queue entry already exists, updating...');
         // Update existing admin queue entry
-        const { error: updateAdminError } = await supabase
+        const { data: updatedQueue, error: updateAdminError } = await supabase
           .from('admin_verification_queue')
           .update({
             instagram_handle: formData.instagramHandle,
             follower_count: followerCount,
             status: 'pending'
           })
-          .eq('user_id', user!.id);
+          .eq('user_id', user.id)
+          .select();
 
         if (updateAdminError) {
           console.error('Admin queue update error:', updateAdminError);
           throw updateAdminError;
         }
-        console.log('Admin queue entry updated successfully');
+        console.log('Admin queue entry updated successfully:', updatedQueue);
       } else {
-        // Create new admin queue entry
         console.log('Creating new admin verification queue entry...');
+        // Create new admin queue entry
         const { data: adminQueueData, error: adminQueueError } = await supabase
           .from('admin_verification_queue')
           .insert({
-            user_id: user!.id,
+            user_id: user.id,
             instagram_handle: formData.instagramHandle,
             follower_count: followerCount,
             status: 'pending'
@@ -174,6 +197,7 @@ export const OnboardingForm = () => {
 
         if (adminQueueError) {
           console.error('CRITICAL: Failed to add to admin queue:', adminQueueError);
+          console.error('Admin queue error details:', JSON.stringify(adminQueueError, null, 2));
           throw adminQueueError;
         }
 
@@ -181,27 +205,36 @@ export const OnboardingForm = () => {
       }
 
       // Also add/update regular verification queue for backward compatibility
+      console.log('Checking regular verification queue...');
       const { data: existingRegularQueue } = await supabase
         .from('verification_queue')
         .select('id')
-        .eq('user_id', user!.id)
+        .eq('user_id', user.id)
         .maybeSingle();
 
+      console.log('Existing regular queue entry:', existingRegularQueue);
+
       if (!existingRegularQueue) {
-        const { error: regularQueueError } = await supabase
+        console.log('Adding to regular verification queue...');
+        const { data: regularQueueData, error: regularQueueError } = await supabase
           .from('verification_queue')
           .insert({
-            user_id: user!.id,
+            user_id: user.id,
             instagram_handle: formData.instagramHandle,
             follower_count: followerCount,
             follows_viralist: false,
             status: 'pending'
-          });
+          })
+          .select();
 
         if (regularQueueError) {
           console.error('Regular queue error (non-blocking):', regularQueueError);
+        } else {
+          console.log('Regular queue entry created:', regularQueueData);
         }
       }
+
+      console.log('=== ONBOARDING COMPLETED SUCCESSFULLY ===');
 
       toast({
         title: "Application Submitted",
@@ -211,7 +244,9 @@ export const OnboardingForm = () => {
       navigate('/verification');
 
     } catch (error: any) {
+      console.error('=== ONBOARDING ERROR ===');
       console.error('Onboarding error:', error);
+      console.error('Error details:', JSON.stringify(error, null, 2));
       toast({
         title: "Error",
         description: error.message,
