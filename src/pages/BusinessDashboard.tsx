@@ -11,6 +11,7 @@ import QRCodeCard from '@/components/dashboard/QRCodeCard';
 import QuickStatsCard from '@/components/dashboard/QuickStatsCard';
 import QuickActionsCard from '@/components/dashboard/QuickActionsCard';
 import RecentTasksCard from '@/components/dashboard/RecentTasksCard';
+import BusinessProfileCard from '@/components/dashboard/BusinessProfileCard';
 import { PendingSubmissionsCard } from '@/components/dashboard/PendingSubmissionsCard';
 
 const BusinessDashboard = () => {
@@ -60,6 +61,10 @@ const BusinessDashboard = () => {
     fetchData();
   }, [businessId, user, navigate]);
 
+  const handleBusinessUpdate = (updatedBusiness: any) => {
+    setBusiness(updatedBusiness);
+  };
+
   if (loading) {
     return <LoadingSpinner />;
   }
@@ -99,9 +104,16 @@ const BusinessDashboard = () => {
           <QuickActionsCard businessId={business.id} />
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-6">
+        <div className="grid lg:grid-cols-2 gap-6 mb-6">
           <RecentTasksCard tasks={tasks} businessId={business.id} />
           <PendingSubmissionsCard businessId={business.id} />
+        </div>
+
+        <div className="mb-6">
+          <BusinessProfileCard 
+            business={business}
+            onUpdate={handleBusinessUpdate}
+          />
         </div>
       </div>
     </div>
