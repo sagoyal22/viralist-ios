@@ -14,6 +14,15 @@ export const useTaskSubmission = (tasks: any[]) => {
   const [selectedTask, setSelectedTask] = useState<string | null>(null);
 
   const handleSubmitTask = async (taskId: string, proofUrl: string) => {
+    if (!user) {
+      toast({
+        title: "Authentication Required",
+        description: "Please log in to submit tasks",
+        variant: "destructive"
+      });
+      return;
+    }
+
     if (!proofUrl.trim()) {
       toast({
         title: "Error",
@@ -26,20 +35,33 @@ export const useTaskSubmission = (tasks: any[]) => {
     setSubmitting(taskId);
 
     try {
+      console.log('Submitting task:', {
+        taskId,
+        userId: user.id,
+        proofUrl: proofUrl.trim()
+      });
+
+      // Insert task submission into database
       const { data, error } = await supabase
         .from('task_submissions')
         .insert({
           task_id: taskId,
-          influencer_id: user!.id,
-          proof_url: proofUrl,
-          status: 'pending'
+          influencer_id: user.id,
+          proof_url: proofUrl.trim(),
+          status: 'pending',
+          submitted_at: new Date().toISOString()
         })
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Submission error:', error);
+        throw error;
+      }
 
-      // Create post monitoring directly
+      console.log('Task submission successful:', data);
+
+      // Create post monitoring entry
       const task = tasks.find(t => t.id === taskId);
       if (task && data) {
         try {
@@ -47,44 +69,16 @@ export const useTaskSubmission = (tasks: any[]) => {
             .from('post_monitoring')
             .insert({
               submission_id: data.id,
-              post_url: proofUrl,
+              post_url: proofUrl.trim(),
               platform: task.platform,
               status: 'healthy',
               expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
             });
         } catch (monitoringError) {
           console.log('Error creating post monitoring:', monitoringError);
+          // Don't fail the submission if monitoring fails
         }
       }
-
-      // Auto-approve for demo purposes (simulate instant approval)
-      setTimeout(async () => {
-        try {
-          await supabase
-            .from('task_submissions')
-            .update({ 
-              status: 'approved',
-              reviewed_at: new Date().toISOString()
-            })
-            .eq('id', data.id);
-
-          toast({
-            title: "Task Approved! 🎉",
-            description: "Your submission has been approved! Click to view your reward.",
-            action: (
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate(`/reward/${data.id}`)}
-              >
-                View Reward
-              </Button>
-            )
-          });
-        } catch (approvalError) {
-          console.log('Error auto-approving:', approvalError);
-        }
-      }, 3000);
 
       toast({
         title: "Task Submitted!",
@@ -93,9 +87,10 @@ export const useTaskSubmission = (tasks: any[]) => {
 
       setSelectedTask(null);
     } catch (error: any) {
+      console.error('Task submission failed:', error);
       toast({
-        title: "Error",
-        description: error.message,
+        title: "Submission Failed",
+        description: error.message || "Failed to submit task. Please try again.",
         variant: "destructive"
       });
     } finally {

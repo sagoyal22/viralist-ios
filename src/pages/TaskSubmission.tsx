@@ -102,7 +102,7 @@ const TaskSubmission = () => {
         message: formData.message
       });
 
-      // Create task submission with proper structure for admin panel
+      // CRITICAL: Insert into task_submissions table
       const { data, error } = await supabase
         .from('task_submissions')
         .insert({
@@ -117,11 +117,30 @@ const TaskSubmission = () => {
         .single();
 
       if (error) {
-        console.error('Submission error:', error);
+        console.error('Task submission error:', error);
         throw error;
       }
 
-      console.log('Submission successful:', data);
+      console.log('Task submission successful:', data);
+
+      // Create post monitoring entry
+      if (task && data) {
+        try {
+          await supabase
+            .from('post_monitoring')
+            .insert({
+              submission_id: data.id,
+              post_url: formData.proofUrl.trim(),
+              platform: task.platform,
+              status: 'healthy',
+              expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+            });
+        } catch (monitoringError) {
+          console.log('Post monitoring creation failed:', monitoringError);
+          // Don't fail the submission if monitoring fails
+        }
+      }
+
       setSubmitted(true);
 
     } catch (error: any) {
