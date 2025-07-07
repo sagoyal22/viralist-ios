@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
@@ -11,7 +12,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2 } from 'lucide-react';
 
 const Auth = () => {
-  const { user, signIn, signUp, loading: authLoading } = useAuth();
+  const { user, signIn, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -24,7 +25,7 @@ const Auth = () => {
     password: '',
   });
 
-  // Handle redirect after login - improved with React Router navigation
+  // Handle redirect after login - check profile completion
   useEffect(() => {
     const handleRedirect = async () => {
       if (!user || redirecting) return;
@@ -40,22 +41,48 @@ const Auth = () => {
           return;
         }
 
-        // Check for saved user type from signup
-        const savedUserType = localStorage.getItem('signupUserType');
-        
-        if (savedUserType === 'business') {
-          localStorage.removeItem('signupUserType');
-          navigate('/business-signup', { replace: true });
+        // Get user type from metadata or database
+        const userType = user.user_metadata?.user_type;
+        console.log('User type from metadata:', userType);
+
+        if (userType === 'business') {
+          // Check if business profile exists
+          const { data: businessData } = await supabase
+            .from('businesses')
+            .select('id')
+            .eq('user_id', user.id)
+            .maybeSingle();
+
+          if (businessData) {
+            navigate(`/business/${businessData.id}/dashboard`, { replace: true });
+          } else {
+            navigate('/business-signup', { replace: true });
+          }
           return;
         }
         
-        if (savedUserType === 'influencer') {
-          localStorage.removeItem('signupUserType');
-          navigate('/onboarding', { replace: true });
+        if (userType === 'influencer') {
+          // Check if influencer profile exists
+          const { data: influencerData } = await supabase
+            .from('influencers')
+            .select('id, is_verified, verification_status')
+            .eq('user_id', user.id)
+            .maybeSingle();
+
+          if (influencerData) {
+            // Profile exists, check verification status
+            if (influencerData.is_verified && influencerData.verification_status === 'approved') {
+              navigate('/businesses', { replace: true });
+            } else {
+              navigate('/pending-verification', { replace: true });
+            }
+          } else {
+            navigate('/onboarding', { replace: true });
+          }
           return;
         }
 
-        // Check if user is a business
+        // Fallback: check existing data for users without metadata
         const { data: businessData } = await supabase
           .from('businesses')
           .select('id')
@@ -67,7 +94,6 @@ const Auth = () => {
           return;
         }
 
-        // Check if user is an influencer
         const { data: influencerData } = await supabase
           .from('influencers')
           .select('id, is_verified, verification_status')
@@ -75,7 +101,6 @@ const Auth = () => {
           .maybeSingle();
 
         if (influencerData) {
-          // Only redirect verified influencers
           if (influencerData.is_verified && influencerData.verification_status === 'approved') {
             navigate('/businesses', { replace: true });
           } else {
@@ -84,20 +109,17 @@ const Auth = () => {
           return;
         }
 
-        // If neither, redirect to onboarding
+        // No profile found, redirect to onboarding
         navigate('/onboarding', { replace: true });
       } catch (error) {
         console.error('Error during redirect:', error);
-        // On error, default to onboarding for new users
         navigate('/onboarding', { replace: true });
       } finally {
         setRedirecting(false);
       }
     };
 
-    // Only run redirect logic if user exists and we're not already processing
     if (user && !redirecting) {
-      // Small delay to ensure auth state is fully settled
       setTimeout(handleRedirect, 100);
     }
   }, [user, navigate, redirecting]);
@@ -117,7 +139,6 @@ const Auth = () => {
         setError(error.message || 'An error occurred during sign in');
         setLoading(false);
       }
-      // Don't reset loading here on success - let the redirect handle it
     } catch (err: any) {
       console.error('Unexpected sign in error:', err);
       setError('An unexpected error occurred during sign in');
@@ -130,7 +151,6 @@ const Auth = () => {
     setLoading(true);
     setError('');
 
-    // Prevent admin email from signing up through public flow
     if (signUpData.email === 'viralist.llc@gmail.com') {
       setError('This email cannot be used for public signup. Please contact support.');
       setLoading(false);
@@ -146,15 +166,22 @@ const Auth = () => {
     console.log('Attempting sign up with:', signUpData.email, 'as', userType);
 
     try {
-      // Save user type to localStorage before signup
-      localStorage.setItem('signupUserType', userType);
-
-      const { error } = await signUp(signUpData.email, signUpData.password);
+      const redirectUrl = `${window.location.origin}/`;
+      
+      const { data, error } = await supabase.auth.signUp({
+        email: signUpData.email,
+        password: signUpData.password,
+        options: {
+          emailRedirectTo: redirectUrl,
+          data: {
+            user_type: userType
+          }
+        }
+      });
       
       if (error) {
         console.error('Sign up error:', error);
         setError(error.message || 'An error occurred during sign up');
-        localStorage.removeItem('signupUserType'); // Clean up on error
         setLoading(false);
       } else {
         setError('');
@@ -164,7 +191,6 @@ const Auth = () => {
     } catch (err: any) {
       console.error('Unexpected sign up error:', err);
       setError('An unexpected error occurred during sign up');
-      localStorage.removeItem('signupUserType');
       setLoading(false);
     }
   };
@@ -183,7 +209,7 @@ const Auth = () => {
     );
   }
 
-  // Don't render auth form if user is already logged in (should have redirected)
+  // Don't render auth form if user is already logged in
   if (user && !redirecting) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
@@ -291,7 +317,6 @@ const Auth = () => {
                     />
                   </div>
 
-                  {/* User Type Selection */}
                   <div className="space-y-3">
                     <Label>I am a:</Label>
                     <div className="grid grid-cols-2 gap-3">

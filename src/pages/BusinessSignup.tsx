@@ -1,5 +1,7 @@
-import { useState } from 'react';
+
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -15,12 +17,11 @@ import type { Database } from '@/integrations/supabase/types';
 type IndustryType = Database['public']['Enums']['industry_type'];
 
 const BusinessSignup = () => {
+  const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
     businessName: '',
     location: '',
     industry: '' as IndustryType,
@@ -29,99 +30,95 @@ const BusinessSignup = () => {
     menuUrl: ''
   });
 
+  useEffect(() => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+
+    // Check if business profile already exists
+    const checkExistingBusiness = async () => {
+      const { data: existingBusiness } = await supabase
+        .from('businesses')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (existingBusiness) {
+        navigate(`/business/${existingBusiness.id}/dashboard`);
+      }
+    };
+
+    checkExistingBusiness();
+  }, [user, navigate]);
+
   const handleImageUpload = (url: string) => {
     setFormData(prev => ({ ...prev, logoUrl: url }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    if (!user) {
+      toast({
+        title: "Authentication Error",
+        description: "Please sign in to continue.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
-      console.log('Starting business signup process...');
-      
-      // First create the user account
-      const { data: authData, error: authError } = await supabase.auth.signUp({
-        email: formData.email,
-        password: formData.password,
-        options: {
-          emailRedirectTo: `${window.location.origin}/`
-        }
-      });
+      console.log('Creating business record for user:', user.id);
 
-      if (authError) {
-        console.error('Auth error:', authError);
-        throw authError;
-      }
-
-      if (!authData.user) {
-        throw new Error('Failed to create user account');
-      }
-
-      console.log('User created successfully:', authData.user.id);
-
-      // Wait longer for auth to settle and get session
-      await new Promise(resolve => setTimeout(resolve, 2000));
-
-      // Get the current session to ensure we're authenticated
-      const { data: sessionData } = await supabase.auth.getSession();
-      
-      if (!sessionData.session) {
-        console.log('No session found, signing in...');
-        // If no session, try to sign in
-        const { data: signInData, error: signInError } = await supabase.auth.signInWithPassword({
-          email: formData.email,
-          password: formData.password
-        });
-        
-        if (signInError) {
-          console.error('Sign in error:', signInError);
-          throw signInError;
-        }
-        
-        // Wait a bit more after sign in
-        await new Promise(resolve => setTimeout(resolve, 1000));
-      }
-
-      console.log('Creating business record...');
-
-      // Create business record
-      const { error: businessError } = await supabase
+      const { data: businessData, error: businessError } = await supabase
         .from('businesses')
         .insert({
-          user_id: authData.user.id,
+          user_id: user.id,
           business_name: formData.businessName,
           location: formData.location,
           industry: formData.industry,
           description: formData.description,
           logo_url: formData.logoUrl,
           menu_url: formData.menuUrl
-        });
+        })
+        .select()
+        .single();
 
       if (businessError) {
         console.error('Business creation error:', businessError);
         throw businessError;
       }
 
-      console.log('Business created successfully');
+      console.log('Business created successfully:', businessData);
 
       toast({
         title: "Success!",
-        description: "Business account created successfully. Please check your email to confirm your account.",
+        description: "Business profile created successfully.",
       });
 
-      navigate('/business-success');
+      navigate(`/business/${businessData.id}/dashboard`);
     } catch (error: any) {
-      console.error('Signup error:', error);
+      console.error('Business signup error:', error);
       toast({
         title: "Error",
-        description: error.message || "Failed to create business account",
+        description: error.message || "Failed to create business profile",
         variant: "destructive"
       });
     } finally {
       setLoading(false);
     }
   };
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
@@ -130,50 +127,27 @@ const BusinessSignup = () => {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => navigate('/')}
+            onClick={() => navigate('/auth')}
           >
             <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Home
+            Back to Auth
           </Button>
         </div>
 
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gradient mb-2">Join as a Business</h1>
-          <p className="text-gray-600">Create your business account and start connecting with local influencers</p>
+          <h1 className="text-3xl font-bold text-gradient mb-2">Complete Your Business Profile</h1>
+          <p className="text-gray-600">Tell us about your business to get started</p>
         </div>
 
         <Card>
           <CardHeader>
-            <CardTitle>Business Registration</CardTitle>
+            <CardTitle>Business Information</CardTitle>
             <CardDescription>
-              Fill out the form below to create your business account
+              Fill out the form below to complete your business profile
             </CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address</Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={(e) => setFormData(prev => ({ ...prev, email: e.target.value }))}
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="password">Password</Label>
-                  <Input
-                    id="password"
-                    type="password"
-                    value={formData.password}
-                    onChange={(e) => setFormData(prev => ({ ...prev, password: e.target.value }))}
-                    required
-                  />
-                </div>
-              </div>
-
               <div className="space-y-2">
                 <Label htmlFor="businessName">Business Name</Label>
                 <Input
@@ -253,7 +227,7 @@ const BusinessSignup = () => {
                 className="w-full bg-gradient-primary hover:opacity-90"
                 disabled={loading}
               >
-                {loading ? 'Creating Account...' : 'Create Business Account'}
+                {loading ? 'Creating Profile...' : 'Complete Business Profile'}
               </Button>
             </form>
           </CardContent>
