@@ -1,7 +1,7 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { AdminHeader } from '@/components/admin/AdminHeader';
-import AdminRoute from '@/components/admin/AdminRoute';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Users, Building, FileText, Clock, TrendingUp, AlertTriangle } from 'lucide-react';
@@ -85,162 +85,160 @@ const AdminDashboard = () => {
   }
 
   return (
-    <AdminRoute>
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
-        <AdminHeader />
-        <div className="max-w-7xl mx-auto p-8">
-          <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gradient mb-2">Admin Dashboard</h1>
-            <p className="text-gray-600">Overview of platform activity and pending actions</p>
-          </div>
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
+      <AdminHeader />
+      <div className="max-w-7xl mx-auto p-8">
+        <div className="text-center mb-8">
+          <h1 className="text-3xl font-bold text-gradient mb-2">Admin Dashboard</h1>
+          <p className="text-gray-600">Overview of platform activity and pending actions</p>
+        </div>
 
-          {/* Key Metrics */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-            <Card className={stats.pendingInfluencers > 0 ? "border-orange-200 bg-orange-50" : ""}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending Verifications</CardTitle>
-                {stats.pendingInfluencers > 0 ? <AlertTriangle className="h-4 w-4 text-orange-600" /> : <Clock className="h-4 w-4 text-muted-foreground" />}
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stats.pendingInfluencers}</div>
-                <p className="text-xs text-muted-foreground">
-                  Influencers awaiting approval
-                </p>
-              </CardContent>
-            </Card>
+        {/* Key Metrics */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+          <Card className={stats.pendingInfluencers > 0 ? "border-orange-200 bg-orange-50" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending Verifications</CardTitle>
+              {stats.pendingInfluencers > 0 ? <AlertTriangle className="h-4 w-4 text-orange-600" /> : <Clock className="h-4 w-4 text-muted-foreground" />}
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.pendingInfluencers}</div>
+              <p className="text-xs text-muted-foreground">
+                Influencers awaiting approval
+              </p>
+            </CardContent>
+          </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Influencers</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stats.totalInfluencers}</div>
-                <p className="text-xs text-muted-foreground">
-                  {stats.verifiedInfluencers} verified
-                </p>
-              </CardContent>
-            </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Influencers</CardTitle>
+              <Users className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalInfluencers}</div>
+              <p className="text-xs text-muted-foreground">
+                {stats.verifiedInfluencers} verified
+              </p>
+            </CardContent>
+          </Card>
 
-            <Card>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Total Businesses</CardTitle>
-                <Building className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stats.totalBusinesses}</div>
-                <p className="text-xs text-muted-foreground">
-                  {stats.activeBusinesses} active
-                </p>
-              </CardContent>
-            </Card>
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Businesses</CardTitle>
+              <Building className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.totalBusinesses}</div>
+              <p className="text-xs text-muted-foreground">
+                {stats.activeBusinesses} active
+              </p>
+            </CardContent>
+          </Card>
 
-            <Card className={stats.pendingSubmissions > 0 ? "border-blue-200 bg-blue-50" : ""}>
-              <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Pending Submissions</CardTitle>
-                <FileText className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{stats.pendingSubmissions}</div>
-                <p className="text-xs text-muted-foreground">
-                  Task submissions to review
-                </p>
-              </CardContent>
-            </Card>
-          </div>
+          <Card className={stats.pendingSubmissions > 0 ? "border-blue-200 bg-blue-50" : ""}>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Pending Submissions</CardTitle>
+              <FileText className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">{stats.pendingSubmissions}</div>
+              <p className="text-xs text-muted-foreground">
+                Task submissions to review
+              </p>
+            </CardContent>
+          </Card>
+        </div>
 
-          {/* Quick Actions */}
-          <div className="grid gap-6">
-            <Card>
-              <CardHeader>
-                <CardTitle>Quick Actions</CardTitle>
-                <CardDescription>
-                  Common admin tasks and shortcuts
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  <Link to="/admin/verification">
-                    <div className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                      <div className="flex items-center justify-between mb-2">
-                        <Clock className="w-8 h-8 text-pink-600" />
-                        {stats.pendingInfluencers > 0 && (
-                          <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full">
-                            {stats.pendingInfluencers} pending
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="font-medium">Review Verifications</h3>
-                      <p className="text-sm text-gray-600">Approve or reject influencer applications</p>
+        {/* Quick Actions */}
+        <div className="grid gap-6">
+          <Card>
+            <CardHeader>
+              <CardTitle>Quick Actions</CardTitle>
+              <CardDescription>
+                Common admin tasks and shortcuts
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Link to="/admin/verification">
+                  <div className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                    <div className="flex items-center justify-between mb-2">
+                      <Clock className="w-8 h-8 text-pink-600" />
+                      {stats.pendingInfluencers > 0 && (
+                        <span className="bg-orange-100 text-orange-800 text-xs px-2 py-1 rounded-full">
+                          {stats.pendingInfluencers} pending
+                        </span>
+                      )}
                     </div>
-                  </Link>
-                  
-                  <Link to="/admin/submissions">
-                    <div className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                      <div className="flex items-center justify-between mb-2">
-                        <FileText className="w-8 h-8 text-pink-600" />
-                        {stats.pendingSubmissions > 0 && (
-                          <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
-                            {stats.pendingSubmissions} pending
-                          </span>
-                        )}
-                      </div>
-                      <h3 className="font-medium">Review Submissions</h3>
-                      <p className="text-sm text-gray-600">Approve or reject task submissions</p>
+                    <h3 className="font-medium">Review Verifications</h3>
+                    <p className="text-sm text-gray-600">Approve or reject influencer applications</p>
+                  </div>
+                </Link>
+                
+                <Link to="/admin/submissions">
+                  <div className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                    <div className="flex items-center justify-between mb-2">
+                      <FileText className="w-8 h-8 text-pink-600" />
+                      {stats.pendingSubmissions > 0 && (
+                        <span className="bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded-full">
+                          {stats.pendingSubmissions} pending
+                        </span>
+                      )}
                     </div>
-                  </Link>
-                  
-                  <Link to="/admin/businesses">
-                    <div className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
-                      <Building className="w-8 h-8 text-pink-600 mb-2" />
-                      <h3 className="font-medium">Manage Businesses</h3>
-                      <p className="text-sm text-gray-600">View and manage business accounts</p>
-                    </div>
-                  </Link>
+                    <h3 className="font-medium">Review Submissions</h3>
+                    <p className="text-sm text-gray-600">Approve or reject task submissions</p>
+                  </div>
+                </Link>
+                
+                <Link to="/admin/businesses">
+                  <div className="p-4 border rounded-lg hover:bg-gray-50 cursor-pointer transition-colors">
+                    <Building className="w-8 h-8 text-pink-600 mb-2" />
+                    <h3 className="font-medium">Manage Businesses</h3>
+                    <p className="text-sm text-gray-600">View and manage business accounts</p>
+                  </div>
+                </Link>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Performance Overview */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <TrendingUp className="w-5 h-5" />
+                <span>Platform Overview</span>
+              </CardTitle>
+              <CardDescription>
+                Current platform health and activity
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
+                <div className="p-4 bg-green-50 rounded-lg">
+                  <div className="text-2xl font-bold text-green-600">
+                    {Math.round((stats.verifiedInfluencers / Math.max(stats.totalInfluencers, 1)) * 100)}%
+                  </div>
+                  <div className="text-sm text-gray-600">Verification Rate</div>
                 </div>
-              </CardContent>
-            </Card>
-
-            {/* Performance Overview */}
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center space-x-2">
-                  <TrendingUp className="w-5 h-5" />
-                  <span>Platform Overview</span>
-                </CardTitle>
-                <CardDescription>
-                  Current platform health and activity
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center">
-                  <div className="p-4 bg-green-50 rounded-lg">
-                    <div className="text-2xl font-bold text-green-600">
-                      {Math.round((stats.verifiedInfluencers / Math.max(stats.totalInfluencers, 1)) * 100)}%
-                    </div>
-                    <div className="text-sm text-gray-600">Verification Rate</div>
+                <div className="p-4 bg-blue-50 rounded-lg">
+                  <div className="text-2xl font-bold text-blue-600">
+                    {Math.round((stats.activeBusinesses / Math.max(stats.totalBusinesses, 1)) * 100)}%
                   </div>
-                  <div className="p-4 bg-blue-50 rounded-lg">
-                    <div className="text-2xl font-bold text-blue-600">
-                      {Math.round((stats.activeBusinesses / Math.max(stats.totalBusinesses, 1)) * 100)}%
-                    </div>
-                    <div className="text-sm text-gray-600">Active Businesses</div>
-                  </div>
-                  <div className="p-4 bg-purple-50 rounded-lg">
-                    <div className="text-2xl font-bold text-purple-600">{stats.totalInfluencers + stats.totalBusinesses}</div>
-                    <div className="text-sm text-gray-600">Total Users</div>
-                  </div>
-                  <div className="p-4 bg-pink-50 rounded-lg">
-                    <div className="text-2xl font-bold text-pink-600">{stats.pendingInfluencers + stats.pendingSubmissions}</div>
-                    <div className="text-sm text-gray-600">Pending Reviews</div>
-                  </div>
+                  <div className="text-sm text-gray-600">Active Businesses</div>
                 </div>
-              </CardContent>
-            </Card>
-          </div>
+                <div className="p-4 bg-purple-50 rounded-lg">
+                  <div className="text-2xl font-bold text-purple-600">{stats.totalInfluencers + stats.totalBusinesses}</div>
+                  <div className="text-sm text-gray-600">Total Users</div>
+                </div>
+                <div className="p-4 bg-pink-50 rounded-lg">
+                  <div className="text-2xl font-bold text-pink-600">{stats.pendingInfluencers + stats.pendingSubmissions}</div>
+                  <div className="text-sm text-gray-600">Pending Reviews</div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
-    </AdminRoute>
+    </div>
   );
 };
 
