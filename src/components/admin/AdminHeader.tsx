@@ -1,11 +1,11 @@
 
-import { useAuth } from '@/hooks/useAuth';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { Button } from '@/components/ui/button';
 import { Link, useLocation } from 'react-router-dom';
 import { Shield, Users, FileText, Building } from 'lucide-react';
 
 export const AdminHeader = () => {
-  const { signOut } = useAuth();
+  const { signOutAdmin } = useAdminAuth();
   const location = useLocation();
 
   const navItems = [
@@ -42,7 +42,7 @@ export const AdminHeader = () => {
               })}
             </nav>
           </div>
-          <Button onClick={signOut} variant="outline">
+          <Button onClick={signOutAdmin} variant="outline">
             Sign Out
           </Button>
         </div>
