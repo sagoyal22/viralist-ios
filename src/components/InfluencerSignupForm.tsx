@@ -67,7 +67,7 @@ const InfluencerSignupForm = () => {
         console.log('Basic profile creation error:', basicError);
       }
 
-      // Then update with detailed information
+      // Then update with detailed information - ensure verification_status is explicitly set
       const { error: updateError } = await supabase
         .from('influencers')
         .update({
@@ -77,8 +77,8 @@ const InfluencerSignupForm = () => {
           tiktok_handle: formData.tiktokHandle,
           platform: formData.platform,
           terms_accepted: formData.termsAccepted,
-          verification_status: 'pending',
-          is_verified: false,
+          verification_status: 'pending', // Explicitly set to pending
+          is_verified: false, // Explicitly set to false
           follows_viralist: false
         })
         .eq('user_id', user!.id);

@@ -60,11 +60,10 @@ export const OnboardingForm = () => {
 
       if (usernameError) throw usernameError;
       
-      // All users start as pending for manual verification
-      const verificationStatus = 'pending';
+      // Always set to pending for manual verification
       const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
       
-      // Create influencer profile - all users are pending by default
+      // Create influencer profile - ensure verification_status is set to 'pending'
       const { error: influencerError } = await supabase
         .from('influencers')
         .insert({
@@ -77,8 +76,8 @@ export const OnboardingForm = () => {
           follower_count: followerCount,
           platform: formData.primaryPlatform as any,
           terms_accepted: formData.termsAccepted,
-          verification_status: verificationStatus,
-          is_verified: false,
+          verification_status: 'pending', // Explicitly set to pending
+          is_verified: false, // Explicitly set to false
           pending_reason: pendingReason,
           follows_viralist: false, // Will be verified manually
           viral_username: viralUsername
