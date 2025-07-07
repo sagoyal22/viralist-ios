@@ -23,17 +23,21 @@ const AdminSubmissions = () => {
     try {
       console.log('Fetching task submissions...');
       
-      // First, get all task submissions
+      // Get all task submissions with their related task and business data
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('task_submissions')
         .select(`
           *,
           tasks (
-            title, 
-            business_id, 
+            title,
+            description,
             reward,
             platform,
-            businesses (business_name)
+            business_id,
+            businesses (
+              business_name,
+              location
+            )
           )
         `)
         .order('submitted_at', { ascending: false });
@@ -45,40 +49,63 @@ const AdminSubmissions = () => {
 
       console.log('Raw submissions data:', submissionsData);
 
-      // Now get influencer data for each submission
+      // Enrich submissions with influencer data
       const enrichedSubmissions = [];
       
       for (const submission of submissionsData || []) {
         console.log('Processing submission:', submission.id, 'for influencer:', submission.influencer_id);
         
-        // Get influencer data using the influencer_id
+        // Try to get influencer data first
         const { data: influencerData, error: influencerError } = await supabase
           .from('influencers')
           .select('full_name, instagram_handle, is_verified, verification_status, email')
           .eq('user_id', submission.influencer_id)
-          .single();
+          .maybeSingle();
 
-        if (influencerError) {
-          console.log('Could not find influencer data for user:', submission.influencer_id, influencerError);
-          // Try to get user data from auth users as fallback
-          const { data: userData, error: userError } = await supabase.auth.admin.getUserById(submission.influencer_id);
+        let influencerInfo;
+        
+        if (influencerError || !influencerData) {
+          console.log('Could not find influencer data for user:', submission.influencer_id, 'Error:', influencerError);
           
-          enrichedSubmissions.push({
-            ...submission,
-            influencer_info: {
-              full_name: userData?.user?.email || 'Unknown User',
+          // Try to get basic user data from auth as fallback
+          try {
+            const { data: userData, error: userError } = await supabase.auth.admin.getUserById(submission.influencer_id);
+            
+            if (userData?.user) {
+              influencerInfo = {
+                full_name: userData.user.email?.split('@')[0] || 'Unknown User',
+                instagram_handle: 'unknown',
+                is_verified: false,
+                verification_status: 'pending',
+                email: userData.user.email || 'unknown@email.com'
+              };
+            } else {
+              influencerInfo = {
+                full_name: 'Unknown User',
+                instagram_handle: 'unknown',
+                is_verified: false,
+                verification_status: 'pending',
+                email: 'unknown@email.com'
+              };
+            }
+          } catch (authError) {
+            console.error('Auth user fetch error:', authError);
+            influencerInfo = {
+              full_name: 'Unknown User',
               instagram_handle: 'unknown',
               is_verified: false,
               verification_status: 'pending',
-              email: userData?.user?.email || 'unknown@email.com'
-            }
-          });
+              email: 'unknown@email.com'
+            };
+          }
         } else {
-          enrichedSubmissions.push({
-            ...submission,
-            influencer_info: influencerData
-          });
+          influencerInfo = influencerData;
         }
+
+        enrichedSubmissions.push({
+          ...submission,
+          influencer_info: influencerInfo
+        });
       }
 
       console.log('Enriched submissions:', enrichedSubmissions);
