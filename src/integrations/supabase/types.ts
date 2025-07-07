@@ -656,8 +656,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      ensure_influencer_profile: {
+        Args: { user_id: string }
+        Returns: Json
+      }
       generate_viral_username: {
         Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      get_user_email: {
+        Args: { user_id: string }
         Returns: string
       }
       update_business_analytics_monthly: {

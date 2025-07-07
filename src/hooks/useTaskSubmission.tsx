@@ -37,11 +37,25 @@ export const useTaskSubmission = (tasks: any[]) => {
       console.log('User ID:', user.id);
       console.log('Proof URL:', proofUrl.trim());
 
-      // CRITICAL FIX: Use user.id directly as influencer_id
-      // This ensures the influencer_id matches the user's auth ID
+      // Auto-create influencer profile if it doesn't exist
+      try {
+        console.log('Ensuring influencer profile exists...');
+        const { data: profileData, error: profileError } = await supabase
+          .rpc('ensure_influencer_profile', { user_id: user.id });
+
+        if (profileError) {
+          console.log('Profile creation warning:', profileError);
+        } else {
+          console.log('Influencer profile ensured:', profileData);
+        }
+      } catch (error) {
+        console.log('Error ensuring profile (continuing anyway):', error);
+      }
+
+      // Submit the task
       const submissionData = {
         task_id: taskId,
-        influencer_id: user.id, // This should match the user_id in influencers table
+        influencer_id: user.id,
         proof_url: proofUrl.trim(),
         status: 'pending' as const,
         submitted_at: new Date().toISOString()
@@ -82,13 +96,11 @@ export const useTaskSubmission = (tasks: any[]) => {
 
           if (monitoringError) {
             console.log('Hook monitoring error:', monitoringError);
-            // Don't fail the submission if monitoring fails
           } else {
             console.log('Hook post monitoring created successfully');
           }
         } catch (monitoringError) {
           console.log('Hook error creating post monitoring:', monitoringError);
-          // Don't fail the submission if monitoring fails
         }
       }
 

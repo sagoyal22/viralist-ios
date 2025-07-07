@@ -59,18 +59,18 @@ const InfluencerSignupForm = () => {
     setLoading(true);
 
     try {
-      // Generate viral username
-      const { data: viralUsername, error: usernameError } = await supabase
-        .rpc('generate_viral_username');
+      // First ensure basic profile exists
+      const { data: basicProfile, error: basicError } = await supabase
+        .rpc('ensure_influencer_profile', { user_id: user!.id });
 
-      if (usernameError) throw usernameError;
+      if (basicError) {
+        console.log('Basic profile creation error:', basicError);
+      }
 
-      // Create influencer profile
-      const { error: influencerError } = await supabase
+      // Then update with detailed information
+      const { error: updateError } = await supabase
         .from('influencers')
-        .insert({
-          user_id: user!.id,
-          username: formData.instagramHandle || formData.tiktokHandle || formData.name,
+        .update({
           full_name: formData.name,
           email: formData.email,
           instagram_handle: formData.instagramHandle,
@@ -79,11 +79,11 @@ const InfluencerSignupForm = () => {
           terms_accepted: formData.termsAccepted,
           verification_status: 'pending',
           is_verified: false,
-          viral_username: viralUsername,
-          follows_viralist: false // Will be checked by admin
-        });
+          follows_viralist: false
+        })
+        .eq('user_id', user!.id);
 
-      if (influencerError) throw influencerError;
+      if (updateError) throw updateError;
 
       toast({
         title: "Application Submitted",

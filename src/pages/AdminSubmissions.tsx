@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -53,76 +54,57 @@ const AdminSubmissions = () => {
         for (const submission of submissionsData) {
           console.log('Processing submission:', submission.id, 'with influencer_id:', submission.influencer_id);
           
-          // First try to get influencer data by matching user_id with influencer_id
-          let { data: influencerData } = await supabase
-            .from('influencers')
-            .select('full_name, instagram_handle, is_verified, verification_status, email')
-            .eq('user_id', submission.influencer_id)
-            .maybeSingle();
+          let influencerData = null;
 
-          console.log('Found influencer data by user_id:', influencerData);
+          // Try to ensure influencer profile exists using the new function
+          try {
+            const { data: profileData, error: profileError } = await supabase
+              .rpc('ensure_influencer_profile', { user_id: submission.influencer_id });
 
-          // If no data found by user_id, try to get by id (in case influencer_id is the influencer record id)
-          if (!influencerData) {
-            console.log('No influencer found by user_id, trying by influencer id...');
-            const { data: influencerByIdData } = await supabase
-              .from('influencers')
-              .select('full_name, instagram_handle, is_verified, verification_status, email')
-              .eq('id', submission.influencer_id)
-              .maybeSingle();
-            
-            console.log('Found influencer data by id:', influencerByIdData);
-            influencerData = influencerByIdData;
+            if (!profileError && profileData) {
+              console.log('Auto-created or found influencer profile:', profileData);
+              influencerData = {
+                full_name: profileData.full_name,
+                instagram_handle: profileData.instagram_handle,
+                is_verified: profileData.is_verified,
+                verification_status: profileData.verification_status,
+                email: profileData.email
+              };
+            }
+          } catch (error) {
+            console.log('Error with ensure_influencer_profile:', error);
           }
 
-          // If still no data, try to get auth user data from user_accounts table
+          // If that didn't work, try the fallback email function
           if (!influencerData) {
-            console.log('No influencer found, trying user_accounts table...');
-            const { data: userAccountData } = await supabase
-              .from('user_accounts')
-              .select('email, instagram_handle')
-              .eq('user_id', submission.influencer_id)
-              .maybeSingle();
-            
-            console.log('Found user account data:', userAccountData);
-            
-            if (userAccountData) {
-              influencerData = {
-                full_name: userAccountData.email?.split('@')[0] || 'User',
-                instagram_handle: userAccountData.instagram_handle || 'unknown',
-                is_verified: false,
-                verification_status: 'pending',
-                email: userAccountData.email
-              };
+            try {
+              const { data: userEmail, error: emailError } = await supabase
+                .rpc('get_user_email', { user_id: submission.influencer_id });
+
+              if (!emailError && userEmail) {
+                console.log('Got user email from fallback:', userEmail);
+                influencerData = {
+                  full_name: userEmail.split('@')[0] || 'User',
+                  instagram_handle: 'Not provided',
+                  is_verified: false,
+                  verification_status: 'pending',
+                  email: userEmail
+                };
+              }
+            } catch (error) {
+              console.log('Error with get_user_email:', error);
             }
           }
 
-          // Final fallback: Try to get email from auth metadata (this requires admin privileges)
+          // Final fallback if everything else fails
           if (!influencerData) {
-            console.log('Still no data found, checking if user exists in any table...');
-            
-            // Let's also check if there are ANY records for this user_id across tables
-            const { data: allInfluencers } = await supabase
-              .from('influencers')
-              .select('user_id, full_name, email, instagram_handle')
-              .limit(5);
-            
-            const { data: allUserAccounts } = await supabase
-              .from('user_accounts')
-              .select('user_id, email, instagram_handle')
-              .limit(5);
-            
-            console.log('Sample influencers data:', allInfluencers);
-            console.log('Sample user accounts data:', allUserAccounts);
-            console.log('Looking for user_id:', submission.influencer_id);
-            
-            // Create a minimal fallback entry
+            console.log('All methods failed, using minimal fallback');
             influencerData = {
               full_name: `User ${submission.influencer_id.slice(0, 8)}`,
-              instagram_handle: 'Not found',
+              instagram_handle: 'Profile not found',
               is_verified: false,
               verification_status: 'pending',
-              email: 'Not found'
+              email: 'Email not available'
             };
           }
 
