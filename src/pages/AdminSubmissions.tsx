@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
@@ -23,6 +22,7 @@ const AdminSubmissions = () => {
     try {
       console.log('Fetching task submissions for admin dashboard...');
       
+      // First get the submissions
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('task_submissions')
         .select(`
@@ -37,13 +37,6 @@ const AdminSubmissions = () => {
               business_name,
               location
             )
-          ),
-          influencers (
-            full_name,
-            instagram_handle,
-            is_verified,
-            verification_status,
-            email
           )
         `)
         .order('submitted_at', { ascending: false });
@@ -53,8 +46,35 @@ const AdminSubmissions = () => {
         throw submissionsError;
       }
 
-      console.log('Successfully fetched', submissionsData?.length || 0, 'submissions');
-      setSubmissions(submissionsData || []);
+      if (submissionsData && submissionsData.length > 0) {
+        // Now get influencer data for each submission
+        const enrichedSubmissions = [];
+        
+        for (const submission of submissionsData) {
+          // Get influencer data by matching user_id with influencer_id
+          const { data: influencerData } = await supabase
+            .from('influencers')
+            .select('full_name, instagram_handle, is_verified, verification_status, email')
+            .eq('user_id', submission.influencer_id)
+            .maybeSingle();
+
+          enrichedSubmissions.push({
+            ...submission,
+            influencers: influencerData || {
+              full_name: 'Unknown User',
+              instagram_handle: 'unknown',
+              is_verified: false,
+              verification_status: 'pending',
+              email: 'unknown@email.com'
+            }
+          });
+        }
+
+        console.log('Successfully fetched', enrichedSubmissions.length, 'submissions');
+        setSubmissions(enrichedSubmissions);
+      } else {
+        setSubmissions([]);
+      }
 
     } catch (error: any) {
       console.error('Error in fetchSubmissions:', error);
