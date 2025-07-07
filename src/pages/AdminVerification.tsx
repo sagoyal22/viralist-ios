@@ -39,7 +39,7 @@ const AdminVerification = () => {
         return;
       }
 
-      // For each queue item, try to get user email and create a proper display record
+      // For each queue item, get user email and create display record
       const transformedData = await Promise.all(
         adminQueueData.map(async (queueItem) => {
           console.log('Processing queue item:', queueItem);
@@ -69,21 +69,21 @@ const AdminVerification = () => {
           
           console.log('Matching influencer for', queueItem.user_id, ':', matchingInfluencer);
           
-          // Create influencer object whether we found a match or not
-          const influencerData = matchingInfluencer || {
-            full_name: fullName,
-            email: userEmail,
+          // Use influencer data if available, otherwise create default
+          const influencerData = {
+            full_name: matchingInfluencer?.full_name || fullName,
+            email: matchingInfluencer?.email || userEmail,
             verification_status: queueItem.status || 'pending',
-            is_verified: false,
-            instagram_handle: queueItem.instagram_handle,
-            follower_count: queueItem.follower_count || 0
+            is_verified: matchingInfluencer?.is_verified || false,
+            instagram_handle: queueItem.instagram_handle || matchingInfluencer?.instagram_handle,
+            follower_count: queueItem.follower_count || matchingInfluencer?.follower_count || 0
           };
           
           return {
             id: queueItem.id,
             user_id: queueItem.user_id,
-            instagram_handle: queueItem.instagram_handle || influencerData.instagram_handle,
-            follower_count: queueItem.follower_count || influencerData.follower_count || 0,
+            instagram_handle: queueItem.instagram_handle || matchingInfluencer?.instagram_handle,
+            follower_count: queueItem.follower_count || matchingInfluencer?.follower_count || 0,
             status: queueItem.status || 'pending',
             created_at: queueItem.created_at,
             reviewed_at: queueItem.reviewed_at,
@@ -94,6 +94,7 @@ const AdminVerification = () => {
       );
 
       console.log('Transformed verification queue:', transformedData.length, 'items');
+      console.log('Full transformed data:', transformedData);
       console.log('Pending items:', transformedData.filter(item => item.status === 'pending').length);
       
       setVerificationQueue(transformedData);
