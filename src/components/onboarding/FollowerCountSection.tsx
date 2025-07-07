@@ -9,9 +9,12 @@ interface FollowerCountSectionProps {
 }
 
 export const FollowerCountSection = ({ formData, updateFormData }: FollowerCountSectionProps) => {
+  const followerCount = parseInt(formData.followerCount) || 0;
+  const meetsMinimum = followerCount >= 100;
+
   return (
     <div className="space-y-2">
-      <Label htmlFor="followerCount">Follower Count (Approximate) *</Label>
+      <Label htmlFor="followerCount">Follower Count (Instagram) *</Label>
       <Input
         id="followerCount"
         type="number"
@@ -19,10 +22,15 @@ export const FollowerCountSection = ({ formData, updateFormData }: FollowerCount
         value={formData.followerCount}
         onChange={(e) => updateFormData({ followerCount: e.target.value })}
         required
+        min="100"
       />
-      <p className="text-xs text-gray-500">
-        Minimum 100 followers required for approval.
-      </p>
+      <div className={`text-xs ${meetsMinimum ? 'text-green-600' : 'text-red-600'}`}>
+        {meetsMinimum ? (
+          '✅ Meets minimum requirement (100+ followers)'
+        ) : (
+          '❌ Minimum 100 followers required for approval'
+        )}
+      </div>
     </div>
   );
 };

@@ -54,6 +54,35 @@ export const OnboardingForm = () => {
       return;
     }
     
+    // Validate required fields
+    if (!formData.fullName.trim()) {
+      toast({
+        title: "Full Name Required",
+        description: "Please provide your full name.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    if (!formData.instagramHandle.trim()) {
+      toast({
+        title: "Instagram Handle Required",
+        description: "Please provide your Instagram handle.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    const followerCount = parseInt(formData.followerCount) || 0;
+    if (followerCount < 100) {
+      toast({
+        title: "Minimum Followers Required",
+        description: "You need at least 100 followers to apply.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     if (!formData.termsAccepted) {
       toast({
         title: "Terms Required",
@@ -63,110 +92,101 @@ export const OnboardingForm = () => {
       return;
     }
 
-    if (!formData.instagramHandle.trim() && !formData.tiktokHandle.trim()) {
-      toast({
-        title: "Social Media Handle Required",
-        description: "Please provide at least one social media handle for verification.",
-        variant: "destructive"
-      });
-      return;
-    }
-
     setLoading(true);
 
     try {
-      const followerCount = parseInt(formData.followerCount) || 0;
+      console.log('Starting influencer onboarding for user:', user.id);
       
       // Generate viral username
       const { data: viralUsername, error: usernameError } = await supabase
         .rpc('generate_viral_username');
 
-      if (usernameError) throw usernameError;
+      if (usernameError) {
+        console.error('Error generating viral username:', usernameError);
+        throw usernameError;
+      }
       
-      // Create user account entry first
+      // Create user account entry first (this is critical for admin panel display)
       const { data: userAccount, error: userAccountError } = await supabase
         .from('user_accounts')
         .insert({
           user_id: user.id,
           email: formData.email,
-          instagram_handle: formData.instagramHandle || null,
+          instagram_handle: formData.instagramHandle,
           tiktok_handle: formData.tiktokHandle || null
         })
         .select()
         .single();
 
-      if (userAccountError) throw userAccountError;
+      if (userAccountError) {
+        console.error('Error creating user account:', userAccountError);
+        throw userAccountError;
+      }
 
-      // All users start as pending for manual verification
-      const verificationStatus = 'pending';
-      const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
-      
-      // Create influencer profile linked to user account
-      const { error: influencerError } = await supabase
+      console.log('Created user account:', userAccount);
+
+      // Create influencer profile - NEVER auto-approve, always set to pending
+      const { data: influencerProfile, error: influencerError } = await supabase
         .from('influencers')
         .insert({
           user_id: user.id,
           user_account_id: userAccount.id,
-          username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
+          username: formData.instagramHandle,
           full_name: formData.fullName,
           email: formData.email,
           follower_count: followerCount,
           platform: formData.primaryPlatform as any,
           terms_accepted: formData.termsAccepted,
-          verification_status: verificationStatus,
-          is_verified: false,
-          pending_reason: pendingReason,
-          follows_viralist: false, // Will be verified manually
+          verification_status: 'pending', // Always pending - never auto-approve
+          is_verified: false, // Always false initially
+          pending_reason: "Application submitted and awaiting manual admin review.",
+          follows_viralist: false, // Will be verified manually by admin
           viral_username: viralUsername,
-          profile_image_url: formData.profileImageUrl
-        });
+          profile_image_url: formData.profileImageUrl,
+          instagram_handle: formData.instagramHandle,
+          tiktok_handle: formData.tiktokHandle || null
+        })
+        .select()
+        .single();
 
-      if (influencerError) throw influencerError;
+      if (influencerError) {
+        console.error('Error creating influencer profile:', influencerError);
+        throw influencerError;
+      }
 
-      // Always add to admin verification queue - this is critical for admin visibility
+      console.log('Created influencer profile:', influencerProfile);
+
+      // Add to admin verification queue - this is critical for admin visibility
       const { error: adminQueueError } = await supabase
         .from('admin_verification_queue')
         .insert({
           user_id: user.id,
-          instagram_handle: formData.instagramHandle || null,
+          instagram_handle: formData.instagramHandle,
           follower_count: followerCount,
           status: 'pending'
         });
 
       if (adminQueueError) {
         console.error('Critical: Failed to add to admin queue:', adminQueueError);
-        // Don't fail the entire process, but log the error
+        // This is critical - if we can't add to admin queue, we should fail the process
+        throw new Error('Failed to submit for admin review. Please try again.');
       }
 
-      // Also add to regular verification queue for backward compatibility
-      const { error: regularQueueError } = await supabase
-        .from('verification_queue')
-        .insert({
-          user_id: user.id,
-          instagram_handle: formData.instagramHandle || null,
-          tiktok_handle: formData.tiktokHandle || null,
-          follower_count: followerCount,
-          follows_viralist: false,
-          status: 'pending'
-        });
-
-      if (regularQueueError) {
-        console.error('Regular queue error (non-blocking):', regularQueueError);
-      }
+      console.log('Successfully added to admin verification queue');
 
       toast({
-        title: "Application Submitted",
-        description: "Your application is under review. You'll be logged out and can log back in once verified.",
+        title: "Application Submitted Successfully",
+        description: "Your profile has been created and is awaiting admin approval. You'll be notified once verified.",
       });
       
-      // Navigate to pending verification page instead of signing out
+      // Navigate to pending verification page
       navigate('/pending-verification');
 
     } catch (error: any) {
       console.error('Onboarding error:', error);
       toast({
         title: "Error",
-        description: error.message,
+        description: error.message || 'Failed to submit application. Please try again.',
         variant: "destructive"
       });
     } finally {
