@@ -20,6 +20,18 @@ const AdminVerification = () => {
     try {
       console.log('Fetching verification queue...');
       
+      // First, let's check the admin_verification_queue table directly
+      const { data: adminQueueData, error: adminQueueError } = await supabase
+        .from('admin_verification_queue')
+        .select('*')
+        .order('created_at', { ascending: false });
+
+      if (adminQueueError) {
+        console.error('Error fetching admin queue:', adminQueueError);
+      } else {
+        console.log('Admin verification queue data:', adminQueueData);
+      }
+
       // Get all influencers with detailed logging
       const { data: influencersData, error: influencersError } = await supabase
         .from('influencers')
@@ -33,6 +45,38 @@ const AdminVerification = () => {
 
       console.log('Found influencers:', influencersData?.length || 0);
       console.log('Influencers data:', influencersData);
+
+      // If we have influencers but no admin queue entries, create them
+      if (influencersData && influencersData.length > 0) {
+        for (const influencer of influencersData) {
+          // Check if this influencer already has an admin queue entry
+          const existingEntry = adminQueueData?.find(entry => entry.user_id === influencer.user_id);
+          
+          if (!existingEntry) {
+            console.log('Creating missing admin queue entry for:', influencer.user_id);
+            const { error: createError } = await supabase
+              .from('admin_verification_queue')
+              .insert({
+                user_id: influencer.user_id,
+                instagram_handle: influencer.instagram_handle,
+                follower_count: influencer.follower_count || 0,
+                status: influencer.verification_status || 'pending'
+              });
+            
+            if (createError) {
+              console.error('Error creating admin queue entry:', createError);
+            }
+          }
+        }
+        
+        // Refetch admin queue after creating missing entries
+        const { data: updatedAdminQueue } = await supabase
+          .from('admin_verification_queue')
+          .select('*')
+          .order('created_at', { ascending: false });
+        
+        console.log('Updated admin queue:', updatedAdminQueue);
+      }
 
       // Transform influencers data to match expected format for VerificationCard
       const transformedData = influencersData?.map(influencer => {
@@ -258,7 +302,8 @@ const AdminVerification = () => {
                 No influencers found. If you just created an account, make sure:
                 <br />• The account email was confirmed
                 <br />• The influencer profile was created with verification_status = 'pending'
-                <br />• Check the browser console for any errors
+                <br />• Check the browser console for detailed logs
+                <br />• The page will auto-create missing admin queue entries
               </p>
             </div>
           )}

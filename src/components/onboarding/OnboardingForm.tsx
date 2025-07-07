@@ -54,17 +54,24 @@ export const OnboardingForm = () => {
     try {
       const followerCount = parseInt(formData.followerCount) || 0;
       
+      console.log('Starting onboarding process for user:', user!.id);
+      
       // Generate viral username
       const { data: viralUsername, error: usernameError } = await supabase
         .rpc('generate_viral_username');
 
-      if (usernameError) throw usernameError;
+      if (usernameError) {
+        console.error('Username generation error:', usernameError);
+        throw usernameError;
+      }
+      
+      console.log('Generated viral username:', viralUsername);
       
       // Always set to pending for manual verification
       const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
       
       // Create influencer profile - ensure verification_status is set to 'pending'
-      const { error: influencerError } = await supabase
+      const { data: influencerData, error: influencerError } = await supabase
         .from('influencers')
         .insert({
           user_id: user!.id,
@@ -81,23 +88,40 @@ export const OnboardingForm = () => {
           pending_reason: pendingReason,
           follows_viralist: false, // Will be verified manually
           viral_username: viralUsername
-        });
+        })
+        .select()
+        .single();
 
-      if (influencerError) throw influencerError;
+      if (influencerError) {
+        console.error('Influencer creation error:', influencerError);
+        throw influencerError;
+      }
 
-      // Always add to admin verification queue - this is critical for admin visibility
-      const { error: adminQueueError } = await supabase
+      console.log('Influencer profile created successfully:', influencerData);
+
+      // CRITICAL: Always add to admin verification queue
+      console.log('Adding to admin verification queue...');
+      const { data: adminQueueData, error: adminQueueError } = await supabase
         .from('admin_verification_queue')
         .insert({
           user_id: user!.id,
           instagram_handle: formData.instagramHandle,
           follower_count: followerCount,
           status: 'pending'
-        });
+        })
+        .select()
+        .single();
 
       if (adminQueueError) {
-        console.error('Critical: Failed to add to admin queue:', adminQueueError);
-        // Don't fail the entire process, but log the error
+        console.error('CRITICAL: Failed to add to admin queue:', adminQueueError);
+        // This is critical - we should still show an error but not fail completely
+        toast({
+          title: "Warning",
+          description: "Profile created but verification queue entry failed. Please contact support.",
+          variant: "destructive"
+        });
+      } else {
+        console.log('Successfully added to admin verification queue:', adminQueueData);
       }
 
       // Also add to regular verification queue for backward compatibility
