@@ -22,12 +22,12 @@ export const SocialHandlesSection = ({ formData, updateFormData }: SocialHandles
           required
         />
         <p className="text-xs text-gray-500">
-          Required: You must provide your Instagram handle and follow @viraalist to be approved.
+          Required for verification. You must follow @viraalist to be approved.
         </p>
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="tiktokHandle">TikTok Handle (Optional)</Label>
+        <Label htmlFor="tiktokHandle">TikTok Handle</Label>
         <Input
           id="tiktokHandle"
           type="text"
@@ -35,9 +35,6 @@ export const SocialHandlesSection = ({ formData, updateFormData }: SocialHandles
           value={formData.tiktokHandle}
           onChange={(e) => updateFormData({ tiktokHandle: e.target.value })}
         />
-        <p className="text-xs text-gray-500">
-          Optional: You can provide your TikTok handle for additional verification.
-        </p>
       </div>
     </>
   );

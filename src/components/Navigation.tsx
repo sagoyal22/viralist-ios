@@ -1,119 +1,193 @@
 
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { Menu, X, User, Building2, LogOut } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useUserType } from '@/hooks/useUserType';
+import { Link } from 'react-router-dom';
 
 const Navigation = () => {
-  const [isOpen, setIsOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const { user, signOut } = useAuth();
+  const { userType, businessData } = useUserType();
 
-  const handleSignOut = async () => {
-    try {
-      await signOut();
-    } catch (error) {
-      console.error('Sign out error:', error);
+  const scrollToSection = (sectionId: string) => {
+    const element = document.getElementById(sectionId);
+    if (element) {
+      element.scrollIntoView({ behavior: 'smooth' });
+    }
+    setIsMenuOpen(false);
+  };
+
+  const handleGetStarted = () => {
+    if (user) {
+      if (userType === 'business' && businessData) {
+        window.location.href = `/business/${businessData.id}/dashboard`;
+      } else {
+        window.location.href = '/businesses';
+      }
+    } else {
+      window.location.href = '/signup?type=influencer';
     }
   };
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-md border-b border-gray-200">
+    <nav className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
-          <Link to="/" className="text-2xl font-bold text-gradient">
-            Viralist
-          </Link>
-
-          {/* Desktop Navigation */}
-          <div className="hidden md:flex items-center space-x-4">
-            {user ? (
-              <>
-                <span className="text-gray-600">Welcome, {user.email}</span>
-                <Button
-                  onClick={handleSignOut}
-                  variant="outline"
-                  size="sm"
-                  className="flex items-center space-x-2"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign Out</span>
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button asChild variant="ghost">
-                  <Link to="/auth">Sign In</Link>
-                </Button>
-                <Button 
-                  asChild
-                  className="bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600 px-4 py-2"
-                >
-                  <Link to="/auth">
-                    <User className="w-4 h-4 mr-2" />
-                    Start as Influencer
-                  </Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link to="/business-signup">
-                    <Building2 className="w-4 h-4 mr-2" />
-                    Join as Business
-                  </Link>
-                </Button>
-              </>
-            )}
+          <div className="flex items-center">
+            <Link to="/" className="text-2xl font-bold text-gradient">
+              Viralist
+            </Link>
+          </div>
+          
+          <div className="hidden md:block">
+            <div className="ml-10 flex items-baseline space-x-8">
+              <button 
+                onClick={() => scrollToSection('features')}
+                className="text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                Features
+              </button>
+              <button 
+                onClick={() => scrollToSection('how-it-works')}
+                className="text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                How It Works
+              </button>
+              <button 
+                onClick={() => scrollToSection('community')}
+                className="text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                Community
+              </button>
+              <Link
+                to="/admin"
+                className="text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                Admin
+              </Link>
+            </div>
           </div>
 
-          {/* Mobile menu button */}
+          <div className="hidden md:block">
+            <div className="ml-4 flex items-center space-x-4">
+              {user ? (
+                <div className="flex items-center space-x-4">
+                  <Button 
+                    onClick={handleGetStarted}
+                    className="bg-gradient-primary hover:opacity-90"
+                  >
+                    Dashboard
+                  </Button>
+                  <Button 
+                    onClick={signOut}
+                    variant="outline"
+                  >
+                    Sign Out
+                  </Button>
+                </div>
+              ) : (
+                <div className="flex items-center space-x-4">
+                  <Button 
+                    asChild
+                    variant="ghost"
+                  >
+                    <Link to="/auth">Sign In</Link>
+                  </Button>
+                  <Button 
+                    onClick={handleGetStarted}
+                    className="bg-gradient-primary hover:opacity-90"
+                  >
+                    Start as Influencer
+                  </Button>
+                  <Button 
+                    asChild
+                    variant="outline"
+                    className="ml-2"
+                  >
+                    <Link to="/signup?type=business">Join as Business</Link>
+                  </Button>
+                </div>
+              )}
+            </div>
+          </div>
+
           <div className="md:hidden">
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setIsOpen(!isOpen)}
+            <button
+              onClick={() => setIsMenuOpen(!isMenuOpen)}
+              className="text-gray-600 hover:text-pink-600 transition-colors"
             >
-              {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </Button>
+              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+              </svg>
+            </button>
           </div>
         </div>
 
-        {/* Mobile Navigation */}
-        {isOpen && (
-          <div className="md:hidden py-4 space-y-3">
-            {user ? (
-              <>
-                <div className="text-gray-600 text-sm px-3">Welcome, {user.email}</div>
-                <Button
-                  onClick={handleSignOut}
-                  variant="outline"
-                  size="sm"
-                  className="w-full flex items-center justify-center space-x-2"
-                >
-                  <LogOut className="w-4 h-4" />
-                  <span>Sign Out</span>
-                </Button>
-              </>
-            ) : (
-              <>
-                <Button asChild variant="ghost" className="w-full">
-                  <Link to="/auth">Sign In</Link>
-                </Button>
-                <Button 
-                  asChild
-                  className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600"
-                >
-                  <Link to="/auth">
-                    <User className="w-4 h-4 mr-2" />
-                    Start as Influencer
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="w-full">
-                  <Link to="/business-signup">
-                    <Building2 className="w-4 h-4 mr-2" />
-                    Join as Business
-                  </Link>
-                </Button>
-              </>
-            )}
+        {isMenuOpen && (
+          <div className="md:hidden">
+            <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+              <button 
+                onClick={() => scrollToSection('features')}
+                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                Features
+              </button>
+              <button 
+                onClick={() => scrollToSection('how-it-works')}
+                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                How It Works
+              </button>
+              <button 
+                onClick={() => scrollToSection('community')}
+                className="block px-3 py-2 text-gray-600 hover:text-pink-600 transition-colors"
+              >
+                Community
+              </button>
+              <div className="pt-2 space-y-2">
+                {user ? (
+                  <>
+                    <Button 
+                      onClick={handleGetStarted}
+                      className="w-full bg-gradient-primary hover:opacity-90"
+                    >
+                      Dashboard
+                    </Button>
+                    <Button 
+                      onClick={signOut}
+                      variant="outline"
+                      className="w-full"
+                    >
+                      Sign Out
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <Button 
+                      asChild
+                      variant="ghost"
+                      className="w-full"
+                    >
+                      <Link to="/auth">Sign In</Link>
+                    </Button>
+                    <Button 
+                      onClick={handleGetStarted}
+                      className="w-full bg-gradient-primary hover:opacity-90"
+                    >
+                      Start as Influencer
+                    </Button>
+                    <Button 
+                      asChild
+                      variant="outline"
+                      className="w-full"
+                    >
+                      <Link to="/signup?type=business">Join as Business</Link>
+                    </Button>
+                  </>
+                )}
+              </div>
+            </div>
           </div>
         )}
       </div>

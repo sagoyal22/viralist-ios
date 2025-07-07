@@ -15,14 +15,14 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
         <CardTitle>Quick Actions</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
-        <Button asChild className="w-full bg-gradient-primary text-white">
+        <Button asChild className="w-full bg-gradient-primary hover:opacity-90">
           <Link to={`/business/${businessId}/create-task`}>
             <Plus className="w-4 h-4 mr-2" />
             Create New Task
           </Link>
         </Button>
         <Button asChild variant="outline" className="w-full">
-          <Link to={`/business/${businessId}/manage-tasks`}>
+          <Link to={`/business/${businessId}/tasks-manage`}>
             <Settings className="w-4 h-4 mr-2" />
             Manage Tasks
           </Link>

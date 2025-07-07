@@ -12,12 +12,11 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2 } from 'lucide-react';
 
 const Auth = () => {
-  const { user, signIn, loading: authLoading } = useAuth();
+  const { user, signIn, signUp } = useAuth();
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [userType, setUserType] = useState<'influencer' | 'business' | null>(null);
-  const [redirecting, setRedirecting] = useState(false);
   
   const [signInData, setSignInData] = useState({ email: '', password: '' });
   const [signUpData, setSignUpData] = useState({
@@ -25,125 +24,77 @@ const Auth = () => {
     password: '',
   });
 
-  // Handle redirect after login - check profile completion
+  // Handle redirect after login
   useEffect(() => {
-    const handleRedirect = async () => {
-      if (!user || redirecting) return;
-
-      console.log('Processing redirect for user:', user.email);
-      setRedirecting(true);
+    const checkUserAndRedirect = async () => {
+      if (!user) return;
 
       try {
-        // Check if user is the hardcoded admin first
-        if (user.email === 'viralist.llc@gmail.com') {
-          console.log('Admin user detected, redirecting to admin dashboard');
-          navigate('/admin/dashboard', { replace: true });
-          return;
-        }
-
-        // Get user type from metadata or database
-        const userType = user.user_metadata?.user_type;
-        console.log('User type from metadata:', userType);
-
-        if (userType === 'business') {
-          // Check if business profile exists
-          const { data: businessData } = await supabase
-            .from('businesses')
-            .select('id')
-            .eq('user_id', user.id)
-            .maybeSingle();
-
-          if (businessData) {
-            navigate(`/business/${businessData.id}/dashboard`, { replace: true });
-          } else {
-            navigate('/business-signup', { replace: true });
-          }
+        // Check for saved user type from signup
+        const savedUserType = localStorage.getItem('signupUserType');
+        
+        if (savedUserType === 'business') {
+          localStorage.removeItem('signupUserType');
+          navigate('/business-signup');
           return;
         }
         
-        if (userType === 'influencer') {
-          // Check if influencer profile exists
-          const { data: influencerData } = await supabase
-            .from('influencers')
-            .select('id, is_verified, verification_status')
-            .eq('user_id', user.id)
-            .maybeSingle();
-
-          if (influencerData) {
-            // Profile exists, check verification status
-            if (influencerData.is_verified && influencerData.verification_status === 'approved') {
-              navigate('/businesses', { replace: true });
-            } else {
-              navigate('/pending-verification', { replace: true });
-            }
-          } else {
-            navigate('/onboarding', { replace: true });
-          }
+        if (savedUserType === 'influencer') {
+          localStorage.removeItem('signupUserType');
+          navigate('/businesses');
           return;
         }
 
-        // Fallback: check existing data for users without metadata
+        // If no saved type, check existing user data
+        // Check if user is a business
         const { data: businessData } = await supabase
           .from('businesses')
           .select('id')
           .eq('user_id', user.id)
-          .maybeSingle();
+          .single();
 
         if (businessData) {
-          navigate(`/business/${businessData.id}/dashboard`, { replace: true });
+          navigate(`/business/${businessData.id}/dashboard`);
           return;
         }
 
+        // Check if user is an influencer
         const { data: influencerData } = await supabase
           .from('influencers')
-          .select('id, is_verified, verification_status')
+          .select('id')
           .eq('user_id', user.id)
-          .maybeSingle();
+          .single();
 
         if (influencerData) {
-          if (influencerData.is_verified && influencerData.verification_status === 'approved') {
-            navigate('/businesses', { replace: true });
-          } else {
-            navigate('/pending-verification', { replace: true });
-          }
+          navigate('/businesses');
           return;
         }
 
-        // No profile found, redirect to onboarding
-        navigate('/onboarding', { replace: true });
+        // If neither, redirect to onboarding
+        navigate('/onboarding');
       } catch (error) {
-        console.error('Error during redirect:', error);
-        navigate('/onboarding', { replace: true });
-      } finally {
-        setRedirecting(false);
+        console.error('Error checking user type:', error);
+        // Default redirect for errors
+        navigate('/businesses');
       }
     };
 
-    if (user && !redirecting) {
-      setTimeout(handleRedirect, 100);
+    if (user) {
+      checkUserAndRedirect();
     }
-  }, [user, navigate, redirecting]);
+  }, [user, navigate]);
 
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
-    console.log('Attempting sign in with:', signInData.email);
-
-    try {
-      const { error } = await signIn(signInData.email, signInData.password);
-      
-      if (error) {
-        console.error('Sign in error:', error);
-        setError(error.message || 'An error occurred during sign in');
-        setLoading(false);
-      }
-    } catch (err: any) {
-      console.error('Unexpected sign in error:', err);
-      setError('An unexpected error occurred during sign in');
-      setLoading(false);
+    const { error } = await signIn(signInData.email, signInData.password);
+    
+    if (error) {
+      setError(error.message);
     }
+    setLoading(false);
   };
 
   const handleSignUp = async (e: React.FormEvent) => {
@@ -151,75 +102,26 @@ const Auth = () => {
     setLoading(true);
     setError('');
 
-    if (signUpData.email === 'viralist.llc@gmail.com') {
-      setError('This email cannot be used for public signup. Please contact support.');
-      setLoading(false);
-      return;
-    }
-
     if (!userType) {
       setError('Please select whether you are an Influencer or a Business');
       setLoading(false);
       return;
     }
 
-    console.log('Attempting sign up with:', signUpData.email, 'as', userType);
+    // Save user type to localStorage before signup
+    localStorage.setItem('signupUserType', userType);
 
-    try {
-      const redirectUrl = `${window.location.origin}/`;
-      
-      const { data, error } = await supabase.auth.signUp({
-        email: signUpData.email,
-        password: signUpData.password,
-        options: {
-          emailRedirectTo: redirectUrl,
-          data: {
-            user_type: userType
-          }
-        }
-      });
-      
-      if (error) {
-        console.error('Sign up error:', error);
-        setError(error.message || 'An error occurred during sign up');
-        setLoading(false);
-      } else {
-        setError('');
-        setLoading(false);
-        alert('Please check your email to confirm your account!');
-      }
-    } catch (err: any) {
-      console.error('Unexpected sign up error:', err);
-      setError('An unexpected error occurred during sign up');
-      setLoading(false);
+    const { error } = await signUp(signUpData.email, signUpData.password);
+    
+    if (error) {
+      setError(error.message);
+      localStorage.removeItem('signupUserType'); // Clean up on error
+    } else {
+      setError('');
+      alert('Please check your email to confirm your account!');
     }
+    setLoading(false);
   };
-
-  // Show loading screen while auth is loading or redirecting
-  if (authLoading || (user && redirecting)) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">
-            {authLoading ? 'Loading...' : 'Redirecting...'}
-          </p>
-        </div>
-      </div>
-    );
-  }
-
-  // Don't render auth form if user is already logged in
-  if (user && !redirecting) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-pink-600 mx-auto mb-4"></div>
-          <p className="text-gray-600">Redirecting...</p>
-        </div>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
@@ -253,7 +155,6 @@ const Auth = () => {
                       value={signInData.email}
                       onChange={(e) => setSignInData({...signInData, email: e.target.value})}
                       required
-                      disabled={loading}
                     />
                   </div>
                   <div className="space-y-2">
@@ -264,7 +165,6 @@ const Auth = () => {
                       value={signInData.password}
                       onChange={(e) => setSignInData({...signInData, password: e.target.value})}
                       required
-                      disabled={loading}
                     />
                   </div>
                   {error && (
@@ -272,11 +172,7 @@ const Auth = () => {
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
                   )}
-                  <Button 
-                    type="submit" 
-                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600" 
-                    disabled={loading}
-                  >
+                  <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
                     {loading ? 'Signing In...' : 'Sign In'}
                   </Button>
                 </form>
@@ -302,7 +198,6 @@ const Auth = () => {
                       value={signUpData.email}
                       onChange={(e) => setSignUpData({...signUpData, email: e.target.value})}
                       required
-                      disabled={loading}
                     />
                   </div>
                   <div className="space-y-2">
@@ -313,10 +208,10 @@ const Auth = () => {
                       value={signUpData.password}
                       onChange={(e) => setSignUpData({...signUpData, password: e.target.value})}
                       required
-                      disabled={loading}
                     />
                   </div>
 
+                  {/* User Type Selection */}
                   <div className="space-y-3">
                     <Label>I am a:</Label>
                     <div className="grid grid-cols-2 gap-3">
@@ -325,7 +220,6 @@ const Auth = () => {
                         onClick={() => setUserType('influencer')}
                         variant={userType === 'influencer' ? 'default' : 'outline'}
                         className="flex flex-col items-center p-4 h-auto"
-                        disabled={loading}
                       >
                         <User className="w-6 h-6 mb-2" />
                         <span>Influencer</span>
@@ -335,7 +229,6 @@ const Auth = () => {
                         onClick={() => setUserType('business')}
                         variant={userType === 'business' ? 'default' : 'outline'}
                         className="flex flex-col items-center p-4 h-auto"
-                        disabled={loading}
                       >
                         <Building2 className="w-6 h-6 mb-2" />
                         <span>Business</span>
@@ -350,7 +243,7 @@ const Auth = () => {
                   )}
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white hover:from-pink-600 hover:to-purple-600" 
+                    className="w-full bg-gradient-primary hover:opacity-90" 
                     disabled={!userType || loading}
                   >
                     {loading ? 'Creating Account...' : 'Create Account'}

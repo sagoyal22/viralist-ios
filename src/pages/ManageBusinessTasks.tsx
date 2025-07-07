@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { ArrowLeft, Edit, Trash2, Eye, Home } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Eye } from 'lucide-react';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 
 const ManageBusinessTasks = () => {
@@ -36,7 +36,6 @@ const ManageBusinessTasks = () => {
             task_submissions(count)
           `)
           .eq('business_id', businessId)
-          .neq('status', 'deleted')
           .order('created_at', { ascending: false });
 
         if (error) throw error;
@@ -93,14 +92,6 @@ const ManageBusinessTasks = () => {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => navigate('/')}
-            >
-              <Home className="w-4 h-4 mr-2" />
-              Home
-            </Button>
-            <Button
-              variant="outline"
-              size="sm"
               onClick={() => navigate(`/business/${businessId}/dashboard`)}
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
@@ -140,8 +131,6 @@ const ManageBusinessTasks = () => {
                 <TableHeader>
                   <TableRow>
                     <TableHead>Task Name</TableHead>
-                    <TableHead>Platform</TableHead>
-                    <TableHead>Reward</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Submissions</TableHead>
                     <TableHead>Created</TableHead>
@@ -152,10 +141,6 @@ const ManageBusinessTasks = () => {
                   {tasks.map((task) => (
                     <TableRow key={task.id}>
                       <TableCell className="font-medium">{task.title}</TableCell>
-                      <TableCell>
-                        <Badge variant="outline">{task.platform}</Badge>
-                      </TableCell>
-                      <TableCell>${task.reward}</TableCell>
                       <TableCell>
                         <Badge variant={task.status === 'live' ? 'default' : 'secondary'}>
                           {task.status}
@@ -171,7 +156,6 @@ const ManageBusinessTasks = () => {
                             variant="ghost"
                             size="sm"
                             onClick={() => navigate(`/business/${businessId}/tasks/${task.id}/submissions`)}
-                            title="View Submissions"
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
@@ -179,7 +163,6 @@ const ManageBusinessTasks = () => {
                             variant="ghost"
                             size="sm"
                             onClick={() => navigate(`/business/${businessId}/tasks/${task.id}/edit`)}
-                            title="Edit Task"
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
@@ -189,7 +172,6 @@ const ManageBusinessTasks = () => {
                                 variant="ghost"
                                 size="sm"
                                 disabled={deleting === task.id}
-                                title="Delete Task"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
