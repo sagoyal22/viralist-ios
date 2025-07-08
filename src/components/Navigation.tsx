@@ -63,7 +63,7 @@ const Navigation = () => {
                   <Button 
                     onClick={handleGetStarted}
                     size="lg"
-                    className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
+                    className="bg-gradient-primary hover:opacity-90 !text-white font-medium px-8 py-4 transition-opacity"
                   >
                     Dashboard
                   </Button>
@@ -71,7 +71,7 @@ const Navigation = () => {
                     onClick={handleSignOut}
                     size="lg"
                     disabled={isSigningOut}
-                    className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+                    className="border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                   >
                     {isSigningOut ? 'Signing Out...' : 'Sign Out'}
                   </Button>
@@ -81,23 +81,23 @@ const Navigation = () => {
                   <Button 
                     asChild
                     size="lg"
-                    className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+                    className="border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                   >
-                    <Link to="/auth">Sign In</Link>
+                    <Link to="/auth" className="text-gray-700 no-underline hover:text-gray-700">Sign In</Link>
                   </Button>
                   <Button 
                     asChild
                     size="lg"
-                    className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+                    className="border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                   >
-                    <Link to="/auth?type=influencer">Start as Influencer</Link>
+                    <Link to="/auth?type=influencer" className="text-gray-700 no-underline hover:text-gray-700">Start as Influencer</Link>
                   </Button>
                   <Button 
                     asChild
                     size="lg"
-                    className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
+                    className="bg-gradient-primary hover:opacity-90 !text-white font-medium px-8 py-4 transition-opacity"
                   >
-                    <Link to="/auth?type=business">Join as Business</Link>
+                    <Link to="/auth?type=business" className="!text-white no-underline hover:!text-white">Join as Business</Link>
                   </Button>
                 </div>
               )}
@@ -125,14 +125,14 @@ const Navigation = () => {
                     <Button 
                       onClick={handleGetStarted}
                       size="lg"
-                      className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
+                      className="w-full bg-gradient-primary hover:opacity-90 !text-white font-medium px-8 py-4 transition-opacity"
                     >
                       Dashboard
                     </Button>
                     <Button 
                       onClick={handleSignOut}
                       size="lg"
-                      className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+                      className="w-full border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                       disabled={isSigningOut}
                     >
                       {isSigningOut ? 'Signing Out...' : 'Sign Out'}
@@ -143,23 +143,23 @@ const Navigation = () => {
                     <Button 
                       asChild
                       size="lg"
-                      className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+                      className="w-full border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                     >
-                      <Link to="/auth">Sign In</Link>
+                      <Link to="/auth" className="text-gray-700 no-underline hover:text-gray-700">Sign In</Link>
                     </Button>
                     <Button 
                       asChild
                       size="lg"
-                      className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+                      className="w-full border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                     >
-                      <Link to="/auth?type=influencer">Start as Influencer</Link>
+                      <Link to="/auth?type=influencer" className="text-gray-700 no-underline hover:text-gray-700">Start as Influencer</Link>
                     </Button>
                     <Button 
                       asChild
                       size="lg"
-                      className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
+                      className="w-full bg-gradient-primary hover:opacity-90 !text-white font-medium px-8 py-4 transition-opacity"
                     >
-                      <Link to="/auth?type=business">Join as Business</Link>
+                      <Link to="/auth?type=business" className="!text-white no-underline hover:!text-white">Join as Business</Link>
                     </Button>
                   </>
                 )}
