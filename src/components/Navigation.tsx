@@ -62,15 +62,16 @@ const Navigation = () => {
                 <div className="flex items-center space-x-4">
                   <Button 
                     onClick={handleGetStarted}
-                    className="bg-gradient-primary hover:opacity-90 text-white font-medium transition-opacity"
+                    size="lg"
+                    className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
                   >
                     Dashboard
                   </Button>
                   <Button 
                     onClick={handleSignOut}
-                    variant="outline"
+                    size="lg"
                     disabled={isSigningOut}
-                    className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium transition-colors"
+                    className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                   >
                     {isSigningOut ? 'Signing Out...' : 'Sign Out'}
                   </Button>
@@ -79,21 +80,22 @@ const Navigation = () => {
                 <div className="flex items-center space-x-4">
                   <Button 
                     asChild
-                    variant="ghost"
-                    className="text-gray-700 bg-transparent hover:bg-gray-100 font-medium transition-colors"
+                    size="lg"
+                    className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                   >
                     <Link to="/auth">Sign In</Link>
                   </Button>
                   <Button 
                     asChild
-                    variant="outline"
-                    className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium transition-colors"
+                    size="lg"
+                    className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                   >
                     <Link to="/auth?type=influencer">Start as Influencer</Link>
                   </Button>
                   <Button 
                     asChild
-                    className="bg-gradient-primary hover:opacity-90 text-white font-medium ml-2 transition-opacity"
+                    size="lg"
+                    className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
                   >
                     <Link to="/auth?type=business">Join as Business</Link>
                   </Button>
@@ -122,14 +124,15 @@ const Navigation = () => {
                   <>
                     <Button 
                       onClick={handleGetStarted}
-                      className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium transition-opacity"
+                      size="lg"
+                      className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
                     >
                       Dashboard
                     </Button>
                     <Button 
                       onClick={handleSignOut}
-                      variant="outline"
-                      className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium transition-colors"
+                      size="lg"
+                      className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                       disabled={isSigningOut}
                     >
                       {isSigningOut ? 'Signing Out...' : 'Sign Out'}
@@ -139,21 +142,22 @@ const Navigation = () => {
                   <>
                     <Button 
                       asChild
-                      variant="ghost"
-                      className="w-full text-gray-700 bg-transparent hover:bg-gray-100 font-medium transition-colors"
+                      size="lg"
+                      className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                     >
                       <Link to="/auth">Sign In</Link>
                     </Button>
                     <Button 
                       asChild
-                      variant="outline"
-                      className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium transition-colors"
+                      size="lg"
+                      className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                     >
                       <Link to="/auth?type=influencer">Start as Influencer</Link>
                     </Button>
                     <Button 
                       asChild
-                      className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium transition-opacity"
+                      size="lg"
+                      className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
                     >
                       <Link to="/auth?type=business">Join as Business</Link>
                     </Button>

@@ -105,16 +105,16 @@ const Businesses = () => {
             </Badge>
             <Button 
               onClick={() => navigate('/monitor')}
-              variant="outline"
-              className="flex items-center space-x-2"
+              size="lg"
+              className="flex items-center space-x-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
             >
               <Monitor className="w-4 h-4" />
               <span>Post Monitor</span>
             </Button>
             <Button 
               onClick={handleProfileClick}
-              variant="outline"
-              className="flex items-center space-x-2"
+              size="lg"
+              className="flex items-center space-x-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
             >
               <User className="w-4 h-4" />
               <span>Profile</span>
@@ -192,7 +192,8 @@ const Businesses = () => {
                 
                 <Button 
                   onClick={() => handleViewTasks(business.id)}
-                  className="w-full bg-gradient-primary hover:opacity-90"
+                  size="lg"
+                  className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
                 >
                   View Tasks & Earn
                 </Button>
@@ -206,7 +207,11 @@ const Businesses = () => {
           <div className="text-center py-12">
             <h3 className="text-2xl font-semibold text-gray-700 mb-4">No businesses found</h3>
             <p className="text-gray-600 mb-4">Try adjusting your search or filters</p>
-            <Button onClick={handleClearFilters} variant="outline">
+            <Button 
+              onClick={handleClearFilters} 
+              size="lg"
+              className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+            >
               Clear Filters
             </Button>
           </div>

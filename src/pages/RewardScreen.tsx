@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -100,8 +99,8 @@ const RewardScreen = () => {
             <p className="text-gray-600">This reward is not available or hasn't been approved yet.</p>
             <Button 
               onClick={() => navigate('/businesses')} 
-              className="mt-4"
-              variant="outline"
+              size="lg"
+              className="mt-4 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
             >
               Back to Businesses
             </Button>
@@ -184,14 +183,15 @@ const RewardScreen = () => {
               <Button
                 onClick={handleSaveReward}
                 disabled={uploading}
-                className="flex-1 bg-gradient-primary hover:opacity-90"
+                size="lg"
+                className="flex-1 bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
               >
                 {uploading ? 'Saving...' : 'Save Details'}
               </Button>
               <Button
-                variant="outline"
                 onClick={() => navigate('/businesses')}
-                className="flex-1"
+                size="lg"
+                className="flex-1 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
               >
                 Find More Tasks
               </Button>

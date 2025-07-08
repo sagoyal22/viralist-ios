@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -156,8 +155,8 @@ const Verification = () => {
                 </div>
                 <Button
                   onClick={refreshStatus}
-                  className="w-full"
-                  variant="outline"
+                  size="lg"
+                  className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                 >
                   Check Status
                 </Button>
@@ -182,8 +181,8 @@ const Verification = () => {
                 </div>
                 <Button
                   onClick={refreshStatus}
-                  className="w-full"
-                  variant="outline"
+                  size="lg"
+                  className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                 >
                   Check Status Again
                 </Button>
@@ -197,7 +196,8 @@ const Verification = () => {
                 </div>
                 <Button
                   onClick={() => navigate('/businesses')}
-                  className="w-full bg-gradient-primary hover:opacity-90"
+                  size="lg"
+                  className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
                 >
                   Explore Businesses
                 </Button>

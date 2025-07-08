@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -261,7 +260,12 @@ const Signup = () => {
                 </Alert>
               )}
 
-              <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
+              <Button 
+                type="submit" 
+                size="lg"
+                className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity" 
+                disabled={loading}
+              >
                 {loading ? 'Creating Account...' : `Create ${userType === 'business' ? 'Business' : 'Influencer'} Account`}
               </Button>
             </form>

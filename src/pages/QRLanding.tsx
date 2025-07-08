@@ -69,7 +69,13 @@ const QRLanding = () => {
           <CardContent className="pt-6">
             <h2 className="text-2xl font-bold mb-4">Business Not Found</h2>
             <p className="text-gray-600 mb-6">The QR code you scanned is not valid or the business is no longer active.</p>
-            <Button onClick={() => navigate('/')}>Go Home</Button>
+            <Button 
+              onClick={() => navigate('/')}
+              size="lg"
+              className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
+            >
+              Go Home
+            </Button>
           </CardContent>
         </Card>
       </div>
@@ -100,7 +106,6 @@ const QRLanding = () => {
           </CardHeader>
         </Card>
 
-        {/* Welcome Message */}
         <Card className="mb-8">
           <CardHeader>
             <CardTitle>Welcome to Viralist! 🎉</CardTitle>
@@ -140,7 +145,7 @@ const QRLanding = () => {
           <Button 
             onClick={handleGetStarted} 
             size="lg" 
-            className="px-8 py-4 text-lg bg-gradient-primary hover:opacity-90"
+            className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
           >
             {user ? 'See Active Tasks' : 'Get Started Now'}
           </Button>
