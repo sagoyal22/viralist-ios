@@ -1,3 +1,4 @@
+
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -106,7 +107,7 @@ const Businesses = () => {
             <Button 
               onClick={() => navigate('/monitor')}
               size="lg"
-              className="flex items-center space-x-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+              className="flex items-center space-x-2 border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-medium px-8 py-4 transition-colors"
             >
               <Monitor className="w-4 h-4" />
               <span>Post Monitor</span>
@@ -114,7 +115,7 @@ const Businesses = () => {
             <Button 
               onClick={handleProfileClick}
               size="lg"
-              className="flex items-center space-x-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+              className="flex items-center space-x-2 border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-medium px-8 py-4 transition-colors"
             >
               <User className="w-4 h-4" />
               <span>Profile</span>
@@ -193,7 +194,7 @@ const Businesses = () => {
                 <Button 
                   onClick={() => handleViewTasks(business.id)}
                   size="lg"
-                  className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
+                  className="w-full bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
                 >
                   View Tasks & Earn
                 </Button>
@@ -210,7 +211,7 @@ const Businesses = () => {
             <Button 
               onClick={handleClearFilters} 
               size="lg"
-              className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+              className="border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-medium px-8 py-4 transition-colors"
             >
               Clear Filters
             </Button>

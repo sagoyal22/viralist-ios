@@ -66,12 +66,14 @@ const BusinessProfile = () => {
           <div className="flex space-x-2">
             <Button
               onClick={() => navigate(`/business/${businessData.id}/dashboard`)}
+              className="bg-primary hover:bg-primary/90 text-white"
             >
               Go to Dashboard
             </Button>
             <Button
               variant="outline"
               onClick={() => navigate('/businesses')}
+              className="border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-700"
             >
               Back to Businesses
             </Button>
@@ -224,7 +226,7 @@ const BusinessProfile = () => {
               <div className="pt-4">
                 <Button
                   onClick={() => navigate(`/business/${businessData.id}/dashboard`)}
-                  className="w-full bg-gradient-primary hover:opacity-90"
+                  className="w-full bg-primary hover:bg-primary/90 text-white"
                 >
                   Go to Dashboard
                 </Button>
