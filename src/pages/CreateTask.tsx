@@ -180,7 +180,7 @@ const CreateTask = () => {
               <div className="flex space-x-3 pt-4">
                 <Button 
                   type="submit" 
-                  className="flex-1 bg-gradient-primary hover:opacity-90"
+                  className="flex-1 bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
                   disabled={loading}
                 >
                   {loading ? 'Creating Task...' : 'Create Task'}
@@ -189,6 +189,7 @@ const CreateTask = () => {
                   type="button" 
                   variant="outline"
                   onClick={() => navigate(`/business/${businessId}/dashboard`)}
+                  className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                 >
                   Cancel
                 </Button>

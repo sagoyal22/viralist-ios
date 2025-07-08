@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -210,14 +209,14 @@ const TaskSubmission = () => {
               <div className="flex flex-col sm:flex-row gap-3">
                 <Button
                   onClick={() => navigate('/profile')}
-                  className="flex-1 bg-gradient-primary hover:opacity-90"
+                  className="flex-1 bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
                 >
                   View My Submissions
                 </Button>
                 <Button
                   variant="outline"
                   onClick={() => navigate('/businesses')}
-                  className="flex-1"
+                  className="flex-1 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                 >
                   Browse More Tasks
                 </Button>
@@ -335,7 +334,7 @@ const TaskSubmission = () => {
                   type="button"
                   variant="outline"
                   onClick={() => navigate('/businesses')}
-                  className="flex-1"
+                  className="flex-1 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
                   disabled={submitting}
                 >
                   Cancel
@@ -343,7 +342,7 @@ const TaskSubmission = () => {
                 <Button
                   type="submit"
                   disabled={submitting || !formData.proofUrl.trim()}
-                  className="flex-1 bg-gradient-primary hover:opacity-90"
+                  className="flex-1 bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
                 >
                   {submitting ? 'Submitting...' : 'Submit Task'}
                 </Button>

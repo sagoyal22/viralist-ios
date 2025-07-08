@@ -18,7 +18,7 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
         <Button 
           asChild 
           size="lg"
-          className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
+          className="w-full bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
         >
           <Link to={`/business/${businessId}/create-task`}>
             <Plus className="w-4 h-4 mr-2" />
@@ -28,6 +28,7 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
         <Button 
           asChild 
           size="lg"
+          variant="outline"
           className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
         >
           <Link to={`/business/${businessId}/tasks-manage`}>

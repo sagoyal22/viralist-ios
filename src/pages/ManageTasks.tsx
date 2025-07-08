@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -137,7 +136,10 @@ const ManageTasks = () => {
               {business && <p className="text-gray-600">{business.business_name}</p>}
             </div>
           </div>
-          <Button asChild className="bg-gradient-primary hover:opacity-90">
+          <Button 
+            asChild 
+            className="bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
+          >
             <Link to={`/business/${businessId}/create-task`}>
               <Plus className="w-4 h-4 mr-2" />
               Create Task
@@ -170,6 +172,7 @@ const ManageTasks = () => {
                         size="sm"
                         variant="outline"
                         onClick={() => handleToggleStatus(task.id, task.status)}
+                        className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 transition-colors"
                       >
                         {task.status === 'live' ? 'Pause' : 'Activate'}
                       </Button>
@@ -177,6 +180,7 @@ const ManageTasks = () => {
                         size="sm"
                         variant="outline"
                         onClick={() => handleDeleteTask(task.id)}
+                        className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 transition-colors"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -198,7 +202,10 @@ const ManageTasks = () => {
             <CardContent className="text-center py-12">
               <h3 className="text-2xl font-semibold text-gray-700 mb-4">No Tasks Yet</h3>
               <p className="text-gray-600 mb-6">Create your first task to start working with influencers!</p>
-              <Button asChild className="bg-gradient-primary hover:opacity-90">
+              <Button 
+                asChild 
+                className="bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
+              >
                 <Link to={`/business/${businessId}/create-task`}>
                   <Plus className="w-4 h-4 mr-2" />
                   Create Your First Task
