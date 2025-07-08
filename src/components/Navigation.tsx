@@ -86,7 +86,8 @@ const Navigation = () => {
                   </Button>
                   <Button 
                     asChild
-                    className="bg-gradient-primary text-white font-medium"
+                    variant="outline"
+                    className="border-gray-300 text-gray-700 bg-white font-medium"
                   >
                     <Link to="/auth?type=influencer">Start as Influencer</Link>
                   </Button>
@@ -146,7 +147,8 @@ const Navigation = () => {
                     </Button>
                     <Button 
                       asChild
-                      className="w-full bg-gradient-primary text-white font-medium"
+                      variant="outline"
+                      className="w-full border-gray-300 text-gray-700 bg-white font-medium"
                     >
                       <Link to="/auth?type=influencer">Start as Influencer</Link>
                     </Button>
