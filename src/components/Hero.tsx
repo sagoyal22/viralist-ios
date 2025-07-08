@@ -24,7 +24,7 @@ const Hero = () => {
               size="lg" 
               className="border-2 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
             >
-              <Link to="/auth?type=influencer" className="text-gray-700 no-underline hover:text-gray-700">
+              <Link to="/auth?type=influencer" className="text-gray-700 no-underline">
                 Start as Influencer
                 <ArrowRight className="ml-2 w-5 h-5" />
               </Link>
@@ -32,9 +32,9 @@ const Hero = () => {
             <Button 
               asChild
               size="lg" 
-              className="bg-gradient-primary hover:opacity-90 !text-white font-medium px-8 py-4 transition-opacity"
+              className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
             >
-              <Link to="/auth?type=business" className="!text-white no-underline hover:!text-white">
+              <Link to="/auth?type=business" className="text-white no-underline">
                 Join as Business
               </Link>
             </Button>
