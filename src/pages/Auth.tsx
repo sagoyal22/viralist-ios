@@ -177,7 +177,7 @@ const Auth = () => {
                   <Button 
                     type="submit" 
                     size="lg"
-                    className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity" 
+                    className="w-full bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors" 
                     disabled={loading}
                   >
                     {loading ? 'Signing In...' : 'Sign In'}
@@ -257,7 +257,7 @@ const Auth = () => {
                   <Button 
                     type="submit" 
                     size="lg"
-                    className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity" 
+                    className="w-full bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors" 
                     disabled={loading}
                   >
                     {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
