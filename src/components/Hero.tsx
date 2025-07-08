@@ -22,7 +22,7 @@ const Hero = () => {
             <Button 
               asChild
               size="lg" 
-              className="gradient-primary text-white px-8 py-4 text-lg hover:opacity-90 transition-all transform hover:scale-105"
+              className="bg-gradient-primary text-white px-8 py-4 text-lg font-medium"
             >
               <Link to="/auth?type=influencer">
                 Start as Influencer
@@ -33,7 +33,7 @@ const Hero = () => {
               asChild
               size="lg" 
               variant="outline" 
-              className="px-8 py-4 text-lg hover:bg-gray-50 transition-all"
+              className="px-8 py-4 text-lg border-gray-300 text-gray-700 bg-white font-medium"
             >
               <Link to="/auth?type=business">
                 Join as Business
@@ -43,24 +43,24 @@ const Hero = () => {
         </div>
 
         <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
-          <div className="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-2">
-            <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="text-center p-6 bg-white rounded-2xl shadow-lg">
+            <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <QrCode className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-xl font-semibold mb-2 text-black">Scan & Earn</h3>
             <p className="text-gray-600">Scan QR codes at local businesses and complete simple social media tasks</p>
           </div>
 
-          <div className="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-2">
-            <div className="w-16 h-16 gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="text-center p-6 bg-white rounded-2xl shadow-lg">
+            <div className="w-16 h-16 bg-gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Users className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-xl font-semibold mb-2 text-black">Build Community</h3>
             <p className="text-gray-600">Connect local businesses with their ideal customers through authentic content</p>
           </div>
 
-          <div className="text-center p-6 bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-2">
-            <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="text-center p-6 bg-white rounded-2xl shadow-lg">
+            <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
               <TrendingUp className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-xl font-semibold mb-2 text-black">Track Results</h3>
