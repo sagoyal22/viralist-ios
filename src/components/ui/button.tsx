@@ -41,13 +41,16 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     
-    // Check if this button has a gradient background and force white text
+    // Check if this button has a gradient background and force white text with highest priority
     const hasGradient = className?.includes('bg-gradient')
-    const textColorClass = hasGradient ? '!text-white' : ''
     
     return (
       <Comp
-        className={cn(buttonVariants({ variant, size }), className, textColorClass)}
+        className={cn(
+          buttonVariants({ variant, size }), 
+          className,
+          hasGradient && "!text-white [&]:!text-white"
+        )}
         ref={ref}
         {...props}
       />
