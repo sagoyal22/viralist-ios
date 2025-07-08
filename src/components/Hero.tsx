@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { ArrowRight, QrCode, Users, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -21,7 +22,7 @@ const Hero = () => {
             <Button 
               asChild
               size="lg" 
-              className="border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors text-gray-700"
+              className="bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
             >
               <Link 
                 to="/auth?type=influencer" 
@@ -34,11 +35,11 @@ const Hero = () => {
             <Button 
               asChild
               size="lg" 
-              className="bg-gradient-primary hover:opacity-90 font-medium px-8 py-4 transition-opacity text-white"
+              className="bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
             >
               <Link 
                 to="/auth?type=business" 
-                className="no-underline font-medium"
+                className="no-underline"
               >
                 Join as Business
               </Link>
