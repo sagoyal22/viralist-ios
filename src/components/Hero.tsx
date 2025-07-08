@@ -1,3 +1,4 @@
+
 import { Button } from '@/components/ui/button';
 import { ArrowRight, QrCode, Users, TrendingUp } from 'lucide-react';
 import { Link } from 'react-router-dom';

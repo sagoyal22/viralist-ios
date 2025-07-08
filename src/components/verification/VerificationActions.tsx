@@ -11,16 +11,15 @@ export const VerificationActions = ({ onCheckStatus, onBrowseBusinesses }: Verif
     <div className="space-y-2">
       <Button
         onClick={onCheckStatus}
-        className="w-full"
-        variant="outline"
+        size="lg"
+        className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
       >
         Check Status
       </Button>
       <Button
         onClick={onBrowseBusinesses}
-        variant="ghost"
-        size="sm"
-        className="w-full"
+        size="lg"
+        className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
       >
         Browse Businesses (Limited Access)
       </Button>

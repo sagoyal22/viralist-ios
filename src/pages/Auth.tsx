@@ -174,7 +174,12 @@ const Auth = () => {
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
                   )}
-                  <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
+                  <Button 
+                    type="submit" 
+                    size="lg"
+                    className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity" 
+                    disabled={loading}
+                  >
                     {loading ? 'Signing In...' : 'Sign In'}
                   </Button>
                 </form>
@@ -251,7 +256,8 @@ const Auth = () => {
                   )}
                   <Button 
                     type="submit" 
-                    className="w-full bg-gradient-primary hover:opacity-90" 
+                    size="lg"
+                    className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity" 
                     disabled={loading}
                   >
                     {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}

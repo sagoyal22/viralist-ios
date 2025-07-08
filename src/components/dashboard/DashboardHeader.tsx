@@ -17,13 +17,21 @@ const DashboardHeader = ({ businessName, location, businessId }: DashboardHeader
         <p className="text-gray-600">{location}</p>
       </div>
       <div className="flex space-x-2">
-        <Button asChild variant="outline">
+        <Button 
+          asChild 
+          size="lg"
+          className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+        >
           <Link to={`/qr/${businessId}`}>
             <Eye className="w-4 h-4 mr-2" />
             Preview Page
           </Link>
         </Button>
-        <Button asChild variant="outline">
+        <Button 
+          asChild 
+          size="lg"
+          className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+        >
           <Link to={`/business/${businessId}/analytics`}>
             <BarChart3 className="w-4 h-4 mr-2" />
             Analytics
