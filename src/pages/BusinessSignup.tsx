@@ -61,14 +61,18 @@ const BusinessSignup = () => {
   };
 
   const handleLogoUpload = (url: string) => {
+    console.log('Logo uploaded with URL:', url);
     setFormData(prev => ({ ...prev, logoUrl: url }));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
+    setError(null);
 
     try {
+      console.log('Submitting business data:', formData);
+      
       const { data, error } = await supabase
         .from('businesses')
         .insert({
@@ -88,7 +92,12 @@ const BusinessSignup = () => {
         .select()
         .single();
 
-      if (error) throw error;
+      if (error) {
+        console.error('Business creation error:', error);
+        throw error;
+      }
+
+      console.log('Business created successfully:', data);
 
       toast({
         title: "Success",
@@ -232,7 +241,11 @@ const BusinessSignup = () => {
 
             {error && <p className="text-red-500">{error}</p>}
 
-            <Button disabled={loading} className="w-full bg-gradient-primary hover:opacity-90">
+            <Button 
+              type="submit" 
+              disabled={loading} 
+              className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium py-3"
+            >
               {loading ? 'Creating Profile...' : 'Complete Profile'}
             </Button>
           </form>

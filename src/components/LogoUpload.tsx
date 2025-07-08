@@ -25,21 +25,40 @@ const LogoUpload = ({ onLogoUpload, currentLogo }: LogoUploadProps) => {
       }
 
       const file = event.target.files[0];
+      
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        throw new Error('Please select a valid image file.');
+      }
+      
+      // Validate file size (5MB limit)
+      if (file.size > 5 * 1024 * 1024) {
+        throw new Error('File size must be less than 5MB.');
+      }
+
       const fileExt = file.name.split('.').pop();
-      const fileName = `${Math.random()}.${fileExt}`;
-      const filePath = `${fileName}`;
+      const fileName = `${Date.now()}-${Math.random().toString(36).substring(2)}.${fileExt}`;
+      const filePath = `business-logos/${fileName}`;
+
+      console.log('Uploading file to:', filePath);
 
       const { error: uploadError } = await supabase.storage
-        .from('business-logos')
-        .upload(filePath, file);
+        .from('logos')
+        .upload(filePath, file, {
+          cacheControl: '3600',
+          upsert: false
+        });
 
       if (uploadError) {
+        console.error('Upload error:', uploadError);
         throw uploadError;
       }
 
       const { data } = supabase.storage
-        .from('business-logos')
+        .from('logos')
         .getPublicUrl(filePath);
+
+      console.log('File uploaded successfully, public URL:', data.publicUrl);
 
       setPreview(data.publicUrl);
       onLogoUpload(data.publicUrl);
@@ -49,6 +68,7 @@ const LogoUpload = ({ onLogoUpload, currentLogo }: LogoUploadProps) => {
         description: "Logo uploaded successfully!",
       });
     } catch (error: any) {
+      console.error('Logo upload error:', error);
       toast({
         title: "Error",
         description: error.message,
@@ -100,8 +120,10 @@ const LogoUpload = ({ onLogoUpload, currentLogo }: LogoUploadProps) => {
               className="hidden"
             />
             <Label htmlFor="logo" className="cursor-pointer">
-              <Button type="button" variant="outline" disabled={uploading}>
-                {uploading ? 'Uploading...' : 'Upload Logo'}
+              <Button type="button" variant="outline" disabled={uploading} asChild>
+                <span>
+                  {uploading ? 'Uploading...' : 'Upload Logo'}
+                </span>
               </Button>
             </Label>
             <p className="text-sm text-gray-500 mt-2">

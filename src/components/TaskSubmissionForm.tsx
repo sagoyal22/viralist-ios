@@ -37,7 +37,7 @@ const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting }: TaskSubmission
           <Button
             type="submit"
             disabled={isSubmitting || !proofUrl.trim()}
-            className="bg-gradient-primary hover:opacity-90"
+            className="bg-gradient-primary hover:opacity-90 text-white font-medium px-6 py-2"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Task'}
           </Button>
@@ -45,6 +45,7 @@ const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting }: TaskSubmission
             type="button"
             variant="outline"
             onClick={onCancel}
+            className="border-gray-300 text-gray-700 hover:bg-gray-50 px-6 py-2"
           >
             Cancel
           </Button>
