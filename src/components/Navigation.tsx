@@ -1,3 +1,4 @@
+
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/hooks/useAuth';
@@ -61,7 +62,7 @@ const Navigation = () => {
                 <div className="flex items-center space-x-4">
                   <Button 
                     onClick={handleGetStarted}
-                    className="bg-gradient-primary hover:opacity-90"
+                    className="bg-gradient-primary text-white font-medium"
                   >
                     Dashboard
                   </Button>
@@ -69,6 +70,7 @@ const Navigation = () => {
                     onClick={handleSignOut}
                     variant="outline"
                     disabled={isSigningOut}
+                    className="border-gray-300 text-gray-700 bg-white font-medium"
                   >
                     {isSigningOut ? 'Signing Out...' : 'Sign Out'}
                   </Button>
@@ -78,19 +80,20 @@ const Navigation = () => {
                   <Button 
                     asChild
                     variant="ghost"
+                    className="text-gray-700 bg-transparent font-medium"
                   >
                     <Link to="/auth">Sign In</Link>
                   </Button>
                   <Button 
                     asChild
-                    className="bg-gradient-primary hover:opacity-90"
+                    className="bg-gradient-primary text-white font-medium"
                   >
                     <Link to="/auth?type=influencer">Start as Influencer</Link>
                   </Button>
                   <Button 
                     asChild
                     variant="outline"
-                    className="ml-2"
+                    className="border-gray-300 text-gray-700 bg-white font-medium ml-2"
                   >
                     <Link to="/auth?type=business">Join as Business</Link>
                   </Button>
@@ -102,7 +105,7 @@ const Navigation = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-600 hover:text-pink-600 transition-colors"
+              className="text-gray-600 transition-colors"
             >
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
@@ -119,14 +122,14 @@ const Navigation = () => {
                   <>
                     <Button 
                       onClick={handleGetStarted}
-                      className="w-full bg-gradient-primary hover:opacity-90"
+                      className="w-full bg-gradient-primary text-white font-medium"
                     >
                       Dashboard
                     </Button>
                     <Button 
                       onClick={handleSignOut}
                       variant="outline"
-                      className="w-full"
+                      className="w-full border-gray-300 text-gray-700 bg-white font-medium"
                       disabled={isSigningOut}
                     >
                       {isSigningOut ? 'Signing Out...' : 'Sign Out'}
@@ -137,20 +140,20 @@ const Navigation = () => {
                     <Button 
                       asChild
                       variant="ghost"
-                      className="w-full"
+                      className="w-full text-gray-700 bg-transparent font-medium"
                     >
                       <Link to="/auth">Sign In</Link>
                     </Button>
                     <Button 
                       asChild
-                      className="w-full bg-gradient-primary hover:opacity-90"
+                      className="w-full bg-gradient-primary text-white font-medium"
                     >
                       <Link to="/auth?type=influencer">Start as Influencer</Link>
                     </Button>
                     <Button 
                       asChild
                       variant="outline"
-                      className="w-full"
+                      className="w-full border-gray-300 text-gray-700 bg-white font-medium"
                     >
                       <Link to="/auth?type=business">Join as Business</Link>
                     </Button>
