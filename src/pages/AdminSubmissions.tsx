@@ -22,7 +22,7 @@ const AdminSubmissions = () => {
     try {
       console.log('Fetching task submissions for admin dashboard...');
       
-      // Get the submissions with proper influencer verification status
+      // Use a more efficient approach: get submissions with influencer data in one query
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('task_submissions')
         .select(`
@@ -47,45 +47,59 @@ const AdminSubmissions = () => {
       }
 
       if (submissionsData && submissionsData.length > 0) {
-        // Now get influencer data for each submission with proper verification status
+        // Get all unique influencer IDs
+        const influencerIds = [...new Set(submissionsData.map(s => s.influencer_id))];
+        console.log('Fetching influencer data for IDs:', influencerIds);
+        
+        // Fetch all influencer data in one query
+        const { data: influencersData, error: influencersError } = await supabase
+          .from('influencers')
+          .select('*')
+          .in('user_id', influencerIds);
+
+        if (influencersError) {
+          console.error('Error fetching influencers:', influencersError);
+        }
+
+        console.log('Fetched influencers data:', influencersData);
+
+        // Create a map for quick lookup
+        const influencersMap = new Map();
+        if (influencersData) {
+          influencersData.forEach(inf => {
+            influencersMap.set(inf.user_id, inf);
+            console.log(`Mapped influencer ${inf.user_id}: verified=${inf.is_verified}, status=${inf.verification_status}`);
+          });
+        }
+
+        // Enrich submissions with influencer data
         const enrichedSubmissions = [];
         
         for (const submission of submissionsData) {
           console.log('Processing submission:', submission.id, 'with influencer_id:', submission.influencer_id);
           
           let influencerData = null;
+          const influencerProfile = influencersMap.get(submission.influencer_id);
 
-          // First try to get the influencer data directly from the influencers table
-          try {
-            const { data: influencerProfile, error: influencerError } = await supabase
-              .from('influencers')
-              .select('*')
-              .eq('user_id', submission.influencer_id)
-              .single();
-
-            if (!influencerError && influencerProfile) {
-              console.log('Found influencer profile with verification status:', influencerProfile.is_verified, influencerProfile.verification_status);
-              influencerData = {
-                full_name: influencerProfile.full_name,
-                instagram_handle: influencerProfile.instagram_handle,
-                is_verified: influencerProfile.is_verified,
-                verification_status: influencerProfile.verification_status,
-                email: influencerProfile.email
-              };
-            }
-          } catch (error) {
-            console.log('Error fetching influencer profile:', error);
-          }
-
-          // Fallback: Try to ensure influencer profile exists using the function
-          if (!influencerData) {
+          if (influencerProfile) {
+            console.log('VERIFICATION:', influencerProfile.verification_status, influencerProfile.is_verified);
+            console.log('Found influencer profile with verification status:', influencerProfile.is_verified, influencerProfile.verification_status);
+            influencerData = {
+              full_name: influencerProfile.full_name,
+              instagram_handle: influencerProfile.instagram_handle,
+              is_verified: influencerProfile.is_verified,
+              verification_status: influencerProfile.verification_status,
+              email: influencerProfile.email
+            };
+          } else {
+            // Fallback: Try to ensure influencer profile exists using the function
+            console.log('No influencer found in map, trying ensure_influencer_profile for:', submission.influencer_id);
             try {
               const { data: profileData, error: profileError } = await supabase
                 .rpc('ensure_influencer_profile', { user_id: submission.influencer_id });
 
               if (!profileError && profileData) {
                 console.log('Auto-created or found influencer profile:', profileData);
-                // Type cast the Json response to access properties
                 const profile = profileData as any;
                 influencerData = {
                   full_name: profile.full_name,
@@ -98,39 +112,39 @@ const AdminSubmissions = () => {
             } catch (error) {
               console.log('Error with ensure_influencer_profile:', error);
             }
-          }
 
-          // If that didn't work, try the fallback email function
-          if (!influencerData) {
-            try {
-              const { data: userEmail, error: emailError } = await supabase
-                .rpc('get_user_email', { user_id: submission.influencer_id });
+            // If that didn't work, try the fallback email function
+            if (!influencerData) {
+              try {
+                const { data: userEmail, error: emailError } = await supabase
+                  .rpc('get_user_email', { user_id: submission.influencer_id });
 
-              if (!emailError && userEmail) {
-                console.log('Got user email from fallback:', userEmail);
-                influencerData = {
-                  full_name: userEmail.split('@')[0] || 'User',
-                  instagram_handle: 'Not provided',
-                  is_verified: false,
-                  verification_status: 'pending',
-                  email: userEmail
-                };
+                if (!emailError && userEmail) {
+                  console.log('Got user email from fallback:', userEmail);
+                  influencerData = {
+                    full_name: userEmail.split('@')[0] || 'User',
+                    instagram_handle: 'Not provided',
+                    is_verified: false,
+                    verification_status: 'pending',
+                    email: userEmail
+                  };
+                }
+              } catch (error) {
+                console.log('Error with get_user_email:', error);
               }
-            } catch (error) {
-              console.log('Error with get_user_email:', error);
             }
-          }
 
-          // Final fallback if everything else fails
-          if (!influencerData) {
-            console.log('All methods failed, using minimal fallback');
-            influencerData = {
-              full_name: `User ${submission.influencer_id.slice(0, 8)}`,
-              instagram_handle: 'Profile not found',
-              is_verified: false,
-              verification_status: 'pending',
-              email: 'Email not available'
-            };
+            // Final fallback if everything else fails
+            if (!influencerData) {
+              console.log('All methods failed, using minimal fallback');
+              influencerData = {
+                full_name: `User ${submission.influencer_id.slice(0, 8)}`,
+                instagram_handle: 'Profile not found',
+                is_verified: false,
+                verification_status: 'pending',
+                email: 'Email not available'
+              };
+            }
           }
 
           console.log('Final influencer data for submission:', submission.id, 'verification status:', influencerData.is_verified, influencerData.verification_status);
