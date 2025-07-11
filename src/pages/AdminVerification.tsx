@@ -115,21 +115,22 @@ const AdminVerification = () => {
     try {
       console.log('Approving user:', { queueId, userId });
 
-      // Update influencer verification status if record exists
-      const { error: influencerError } = await supabase
-        .from('influencers')
-        .update({
-          verification_status: 'approved',
-          is_verified: true,
-          follows_viralist: true,
-          pending_reason: null
-        })
-        .eq('user_id', userId);
+      // Update influencer verification status using admin function
+      const { data: updateResult, error: influencerError } = await supabase
+        .rpc('admin_update_influencer_verification', {
+          target_user_id: userId,
+          new_status: 'approved',
+          is_verified_val: true,
+          follows_viralist_val: true,
+          reason_text: null
+        });
 
-      if (influencerError && influencerError.code !== 'PGRST116') {
+      if (influencerError) {
         console.error('Influencer update error:', influencerError);
-        // Don't fail if no influencer record exists
+        throw influencerError;
       }
+
+      console.log('Influencer update result:', updateResult);
 
       // Update admin queue status
       const { error: queueError } = await supabase
@@ -166,19 +167,19 @@ const AdminVerification = () => {
     try {
       console.log('Rejecting user:', { queueId, userId });
 
-      // Update influencer verification status if record exists
-      const { error: influencerError } = await supabase
-        .from('influencers')
-        .update({
-          verification_status: 'rejected',
-          is_verified: false,
-          pending_reason: 'Application rejected after manual review. Please ensure you follow @viraalist and have at least 100 followers.'
-        })
-        .eq('user_id', userId);
+      // Update influencer verification status using admin function
+      const { data: updateResult, error: influencerError } = await supabase
+        .rpc('admin_update_influencer_verification', {
+          target_user_id: userId,
+          new_status: 'rejected',
+          is_verified_val: false,
+          follows_viralist_val: false,
+          reason_text: 'Application rejected after manual review. Please ensure you follow @viraalist and have at least 100 followers.'
+        });
 
-      if (influencerError && influencerError.code !== 'PGRST116') {
+      if (influencerError) {
         console.error('Influencer update error:', influencerError);
-        // Don't fail if no influencer record exists
+        throw influencerError;
       }
 
       // Update admin queue status
@@ -216,19 +217,19 @@ const AdminVerification = () => {
     try {
       console.log('Removing influencer:', { queueId, userId });
 
-      // Update influencer if record exists
-      const { error: influencerError } = await supabase
-        .from('influencers')
-        .update({
-          verification_status: 'rejected',
-          is_verified: false,
-          pending_reason: 'Account removed by administrator'
-        })
-        .eq('user_id', userId);
+      // Update influencer verification status using admin function
+      const { data: updateResult, error: influencerError } = await supabase
+        .rpc('admin_update_influencer_verification', {
+          target_user_id: userId,
+          new_status: 'rejected',
+          is_verified_val: false,
+          follows_viralist_val: false,
+          reason_text: 'Account removed by administrator'
+        });
 
-      if (influencerError && influencerError.code !== 'PGRST116') {
+      if (influencerError) {
         console.error('Influencer removal error:', influencerError);
-        // Don't fail if no influencer record exists
+        throw influencerError;
       }
 
       // Update admin queue status

@@ -656,6 +656,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      admin_update_influencer_verification: {
+        Args: {
+          target_user_id: string
+          new_status: string
+          is_verified_val?: boolean
+          follows_viralist_val?: boolean
+          reason_text?: string
+        }
+        Returns: boolean
+      }
       ensure_influencer_profile: {
         Args: { user_id: string }
         Returns: Json
