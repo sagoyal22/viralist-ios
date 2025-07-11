@@ -62,8 +62,8 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
     }
   }, [task]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
     if (!task) return;
 
     setLoading(true);
@@ -111,108 +111,113 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-        <DialogHeader>
+      <DialogContent className="max-w-2xl h-[85vh] flex flex-col">
+        <DialogHeader className="flex-shrink-0">
           <DialogTitle className="text-xl text-gradient">Edit Task</DialogTitle>
           <DialogDescription>
             Update your task details. Changes will be reflected immediately.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 mt-4">
-          <div className="space-y-2">
-            <Label htmlFor="edit-title">Task Title *</Label>
-            <Input
-              id="edit-title"
-              required
-              placeholder="e.g., Post about our new menu item"
-              value={formData.title}
-              onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="edit-description">Description / Instructions *</Label>
-            <Textarea
-              id="edit-description"
-              required
-              placeholder="Describe what you want influencers to do..."
-              value={formData.description}
-              onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-              rows={4}
-            />
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-4">
+        <div className="flex-1 overflow-y-auto">
+          <form onSubmit={handleSubmit} className="space-y-4 mt-4 pb-4">
             <div className="space-y-2">
-              <Label htmlFor="edit-platform">Platform *</Label>
-              <Select value={formData.platform} onValueChange={(value: PlatformType) => setFormData(prev => ({ ...prev, platform: value }))}>
+              <Label htmlFor="edit-title">Task Title *</Label>
+              <Input
+                id="edit-title"
+                required
+                placeholder="e.g., Post about our new menu item"
+                value={formData.title}
+                onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-description">Description / Instructions *</Label>
+              <Textarea
+                id="edit-description"
+                required
+                placeholder="Describe what you want influencers to do..."
+                value={formData.description}
+                onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+                rows={4}
+              />
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label htmlFor="edit-platform">Platform *</Label>
+                <Select value={formData.platform} onValueChange={(value: PlatformType) => setFormData(prev => ({ ...prev, platform: value }))}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select platform" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {platforms.map(platform => (
+                      <SelectItem key={platform} value={platform}>
+                        {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="edit-quantity">Max Influencers Allowed *</Label>
+                <Input
+                  id="edit-quantity"
+                  type="number"
+                  min="1"
+                  required
+                  placeholder="10"
+                  value={formData.quantity}
+                  onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+                />
+              </div>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-reward">What free item is the influencer receiving? *</Label>
+              <Input
+                id="edit-reward"
+                required
+                placeholder="1 Boba drink of choice"
+                value={formData.reward_description}
+                onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="edit-status">Task Status</Label>
+              <Select value={formData.status} onValueChange={(value: TaskStatus) => setFormData(prev => ({ ...prev, status: value }))}>
                 <SelectTrigger>
-                  <SelectValue placeholder="Select platform" />
+                  <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
-                  {platforms.map(platform => (
-                    <SelectItem key={platform} value={platform}>
-                      {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                  {statuses.map(status => (
+                    <SelectItem key={status} value={status}>
+                      {status.charAt(0).toUpperCase() + status.slice(1)}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
-            <div className="space-y-2">
-              <Label htmlFor="edit-quantity">Max Influencers Allowed *</Label>
-              <Input
-                id="edit-quantity"
-                type="number"
-                min="1"
-                required
-                placeholder="10"
-                value={formData.quantity}
-                onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+            <div className="flex items-center space-x-2">
+              <Switch
+                id="edit-repeat"
+                checked={formData.repeat_allowed}
+                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, repeat_allowed: checked }))}
               />
+              <Label htmlFor="edit-repeat">Allow repeat submissions from same influencer</Label>
             </div>
-          </div>
+          </form>
+        </div>
 
-          <div className="space-y-2">
-            <Label htmlFor="edit-reward">What free item is the influencer receiving? *</Label>
-            <Input
-              id="edit-reward"
-              required
-              placeholder="1 Boba drink of choice"
-              value={formData.reward_description}
-              onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
-            />
-          </div>
-
-          <div className="space-y-2">
-            <Label htmlFor="edit-status">Task Status</Label>
-            <Select value={formData.status} onValueChange={(value: TaskStatus) => setFormData(prev => ({ ...prev, status: value }))}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select status" />
-              </SelectTrigger>
-              <SelectContent>
-                {statuses.map(status => (
-                  <SelectItem key={status} value={status}>
-                    {status.charAt(0).toUpperCase() + status.slice(1)}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <Switch
-              id="edit-repeat"
-              checked={formData.repeat_allowed}
-              onCheckedChange={(checked) => setFormData(prev => ({ ...prev, repeat_allowed: checked }))}
-            />
-            <Label htmlFor="edit-repeat">Allow repeat submissions from same influencer</Label>
-          </div>
-
-          <div className="flex space-x-3 pt-6">
+        {/* Fixed footer with buttons - always visible */}
+        <div className="flex-shrink-0 border-t pt-4 mt-4">
+          <div className="flex space-x-3">
             <Button 
-              type="submit" 
+              onClick={handleSubmit}
               className="flex-1 bg-gradient-primary hover:opacity-90 text-white font-medium px-6 py-3 transition-opacity"
               disabled={loading}
             >
@@ -227,7 +232,7 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
               Cancel
             </Button>
           </div>
-        </form>
+        </div>
       </DialogContent>
     </Dialog>
   );
