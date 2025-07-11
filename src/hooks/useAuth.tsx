@@ -85,8 +85,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       console.log('Sign out completed successfully');
       
+      // Redirect to home page
+      window.location.href = '/';
+      
     } catch (error) {
       console.error('Unexpected error during sign out:', error);
+      // Still redirect even if there was an error
+      window.location.href = '/';
     }
   };
 
