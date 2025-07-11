@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Plus, Edit, Trash2, Eye } from 'lucide-react';
+import { EditTaskModal } from '@/components/tasks/EditTaskModal';
 
 const ManageTasks = () => {
   const { businessId } = useParams();
@@ -16,6 +17,8 @@ const ManageTasks = () => {
   const [tasks, setTasks] = useState<any[]>([]);
   const [business, setBusiness] = useState<any>(null);
   const [loading, setLoading] = useState(true);
+  const [editingTask, setEditingTask] = useState<any | null>(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -109,6 +112,19 @@ const ManageTasks = () => {
     }
   };
 
+  const handleEditTask = (task: any) => {
+    setEditingTask(task);
+    setEditModalOpen(true);
+  };
+
+  const handleTaskUpdated = (updatedTask: any) => {
+    setTasks(prev => 
+      prev.map(task => 
+        task.id === updatedTask.id ? { ...task, ...updatedTask } : task
+      )
+    );
+  };
+
   if (loading) {
     return (
       <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
@@ -171,8 +187,17 @@ const ManageTasks = () => {
                       <Button
                         size="sm"
                         variant="outline"
+                        onClick={() => handleEditTask(task)}
+                        className="border-border text-muted-foreground bg-background hover:bg-muted hover:border-muted-foreground transition-colors"
+                        title="Edit Task"
+                      >
+                        <Edit className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="outline"
                         onClick={() => handleToggleStatus(task.id, task.status)}
-                        className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 transition-colors"
+                        className="border-border text-muted-foreground bg-background hover:bg-muted hover:border-muted-foreground transition-colors"
                       >
                         {task.status === 'live' ? 'Pause' : 'Activate'}
                       </Button>
@@ -180,7 +205,8 @@ const ManageTasks = () => {
                         size="sm"
                         variant="outline"
                         onClick={() => handleDeleteTask(task.id)}
-                        className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 transition-colors"
+                        className="border-border text-muted-foreground bg-background hover:bg-muted hover:border-muted-foreground transition-colors"
+                        title="Delete Task"
                       >
                         <Trash2 className="w-4 h-4" />
                       </Button>
@@ -188,10 +214,10 @@ const ManageTasks = () => {
                   </div>
                 </CardHeader>
                 <CardContent>
-                  <p className="text-gray-700 mb-4">{task.description}</p>
-                  <div className="flex items-center justify-between text-sm text-gray-600">
+                  <p className="text-muted-foreground mb-4">{task.description}</p>
+                  <div className="flex items-center justify-between text-sm text-muted-foreground">
                     <span>Created: {new Date(task.created_at).toLocaleDateString()}</span>
-                    <span>Last updated: {new Date(task.updated_at).toLocaleDateString()}</span>
+                    <span>Last updated: {new Date(task.updated_at || task.created_at).toLocaleDateString()}</span>
                   </div>
                 </CardContent>
               </Card>
@@ -214,6 +240,13 @@ const ManageTasks = () => {
             </CardContent>
           </Card>
         )}
+
+        <EditTaskModal
+          open={editModalOpen}
+          onOpenChange={setEditModalOpen}
+          task={editingTask}
+          onTaskUpdated={handleTaskUpdated}
+        />
       </div>
     </div>
   );
