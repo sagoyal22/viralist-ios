@@ -21,16 +21,52 @@ const TaskSubmission = () => {
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [influencer, setInfluencer] = useState<any>(null);
   const [formData, setFormData] = useState({
     proofUrl: '',
     message: ''
   });
 
   useEffect(() => {
-    const fetchTaskData = async () => {
-      if (!taskId) return;
+    const fetchTaskAndVerificationData = async () => {
+      if (!taskId || !user) return;
 
       try {
+        // First check influencer verification status
+        const { data: influencerData, error: influencerError } = await supabase
+          .from('influencers')
+          .select('*')
+          .eq('user_id', user.id)
+          .single();
+
+        if (influencerError) {
+          console.error('Error fetching influencer:', influencerError);
+          toast({
+            title: "Verification Required",
+            description: "You must be a verified influencer to submit tasks. Please complete your profile first.",
+            variant: "destructive"
+          });
+          navigate('/pending-verification');
+          return;
+        }
+
+        setInfluencer(influencerData);
+
+        // Check if user is verified
+        const isVerified = influencerData.is_verified || influencerData.verification_status === 'approved';
+        
+        if (!isVerified) {
+          console.log('User not verified:', influencerData.verification_status, influencerData.is_verified);
+          toast({
+            title: "Verification Required",
+            description: "You must be a verified influencer to submit tasks. Your account is still pending verification.",
+            variant: "destructive"
+          });
+          navigate('/pending-verification');
+          return;
+        }
+
+        // If verified, proceed to fetch task data
         const { data: taskData, error: taskError } = await supabase
           .from('tasks')
           .select(`
@@ -55,7 +91,7 @@ const TaskSubmission = () => {
         setTask(taskData);
         setBusiness(taskData.businesses);
       } catch (error) {
-        console.error('Error fetching task:', error);
+        console.error('Error fetching data:', error);
         toast({
           title: "Error",
           description: "Failed to load task details",
@@ -67,8 +103,8 @@ const TaskSubmission = () => {
       }
     };
 
-    fetchTaskData();
-  }, [taskId, navigate, toast]);
+    fetchTaskAndVerificationData();
+  }, [taskId, user, navigate, toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

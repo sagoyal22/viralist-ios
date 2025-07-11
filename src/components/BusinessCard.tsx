@@ -1,10 +1,12 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MapPin, ExternalLink, Instagram, Facebook, Globe, ChevronDown, ChevronUp } from 'lucide-react';
+import { MapPin, ExternalLink, Instagram, Facebook, Globe, ChevronDown, ChevronUp, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Business {
   id: string;
@@ -27,7 +29,52 @@ interface BusinessCardProps {
 
 const BusinessCard = ({ business, tasks = [] }: BusinessCardProps) => {
   const [expanded, setExpanded] = useState(false);
+  const [isVerified, setIsVerified] = useState(false);
+  const [checkingVerification, setCheckingVerification] = useState(true);
   const navigate = useNavigate();
+  const { user } = useAuth();
+
+  useEffect(() => {
+    const checkVerificationStatus = async () => {
+      if (!user) {
+        setCheckingVerification(false);
+        return;
+      }
+
+      try {
+        const { data: influencerData, error } = await supabase
+          .from('influencers')
+          .select('is_verified, verification_status')
+          .eq('user_id', user.id)
+          .single();
+
+        if (!error && influencerData) {
+          const verified = influencerData.is_verified || influencerData.verification_status === 'approved';
+          setIsVerified(verified);
+        }
+      } catch (error) {
+        console.log('Error checking verification:', error);
+      } finally {
+        setCheckingVerification(false);
+      }
+    };
+
+    checkVerificationStatus();
+  }, [user]);
+
+  const handleTaskApply = (taskId: string) => {
+    if (!user) {
+      navigate('/auth');
+      return;
+    }
+
+    if (!isVerified) {
+      navigate('/pending-verification');
+      return;
+    }
+
+    navigate(`/tasks/${taskId}/submit`);
+  };
 
   return (
     <Card className="hover:shadow-md transition-shadow">
@@ -128,13 +175,37 @@ const BusinessCard = ({ business, tasks = [] }: BusinessCardProps) => {
                       </Badge>
                     </div>
                     <p className="text-xs text-gray-600 mb-2">{task.description}</p>
-                    <Button
-                      size="sm"
-                      onClick={() => navigate(`/tasks/${task.id}/submit`)}
-                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
-                    >
-                      Apply Now
-                    </Button>
+                    {!user ? (
+                      <Button
+                        size="sm"
+                        onClick={() => navigate('/auth')}
+                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+                      >
+                        Sign In to Apply
+                      </Button>
+                    ) : !isVerified ? (
+                      <div className="space-y-2">
+                        <Button
+                          size="sm"
+                          disabled
+                          className="w-full bg-gray-300 text-gray-500 cursor-not-allowed"
+                        >
+                          <Shield className="w-4 h-4 mr-2" />
+                          Verification Required
+                        </Button>
+                        <p className="text-xs text-orange-600 text-center">
+                          You must be a verified influencer to apply
+                        </p>
+                      </div>
+                    ) : (
+                      <Button
+                        size="sm"
+                        onClick={() => handleTaskApply(task.id)}
+                        className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
+                      >
+                        Apply Now
+                      </Button>
+                    )}
                   </div>
                 ))}
                 {tasks.length > 3 && (
