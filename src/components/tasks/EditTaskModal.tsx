@@ -214,11 +214,11 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
         </div>
 
         {/* Fixed footer with buttons - always visible */}
-        <div className="flex-shrink-0 border-t pt-4 mt-4">
-          <div className="flex space-x-3">
+        <div className="flex-shrink-0 border-t pt-4 mt-4 bg-background">
+          <div className="flex gap-3 w-full">
             <Button 
               onClick={handleSubmit}
-              className="flex-1 bg-gradient-primary hover:opacity-90 text-white font-medium px-6 py-3 transition-opacity"
+              className="flex-1 bg-gradient-primary hover:opacity-90 text-white font-medium py-3 transition-opacity"
               disabled={loading}
             >
               {loading ? 'Updating Task...' : 'Update Task'}
@@ -227,7 +227,7 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
               type="button" 
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="border-border text-muted-foreground bg-background hover:bg-muted hover:border-muted-foreground font-medium px-6 py-3 transition-colors"
+              className="px-8 py-3 transition-colors"
             >
               Cancel
             </Button>
