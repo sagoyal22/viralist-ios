@@ -131,7 +131,7 @@ const BusinessCard = ({ business, tasks = [] }: BusinessCardProps) => {
                     <Button
                       size="sm"
                       onClick={() => navigate(`/tasks/${task.id}/submit`)}
-                      className="w-full bg-gradient-primary hover:opacity-90"
+                      className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium"
                     >
                       Apply Now
                     </Button>
