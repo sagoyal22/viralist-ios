@@ -22,7 +22,7 @@ const AdminSubmissions = () => {
     try {
       console.log('Fetching task submissions for admin dashboard...');
       
-      // First get the submissions
+      // Get the submissions with proper influencer verification status
       const { data: submissionsData, error: submissionsError } = await supabase
         .from('task_submissions')
         .select(`
@@ -47,7 +47,7 @@ const AdminSubmissions = () => {
       }
 
       if (submissionsData && submissionsData.length > 0) {
-        // Now get influencer data for each submission
+        // Now get influencer data for each submission with proper verification status
         const enrichedSubmissions = [];
         
         for (const submission of submissionsData) {
@@ -55,25 +55,49 @@ const AdminSubmissions = () => {
           
           let influencerData = null;
 
-          // Try to ensure influencer profile exists using the new function
+          // First try to get the influencer data directly from the influencers table
           try {
-            const { data: profileData, error: profileError } = await supabase
-              .rpc('ensure_influencer_profile', { user_id: submission.influencer_id });
+            const { data: influencerProfile, error: influencerError } = await supabase
+              .from('influencers')
+              .select('*')
+              .eq('user_id', submission.influencer_id)
+              .single();
 
-            if (!profileError && profileData) {
-              console.log('Auto-created or found influencer profile:', profileData);
-              // Type cast the Json response to access properties
-              const profile = profileData as any;
+            if (!influencerError && influencerProfile) {
+              console.log('Found influencer profile with verification status:', influencerProfile.is_verified, influencerProfile.verification_status);
               influencerData = {
-                full_name: profile.full_name,
-                instagram_handle: profile.instagram_handle,
-                is_verified: profile.is_verified,
-                verification_status: profile.verification_status,
-                email: profile.email
+                full_name: influencerProfile.full_name,
+                instagram_handle: influencerProfile.instagram_handle,
+                is_verified: influencerProfile.is_verified,
+                verification_status: influencerProfile.verification_status,
+                email: influencerProfile.email
               };
             }
           } catch (error) {
-            console.log('Error with ensure_influencer_profile:', error);
+            console.log('Error fetching influencer profile:', error);
+          }
+
+          // Fallback: Try to ensure influencer profile exists using the function
+          if (!influencerData) {
+            try {
+              const { data: profileData, error: profileError } = await supabase
+                .rpc('ensure_influencer_profile', { user_id: submission.influencer_id });
+
+              if (!profileError && profileData) {
+                console.log('Auto-created or found influencer profile:', profileData);
+                // Type cast the Json response to access properties
+                const profile = profileData as any;
+                influencerData = {
+                  full_name: profile.full_name,
+                  instagram_handle: profile.instagram_handle,
+                  is_verified: profile.is_verified,
+                  verification_status: profile.verification_status,
+                  email: profile.email
+                };
+              }
+            } catch (error) {
+              console.log('Error with ensure_influencer_profile:', error);
+            }
           }
 
           // If that didn't work, try the fallback email function
@@ -108,6 +132,8 @@ const AdminSubmissions = () => {
               email: 'Email not available'
             };
           }
+
+          console.log('Final influencer data for submission:', submission.id, 'verification status:', influencerData.is_verified, influencerData.verification_status);
 
           enrichedSubmissions.push({
             ...submission,
@@ -263,7 +289,7 @@ const AdminSubmissions = () => {
                             {submission.status === 'rejected' && <XCircle className="w-4 h-4 mr-1" />}
                             {submission.status}
                           </Badge>
-                          {!submission.influencers?.is_verified && (
+                          {!(submission.influencers?.is_verified || submission.influencers?.verification_status === 'approved') && (
                             <Badge variant="outline" className="text-orange-600 border-orange-300">
                               <AlertTriangle className="w-3 h-3 mr-1" />
                               Unverified User
@@ -296,7 +322,7 @@ const AdminSubmissions = () => {
                           <div>
                             <strong>Reward:</strong> ${submission.tasks?.reward}
                           </div>
-                          {!submission.influencers?.is_verified && (
+                          {!(submission.influencers?.is_verified || submission.influencers?.verification_status === 'approved') && (
                             <div className="text-orange-600 font-medium">
                               ⚠️ From unverified influencer
                             </div>
