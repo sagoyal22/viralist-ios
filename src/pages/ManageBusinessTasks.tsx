@@ -9,8 +9,9 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
-import { ArrowLeft, Edit, Trash2, Eye } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Eye, Plus } from 'lucide-react';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
+import { EditTaskModal } from '@/components/tasks/EditTaskModal';
 
 const ManageBusinessTasks = () => {
   const { businessId } = useParams();
@@ -20,6 +21,8 @@ const ManageBusinessTasks = () => {
   const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleting, setDeleting] = useState<string | null>(null);
+  const [editingTask, setEditingTask] = useState<any | null>(null);
+  const [editModalOpen, setEditModalOpen] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -80,6 +83,19 @@ const ManageBusinessTasks = () => {
     }
   };
 
+  const handleEditTask = (task: any) => {
+    setEditingTask(task);
+    setEditModalOpen(true);
+  };
+
+  const handleTaskUpdated = (updatedTask: any) => {
+    setTasks(prev => 
+      prev.map(task => 
+        task.id === updatedTask.id ? { ...task, ...updatedTask } : task
+      )
+    );
+  };
+
   if (loading) {
     return <LoadingSpinner />;
   }
@@ -103,7 +119,8 @@ const ManageBusinessTasks = () => {
             onClick={() => navigate(`/business/${businessId}/create-task`)}
             className="bg-gradient-primary hover:opacity-90"
           >
-            Create New Task
+            <Plus className="w-4 h-4 mr-2" />
+            Create Task
           </Button>
         </div>
 
@@ -132,23 +149,33 @@ const ManageBusinessTasks = () => {
                   <TableRow>
                     <TableHead>Task Name</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Platform</TableHead>
                     <TableHead>Submissions</TableHead>
                     <TableHead>Created</TableHead>
+                    <TableHead>Last Updated</TableHead>
                     <TableHead>Actions</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {tasks.map((task) => (
-                    <TableRow key={task.id}>
+                    <TableRow key={task.id} className="hover:bg-muted/50 transition-colors">
                       <TableCell className="font-medium">{task.title}</TableCell>
                       <TableCell>
-                        <Badge variant={task.status === 'live' ? 'default' : 'secondary'}>
+                        <Badge variant={task.status === 'live' ? 'default' : task.status === 'paused' ? 'secondary' : 'outline'}>
                           {task.status}
                         </Badge>
+                      </TableCell>
+                      <TableCell>
+                        <span className="capitalize">{task.platform}</span>
                       </TableCell>
                       <TableCell>{task.task_submissions?.[0]?.count || 0}</TableCell>
                       <TableCell>
                         {new Date(task.created_at).toLocaleDateString()}
+                      </TableCell>
+                      <TableCell>
+                        <span className="text-sm text-muted-foreground">
+                          {new Date(task.updated_at || task.created_at).toLocaleDateString()}
+                        </span>
                       </TableCell>
                       <TableCell>
                         <div className="flex space-x-2">
@@ -156,13 +183,15 @@ const ManageBusinessTasks = () => {
                             variant="ghost"
                             size="sm"
                             onClick={() => navigate(`/business/${businessId}/tasks/${task.id}/submissions`)}
+                            title="View Submissions"
                           >
                             <Eye className="w-4 h-4" />
                           </Button>
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => navigate(`/business/${businessId}/tasks/${task.id}/edit`)}
+                            onClick={() => handleEditTask(task)}
+                            title="Edit Task"
                           >
                             <Edit className="w-4 h-4" />
                           </Button>
@@ -172,6 +201,7 @@ const ManageBusinessTasks = () => {
                                 variant="ghost"
                                 size="sm"
                                 disabled={deleting === task.id}
+                                title="Delete Task"
                               >
                                 <Trash2 className="w-4 h-4" />
                               </Button>
@@ -203,6 +233,13 @@ const ManageBusinessTasks = () => {
             )}
           </CardContent>
         </Card>
+
+        <EditTaskModal
+          open={editModalOpen}
+          onOpenChange={setEditModalOpen}
+          task={editingTask}
+          onTaskUpdated={handleTaskUpdated}
+        />
       </div>
     </div>
   );
