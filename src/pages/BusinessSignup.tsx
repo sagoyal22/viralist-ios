@@ -244,7 +244,7 @@ const BusinessSignup = () => {
             <Button 
               type="submit" 
               disabled={loading} 
-              className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium py-3"
+              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3"
             >
               {loading ? 'Creating Profile...' : 'Complete Profile'}
             </Button>

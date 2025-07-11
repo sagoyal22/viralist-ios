@@ -43,7 +43,7 @@ const LogoUpload = ({ onLogoUpload, currentLogo }: LogoUploadProps) => {
       console.log('Uploading file to:', filePath);
 
       const { error: uploadError } = await supabase.storage
-        .from('logos')
+        .from('business-logos')
         .upload(filePath, file, {
           cacheControl: '3600',
           upsert: false
@@ -55,7 +55,7 @@ const LogoUpload = ({ onLogoUpload, currentLogo }: LogoUploadProps) => {
       }
 
       const { data } = supabase.storage
-        .from('logos')
+        .from('business-logos')
         .getPublicUrl(filePath);
 
       console.log('File uploaded successfully, public URL:', data.publicUrl);
