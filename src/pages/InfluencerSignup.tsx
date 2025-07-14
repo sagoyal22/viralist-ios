@@ -184,8 +184,39 @@ const InfluencerSignup = () => {
                 </Alert>
               )}
 
-              <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
-                {loading ? 'Creating Profile...' : 'Complete Profile'}
+              {/* Verification Instructions */}
+              <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4 mt-6 mb-6">
+                <div className="text-sm text-gray-700">
+                  <div className="flex items-center gap-2 mb-2">
+                    <span className="text-lg">🔒</span>
+                    <span className="font-semibold text-purple-700">Want to get verified on Viraalist?</span>
+                  </div>
+                  <p className="mb-3">To be eligible for verification and start submitting tasks:</p>
+                  <ul className="space-y-1 mb-3 text-sm">
+                    <li className="flex items-center gap-2">
+                      <span className="text-purple-500">•</span>
+                      Follow us on Instagram @viraalist and make sure we follow you back
+                    </li>
+                    <li className="flex items-center gap-2">
+                      <span className="text-purple-500">•</span>
+                      Have at least 50 followers on your primary platform
+                    </li>
+                  </ul>
+                  <div className="flex items-center gap-2">
+                    <span className="text-lg">✨</span>
+                    <span className="text-sm font-medium text-purple-700">
+                      Our team will review your profile manually and approve verified influencers — so make sure your info is accurate!
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <Button 
+                type="submit" 
+                className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium py-3 text-base transition-opacity" 
+                disabled={loading}
+              >
+                {loading ? 'Creating Profile...' : 'Submit Profile'}
               </Button>
             </form>
           </CardContent>
