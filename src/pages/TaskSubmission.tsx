@@ -332,10 +332,14 @@ const TaskSubmission = () => {
               </div>
               
               {/* Task Details Grid */}
-              <div className="grid grid-cols-2 gap-4 pt-2 border-t border-gray-100">
+              <div className="grid grid-cols-3 gap-4 pt-2 border-t border-gray-100">
                 <div>
                   <span className="font-medium text-sm text-gray-700">Platform:</span>
                   <p className="text-gray-600 capitalize">{task?.platform}</p>
+                </div>
+                <div>
+                  <span className="font-medium text-sm text-gray-700">Reward:</span>
+                  <p className="text-gray-600">{task?.reward_description}</p>
                 </div>
                 <div>
                   <span className="font-medium text-sm text-gray-700">Max Participants:</span>
