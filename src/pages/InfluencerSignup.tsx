@@ -101,7 +101,7 @@ const InfluencerSignup = () => {
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
             <User className="w-8 h-8 text-white" />
           </div>
           <h1 className="text-3xl font-bold text-gradient mb-2">Complete Your Profile</h1>
@@ -213,7 +213,7 @@ const InfluencerSignup = () => {
 
               <Button 
                 type="submit" 
-                className="w-full bg-gradient-primary hover:opacity-90 text-white font-medium py-3 text-base transition-opacity" 
+                className="w-full gradient-primary hover:opacity-90 text-white font-medium py-3 text-base transition-opacity" 
                 disabled={loading}
               >
                 {loading ? 'Creating Profile...' : 'Submit Profile'}
