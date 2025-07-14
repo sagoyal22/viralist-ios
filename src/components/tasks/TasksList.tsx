@@ -7,6 +7,7 @@ interface Task {
   title: string;
   description: string;
   reward: number;
+  reward_description: string;
   platform: string;
   quantity: number;
   is_repeatable: boolean;

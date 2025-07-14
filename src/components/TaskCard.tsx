@@ -10,6 +10,7 @@ interface Task {
   title: string;
   description: string;
   reward: number;
+  reward_description: string;
   platform: string;
   quantity: number;
   is_repeatable: boolean;
@@ -48,12 +49,9 @@ const TaskCard = ({ task, onStartTask, isSelected, children }: TaskCardProps) =>
             </CardDescription>
           </div>
           <div className="text-right">
-            <div className="flex items-center space-x-2">
-              <DollarSign className="w-5 h-5 text-green-600" />
-              <span className="text-2xl font-bold text-green-600">
-                ${task.reward}
-              </span>
-            </div>
+            <Badge className="bg-green-100 text-green-800 text-sm px-3 py-1 font-medium">
+              {task.reward_description}
+            </Badge>
             <Badge className="mt-2 capitalize">
               {task.platform}
             </Badge>

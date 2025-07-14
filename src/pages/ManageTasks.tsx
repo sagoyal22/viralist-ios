@@ -179,7 +179,7 @@ const ManageTasks = () => {
                       </CardTitle>
                       <CardDescription className="mt-2">
                         {task.platform.charAt(0).toUpperCase() + task.platform.slice(1)} • 
-                        ${task.reward} reward • 
+                        {task.reward_description} • 
                         {task.quantity} {task.quantity === 1 ? 'influencer' : 'influencers'} max
                       </CardDescription>
                     </div>

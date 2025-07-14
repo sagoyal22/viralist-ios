@@ -171,7 +171,7 @@ const BusinessCard = ({ business, tasks = [] }: BusinessCardProps) => {
                     <div className="flex justify-between items-start mb-2">
                       <h4 className="font-medium text-sm">{task.title}</h4>
                       <Badge className="bg-green-100 text-green-800 text-xs">
-                        ${task.reward}
+                        {task.reward_description}
                       </Badge>
                     </div>
                     <p className="text-xs text-gray-600 mb-2">{task.description}</p>
