@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import BusinessCard from '@/components/BusinessCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Search, MapPin } from 'lucide-react';
+import { Search, MapPin, LogOut } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const InfluencerBusinesses = () => {
@@ -26,6 +26,32 @@ const InfluencerBusinesses = () => {
       navigate(`/business/${businessData.id}/dashboard`);
     } else {
       navigate('/profile');
+    }
+  };
+
+  const handleSignOut = async () => {
+    try {
+      const { error } = await supabase.auth.signOut();
+      if (error) {
+        toast({
+          title: "Error",
+          description: "Failed to sign out",
+          variant: "destructive"
+        });
+      } else {
+        toast({
+          title: "Signed out successfully",
+          description: "You have been logged out",
+        });
+        navigate('/auth');
+      }
+    } catch (error) {
+      console.error('Sign out error:', error);
+      toast({
+        title: "Error",
+        description: "Failed to sign out",
+        variant: "destructive"
+      });
     }
   };
 
@@ -136,6 +162,14 @@ const InfluencerBusinesses = () => {
               onClick={handleProfileClick}
             >
               Profile
+            </Button>
+            <Button
+              variant="outline"
+              onClick={handleSignOut}
+              className="flex items-center space-x-2"
+            >
+              <LogOut className="w-4 h-4" />
+              <span>Sign Out</span>
             </Button>
           </div>
         </div>
