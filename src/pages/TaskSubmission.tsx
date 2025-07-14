@@ -307,14 +307,43 @@ const TaskSubmission = () => {
         <Card className="mb-6">
           <CardHeader>
             <div className="flex justify-between items-start">
-              <div>
-                <CardTitle>{task?.title}</CardTitle>
-                <CardDescription className="mt-2">{task?.description}</CardDescription>
+              <div className="flex-1">
+                <CardTitle className="text-xl mb-3">{task?.title}</CardTitle>
+                
+                {/* Task Details Section */}
+                <div className="space-y-3">
+                  <div className="flex items-center space-x-2">
+                    <Badge variant="secondary" className="capitalize">
+                      {task?.platform}
+                    </Badge>
+                    <Badge className="bg-green-100 text-green-800">
+                      {task?.reward_description}
+                    </Badge>
+                  </div>
+                  
+                  <div>
+                    <h4 className="font-medium text-sm text-gray-700 mb-1">Task Description:</h4>
+                    <CardDescription className="text-sm">{task?.description}</CardDescription>
+                  </div>
+                  
+                  <div className="grid grid-cols-2 gap-4 text-sm">
+                    <div>
+                      <span className="font-medium text-gray-700">Platform:</span>
+                      <p className="text-gray-600 capitalize">{task?.platform}</p>
+                    </div>
+                    <div>
+                      <span className="font-medium text-gray-700">Max Participants:</span>
+                      <p className="text-gray-600">{task?.quantity}</p>
+                    </div>
+                  </div>
+                  
+                  {task?.is_repeatable && (
+                    <Badge variant="outline" className="text-xs">
+                      ✓ Repeatable Task
+                    </Badge>
+                  )}
+                </div>
               </div>
-              <Badge className="bg-green-100 text-green-800 flex items-center space-x-1">
-                <DollarSign className="w-4 h-4" />
-                <span>{task?.reward}</span>
-              </Badge>
             </div>
           </CardHeader>
         </Card>
