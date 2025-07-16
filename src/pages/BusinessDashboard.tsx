@@ -11,7 +11,6 @@ import QRCodeCard from '@/components/dashboard/QRCodeCard';
 import QuickStatsCard from '@/components/dashboard/QuickStatsCard';
 import QuickActionsCard from '@/components/dashboard/QuickActionsCard';
 import RecentTasksCard from '@/components/dashboard/RecentTasksCard';
-import { PendingSubmissionsCard } from '@/components/dashboard/PendingSubmissionsCard';
 import { TaskSubmissionsOverview } from '@/components/dashboard/TaskSubmissionsOverview';
 
 const BusinessDashboard = () => {
@@ -100,9 +99,8 @@ const BusinessDashboard = () => {
           <QuickActionsCard businessId={business.id} />
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-6 mb-6">
+        <div className="grid lg:grid-cols-1 gap-6 mb-6">
           <RecentTasksCard tasks={tasks} businessId={business.id} />
-          <PendingSubmissionsCard businessId={business.id} />
         </div>
 
         <div className="w-full">

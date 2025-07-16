@@ -185,11 +185,19 @@ export const TaskSubmissionsOverview = ({ businessId }: TaskSubmissionsOverviewP
                         <div>
                           <span className="font-medium text-gray-700">Influencer:</span>
                           <div className="mt-1">
-                            <div className="font-medium">{submission.influencer?.full_name || 'Unknown User'}</div>
-                            {submission.influencer?.instagram_handle && 
+                            <div className="font-medium">
+                              {submission.influencer?.instagram_handle && 
+                               submission.influencer.instagram_handle !== 'Not provided' && 
+                               submission.influencer.instagram_handle !== 'Profile not found' 
+                                ? `@${submission.influencer.instagram_handle}`
+                                : submission.influencer?.full_name || 'Unknown User'
+                              }
+                            </div>
+                            {submission.influencer?.full_name && 
+                             submission.influencer?.instagram_handle && 
                              submission.influencer.instagram_handle !== 'Not provided' && 
                              submission.influencer.instagram_handle !== 'Profile not found' && (
-                              <div className="text-blue-600">@{submission.influencer.instagram_handle}</div>
+                              <div className="text-gray-600">{submission.influencer.full_name}</div>
                             )}
                             {submission.influencer?.email && submission.influencer.email !== 'Email not available' && (
                               <div className="text-gray-500">{submission.influencer.email}</div>
