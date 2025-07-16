@@ -99,10 +99,11 @@ const Profile = () => {
         console.log('Fetched submissions:', data);
         setSubmissions(data || []);
 
-        // Check for newly approved submissions
+        // Check for newly approved submissions (only show modal if reviewed recently, not submitted recently)
         const newlyApproved = data?.filter(s => 
           s.status === 'approved' && 
-          new Date(s.submitted_at).getTime() > Date.now() - 24 * 60 * 60 * 1000
+          s.reviewed_at &&
+          new Date(s.reviewed_at).getTime() > Date.now() - 24 * 60 * 60 * 1000
         );
 
         if (newlyApproved && newlyApproved.length > 0) {

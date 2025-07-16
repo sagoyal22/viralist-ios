@@ -343,11 +343,6 @@ const AdminSubmissions = () => {
                           <div>
                             <strong>Reward:</strong> ${submission.tasks?.reward}
                           </div>
-                          {!(submission.influencers?.is_verified || submission.influencers?.verification_status === 'approved') && (
-                            <div className="text-orange-600 font-medium">
-                              ⚠️ From unverified influencer
-                            </div>
-                          )}
                           <div className="text-xs text-gray-400 mt-2">
                             User ID: {submission.influencer_id}
                           </div>
