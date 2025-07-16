@@ -392,7 +392,7 @@ const TaskSubmission = () => {
 
               <div className="bg-blue-50 p-4 rounded-lg">
                 <p className="text-blue-800 text-sm">
-                  <strong>Important:</strong> Make sure your post includes all required hashtags and mentions as specified in the task description. Our team will review your submission within 24-48 hours.
+                  <strong>Important:</strong> Make sure your post includes all required hashtags and mentions as specified in the task description. You MUST also tag @viraalist on Instagram and TikTok for your submission to be accepted. Our team will review your submission within 24-48 hours.
                 </p>
               </div>
 
