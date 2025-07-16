@@ -218,7 +218,7 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
           <div className="flex gap-3 w-full">
             <Button 
               onClick={handleSubmit}
-              className="flex-1 bg-gradient-primary hover:opacity-90 text-white font-medium py-3 transition-opacity"
+              className="flex-1 gradient-primary hover:opacity-90 text-white font-medium py-3 transition-opacity"
               disabled={loading}
             >
               {loading ? 'Updating Task...' : 'Update Task'}

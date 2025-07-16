@@ -304,16 +304,11 @@ const AdminSubmissions = () => {
                             {submission.status === 'rejected' && <XCircle className="w-4 h-4 mr-1" />}
                             {submission.status}
                           </Badge>
-                          {/* Show verification badge - green for verified, orange for unverified */}
-                          {(submission.influencers?.is_verified || submission.influencers?.verification_status === 'approved') ? (
+                          {/* Show verification badge - only for verified users */}
+                          {(submission.influencers?.is_verified || submission.influencers?.verification_status === 'approved') && (
                             <Badge variant="outline" className="text-green-600 border-green-300 bg-green-50">
                               <CheckCircle className="w-3 h-3 mr-1" />
                               Verified Influencer
-                            </Badge>
-                          ) : (
-                            <Badge variant="outline" className="text-orange-600 border-orange-300">
-                              <AlertTriangle className="w-3 h-3 mr-1" />
-                              Unverified User
                             </Badge>
                           )}
                         </CardTitle>
