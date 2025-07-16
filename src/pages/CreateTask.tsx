@@ -32,7 +32,7 @@ const CreateTask = () => {
     repeat_allowed: false
   });
 
-  const platforms: PlatformType[] = ['instagram', 'tiktok', 'youtube', 'twitter', 'facebook'];
+  const platforms: PlatformType[] = ['instagram', 'tiktok'];
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

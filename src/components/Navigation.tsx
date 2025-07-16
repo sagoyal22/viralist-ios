@@ -58,6 +58,12 @@ const Navigation = () => {
 
           <div className="hidden md:block">
             <div className="ml-4 flex items-center space-x-4">
+              <Link 
+                to="/help"
+                className="text-gray-600 hover:text-gray-900 font-medium transition-colors"
+              >
+                Help
+              </Link>
               {user ? (
                 <div className="flex items-center space-x-4">
                   <Button 
@@ -134,6 +140,12 @@ const Navigation = () => {
         {isMenuOpen && (
           <div className="md:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3 bg-white border-t">
+              <Link 
+                to="/help"
+                className="block px-3 py-2 text-gray-600 hover:text-gray-900 font-medium transition-colors"
+              >
+                Help
+              </Link>
               <div className="pt-2 space-y-2">
                 {user ? (
                   <>

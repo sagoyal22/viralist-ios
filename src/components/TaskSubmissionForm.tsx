@@ -21,6 +21,11 @@ const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting }: TaskSubmission
 
   return (
     <div className="space-y-4 mt-4 p-4 bg-gray-50 rounded-lg">
+      <div className="mb-4 p-3 bg-blue-50 border border-blue-200 rounded-lg">
+        <p className="text-sm text-blue-800 font-medium">
+          ⚠️ Important: You must tag @viraalist in your Instagram or TikTok post for your submission to be approved.
+        </p>
+      </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="proof-url">Post URL or Screenshot Link</Label>

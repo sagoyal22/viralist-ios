@@ -32,6 +32,7 @@ import AdminSubmissions from "./pages/AdminSubmissions";
 import AdminBusinesses from "./pages/AdminBusinesses";
 import Profile from "./pages/Profile";
 import BusinessProfile from "./pages/BusinessProfile";
+import Help from "./pages/Help";
 
 const queryClient = new QueryClient();
 
@@ -70,6 +71,7 @@ const App = () => (
             <Route path="/admin/verification" element={<AdminVerification />} />
             <Route path="/admin/submissions" element={<AdminSubmissions />} />
             <Route path="/admin/businesses" element={<AdminBusinesses />} />
+            <Route path="/help" element={<Help />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
