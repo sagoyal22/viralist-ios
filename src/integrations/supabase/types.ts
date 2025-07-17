@@ -438,6 +438,33 @@ export type Database = {
           },
         ]
       }
+      qr_scans_daily: {
+        Row: {
+          business_id: string
+          created_at: string
+          id: string
+          scan_count: number
+          scan_date: string
+          updated_at: string
+        }
+        Insert: {
+          business_id: string
+          created_at?: string
+          id?: string
+          scan_count?: number
+          scan_date?: string
+          updated_at?: string
+        }
+        Update: {
+          business_id?: string
+          created_at?: string
+          id?: string
+          scan_count?: number
+          scan_date?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       task_submissions: {
         Row: {
           id: string
@@ -674,9 +701,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string
       }
+      get_business_analytics: {
+        Args: { target_business_id: string }
+        Returns: Json
+      }
       get_user_email: {
         Args: { user_id: string }
         Returns: string
+      }
+      increment_qr_scan: {
+        Args: { target_business_id: string }
+        Returns: undefined
       }
       update_business_analytics_monthly: {
         Args: Record<PropertyKey, never>
