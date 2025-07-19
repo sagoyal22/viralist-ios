@@ -51,8 +51,15 @@ const Navigation = () => {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center">
-            <Link to="/" className="text-2xl font-bold text-gradient">
-              Viralist
+            <Link to="/" className="flex items-center space-x-3">
+              <img 
+                src="/lovable-uploads/62e67f88-de3b-4384-bcb6-6ce68bf91e91.png" 
+                alt="Viralist Logo" 
+                className="h-10 w-10"
+              />
+              <span className="text-2xl font-bold text-gradient">
+                Viralist
+              </span>
             </Link>
           </div>
 
