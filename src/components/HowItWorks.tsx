@@ -9,7 +9,6 @@ const HowItWorks = () => {
       step: "01",
       icon: QrCode,
       title: "Scan QR Code",
-      subtitle: "🔍",
       description: "Discover local businesses by scanning their Viralist QR code.",
       delay: "0ms"
     },
@@ -17,7 +16,6 @@ const HowItWorks = () => {
       step: "02",
       icon: Camera,
       title: "Post a Task",
-      subtitle: "📸",
       description: "Share authentic content on your social media to promote them.",
       delay: "200ms"
     },
@@ -25,7 +23,6 @@ const HowItWorks = () => {
       step: "03",
       icon: Gift,
       title: "Get Rewarded",
-      subtitle: "🎁",
       description: "Earn free products, discounts, or special perks instantly!",
       delay: "400ms"
     }
