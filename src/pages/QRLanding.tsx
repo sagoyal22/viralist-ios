@@ -115,16 +115,6 @@ const QRLanding = () => {
             {business.description && (
               <p className="text-gray-600 mt-4">{business.description}</p>
             )}
-            
-            <div className="mt-6">
-              <Button 
-                size="lg" 
-                className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-3 text-lg font-semibold"
-                onClick={() => navigate('/auth')}
-              >
-                Sign In as an Influencer
-              </Button>
-            </div>
           </CardHeader>
         </Card>
 
@@ -162,6 +152,17 @@ const QRLanding = () => {
           </CardContent>
         </Card>
 
+        {/* Sign In Button */}
+        <div className="text-center mb-8">
+          <Button 
+            size="lg" 
+            className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-3 text-lg font-semibold"
+            onClick={() => navigate('/auth')}
+          >
+            Sign In as an Influencer
+          </Button>
+        </div>
+
         {/* Active Tasks */}
         {tasks.length > 0 && (
           <Card className="mb-8">
@@ -185,7 +186,6 @@ const QRLanding = () => {
                           {task.platform}
                         </Badge>
                         <div className="flex items-center text-green-600 font-medium">
-                          <DollarSign className="w-4 h-4" />
                           <span>{task.reward}</span>
                         </div>
                       </div>
