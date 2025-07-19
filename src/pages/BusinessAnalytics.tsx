@@ -78,6 +78,8 @@ const BusinessAnalytics = () => {
         const { data: analyticsData, error: analyticsError } = await supabase
           .rpc('get_business_analytics', { target_business_id: businessId });
 
+        console.log('Analytics call result:', { analyticsData, analyticsError });
+
         if (analyticsError) {
           console.error('Analytics error:', analyticsError);
           // Create fallback data
@@ -137,6 +139,14 @@ const BusinessAnalytics = () => {
           // Calculate total stats
           const totalQRScans = typedData.qr_scans_30_days?.reduce((sum: number, day: any) => sum + day.scans, 0) || 0;
           const totalTasksCompleted = typedData.tasks_completed_30_days?.reduce((sum: number, day: any) => sum + day.count, 0) || 0;
+          
+          console.log('Calculated totals:', {
+            totalQRScans,
+            totalTasksCompleted,
+            qr_scans_30_days: typedData.qr_scans_30_days,
+            tasks_completed_30_days: typedData.tasks_completed_30_days,
+            growth_metrics: typedData.growth_metrics
+          });
           
           setTotalStats({
             totalQRScans,
