@@ -25,16 +25,16 @@ const BusinessInsights = () => {
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-900 text-white">
+    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50 via-white to-pink-50">
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left side - Testimonial Text */}
           <div className="space-y-6">
-            <h2 className="text-4xl md:text-5xl font-bold leading-tight">
+            <h2 className="text-4xl md:text-5xl font-bold leading-tight text-gray-900">
               We interviewed State Street business owners.{" "}
-              <span className="text-green-400">Here's what we learned!</span>
+              <span className="text-purple-600">Here's what we learned!</span>
             </h2>
-            <p className="text-gray-300 text-lg leading-relaxed">
+            <p className="text-gray-600 text-lg leading-relaxed">
               Most small businesses struggle with marketing because managers are overwhelmed, 
               budgets are too small, and traditional ads aren't delivering results.
             </p>
@@ -45,15 +45,15 @@ const BusinessInsights = () => {
             {insights.map((item, index) => (
               <div
                 key={index}
-                className="bg-gray-800 rounded-2xl p-6 hover:bg-gray-700 transition-all duration-300 border border-gray-700"
+                className="bg-white rounded-2xl p-6 hover:shadow-lg hover:scale-105 transition-all duration-300 border border-purple-100 shadow-md"
               >
                 {/* Large Number */}
-                <div className="text-3xl md:text-4xl font-bold text-green-400 mb-2">
+                <div className="text-3xl md:text-4xl font-bold text-purple-600 mb-2">
                   {item.percent}
                 </div>
                 
                 {/* Title */}
-                <div className="text-gray-300 text-sm font-medium">
+                <div className="text-gray-700 text-sm font-medium">
                   {item.title}
                 </div>
               </div>
