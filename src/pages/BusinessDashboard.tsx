@@ -90,7 +90,7 @@ const BusinessDashboard = () => {
         />
 
         <div className="grid lg:grid-cols-3 gap-6 mb-6">
-          <QRCodeCard businessId={business.id} />
+          <QRCodeCard businessId={business.id} businessName={business.business_name} />
           <QuickStatsCard 
             activeTasks={activeTasks}
             totalTasks={tasks.length}
