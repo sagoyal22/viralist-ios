@@ -1,4 +1,4 @@
-import { Building2, Gift } from 'lucide-react';
+import { Building2, Gift, CalendarDays } from 'lucide-react';
 
 const ValueProposition = () => {
   return (
@@ -10,40 +10,40 @@ const ValueProposition = () => {
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
           {/* For Businesses */}
           <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
               <Building2 className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-2xl font-semibold mb-6 text-black">For Businesses</h3>
-            <ul className="space-y-4 text-gray-600 text-left">
-              <li className="flex items-start">
-                <span className="text-primary mr-2">•</span>
-                Turn everyday people into your advertisements
-              </li>
-              <li className="flex items-start">
-                <span className="text-primary mr-2">•</span>
-                Turn local events into marketing opportunities
-              </li>
-              <li className="flex items-start">
-                <span className="text-primary mr-2">•</span>
-                No manual work – fully automated
-              </li>
+            <ul className="space-y-4 text-gray-600 text-center">
+              <li>Turn everyday people into your advertisements</li>
+              <li>Turn local events into marketing opportunities</li>
+              <li>No manual work – fully automated</li>
+            </ul>
+          </div>
+
+          {/* For Event Organizers */}
+          <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
+            <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <CalendarDays className="w-8 h-8 text-white" />
+            </div>
+            <h3 className="text-2xl font-semibold mb-6 text-black">For Event Organizers</h3>
+            <ul className="space-y-4 text-gray-600 text-center">
+              <li>Let businesses come to you</li>
+              <li>No more cold outreach</li>
             </ul>
           </div>
 
           {/* For Social Media Users */}
           <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
               <Gift className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-2xl font-semibold mb-6 text-black">For Social Media Users</h3>
-            <ul className="space-y-4 text-gray-600 text-left">
-              <li className="flex items-start">
-                <span className="text-primary mr-2">•</span>
-                Get free stuff from places you love
-              </li>
+            <ul className="space-y-4 text-gray-600 text-center">
+              <li>Get free stuff from places you love</li>
             </ul>
           </div>
         </div>
