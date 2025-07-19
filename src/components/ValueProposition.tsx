@@ -2,50 +2,83 @@ import { Building2, Gift, CalendarDays } from 'lucide-react';
 
 const ValueProposition = () => {
   return (
-    <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50 via-white to-blue-50">
-      <div className="max-w-7xl mx-auto">
+    <section className="relative py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50 via-purple-50 to-pink-100 overflow-hidden">
+      {/* Soft gradient background decoration */}
+      <div className="absolute inset-0 opacity-30">
+        <div className="w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-pink-300 via-purple-200 to-transparent"></div>
+      </div>
+
+      <div className="max-w-7xl mx-auto relative">
+        {/* Title */}
         <div className="text-center mb-16">
-          <h2 className="text-4xl md:text-5xl font-bold mb-4">
+          <h2 className="text-5xl font-extrabold text-gray-900 mb-4">
             What's In It For You?
+            <span className="ml-2 text-pink-500 animate-pulse">✨</span>
           </h2>
+          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+            Whether you're a business, event organizer, or social media user, Viralist has something amazing for you.
+          </p>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
-          {/* For Businesses */}
-          <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Building2 className="w-8 h-8 text-white" />
-            </div>
-            <h3 className="text-2xl font-semibold mb-6 text-black">For Businesses</h3>
-            <ul className="space-y-4 text-gray-600 text-center">
-              <li>Turn everyday people into your advertisements</li>
-              <li>Turn local events into marketing opportunities</li>
-              <li>No manual work – fully automated</li>
-            </ul>
-          </div>
+        {/* Cards */}
+        <div className="grid md:grid-cols-3 gap-8">
+          {[
+            {
+              title: "For Businesses",
+              icon: <Building2 className="w-8 h-8" />,
+              desc: [
+                "Turn everyday people into your advertisements",
+                "Turn local events into marketing opportunities",
+                "No manual work – fully automated",
+              ],
+            },
+            {
+              title: "For Event Organizers",
+              icon: <CalendarDays className="w-8 h-8" />,
+              desc: [
+                "Let businesses come to you",
+                "No more cold outreach",
+              ],
+            },
+            {
+              title: "For Social Media Users",
+              icon: <Gift className="w-8 h-8" />,
+              desc: [
+                "Get free stuff from places you love",
+              ],
+            },
+          ].map((item, i) => (
+            <div
+              key={i}
+              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group"
+            >
+              {/* Animated background glow */}
+              <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-100 to-purple-100 opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
 
-          {/* For Event Organizers */}
-          <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-to-r from-pink-500 to-purple-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <CalendarDays className="w-8 h-8 text-white" />
-            </div>
-            <h3 className="text-2xl font-semibold mb-6 text-black">For Event Organizers</h3>
-            <ul className="space-y-4 text-gray-600 text-center">
-              <li>Let businesses come to you</li>
-              <li>No more cold outreach</li>
-            </ul>
-          </div>
+              {/* Icon */}
+              <div className="relative z-10 w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform duration-500">
+                {item.icon}
+              </div>
 
-          {/* For Social Media Users */}
-          <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Gift className="w-8 h-8 text-white" />
+              {/* Title */}
+              <h3 className="relative z-10 text-2xl font-bold text-gray-900 mb-4 group-hover:text-purple-700 transition-colors duration-300">
+                {item.title}
+              </h3>
+
+              {/* Description List */}
+              <ul className="relative z-10 space-y-3 text-gray-600">
+                {item.desc.map((line, idx) => (
+                  <li key={idx} className="flex items-start justify-center">
+                    <span className="text-pink-500 mr-3 mt-1 text-lg">•</span>
+                    <span className="text-left">{line}</span>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Hover indicator */}
+              <div className="absolute bottom-0 left-1/2 w-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500 group-hover:w-full group-hover:left-0 transition-all duration-500 rounded-t-full"></div>
             </div>
-            <h3 className="text-2xl font-semibold mb-6 text-black">For Social Media Users</h3>
-            <ul className="space-y-4 text-gray-600 text-center">
-              <li>Get free stuff from places you love</li>
-            </ul>
-          </div>
+          ))}
         </div>
       </div>
     </section>
