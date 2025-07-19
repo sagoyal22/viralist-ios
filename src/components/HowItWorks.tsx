@@ -29,7 +29,7 @@ const HowItWorks = () => {
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50/30 via-white to-pink-50/30 relative overflow-hidden">
+    <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50/30 via-white to-pink-50/30 relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 opacity-30">
         <div className="w-full h-full" style={{
@@ -38,7 +38,7 @@ const HowItWorks = () => {
       </div>
       
       <div className="max-w-7xl mx-auto relative">
-        <div className="text-center mb-20">
+        <div className="text-center mb-12">
           <h2 className="text-5xl md:text-6xl font-bold mb-6">
             How It Works
             <span className="inline-block ml-2 text-yellow-400 animate-pulse">✨</span>
@@ -137,7 +137,7 @@ const HowItWorks = () => {
         </div>
 
         {/* Call to Action */}
-        <div className="text-center mt-20">
+        <div className="text-center mt-12">
           <Button 
             asChild 
             className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-12 py-6 text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300 group"
