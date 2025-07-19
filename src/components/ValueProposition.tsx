@@ -1,4 +1,4 @@
-import { Building2, Calendar, Smartphone } from 'lucide-react';
+import { Building2, Gift } from 'lucide-react';
 
 const ValueProposition = () => {
   return (
@@ -10,7 +10,7 @@ const ValueProposition = () => {
           </h2>
         </div>
 
-        <div className="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {/* For Businesses */}
           <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
             <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
@@ -33,28 +33,10 @@ const ValueProposition = () => {
             </ul>
           </div>
 
-          {/* For Event Organizers */}
-          <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Calendar className="w-8 h-8 text-white" />
-            </div>
-            <h3 className="text-2xl font-semibold mb-6 text-black">For Event Organizers</h3>
-            <ul className="space-y-4 text-gray-600 text-left">
-              <li className="flex items-start">
-                <span className="text-primary mr-2">•</span>
-                Let businesses come to you
-              </li>
-              <li className="flex items-start">
-                <span className="text-primary mr-2">•</span>
-                No more cold outreach
-              </li>
-            </ul>
-          </div>
-
           {/* For Social Media Users */}
           <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-6">
-              <Smartphone className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 bg-gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-6">
+              <Gift className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-2xl font-semibold mb-6 text-black">For Social Media Users</h3>
             <ul className="space-y-4 text-gray-600 text-left">
