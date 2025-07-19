@@ -142,7 +142,7 @@ const BusinessAnalytics = () => {
             totalQRScans,
             totalTasksCompleted,
             totalProductsDistributed: totalTasksCompleted, // Products = approved tasks
-            avgFollowerGrowth: Math.floor(Math.random() * 200) + 50 // Placeholder
+            avgFollowerGrowth: typedData.growth_metrics?.tasks_completed?.growth || 0
           });
         }
 
