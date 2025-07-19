@@ -5,27 +5,39 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { QrCode, MapPin, Clock } from 'lucide-react';
+import { Badge } from '@/components/ui/badge';
+import { QrCode, MapPin, Clock, Target, DollarSign } from 'lucide-react';
 
 const QRLanding = () => {
   const { businessId } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
+  const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const fetchBusiness = async () => {
+    const fetchBusinessAndTasks = async () => {
       if (!businessId) return;
 
-      const { data, error } = await supabase
+      // Fetch business data
+      const { data: businessData, error: businessError } = await supabase
         .from('businesses')
         .select('*')
         .eq('id', businessId)
         .single();
 
-      if (data) {
-        setBusiness(data);
+      // Fetch active tasks for this business
+      const { data: tasksData, error: tasksError } = await supabase
+        .from('tasks')
+        .select('*')
+        .eq('business_id', businessId)
+        .eq('status', 'live');
+
+      if (businessData) {
+        setBusiness(businessData);
+        setTasks(tasksData || []);
+        
         // Track QR scan - using direct function call instead of RPC
         try {
           await supabase
@@ -43,7 +55,7 @@ const QRLanding = () => {
       setLoading(false);
     };
 
-    fetchBusiness();
+    fetchBusinessAndTasks();
   }, [businessId, user]);
 
   const handleGetStarted = () => {
@@ -139,6 +151,46 @@ const QRLanding = () => {
             </div>
           </CardContent>
         </Card>
+
+        {/* Active Tasks */}
+        {tasks.length > 0 && (
+          <Card className="mb-8">
+            <CardHeader>
+              <CardTitle className="flex items-center space-x-2">
+                <Target className="w-5 h-5" />
+                <span>Available Tasks</span>
+              </CardTitle>
+              <CardDescription>
+                Complete these tasks to earn rewards from {business.business_name}
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-4">
+                {tasks.map((task) => (
+                  <div key={task.id} className="border rounded-lg p-4 bg-white/50">
+                    <div className="flex justify-between items-start mb-2">
+                      <h4 className="font-semibold">{task.title}</h4>
+                      <div className="flex items-center space-x-2">
+                        <Badge variant="secondary" className="capitalize">
+                          {task.platform}
+                        </Badge>
+                        <div className="flex items-center text-green-600 font-medium">
+                          <DollarSign className="w-4 h-4" />
+                          <span>{task.reward}</span>
+                        </div>
+                      </div>
+                    </div>
+                    <p className="text-sm text-gray-600 mb-3">{task.description}</p>
+                    <div className="flex justify-between items-center text-xs text-gray-500">
+                      <span>Reward: {task.reward_description}</span>
+                      <span>Quantity: {task.quantity} available</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
 
         {/* CTA */}
         <div className="text-center">
