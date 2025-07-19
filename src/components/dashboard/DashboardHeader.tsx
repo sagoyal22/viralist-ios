@@ -1,7 +1,8 @@
 
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
-import { BarChart3, Eye } from 'lucide-react';
+import { BarChart3, Eye, LogOut } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
 
 interface DashboardHeaderProps {
   businessName: string;
@@ -10,6 +11,8 @@ interface DashboardHeaderProps {
 }
 
 const DashboardHeader = ({ businessName, location, businessId }: DashboardHeaderProps) => {
+  const { signOut } = useAuth();
+
   return (
     <div className="flex items-center justify-between mb-8">
       <div>
@@ -36,6 +39,15 @@ const DashboardHeader = ({ businessName, location, businessId }: DashboardHeader
             <BarChart3 className="w-4 h-4 mr-2" />
             Analytics
           </Link>
+        </Button>
+        <Button 
+          onClick={signOut}
+          size="lg"
+          variant="outline"
+          className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+        >
+          <LogOut className="w-4 h-4 mr-2" />
+          Sign Out
         </Button>
       </div>
     </div>
