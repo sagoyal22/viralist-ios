@@ -64,7 +64,7 @@ const ValueProposition = () => {
                 {item.desc.map((line, idx) => (
                   <li key={idx} className="flex items-start justify-center">
                     <span className="text-pink-500 mr-3 mt-1 text-lg">•</span>
-                    <span className="text-left">{line}</span>
+                    <span className="text-left max-w-xs">{line}</span>
                   </li>
                 ))}
               </ul>

@@ -29,7 +29,7 @@ const BusinessInsights = () => {
           Trusted by Local Businesses
         </h2>
         <p className="text-gray-600 mt-3 text-lg">
-          We interviewed 25 State Street business owners. Here's what we learned:
+          We interviewed State Street business owners. Here's what we learned:
         </p>
       </div>
 
