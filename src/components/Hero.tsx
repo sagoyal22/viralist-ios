@@ -1,6 +1,6 @@
 
 import { Button } from '@/components/ui/button';
-import { ArrowRight, QrCode, Users, TrendingUp } from 'lucide-react';
+import { ArrowRight, QrCode, Users, BarChart3 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Hero = () => {
@@ -49,7 +49,7 @@ const Hero = () => {
 
         <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto">
           <div className="text-center p-6 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <QrCode className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-xl font-semibold mb-2 text-black">Scan & Earn</h3>
@@ -57,7 +57,7 @@ const Hero = () => {
           </div>
 
           <div className="text-center p-6 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
               <Users className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-xl font-semibold mb-2 text-black">Build Community</h3>
@@ -65,8 +65,8 @@ const Hero = () => {
           </div>
 
           <div className="text-center p-6 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-              <TrendingUp className="w-8 h-8 text-white" />
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
+              <BarChart3 className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-xl font-semibold mb-2 text-black">Track Results</h3>
             <p className="text-gray-600">Monitor engagement, track performance, and optimize your marketing strategy</p>

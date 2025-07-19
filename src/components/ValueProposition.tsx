@@ -38,7 +38,7 @@ const ValueProposition = () => {
 
           {/* For Social Media Users */}
           <div className="text-center p-8 bg-white rounded-2xl shadow-lg">
-            <div className="w-16 h-16 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+            <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
               <Gift className="w-8 h-8 text-white" />
             </div>
             <h3 className="text-2xl font-semibold mb-6 text-black">For Social Media Users</h3>
