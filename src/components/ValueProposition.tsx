@@ -16,35 +16,29 @@ const ValueProposition = () => {
             <span className="ml-2 text-pink-500 animate-pulse">✨</span>
           </h2>
           <p className="text-lg text-gray-600 max-w-2xl mx-auto">
-            Whether you're a business, event organizer, or social media user, Viralist has something amazing for you.
+            Whether you're a business or social media user, Viralist has something amazing for you.
           </p>
         </div>
 
         {/* Cards */}
-        <div className="grid md:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
           {[
             {
               title: "For Businesses",
               icon: <Building2 className="w-8 h-8" />,
               desc: [
-                "Turn everyday people into your advertisements",
-                "Turn local events into marketing opportunities",
-                "No manual work – fully automated",
-              ],
-            },
-            {
-              title: "For Event Organizers",
-              icon: <CalendarDays className="w-8 h-8" />,
-              desc: [
-                "Let businesses come to you",
-                "No more cold outreach",
+                "Transform everyday people into brand ambassadors",
+                "Turn local events into marketing moments effortlessly",
+                "Fully automated, zero manual work",
               ],
             },
             {
               title: "For Social Media Users",
               icon: <Gift className="w-8 h-8" />,
               desc: [
-                "Get free stuff from places you love",
+                "Get free stuff from your favorite places",
+                "Earn exclusive discounts and perks",
+                "Support local businesses while having fun",
               ],
             },
           ].map((item, i) => (
