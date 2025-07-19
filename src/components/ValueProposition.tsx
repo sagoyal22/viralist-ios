@@ -62,7 +62,7 @@ const ValueProposition = () => {
               {/* Description List */}
               <ul className="relative z-10 space-y-3 text-gray-600">
                 {item.desc.map((line, idx) => (
-                  <li key={idx} className="flex items-start">
+                  <li key={idx} className="flex items-start justify-center">
                     <span className="text-pink-500 mr-3 mt-1 text-lg">•</span>
                     <span className="text-left">{line}</span>
                   </li>
