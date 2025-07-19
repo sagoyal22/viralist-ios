@@ -115,6 +115,16 @@ const QRLanding = () => {
             {business.description && (
               <p className="text-gray-600 mt-4">{business.description}</p>
             )}
+            
+            <div className="mt-6">
+              <Button 
+                size="lg" 
+                className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-3 text-lg font-semibold"
+                onClick={() => navigate('/auth')}
+              >
+                Sign In as an Influencer
+              </Button>
+            </div>
           </CardHeader>
         </Card>
 
