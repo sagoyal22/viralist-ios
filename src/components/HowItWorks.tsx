@@ -109,10 +109,6 @@ const HowItWorks = () => {
                       <step.icon className="w-10 h-10 text-white relative z-10" />
                     </div>
                     
-                    {/* Floating emoji */}
-                    <div className="absolute -top-2 -right-2 text-2xl group-hover:animate-bounce">
-                      {step.subtitle}
-                    </div>
                   </div>
 
                   {/* Content */}
