@@ -76,7 +76,7 @@ const HowItWorks = () => {
               <div 
                 key={index} 
                 className={`relative group cursor-pointer transition-all duration-500 hover:-translate-y-2 hover:scale-105 ${
-                  index === 1 ? 'md:mt-16' : index === 2 ? 'md:mt-8' : ''
+                  index === 1 ? 'md:mt-16' : index === 2 ? 'md:-mt-8' : ''
                 }`}
                 style={{ animationDelay: step.delay }}
               >
@@ -85,8 +85,8 @@ const HowItWorks = () => {
                   {/* Background glow effect */}
                   <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
                   
-                  {/* Step number badge */}
-                  <div className="absolute -top-4 -right-4 w-12 h-12 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-lg shadow-lg">
+                  {/* Step number badge - moved inside */}
+                  <div className="absolute top-4 right-4 w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-sm shadow-lg">
                     {step.step}
                   </div>
 
