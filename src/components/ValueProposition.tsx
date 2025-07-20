@@ -9,7 +9,7 @@ const ValueProposition = () => {
         <div className="text-center mb-16">
           <h2 className="text-6xl md:text-7xl font-bold text-gray-900 mb-6">
             What's In It For You?
-            <span className="ml-2 text-pink-500 animate-pulse">✨</span>
+            <span className="ml-2 text-pink-500 animate-pulse"></span>
           </h2>
           <p className="text-xl md:text-2xl font-semibold text-gray-600 max-w-3xl mx-auto leading-relaxed">
             Whether you're a business or social media user, Viralist has something amazing for you.
