@@ -32,7 +32,7 @@ const BusinessInsights = () => {
           <div className="space-y-6">
             <h2 className="text-4xl md:text-5xl font-bold leading-tight text-gray-900">
               We interviewed State Street business owners.{" "}
-              <span className="text-purple-600">Here's what we learned!</span>
+              <span className="text-pink-600">Here's what we learned!</span>
             </h2>
             <p className="text-gray-600 text-lg leading-relaxed">
               Most small businesses struggle with marketing because managers are overwhelmed, 
