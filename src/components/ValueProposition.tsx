@@ -40,7 +40,7 @@ const ValueProposition = () => {
           ].map((item, i) => (
             <div
               key={i}
-              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group max-w-md mx-auto"
+              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group max-w-md mx-auto h-full flex flex-col"
             >
               {/* Animated background glow */}
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-100 to-purple-100 opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
@@ -56,7 +56,7 @@ const ValueProposition = () => {
               </h3>
 
               {/* Description List */}
-              <ul className="relative z-10 space-y-4 text-gray-600">
+              <ul className="relative z-10 space-y-4 text-gray-600 flex-grow">
                 {item.desc.map((line, idx) => (
                   <li key={idx} className="flex items-start text-left">
                     <span className="text-pink-500 mr-4 mt-1 text-xl font-bold">•</span>
