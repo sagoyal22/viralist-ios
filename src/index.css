@@ -107,6 +107,10 @@ All colors MUST be HSL.
     background: linear-gradient(135deg, #C1F52F 0%, #C4297D 100%);
   }
   
+  .gradient-black-to-pink {
+    background: linear-gradient(135deg, #1f2937 0%, #C4297D 100%);
+  }
+  
   .text-gradient {
     background: linear-gradient(135deg, #C4297D 0%, #7D2D70 100%);
     -webkit-background-clip: text;

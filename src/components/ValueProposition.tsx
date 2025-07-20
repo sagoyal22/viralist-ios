@@ -50,7 +50,7 @@ const ValueProposition = () => {
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-100 to-purple-100 opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
 
               {/* Icon */}
-              <div className="relative z-10 w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform duration-500">
+              <div className="relative z-10 w-20 h-20 mx-auto mb-6 gradient-black-to-pink rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform duration-500">
                 {item.icon}
               </div>
 

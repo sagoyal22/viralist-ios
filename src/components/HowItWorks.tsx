@@ -92,7 +92,7 @@ const HowItWorks = () => {
 
                   {/* Icon container */}
                   <div className="relative mb-6">
-                    <div className="w-20 h-20 mx-auto bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center relative overflow-hidden group-hover:scale-110 transition-transform duration-300">
+                    <div className="w-20 h-20 mx-auto gradient-black-to-pink rounded-2xl flex items-center justify-center relative overflow-hidden group-hover:scale-110 transition-transform duration-300">
                       {/* Pulsing animation for QR code */}
                       {index === 0 && (
                         <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-pink-400 rounded-2xl animate-ping opacity-20"></div>
