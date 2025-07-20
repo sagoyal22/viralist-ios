@@ -2,7 +2,7 @@
 import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import heroRobot from '@/assets/hero-robot.png';
+// Using the uploaded image from public folder
 
 const Hero = () => {
   return (
@@ -48,8 +48,8 @@ const Hero = () => {
           <div className="relative lg:flex justify-center items-center">
             <div className="relative">
               <img 
-                src={heroRobot}
-                alt="Viralist Robot"
+                src="/lovable-uploads/4f8c09b2-7862-4d30-9537-1aa81a9a379f.png"
+                alt="Happy woman using Viralist app"
                 className="w-full max-w-md mx-auto lg:max-w-lg object-contain"
               />
               {/* Glow effect */}
