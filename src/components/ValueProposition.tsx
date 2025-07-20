@@ -3,10 +3,6 @@ import { Building2, Gift, CalendarDays } from 'lucide-react';
 const ValueProposition = () => {
   return (
     <section className="relative py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50/80 via-white to-pink-50/60 overflow-hidden">
-      {/* Soft gradient background decoration */}
-      <div className="absolute inset-0 opacity-30">
-        <div className="w-full h-full bg-[radial-gradient(ellipse_at_top_left,_var(--tw-gradient-stops))] from-pink-300 via-purple-200 to-transparent"></div>
-      </div>
 
       <div className="max-w-7xl mx-auto relative">
         {/* Title */}
