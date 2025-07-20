@@ -140,7 +140,7 @@ const HowItWorks = () => {
         <div className="text-center mt-12">
           <Button 
             asChild 
-            className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-12 py-6 text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300 group"
+            className="gradient-black-to-pink text-white px-12 py-6 text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300 group"
           >
             <Link to="/auth">
               Start Now
