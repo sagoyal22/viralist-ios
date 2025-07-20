@@ -31,13 +31,13 @@ const Hero = () => {
               <Button 
                 asChild
                 size="lg" 
-                className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-medium px-8 py-4 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl"
+                className="gradient-black-to-pink text-white font-medium px-8 py-4 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl"
               >
                 <Link 
                   to="/auth?type=influencer" 
                   className="no-underline"
                 >
-                  Request Access
+                  Start Now
                   <ArrowRight className="ml-2 w-5 h-5" />
                 </Link>
               </Button>
