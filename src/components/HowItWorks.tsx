@@ -41,7 +41,7 @@ const HowItWorks = () => {
         <div className="text-center mb-12">
           <h2 className="text-5xl md:text-6xl font-bold mb-6">
             How It Works
-            <span className="inline-block ml-2 text-yellow-400 animate-pulse">✨</span>
+            <span className="inline-block ml-2 text-yellow-400 animate-pulse"></span>
           </h2>
           <p className="text-xl text-gray-600 max-w-2xl mx-auto">
             Turn your social media into rewards in 3 simple steps!
