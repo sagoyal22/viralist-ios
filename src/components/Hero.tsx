@@ -48,8 +48,8 @@ const Hero = () => {
           <div className="relative lg:flex justify-center items-center">
             <div className="relative">
               <img 
-                src="/lovable-uploads/83069c6b-d9de-488d-8508-2750cae03ff5.png"
-                alt="Woman creating content with Viralist app"
+                src="/lovable-uploads/cf955cc3-a2cb-4de9-8098-03130839e2b6.png"
+                alt="Influencer photographing food content with phone"
                 className="w-full max-w-md mx-auto lg:max-w-lg object-contain"
               />
               {/* Glow effect */}
