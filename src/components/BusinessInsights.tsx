@@ -32,7 +32,7 @@ const BusinessInsights = () => {
           <div className="space-y-6">
             <h2 className="text-4xl md:text-5xl font-bold leading-tight text-gray-900">
               We interviewed State Street business owners.{" "}
-              <span className="text-pink-600">Here's what we learned!</span>
+              <span className="text-gradient">Here's what we learned!</span>
             </h2>
             <p className="text-gray-600 text-lg leading-relaxed">
               Most small businesses struggle with marketing because managers are overwhelmed, 
@@ -48,7 +48,7 @@ const BusinessInsights = () => {
                 className="bg-white rounded-2xl p-6 hover:shadow-lg hover:scale-105 transition-all duration-300 border border-purple-100 shadow-md"
               >
                 {/* Large Number */}
-                <div className="text-3xl md:text-4xl font-bold text-purple-600 mb-2">
+                <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">
                   {item.percent}
                 </div>
                 
