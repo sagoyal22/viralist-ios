@@ -24,7 +24,7 @@ const Hero = () => {
             </h1>
             
             <p className="text-lg text-gray-600 mb-8 max-w-xl leading-relaxed">
-              The humanoid companion that learns and adapts alongside you. Transform everyday social media users into brand ambassadors.
+              With Viralist, you get to experience and enjoy your favorite local brands while helping them grow.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4">
