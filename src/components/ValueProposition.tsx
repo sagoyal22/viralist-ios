@@ -2,7 +2,7 @@ import { Building2, Gift, CalendarDays } from 'lucide-react';
 
 const ValueProposition = () => {
   return (
-    <section className="relative py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50/80 via-white to-pink-50/60 overflow-hidden">
+    <section className="relative py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50/80 via-white to-pink-50/60 overflow-hidden">
 
       <div className="max-w-7xl mx-auto relative">
         {/* Title */}
