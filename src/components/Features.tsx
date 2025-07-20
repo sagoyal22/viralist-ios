@@ -70,7 +70,7 @@ const Features = () => {
                     <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
                       <feature.icon className="w-8 h-8 text-white" />
                     </div>
-                    <h4 className="text-xl font-semibold mb-3 text-black">{feature.title}</h4>
+                     <h4 className="text-xl font-bold mb-3 text-black">{feature.title}</h4>
                     <p className="text-gray-600">{feature.description}</p>
                   </CardContent>
                 </Card>
@@ -88,7 +88,7 @@ const Features = () => {
                     <div className="w-16 h-16 gradient-secondary rounded-2xl flex items-center justify-center mx-auto mb-4">
                       <feature.icon className="w-8 h-8 text-white" />
                     </div>
-                    <h4 className="text-xl font-semibold mb-3 text-black">{feature.title}</h4>
+                    <h4 className="text-xl font-bold mb-3 text-black">{feature.title}</h4>
                     <p className="text-gray-600">{feature.description}</p>
                   </CardContent>
                 </Card>

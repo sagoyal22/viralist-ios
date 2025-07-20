@@ -11,7 +11,7 @@ const ValueProposition = () => {
       <div className="max-w-7xl mx-auto relative">
         {/* Title */}
         <div className="text-center mb-16">
-          <h2 className="text-5xl font-extrabold text-gray-900 mb-4">
+          <h2 className="text-5xl font-bold text-gray-900 mb-4">
             What's In It For You?
             <span className="ml-2 text-pink-500 animate-pulse">✨</span>
           </h2>

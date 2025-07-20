@@ -42,7 +42,7 @@ const RecentTasksCard = ({ tasks, businessId }: RecentTasksCardProps) => {
           </div>
         ) : (
           <div className="text-center py-12">
-            <h3 className="text-xl font-semibold text-gray-700 mb-4">No Tasks Yet</h3>
+            <h3 className="text-xl font-bold text-gray-700 mb-4">No Tasks Yet</h3>
             <p className="text-gray-600 mb-6">Create your first task to start working with influencers!</p>
             <Button asChild className="bg-gradient-primary hover:opacity-90">
               <Link to={`/business/${businessId}/create-task`}>

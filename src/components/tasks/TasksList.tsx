@@ -33,7 +33,7 @@ const TasksList = ({
   if (tasks.length === 0) {
     return (
       <div className="text-center py-12">
-        <h3 className="text-2xl font-semibold text-gray-700 mb-4">No Active Tasks</h3>
+        <h3 className="text-2xl font-bold text-gray-700 mb-4">No Active Tasks</h3>
         <p className="text-gray-600">This business doesn't have any active tasks right now. Check back later!</p>
       </div>
     );

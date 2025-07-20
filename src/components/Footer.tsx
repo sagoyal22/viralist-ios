@@ -25,7 +25,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h4 className="text-lg font-semibold mb-4">For Influencers</h4>
+            <h4 className="text-lg font-bold mb-4">For Influencers</h4>
             <ul className="space-y-2 text-gray-400">
               <li><a href="#" className="hover:text-white transition-colors">How to Earn</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Task Guidelines</a></li>
@@ -35,7 +35,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h4 className="text-lg font-semibold mb-4">For Businesses</h4>
+            <h4 className="text-lg font-bold mb-4">For Businesses</h4>
             <ul className="space-y-2 text-gray-400">
               <li><a href="#" className="hover:text-white transition-colors">Create Campaign</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Analytics</a></li>
@@ -45,7 +45,7 @@ const Footer = () => {
           </div>
 
           <div>
-            <h4 className="text-lg font-semibold mb-4">Support</h4>
+            <h4 className="text-lg font-bold mb-4">Support</h4>
             <ul className="space-y-2 text-gray-400">
               <li><a href="#" className="hover:text-white transition-colors">Help Center</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Contact Us</a></li>
