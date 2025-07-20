@@ -29,7 +29,7 @@ const HowItWorks = () => {
   ];
 
   return (
-    <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50/30 via-white to-pink-50/30 relative overflow-hidden">
+    <section className="py-12 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 opacity-30">
         <div className="w-full h-full" style={{

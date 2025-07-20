@@ -6,7 +6,7 @@ import heroRobot from '@/assets/hero-robot.png';
 
 const Hero = () => {
   return (
-    <section className="relative min-h-screen flex items-center px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-100 via-purple-50 to-pink-200 overflow-hidden">
+    <section className="relative min-h-screen flex items-center px-4 sm:px-6 lg:px-8 bg-white overflow-hidden">
       {/* Background decoration */}
       <div className="absolute inset-0 opacity-30">
         <div className="w-full h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-pink-300 via-purple-200 to-transparent"></div>
