@@ -1,52 +1,66 @@
 
 import { Button } from '@/components/ui/button';
-import { ArrowRight, QrCode, Users, BarChart3 } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
+import heroRobot from '@/assets/hero-robot.png';
 
 const Hero = () => {
   return (
-    <section className="pt-24 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-purple-50 via-white to-blue-50">
-      <div className="max-w-7xl mx-auto">
-        <div className="text-center mb-16">
-          <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight">
-            Connect
-            <span className="text-gradient"> Influencers </span>
-            with
-            <span className="text-gradient"> Local Businesses</span>
-          </h1>
-          <p className="text-xl text-gray-600 mb-8 max-w-3xl mx-auto leading-relaxed">
-            The platform that transforms everyday social media users into brand ambassadors. 
-            Complete simple tasks, earn rewards, and help local businesses grow their reach.
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center items-center space-y-4 sm:space-y-0 sm:space-x-4">
-            <Button 
-              asChild
-              size="lg" 
-              className="bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
-            >
-              <Link 
-                to="/auth?type=influencer" 
-                className="no-underline"
+    <section className="relative min-h-screen flex items-center px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-100 via-purple-50 to-pink-200 overflow-hidden">
+      {/* Background decoration */}
+      <div className="absolute inset-0 opacity-30">
+        <div className="w-full h-full bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-pink-300 via-purple-200 to-transparent"></div>
+      </div>
+      
+      <div className="max-w-7xl mx-auto relative z-10">
+        <div className="grid lg:grid-cols-2 gap-12 items-center">
+          {/* Left content */}
+          <div className="text-left">
+            <div className="inline-flex items-center px-4 py-2 bg-pink-100 text-pink-700 rounded-full text-sm font-medium mb-6">
+              <span className="mr-2">01</span>
+              Purpose
+            </div>
+            
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight text-gray-900">
+              Viralist: Where 
+              <span className="text-gradient block"> Influence Meets </span>
+              Local Business
+            </h1>
+            
+            <p className="text-lg text-gray-600 mb-8 max-w-xl leading-relaxed">
+              The humanoid companion that learns and adapts alongside you. Transform everyday social media users into brand ambassadors.
+            </p>
+            
+            <div className="flex flex-col sm:flex-row gap-4">
+              <Button 
+                asChild
+                size="lg" 
+                className="bg-gradient-to-r from-pink-500 to-purple-600 hover:from-pink-600 hover:to-purple-700 text-white font-medium px-8 py-4 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl"
               >
-                Start as Influencer
-                <ArrowRight className="ml-2 w-5 h-5" />
-              </Link>
-            </Button>
-            <Button 
-              asChild
-              size="lg" 
-              className="bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
-            >
-              <Link 
-                to="/auth?type=business" 
-                className="no-underline"
-              >
-                Join as Business
-              </Link>
-            </Button>
+                <Link 
+                  to="/auth?type=influencer" 
+                  className="no-underline"
+                >
+                  Request Access
+                  <ArrowRight className="ml-2 w-5 h-5" />
+                </Link>
+              </Button>
+            </div>
+          </div>
+
+          {/* Right image */}
+          <div className="relative lg:flex justify-center items-center">
+            <div className="relative">
+              <img 
+                src={heroRobot}
+                alt="Viralist Robot"
+                className="w-full max-w-md mx-auto lg:max-w-lg object-contain"
+              />
+              {/* Glow effect */}
+              <div className="absolute inset-0 bg-gradient-to-br from-pink-400/20 to-purple-600/20 rounded-full blur-3xl -z-10"></div>
+            </div>
           </div>
         </div>
-
       </div>
     </section>
   );
