@@ -7,17 +7,17 @@ const ValueProposition = () => {
       <div className="max-w-7xl mx-auto relative">
         {/* Title */}
         <div className="text-center mb-16">
-          <h2 className="text-5xl font-bold text-gray-900 mb-4">
+          <h2 className="text-6xl md:text-7xl font-bold text-gray-900 mb-6">
             What's In It For You?
             <span className="ml-2 text-pink-500 animate-pulse">✨</span>
           </h2>
-          <p className="text-lg text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl md:text-2xl font-semibold text-gray-600 max-w-3xl mx-auto leading-relaxed">
             Whether you're a business or social media user, Viralist has something amazing for you.
           </p>
         </div>
 
         {/* Cards */}
-        <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+        <div className="grid md:grid-cols-2 gap-12 max-w-5xl mx-auto">
           {[
             {
               title: "For Businesses",
@@ -40,7 +40,7 @@ const ValueProposition = () => {
           ].map((item, i) => (
             <div
               key={i}
-              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group"
+              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group max-w-md mx-auto"
             >
               {/* Animated background glow */}
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-100 to-purple-100 opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
@@ -56,11 +56,11 @@ const ValueProposition = () => {
               </h3>
 
               {/* Description List */}
-              <ul className="relative z-10 space-y-3 text-gray-600">
+              <ul className="relative z-10 space-y-4 text-gray-600">
                 {item.desc.map((line, idx) => (
-                  <li key={idx} className="flex items-start justify-center">
-                    <span className="text-pink-500 mr-3 mt-1 text-lg">•</span>
-                    <span className="text-left max-w-xs">{line}</span>
+                  <li key={idx} className="flex items-start text-left">
+                    <span className="text-pink-500 mr-4 mt-1 text-xl font-bold">•</span>
+                    <span className="flex-1 leading-relaxed">{line}</span>
                   </li>
                 ))}
               </ul>
