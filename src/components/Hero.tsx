@@ -50,7 +50,7 @@ const Hero = () => {
               <img 
                 src="/lovable-uploads/cf955cc3-a2cb-4de9-8098-03130839e2b6.png"
                 alt="Influencer photographing food content with phone"
-                className="w-full max-w-lg lg:max-w-xl object-cover object-top mx-auto"
+                className="w-full max-w-xl lg:max-w-2xl object-cover object-top mx-auto"
                 style={{ height: "420px" }}
               />
               {/* Glow effect */}
