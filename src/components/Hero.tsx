@@ -12,18 +12,18 @@ const Hero = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center max-w-5xl mx-auto">
           {/* Left content */}
           <div className="text-left">
-            <div className="inline-flex items-center px-4 py-2 bg-pink-100 text-pink-700 rounded-full text-sm font-medium mb-6">
+            <div className="inline-flex items-center px-4 py-2 bg-pink-100 text-pink-700 rounded-full text-base font-medium mb-6">
               <span className="mr-2">01</span>
               Purpose
             </div>
             
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight text-gray-900">
+            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight text-gray-900">
               Viralist: Where 
               <span className="text-gradient block"> Influence Meets </span>
               Local Business
             </h1>
             
-            <p className="text-lg text-gray-600 mb-8 max-w-xl leading-relaxed">
+            <p className="text-xl text-gray-600 mb-8 max-w-xl leading-relaxed">
               With Viralist, you get to experience and enjoy your favorite local brands while helping them grow.
             </p>
             
@@ -31,7 +31,7 @@ const Hero = () => {
               <Button 
                 asChild
                 size="lg" 
-                className="gradient-black-to-pink text-white font-medium px-8 py-4 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl"
+                className="gradient-black-to-pink text-white font-medium px-10 py-5 text-lg rounded-full transition-all duration-300 shadow-lg hover:shadow-xl"
               >
                 <Link 
                   to="/auth?type=influencer" 
