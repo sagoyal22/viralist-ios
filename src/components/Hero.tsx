@@ -17,7 +17,7 @@ const Hero = () => {
               Purpose
             </div>
             
-            <h1 className="text-5xl md:text-7xl font-bold mb-6 leading-tight text-gray-900">
+            <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight text-gray-900">
               Viralist: Where 
               <span className="text-gradient block"> Influence Meets </span>
               Local Business
