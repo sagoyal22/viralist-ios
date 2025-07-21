@@ -51,7 +51,7 @@ const Hero = () => {
                 src="/lovable-uploads/cf955cc3-a2cb-4de9-8098-03130839e2b6.png"
                 alt="Influencer photographing food content with phone"
                 className="w-full max-w-2xl lg:max-w-5xl object-cover object-top mx-auto"
-                style={{ height: "650px" }}
+                style={{ height: "750px" }}
               />
               {/* Glow effect */}
               <div className="absolute inset-0 bg-gradient-to-br from-pink-400/20 to-purple-600/20 rounded-full blur-3xl -z-10"></div>
