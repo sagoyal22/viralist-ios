@@ -9,7 +9,7 @@ const Hero = () => {
     <section className="relative min-h-screen flex items-center px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50/80 via-white to-pink-50/60 overflow-hidden">
       
       <div className="max-w-7xl mx-auto relative z-10">
-        <div className="grid lg:grid-cols-2 gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
           {/* Left content */}
           <div className="text-left">
             <div className="inline-flex items-center px-4 py-2 bg-pink-100 text-pink-700 rounded-full text-sm font-medium mb-6">
@@ -50,7 +50,7 @@ const Hero = () => {
               <img 
                 src="/lovable-uploads/cf955cc3-a2cb-4de9-8098-03130839e2b6.png"
                 alt="Influencer photographing food content with phone"
-                className="w-full max-w-md mx-auto lg:max-w-lg object-contain"
+                className="w-full max-w-xs mx-auto lg:max-w-md object-contain"
               />
               {/* Glow effect */}
               <div className="absolute inset-0 bg-gradient-to-br from-pink-400/20 to-purple-600/20 rounded-full blur-3xl -z-10"></div>
