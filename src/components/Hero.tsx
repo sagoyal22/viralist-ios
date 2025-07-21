@@ -45,16 +45,20 @@ const Hero = () => {
           </div>
 
           {/* Right image */}
-          <div className="relative lg:flex justify-center items-center">
-            <div className="relative overflow-hidden rounded-2xl">
+          <div className="relative lg:flex justify-center items-center -mt-8">
+            <div className="relative overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 border border-pink-100 group">
+              {/* Animated background glow */}
+              <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-100 to-purple-100 opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
+              
               <img 
                 src="/lovable-uploads/cf955cc3-a2cb-4de9-8098-03130839e2b6.png"
                 alt="Influencer photographing food content with phone"
-                className="w-full max-w-2xl lg:max-w-5xl object-cover object-top mx-auto"
+                className="relative z-10 w-full max-w-2xl lg:max-w-5xl object-cover object-top mx-auto group-hover:scale-105 transition-transform duration-500"
                 style={{ height: "700px" }}
               />
-              {/* Glow effect */}
-              <div className="absolute inset-0 bg-gradient-to-br from-pink-400/20 to-purple-600/20 rounded-full blur-3xl -z-10"></div>
+              
+              {/* Hover indicator */}
+              <div className="absolute bottom-0 left-1/2 w-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500 group-hover:w-full group-hover:left-0 transition-all duration-500 rounded-t-full"></div>
             </div>
           </div>
         </div>
