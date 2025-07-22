@@ -33,6 +33,8 @@ import AdminBusinesses from "./pages/AdminBusinesses";
 import Profile from "./pages/Profile";
 import BusinessProfile from "./pages/BusinessProfile";
 import Help from "./pages/Help";
+import ForgotPassword from "./pages/ForgotPassword";
+import ResetPassword from "./pages/ResetPassword";
 
 const queryClient = new QueryClient();
 
@@ -46,6 +48,8 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/unified-signup" element={<UnifiedSignup />} />
             <Route path="/onboarding" element={<Onboarding />} />

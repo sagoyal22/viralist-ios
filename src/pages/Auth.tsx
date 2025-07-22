@@ -1,7 +1,7 @@
 
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -174,6 +174,14 @@ const Auth = () => {
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>
                   )}
+                  <div className="flex justify-end mb-4">
+                    <Link 
+                      to="/forgot-password" 
+                      className="text-sm text-[#ec4899] hover:underline transition-all duration-200"
+                    >
+                      Forgot Password?
+                    </Link>
+                  </div>
                   <Button 
                     type="submit" 
                     size="lg"
