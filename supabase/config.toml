@@ -1,1 +1,26 @@
 project_id = "uugudxpmmyqjyarxhtds"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[auth]
+enabled = true
+port = 54324
+site_url = "http://localhost:3000"
+additional_redirect_urls = ["https://localhost:3000"]
+
+[db]
+enabled = true
+port = 54322
+password = "postgres"
+
+[edge_functions]
+enabled = true
+port = 54323
+
+[functions.send-admin-notifications]
+verify_jwt = false

@@ -44,6 +44,42 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_notifications: {
+        Row: {
+          action: string
+          admin_user_id: string
+          created_at: string | null
+          details: Json | null
+          email_sent: boolean | null
+          id: string
+          notification_type: string
+          target_id: string
+          target_type: string
+        }
+        Insert: {
+          action: string
+          admin_user_id: string
+          created_at?: string | null
+          details?: Json | null
+          email_sent?: boolean | null
+          id?: string
+          notification_type: string
+          target_id: string
+          target_type: string
+        }
+        Update: {
+          action?: string
+          admin_user_id?: string
+          created_at?: string | null
+          details?: Json | null
+          email_sent?: boolean | null
+          id?: string
+          notification_type?: string
+          target_id?: string
+          target_type?: string
+        }
+        Relationships: []
+      }
       admin_users: {
         Row: {
           created_at: string | null
@@ -712,6 +748,17 @@ export type Database = {
       increment_qr_scan: {
         Args: { target_business_id: string }
         Returns: undefined
+      }
+      queue_admin_notification: {
+        Args: {
+          p_notification_type: string
+          p_target_id: string
+          p_target_type: string
+          p_admin_user_id: string
+          p_action: string
+          p_details?: Json
+        }
+        Returns: string
       }
       update_business_analytics_monthly: {
         Args: Record<PropertyKey, never>
