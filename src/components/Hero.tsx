@@ -9,7 +9,7 @@ const Hero = () => {
     <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url(/lovable-uploads/0e05bdcf-dda9-4297-8b50-c13e88e012ec.png)' }}>
       <div className="max-w-4xl mx-auto text-center">
         {/* Main heading */}
-        <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-sans font-bold text-black leading-tight mb-8">
+        <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-8xl font-bricolage font-semibold text-black leading-tight mb-8">
           We Turn Local Love Into Influence,{' '}
           <span className="text-black">Be the voice of your favorite spots and get rewarded</span>
         </h1>

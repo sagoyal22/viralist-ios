@@ -21,6 +21,7 @@ export default {
 			fontFamily: {
 				'sans': ['Inter', 'sans-serif'],
 				'display': ['Playfair Display', 'serif'],
+				'bricolage': ['Bricolage Grotesque', 'sans-serif'],
 			},
 			colors: {
 				border: 'hsl(var(--border))',
