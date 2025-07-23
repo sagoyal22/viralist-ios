@@ -7,6 +7,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Shield, Users, Building, FileText } from 'lucide-react';
 import { useAdminStats } from '@/hooks/useAdminStats';
 import { useRecentActivity } from '@/hooks/useRecentActivity';
+import { MonthlyStatsChart } from '@/components/admin/MonthlyStatsChart';
 
 const AdminDashboard = () => {
   const { user, loading } = useAuth();
@@ -140,25 +141,7 @@ const AdminDashboard = () => {
             </CardContent>
           </Card>
 
-          <Card>
-            <CardHeader>
-              <CardTitle>Quick Actions</CardTitle>
-              <CardDescription>Common administrative tasks</CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-2">
-                <button className="w-full text-left p-2 hover:bg-gray-50 rounded">
-                  Review Verification Requests
-                </button>
-                <button className="w-full text-left p-2 hover:bg-gray-50 rounded">
-                  Manage Task Submissions
-                </button>
-                <button className="w-full text-left p-2 hover:bg-gray-50 rounded">
-                  View Business Analytics
-                </button>
-              </div>
-            </CardContent>
-          </Card>
+          <MonthlyStatsChart />
         </div>
       </div>
     </div>
