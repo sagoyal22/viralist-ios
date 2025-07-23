@@ -121,18 +121,18 @@ const Hero = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center max-w-5xl mx-auto">
           {/* Left content */}
           <div className="text-left animate-fade-in">
-            <div className="inline-flex items-center px-4 py-2 bg-pink-100 text-pink-700 rounded-full text-base font-medium mb-6 hover-scale transition-all duration-300">
-              <span className="mr-2 inline-flex items-center justify-center w-5 h-5 rounded-full bg-pink-500 text-white text-sm">01</span>
+            <div className="pulse-chip mb-6 hover-scale transition-all duration-300">
+              <span className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-pulse-500 text-white text-sm mr-2">01</span>
               Purpose
             </div>
             
-            <h1 className="text-4xl md:text-6xl font-bold mb-6 leading-tight text-gray-900 animate-fade-in" style={{ animationDelay: '0.2s' }}>
+            <h1 className="section-title text-4xl md:text-6xl mb-6 leading-tight text-gray-900 animate-fade-in" style={{ animationDelay: '0.2s' }}>
               Viralist: Where 
               <span className="text-gradient block animate-fade-in" style={{ animationDelay: '0.4s' }}> Influence Meets </span>
               <span className="animate-fade-in" style={{ animationDelay: '0.6s' }}>Local Business</span>
             </h1>
             
-            <p className="text-xl text-gray-600 mb-8 max-w-xl leading-relaxed animate-fade-in font-normal" style={{ animationDelay: '0.8s' }}>
+            <p className="section-subtitle text-xl text-gray-600 mb-8 max-w-xl leading-relaxed animate-fade-in font-normal" style={{ animationDelay: '0.8s' }}>
               With Viralist, you get to experience and enjoy your favorite local brands while helping them grow.
             </p>
             
@@ -140,7 +140,7 @@ const Hero = () => {
               <Button 
                 asChild
                 size="lg" 
-                className="gradient-black-to-pink text-white font-medium px-12 py-6 text-xl rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 group border border-white/20"
+                className="button-primary px-12 py-6 text-xl rounded-full group"
               >
                 <Link 
                   to="/auth?type=influencer" 
@@ -165,27 +165,24 @@ const Hero = () => {
                 />
               </div>
             ) : (
-              <div className="relative overflow-hidden rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 border border-pink-100 group">
-                {/* Animated background glow */}
-                <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-100 to-purple-100 opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
-                
+              <div className="glass-card overflow-hidden hover:shadow-elegant-hover hover:-translate-y-2 transition-all duration-500 group">
                 {/* Floating particles */}
-                <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
-                  <div className="absolute top-4 right-4 w-2 h-2 bg-pink-400 rounded-full animate-pulse opacity-60"></div>
-                  <div className="absolute bottom-8 left-8 w-3 h-3 bg-purple-400 rounded-full animate-bounce opacity-50" style={{ animationDelay: '1s' }}></div>
-                  <div className="absolute top-1/3 left-4 w-1.5 h-1.5 bg-pink-300 rounded-full animate-pulse opacity-70" style={{ animationDelay: '2s' }}></div>
+                <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none">
+                  <div className="absolute top-4 right-4 w-2 h-2 bg-pulse-400 rounded-full animate-pulse opacity-60"></div>
+                  <div className="absolute bottom-8 left-8 w-3 h-3 bg-pulse-500 rounded-full animate-bounce opacity-50" style={{ animationDelay: '1s' }}></div>
+                  <div className="absolute top-1/3 left-4 w-1.5 h-1.5 bg-pulse-300 rounded-full animate-pulse opacity-70" style={{ animationDelay: '2s' }}></div>
                 </div>
                 
                 <img 
                   ref={imageRef}
                   src={heroImage}
                   alt="Diverse group of influencers collaborating with local businesses"
-                  className="relative z-10 w-full h-auto max-w-2xl lg:max-w-none object-cover rounded-3xl mx-auto transition-transform duration-500 ease-out"
+                  className="relative z-10 w-full h-auto max-w-2xl lg:max-w-none object-cover rounded-2xl mx-auto transition-transform duration-500 ease-out"
                   style={{ transformStyle: 'preserve-3d' }}
                 />
                 
                 {/* Hover indicator */}
-                <div className="absolute bottom-0 left-1/2 w-0 h-1 bg-gradient-to-r from-purple-500 to-pink-500 group-hover:w-full group-hover:left-0 transition-all duration-500 rounded-t-full"></div>
+                <div className="absolute bottom-0 left-1/2 w-0 h-1 bg-gradient-to-r from-pulse-500 to-pulse-600 group-hover:w-full group-hover:left-0 transition-all duration-500 rounded-t-full"></div>
               </div>
             )}
           </div>
