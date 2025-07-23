@@ -90,7 +90,7 @@ const handler = async (req: Request): Promise<Response> => {
     `;
 
     const emailResponse = await resend.emails.send({
-      from: "Viralist Platform <notifications@resend.dev>",
+      from: "Viralist Platform <notifications@viralist.live>",
       to: ["viralist.llc@gmail.com"],
       subject: `🎉 New Influencer Registration: ${influencer_data.full_name}`,
       html: emailHtml,
