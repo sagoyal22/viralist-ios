@@ -6,34 +6,34 @@ import { Link } from 'react-router-dom';
 
 const Hero = () => {
   return (
-    <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 bg-white">
+    <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url(/lovable-uploads/6c67ceff-e7bb-4bcb-a7c9-f871bcbfb88b.png)' }}>
       <div className="max-w-4xl mx-auto text-center">
         {/* Main heading */}
-        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-bold text-black leading-tight mb-8">
+        <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold text-black leading-tight mb-8">
           We connect influencers with local businesses that increases your{' '}
           <span className="text-gradient">revenue</span>
         </h1>
         
         {/* Platform tags */}
-        <div className="flex flex-wrap justify-center items-center gap-4 mb-12 text-gray-600">
-          <span className="text-lg">for:</span>
-          <div className="flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full">
-            <div className="w-4 h-4 bg-gradient-to-tr from-purple-500 to-pink-500 rounded"></div>
-            <span>Instagram</span>
+        <div className="inline-flex flex-wrap justify-center items-center gap-4 mb-12 text-gray-600 bg-white/90 backdrop-blur-sm px-6 py-4 rounded-full shadow-lg border border-white/20">
+          <span className="text-lg font-medium">for:</span>
+          <div className="flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white">
+            <div className="w-4 h-4 bg-white rounded"></div>
+            <span className="text-white font-medium">Instagram</span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full">
-            <div className="w-4 h-4 bg-black rounded"></div>
-            <span>TikTok</span>
+          <div className="flex items-center gap-2 px-3 py-1 bg-black rounded-full text-white">
+            <div className="w-4 h-4 bg-white rounded"></div>
+            <span className="text-white font-medium">TikTok</span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full">
-            <div className="w-4 h-4 bg-yellow-400 rounded"></div>
-            <span>Snapchat</span>
+          <div className="flex items-center gap-2 px-3 py-1 bg-yellow-400 rounded-full text-black">
+            <div className="w-4 h-4 bg-white rounded"></div>
+            <span className="text-black font-medium">Snapchat</span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1 bg-gray-100 rounded-full">
-            <div className="w-4 h-4 bg-red-500 rounded"></div>
-            <span>YouTube Shorts</span>
+          <div className="flex items-center gap-2 px-3 py-1 bg-red-500 rounded-full text-white">
+            <div className="w-4 h-4 bg-white rounded"></div>
+            <span className="text-white font-medium">YouTube Shorts</span>
           </div>
-          <span className="text-gray-400">etc.</span>
+          <span className="text-gray-500 font-medium">etc.</span>
         </div>
         
         {/* CTA Button */}
