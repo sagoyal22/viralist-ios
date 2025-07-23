@@ -10,8 +10,8 @@ const Hero = () => {
       <div className="max-w-4xl mx-auto text-center">
         {/* Main heading */}
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold text-black leading-tight mb-8">
-          We connect influencers with local businesses that increases your{' '}
-          <span className="text-gradient">revenue</span>
+          We Turn Local Love Into Influence,{' '}
+          <span className="text-gradient">Be the voice of your favorite spots and get rewarded</span>
         </h1>
         
         {/* Platform tags */}
