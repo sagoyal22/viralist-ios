@@ -5,11 +5,13 @@ import { useNavigate } from 'react-router-dom';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield, Users, Building, FileText } from 'lucide-react';
+import { useAdminStats } from '@/hooks/useAdminStats';
 
 const AdminDashboard = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [authorized, setAuthorized] = useState(false);
+  const { totalUsers, totalBusinesses, totalInfluencers, pendingSubmissions, loading: statsLoading } = useAdminStats();
 
   useEffect(() => {
     if (loading) return;
@@ -57,7 +59,7 @@ const AdminDashboard = () => {
               <Users className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">0</div>
+              <div className="text-2xl font-bold">{statsLoading ? '...' : totalUsers}</div>
               <p className="text-xs text-muted-foreground">Registered users</p>
             </CardContent>
           </Card>
@@ -68,7 +70,7 @@ const AdminDashboard = () => {
               <Building className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">0</div>
+              <div className="text-2xl font-bold">{statsLoading ? '...' : totalBusinesses}</div>
               <p className="text-xs text-muted-foreground">Active businesses</p>
             </CardContent>
           </Card>
@@ -79,7 +81,7 @@ const AdminDashboard = () => {
               <Shield className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">0</div>
+              <div className="text-2xl font-bold">{statsLoading ? '...' : totalInfluencers}</div>
               <p className="text-xs text-muted-foreground">Verified influencers</p>
             </CardContent>
           </Card>
@@ -90,7 +92,7 @@ const AdminDashboard = () => {
               <FileText className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">0</div>
+              <div className="text-2xl font-bold">{statsLoading ? '...' : pendingSubmissions}</div>
               <p className="text-xs text-muted-foreground">Pending review</p>
             </CardContent>
           </Card>
