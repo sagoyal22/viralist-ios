@@ -30,6 +30,14 @@ const HowItWorks = () => {
 
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50/80 via-white to-pink-50/60 relative overflow-hidden">
+      {/* Enhanced floating elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-20 left-20 w-32 h-32 bg-pink-200 rounded-full opacity-10 animate-bounce" style={{ animationDelay: '0s' }}></div>
+        <div className="absolute bottom-32 right-32 w-24 h-24 bg-purple-200 rounded-full opacity-15 animate-pulse" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-1/2 left-10 w-16 h-16 bg-pink-300 rounded-full opacity-20 animate-bounce" style={{ animationDelay: '2s' }}></div>
+        <div className="absolute bottom-20 left-1/3 w-20 h-20 bg-purple-300 rounded-full opacity-12 animate-pulse" style={{ animationDelay: '3s' }}></div>
+      </div>
+      
       {/* Background decoration */}
       <div className="absolute inset-0 opacity-30">
         <div className="w-full h-full" style={{
@@ -38,12 +46,12 @@ const HowItWorks = () => {
       </div>
       
       <div className="max-w-7xl mx-auto relative">
-        <div className="text-center mb-12">
+        <div className="text-center mb-12 animate-fade-in">
           <h2 className="text-5xl md:text-6xl font-bold mb-6">
             How It Works
-            <span className="inline-block ml-2 text-yellow-400 animate-pulse"></span>
+            <span className="inline-block ml-2 text-yellow-400 animate-pulse">✨</span>
           </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
+          <p className="text-xl text-gray-600 max-w-2xl mx-auto animate-fade-in" style={{ animationDelay: '0.3s' }}>
             Turn your social media into rewards in 3 simple steps!
           </p>
         </div>
@@ -75,10 +83,10 @@ const HowItWorks = () => {
             {steps.map((step, index) => (
               <div 
                 key={index} 
-                className={`relative group cursor-pointer transition-all duration-500 hover:-translate-y-2 hover:scale-105 ${
+                className={`relative group cursor-pointer transition-all duration-500 hover:-translate-y-2 hover:scale-105 animate-fade-in ${
                   index === 1 ? 'md:mt-16' : index === 2 ? 'md:-mt-8' : ''
                 }`}
-                style={{ animationDelay: step.delay }}
+                style={{ animationDelay: `${0.5 + index * 0.2}s` }}
               >
                 {/* Card */}
                 <div className="bg-white rounded-3xl p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-purple-100/50 relative overflow-hidden group-hover:border-purple-200">
@@ -137,10 +145,10 @@ const HowItWorks = () => {
         </div>
 
         {/* Call to Action */}
-        <div className="text-center mt-12">
+        <div className="text-center mt-12 animate-fade-in" style={{ animationDelay: '1.2s' }}>
           <Button 
             asChild 
-            className="gradient-black-to-pink text-white px-12 py-6 text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300 group"
+            className="gradient-black-to-pink text-white px-12 py-6 text-lg rounded-full shadow-lg hover:shadow-xl hover:scale-105 transition-all duration-300 group"
           >
             <Link to="/auth">
               Start Now
@@ -148,7 +156,7 @@ const HowItWorks = () => {
             </Link>
           </Button>
           
-          <p className="text-sm text-gray-500 mt-4">
+          <p className="text-sm text-gray-500 mt-4 animate-fade-in" style={{ animationDelay: '1.4s' }}>
             Join thousands earning rewards daily!
           </p>
         </div>

@@ -3,15 +3,21 @@ import { Building2, Gift, CalendarDays } from 'lucide-react';
 const ValueProposition = () => {
   return (
     <section className="relative py-12 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50/80 via-white to-pink-50/60 overflow-hidden">
+      {/* Animated background elements */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-10 left-10 w-20 h-20 bg-pink-200 rounded-full opacity-20 animate-pulse"></div>
+        <div className="absolute bottom-20 right-20 w-32 h-32 bg-purple-200 rounded-full opacity-15 animate-bounce" style={{ animationDelay: '1s' }}></div>
+        <div className="absolute top-1/2 left-1/4 w-16 h-16 bg-pink-300 rounded-full opacity-10 animate-pulse" style={{ animationDelay: '2s' }}></div>
+      </div>
 
       <div className="max-w-7xl mx-auto relative">
         {/* Title */}
-        <div className="text-center mb-16">
+        <div className="text-center mb-16 animate-fade-in">
           <h2 className="text-6xl md:text-7xl font-bold text-gray-900 mb-6">
             What's In It For You?
-            <span className="ml-2 text-pink-500 animate-pulse"></span>
+            <span className="ml-2 text-pink-500 animate-pulse">✨</span>
           </h2>
-          <p className="text-xl md:text-2xl font-semibold text-gray-600 max-w-3xl mx-auto leading-relaxed">
+          <p className="text-xl md:text-2xl font-semibold text-gray-600 max-w-3xl mx-auto leading-relaxed animate-fade-in" style={{ animationDelay: '0.3s' }}>
             Whether you're a business or social media user, Viralist has something amazing for you.
           </p>
         </div>
@@ -40,7 +46,8 @@ const ValueProposition = () => {
           ].map((item, i) => (
             <div
               key={i}
-              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group max-w-md mx-auto h-full flex flex-col"
+              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group max-w-md mx-auto h-full flex flex-col animate-fade-in"
+              style={{ animationDelay: `${0.5 + i * 0.2}s` }}
             >
               {/* Animated background glow */}
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-100 to-purple-100 opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
