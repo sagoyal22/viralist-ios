@@ -46,14 +46,20 @@ const ValueProposition = () => {
           ].map((item, i) => (
             <div
               key={i}
-              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group max-w-md mx-auto h-full flex flex-col animate-fade-in"
+              className="relative bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 p-8 text-center border border-pink-100 group max-w-md mx-auto h-full flex flex-col animate-fade-in hover:scale-105 cursor-pointer"
               style={{ animationDelay: `${0.5 + i * 0.2}s` }}
             >
               {/* Animated background glow */}
               <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-pink-100 to-purple-100 opacity-0 group-hover:opacity-50 transition-opacity duration-500"></div>
+              
+              {/* Floating micro-animations */}
+              <div className="absolute inset-0 overflow-hidden rounded-3xl pointer-events-none">
+                <div className="absolute top-2 right-2 w-1 h-1 bg-pink-400 rounded-full animate-pulse opacity-60" style={{ animationDelay: `${i * 0.5}s` }}></div>
+                <div className="absolute bottom-4 left-4 w-1.5 h-1.5 bg-purple-400 rounded-full animate-bounce opacity-40" style={{ animationDelay: `${1 + i * 0.3}s` }}></div>
+              </div>
 
               {/* Icon */}
-              <div className="relative z-10 w-20 h-20 mx-auto mb-6 gradient-black-to-pink rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-110 transition-transform duration-500">
+              <div className="relative z-10 w-20 h-20 mx-auto mb-6 gradient-black-to-pink rounded-2xl flex items-center justify-center text-white shadow-md group-hover:scale-110 group-hover:rotate-3 transition-transform duration-500">
                 {item.icon}
               </div>
 

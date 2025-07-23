@@ -51,9 +51,12 @@ const BusinessInsights = () => {
             {insights.map((item, index) => (
               <div
                 key={index}
-                className="bg-white rounded-2xl p-6 hover:shadow-lg hover:scale-105 transition-all duration-300 border border-purple-100 shadow-md group animate-fade-in"
+                className="relative bg-white rounded-2xl p-6 hover:shadow-lg hover:scale-105 transition-all duration-300 border border-purple-100 shadow-md group animate-fade-in cursor-pointer overflow-hidden"
                 style={{ animationDelay: `${0.2 + index * 0.1}s` }}
               >
+                {/* Floating micro-particle */}
+                <div className="absolute top-2 right-2 w-1 h-1 bg-purple-400 rounded-full animate-pulse opacity-0 group-hover:opacity-60 transition-opacity duration-300"></div>
+                
                 {/* Floating icon */}
                 <div className="mb-3 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
                   <item.icon className="w-5 h-5 text-purple-400" />
