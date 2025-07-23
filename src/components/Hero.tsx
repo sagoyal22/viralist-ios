@@ -6,7 +6,7 @@ import { Link } from 'react-router-dom';
 
 const Hero = () => {
   return (
-    <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url(/lovable-uploads/6c67ceff-e7bb-4bcb-a7c9-f871bcbfb88b.png)' }}>
+    <section className="min-h-screen flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url(/lovable-uploads/0e05bdcf-dda9-4297-8b50-c13e88e012ec.png)' }}>
       <div className="max-w-4xl mx-auto text-center">
         {/* Main heading */}
         <h1 className="text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-display font-bold text-black leading-tight mb-8">
