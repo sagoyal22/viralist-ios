@@ -10,7 +10,7 @@ import youtubeIcon from '@/assets/youtube-icon.png';
 
 const Hero = () => {
   return (
-    <section className="h-[80vh] flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url(/lovable-uploads/0e05bdcf-dda9-4297-8b50-c13e88e012ec.png)' }}>
+    <section className="h-[70vh] flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat" style={{ backgroundImage: 'url(/lovable-uploads/0e05bdcf-dda9-4297-8b50-c13e88e012ec.png)' }}>
       <div className="max-w-6xl mx-auto text-center">
         {/* Main heading */}
         <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-7xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-8">
