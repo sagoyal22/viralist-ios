@@ -48,7 +48,7 @@ const Hero = () => {
             className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-10 py-4 text-xl rounded-full transition-all duration-300 shadow-lg hover:shadow-xl"
           >
             <Link to="/auth?type=influencer">
-              get started now
+              Get started now
             </Link>
           </Button>
         </div>
