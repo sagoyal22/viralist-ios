@@ -6,12 +6,14 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Shield, Users, Building, FileText } from 'lucide-react';
 import { useAdminStats } from '@/hooks/useAdminStats';
+import { useRecentActivity } from '@/hooks/useRecentActivity';
 
 const AdminDashboard = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [authorized, setAuthorized] = useState(false);
   const { totalUsers, totalBusinesses, totalInfluencers, pendingSubmissions, loading: statsLoading } = useAdminStats();
+  const { activities, loading: activitiesLoading } = useRecentActivity();
 
   useEffect(() => {
     if (loading) return;
@@ -105,7 +107,36 @@ const AdminDashboard = () => {
               <CardDescription>Latest platform activity</CardDescription>
             </CardHeader>
             <CardContent>
-              <p className="text-sm text-gray-600">No recent activity</p>
+              {activitiesLoading ? (
+                <p className="text-sm text-gray-600">Loading...</p>
+              ) : activities.length === 0 ? (
+                <p className="text-sm text-gray-600">No recent activity</p>
+              ) : (
+                <div className="space-y-3">
+                  {activities.map((activity) => (
+                    <div key={activity.id} className="flex items-start space-x-3">
+                      <div className="flex-shrink-0">
+                        {activity.type === 'task_created' ? (
+                          <Building className="h-4 w-4 text-blue-500 mt-0.5" />
+                        ) : (
+                          <FileText className="h-4 w-4 text-green-500 mt-0.5" />
+                        )}
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-sm text-gray-900">
+                          <span className="font-medium">{activity.actor}</span> {activity.action}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                          {new Date(activity.timestamp).toLocaleString()}
+                        </p>
+                        {activity.details && (
+                          <p className="text-xs text-gray-400">{activity.details}</p>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
             </CardContent>
           </Card>
 

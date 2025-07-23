@@ -26,11 +26,16 @@ export const useAdminStats = (): AdminStats => {
           .from('businesses')
           .select('*', { count: 'exact', head: true });
 
-        // Get total verified influencers
-        const { count: influencerCount } = await supabase
-          .from('influencers')
+        // Get total influencers (all influencers, not just verified)
+        const { count: totalInfluencerCount } = await supabase
+          .from('admin_verification_queue')
+          .select('*', { count: 'exact', head: true });
+
+        // Get verified influencers from verification queue
+        const { count: verifiedInfluencerCount } = await supabase
+          .from('admin_verification_queue')
           .select('*', { count: 'exact', head: true })
-          .or('is_verified.eq.true,verification_status.eq.approved');
+          .eq('status', 'approved');
 
         // Get pending submissions
         const { count: pendingCount } = await supabase
@@ -38,13 +43,13 @@ export const useAdminStats = (): AdminStats => {
           .select('*', { count: 'exact', head: true })
           .eq('status', 'pending');
 
-        // Calculate total users (businesses + influencers)
-        const totalUsers = (businessCount || 0) + (influencerCount || 0);
+        // Calculate total users (businesses + all influencers)
+        const totalUsers = (businessCount || 0) + (totalInfluencerCount || 0);
 
         setStats({
           totalUsers,
           totalBusinesses: businessCount || 0,
-          totalInfluencers: influencerCount || 0,
+          totalInfluencers: verifiedInfluencerCount || 0,
           pendingSubmissions: pendingCount || 0,
           loading: false,
         });
