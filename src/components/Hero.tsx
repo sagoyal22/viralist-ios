@@ -54,12 +54,6 @@ const Hero = () => {
         </div>
         
         {/* Scroll indicator */}
-        <div className="flex flex-col items-center text-gray-500">
-          <div className="w-6 h-6 border-2 border-gray-400 rounded mb-2 flex items-center justify-center">
-            <div className="w-1 h-1 bg-gray-400 rounded-full animate-bounce"></div>
-          </div>
-          <span className="text-sm">scroll to see smth interesting</span>
-        </div>
       </div>
     </section>
   );
