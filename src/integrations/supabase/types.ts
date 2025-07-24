@@ -741,7 +741,7 @@ export type Database = {
         Args: { target_business_id: string }
         Returns: Json
       }
-      get_user_email: {
+      get_user_email_safe: {
         Args: { user_id: string }
         Returns: string
       }
