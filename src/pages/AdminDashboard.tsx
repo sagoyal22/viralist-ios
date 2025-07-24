@@ -1,6 +1,7 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
 import { useNavigate } from 'react-router-dom';
 import { AdminHeader } from '@/components/admin/AdminHeader';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -10,30 +11,28 @@ import { useRecentActivity } from '@/hooks/useRecentActivity';
 import { MonthlyStatsChart } from '@/components/admin/MonthlyStatsChart';
 
 const AdminDashboard = () => {
-  const { user, loading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
+  const { isAdmin, loading: adminLoading } = useAdminAuth();
   const navigate = useNavigate();
-  const [authorized, setAuthorized] = useState(false);
   const { totalUsers, totalBusinesses, totalInfluencers, pendingSubmissions, loading: statsLoading } = useAdminStats();
   const { activities, loading: activitiesLoading } = useRecentActivity();
 
   useEffect(() => {
-    if (loading) return;
+    if (authLoading || adminLoading) return;
 
     if (!user) {
       navigate('/auth');
       return;
     }
 
-    // Check if user is admin
-    if (user.email !== 'viralist.llc@gmail.com') {
+    // Use secure admin authentication
+    if (!isAdmin) {
       navigate('/');
       return;
     }
+  }, [user, isAdmin, authLoading, adminLoading, navigate]);
 
-    setAuthorized(true);
-  }, [user, loading, navigate]);
-
-  if (loading) {
+  if (authLoading || adminLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <div className="text-lg">Loading...</div>
@@ -41,7 +40,7 @@ const AdminDashboard = () => {
     );
   }
 
-  if (!authorized) {
+  if (!user || !isAdmin) {
     return null;
   }
 

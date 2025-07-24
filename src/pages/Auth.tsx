@@ -33,10 +33,18 @@ const Auth = () => {
     const checkUserAndRedirect = async () => {
       if (!user) return;
 
-      // Check for admin credentials
-      if (user.email === 'viralist.llc@gmail.com') {
-        navigate('/admin');
-        return;
+      // Check for admin credentials using secure function
+      try {
+        const { data: isAdmin } = await supabase.rpc('is_user_admin', {
+          user_id: user.id
+        });
+
+        if (isAdmin) {
+          navigate('/admin');
+          return;
+        }
+      } catch (error) {
+        console.error('Error checking admin status:', error);
       }
 
       try {
