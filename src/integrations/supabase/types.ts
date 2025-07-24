@@ -749,10 +749,6 @@ export type Database = {
         Args: { target_business_id: string }
         Returns: undefined
       }
-      is_current_user_admin: {
-        Args: Record<PropertyKey, never>
-        Returns: boolean
-      }
       is_user_admin: {
         Args: { user_id: string }
         Returns: boolean
