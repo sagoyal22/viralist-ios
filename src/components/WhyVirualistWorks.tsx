@@ -59,7 +59,7 @@ const WhyVirualistWorks = () => {
   return (
     <section 
       ref={containerRef}
-      className="relative h-[100vh] bg-gradient-to-b from-background to-muted/20 py-8"
+      className="relative h-[90vh] bg-gradient-to-b from-background to-muted/20 py-8"
     >
       {/* Sticky container */}
       <div className="sticky top-0 h-screen flex items-start justify-center px-4 sm:px-6 lg:px-8 overflow-hidden pt-16">
