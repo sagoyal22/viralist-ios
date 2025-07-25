@@ -1,6 +1,7 @@
 
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
+import WhyVirualistWorks from '@/components/WhyVirualistWorks';
 import ValueProposition from '@/components/ValueProposition';
 import BusinessInsights from '@/components/BusinessInsights';
 import HowItWorks from '@/components/HowItWorks';
@@ -11,6 +12,7 @@ const Index = () => {
     <div className="min-h-screen">
       <Navigation />
       <Hero />
+      <WhyVirualistWorks />
       <ValueProposition />
       <BusinessInsights />
       <HowItWorks />
