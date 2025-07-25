@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 
 const WhyVirualistWorks = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [visibleCards, setVisibleCards] = useState<boolean[]>([false, false, false]);
+  const [visibleCards, setVisibleCards] = useState<boolean[]>([true, false, false]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
