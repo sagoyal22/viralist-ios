@@ -92,7 +92,7 @@ const WhyVirualistWorks = () => {
                   zIndex: 10 + index
                 }}
               >
-                <div className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 min-h-[400px] flex flex-col justify-center backdrop-blur-sm border border-white/10`}>
+                <div className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 min-h-[480px] flex flex-col justify-center backdrop-blur-sm border border-white/10`}>
                   {/* Subtle background texture */}
                   <div className="absolute inset-0 opacity-5 bg-[radial-gradient(circle_at_50%_50%,_white_1px,_transparent_1px)] bg-[length:20px_20px] rounded-2xl"></div>
                   
