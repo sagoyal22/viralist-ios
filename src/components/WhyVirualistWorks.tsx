@@ -59,17 +59,17 @@ const WhyVirualistWorks = () => {
   return (
     <section 
       ref={containerRef}
-      className="relative h-[300vh] bg-gradient-to-b from-background to-muted/20"
+      className="relative h-[200vh] bg-gradient-to-b from-background to-muted/20"
     >
       {/* Sticky container */}
       <div className="sticky top-0 h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
         <div className="max-w-6xl mx-auto w-full">
           {/* Section label and title */}
-          <div className="text-center mb-16 relative z-20">
-            <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/10 text-sm font-medium text-foreground/80 mb-6">
+          <div className="text-center mb-8 relative z-20">
+            <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/10 text-sm font-medium text-foreground/80 mb-4">
               02 Why Viralist Works
             </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bold text-foreground leading-tight">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
               Why Viralist Works for{' '}
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
                 Everyone
