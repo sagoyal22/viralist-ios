@@ -59,13 +59,13 @@ const WhyVirualistWorks = () => {
   return (
     <section 
       ref={containerRef}
-      className="relative h-[120vh] bg-gradient-to-b from-background to-muted/20 py-8"
+      className="relative h-[100vh] bg-gradient-to-b from-background to-muted/20 py-8"
     >
       {/* Sticky container */}
       <div className="sticky top-0 h-screen flex items-start justify-center px-4 sm:px-6 lg:px-8 overflow-hidden pt-16">
         <div className="max-w-6xl mx-auto w-full">
           {/* Section label and title */}
-          <div className="text-center mb-6 relative z-20">
+          <div className="text-center mb-4 relative z-20">
             <div className="inline-flex items-center px-4 py-2 rounded-full bg-white/20 backdrop-blur-sm border border-white/10 text-sm font-medium text-foreground/80 mb-3">
               02 Why Viralist Works
             </div>
