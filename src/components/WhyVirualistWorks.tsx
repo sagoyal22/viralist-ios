@@ -19,15 +19,15 @@ const WhyVirualistWorks = () => {
         Math.min(
           1,
           (window.scrollY - containerRef.current.offsetTop) /
-            (containerRef.current.offsetHeight - window.innerHeight)
+            (containerRef.current.offsetHeight * 1.5) // artificially "stretch" the scroll
         )
       );
       setScrollProgress(progress);
       
       // Determine active card based on scroll progress
-      if (progress < 0.4) {
+      if (progress < 0.5) {
         setActiveCardIndex(0);
-      } else if (progress < 0.75) {
+      } else if (progress < 0.8) {
         setActiveCardIndex(1);
       } else {
         setActiveCardIndex(2);
@@ -62,21 +62,22 @@ const WhyVirualistWorks = () => {
     const isActive = index === activeCardIndex;
     const isPast = index < activeCardIndex;
     
-    let scale = 0.9;
-    let translateY = 90;
-    let opacity = 0.3;
+    let scale = 0.85;  // slightly smaller default
+    let translateY = 120; // deeper stacked look
+    let opacity = 0.25;
     
     if (isPast) {
       scale = 0.8;
-      translateY = 120;
+      translateY = 150;
       opacity = 0.1;
     } else if (isActive) {
       scale = 1;
-      translateY = 15;
+      const activeTranslateY = 15 - scrollProgress * 10;
+      translateY = activeTranslateY; // sits perfectly in place when active with easing
       opacity = 1;
     } else if (index === activeCardIndex + 1) {
-      scale = 0.95;
-      translateY = 55;
+      scale = 0.92;
+      translateY = 70;
       opacity = 0.7;
     }
     
@@ -84,7 +85,7 @@ const WhyVirualistWorks = () => {
   };
 
   return (
-    <div style={{ height: '100vh' }}>
+    <div style={{ height: '120vh' }}>
       <section 
         ref={containerRef}
         className="relative bg-gradient-to-b from-background to-muted/20"
@@ -96,7 +97,7 @@ const WhyVirualistWorks = () => {
             <div className="text-center mb-6 relative z-30">
               <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-300/30 mb-6">
               </div>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bricolage font-semibold text-foreground leading-tight">
                 Why Viralist Works for{' '}
                 <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
                   Everyone
