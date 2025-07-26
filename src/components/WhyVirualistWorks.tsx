@@ -14,13 +14,20 @@ const WhyVirualistWorks = () => {
       const viewportHeight = window.innerHeight;
       
       // Calculate scroll progress within the section
-      const progress = Math.max(0, Math.min(1, (viewportHeight - rect.top) / (totalHeight * 0.8 + viewportHeight)));
+      const progress = Math.max(
+        0,
+        Math.min(
+          1,
+          (window.scrollY - containerRef.current.offsetTop) /
+            (containerRef.current.offsetHeight - window.innerHeight)
+        )
+      );
       setScrollProgress(progress);
       
       // Determine active card based on scroll progress
-      if (progress < 0.3) {
+      if (progress < 0.4) {
         setActiveCardIndex(0);
-      } else if (progress < 0.6) {
+      } else if (progress < 0.75) {
         setActiveCardIndex(1);
       } else {
         setActiveCardIndex(2);
@@ -77,13 +84,13 @@ const WhyVirualistWorks = () => {
   };
 
   return (
-    <div style={{ height: '100vh' }}>
+    <div style={{ height: '300vh' }}>
       <section 
         ref={containerRef}
         className="relative bg-gradient-to-b from-background to-muted/20"
       >
         {/* Sticky container */}
-        <div className="sticky top-0 h-[90vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <div className="sticky top-0 h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div className="max-w-6xl mx-auto w-full">
             {/* Section label and title */}
             <div className="text-center mb-6 relative z-30">
@@ -98,7 +105,7 @@ const WhyVirualistWorks = () => {
             </div>
 
             {/* Stacked cards */}
-            <div className="relative max-w-4xl mx-auto h-[360px]">
+            <div className="relative max-w-5xl mx-auto h-[550px]">
               {cards.map((card, index) => {
                 const { scale, translateY, opacity } = getCardTransform(index);
                 
@@ -112,13 +119,13 @@ const WhyVirualistWorks = () => {
                       zIndex: 30 - index
                     }}
                   >
-                    <div className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 min-h-[280px] flex flex-col justify-center backdrop-blur-sm border border-white/10 transition-all duration-500`}>
+                    <div className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-12 md:p-16 lg:p-20 min-h-[500px] flex flex-col justify-center backdrop-blur-sm border border-white/10 transition-all duration-500`}>
                       {/* Enhanced background texture */}
                       <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_30%,_white_2px,_transparent_2px)] bg-[length:25px_25px] rounded-2xl"></div>
                       <div className="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,_transparent_30%,_white_32%,_white_34%,_transparent_36%)] rounded-2xl"></div>
                       
                       <div className="relative z-10">
-                        <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6 leading-tight group-hover:scale-105 transition-transform duration-300">
+                        <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight group-hover:scale-105 transition-transform duration-300">
                           {card.title}
                         </h3>
                         <p className="text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl">
