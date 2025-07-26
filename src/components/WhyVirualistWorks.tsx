@@ -14,7 +14,7 @@ const WhyVirualistWorks = () => {
       const viewportHeight = window.innerHeight;
       
       // Calculate scroll progress within the section
-      const progress = Math.max(0, Math.min(1, (viewportHeight - rect.top) / (totalHeight + viewportHeight)));
+      const progress = Math.max(0, Math.min(1, (viewportHeight - rect.top) / (totalHeight * 0.8 + viewportHeight)));
       setScrollProgress(progress);
       
       // Determine active card based on scroll progress
@@ -77,16 +77,16 @@ const WhyVirualistWorks = () => {
   };
 
   return (
-    <div style={{ height: '300vh' }}>
+    <div style={{ height: '220vh' }}>
       <section 
         ref={containerRef}
         className="relative bg-gradient-to-b from-background to-muted/20"
       >
         {/* Sticky container */}
-        <div className="sticky top-0 h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
+        <div className="sticky top-0 h-[90vh] flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div className="max-w-6xl mx-auto w-full">
             {/* Section label and title */}
-            <div className="text-center mb-12 relative z-30">
+            <div className="text-center mb-6 relative z-30">
               <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-300/30 mb-6">
               </div>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
@@ -98,7 +98,7 @@ const WhyVirualistWorks = () => {
             </div>
 
             {/* Stacked cards */}
-            <div className="relative max-w-4xl mx-auto h-[400px]">
+            <div className="relative max-w-4xl mx-auto h-[360px]">
               {cards.map((card, index) => {
                 const { scale, translateY, opacity } = getCardTransform(index);
                 
