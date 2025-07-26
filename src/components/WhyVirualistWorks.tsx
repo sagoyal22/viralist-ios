@@ -77,7 +77,7 @@ const WhyVirualistWorks = () => {
   };
 
   return (
-    <div style={{ height: '100vh' }}>
+    <div style={{ height: '70vh' }}>
       <section 
         ref={containerRef}
         className="relative bg-gradient-to-b from-background to-muted/20"
