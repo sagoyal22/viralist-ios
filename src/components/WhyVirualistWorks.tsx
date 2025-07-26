@@ -2,117 +2,144 @@ import { useEffect, useRef, useState } from 'react';
 
 const WhyVirualistWorks = () => {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [visibleCards, setVisibleCards] = useState<boolean[]>([true, false, false]);
+  const [activeCardIndex, setActiveCardIndex] = useState(0);
+  const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            const scrollProgress = 1 - (entry.boundingClientRect.top / window.innerHeight);
-            
-            // Progressive reveal based on scroll progress
-            const newVisibleCards = [
-              scrollProgress > 0.1, // Card 1: appears early
-              scrollProgress > 0.4, // Card 2: appears at ~40% scroll
-              scrollProgress > 0.7, // Card 3: appears at ~70% scroll
-            ];
-            
-            setVisibleCards(newVisibleCards);
-          }
-        });
-      },
-      {
-        threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
-        rootMargin: '-10% 0px -10% 0px'
+    const handleScroll = () => {
+      if (!containerRef.current) return;
+      
+      const rect = containerRef.current.getBoundingClientRect();
+      const totalHeight = containerRef.current.offsetHeight;
+      const viewportHeight = window.innerHeight;
+      
+      // Calculate scroll progress within the section
+      const progress = Math.max(0, Math.min(1, (viewportHeight - rect.top) / (totalHeight + viewportHeight)));
+      setScrollProgress(progress);
+      
+      // Determine active card based on scroll progress
+      if (progress < 0.3) {
+        setActiveCardIndex(0);
+      } else if (progress < 0.6) {
+        setActiveCardIndex(1);
+      } else {
+        setActiveCardIndex(2);
       }
-    );
+    };
 
-    if (containerRef.current) {
-      observer.observe(containerRef.current);
-    }
-
-    return () => observer.disconnect();
+    window.addEventListener('scroll', handleScroll);
+    handleScroll(); // Initial call
+    
+    return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
   const cards = [
     {
-      title: "UGC that feels real, looks fun, and makes people try your brand.",
-      subtitle: "No forced ads—just everyday people creating content everyone trusts.",
-      gradient: "from-pink-400 to-purple-500",
-      delay: "delay-0"
+      title: "People Trust People",
+      subtitle: "Turn everyday customers into your brand's storytellers. Real posts, real influence.",
+      gradient: "from-pink-500 via-purple-600 to-orange-400"
     },
     {
-      title: "Post content. Get free stuff.",
-      subtitle: "Enjoy perks, freebies, and exclusive deals from your favorite local spots.",
-      gradient: "from-orange-400 to-pink-500",
-      delay: "delay-200"
+      title: "Get Perks for Sharing",
+      subtitle: "Enjoy free products, discounts & perks just by posting what you already love.",
+      gradient: "from-orange-400 via-pink-500 to-purple-500"
     },
     {
-      title: "Help local businesses grow while having fun.",
-      subtitle: "Try new places, share your experience, and be part of the community.",
-      gradient: "from-purple-400 to-pink-300",
-      delay: "delay-500"
+      title: "Boost Local Businesses",
+      subtitle: "Your posts drive real customers & help local shops grow.",
+      gradient: "from-purple-500 via-pink-400 to-pink-300"
     }
   ];
 
+  const getCardTransform = (index: number) => {
+    const isActive = index === activeCardIndex;
+    const isPast = index < activeCardIndex;
+    
+    let scale = 0.9;
+    let translateY = 90;
+    let opacity = 0.3;
+    
+    if (isPast) {
+      scale = 0.8;
+      translateY = 120;
+      opacity = 0.1;
+    } else if (isActive) {
+      scale = 1;
+      translateY = 15;
+      opacity = 1;
+    } else if (index === activeCardIndex + 1) {
+      scale = 0.95;
+      translateY = 55;
+      opacity = 0.7;
+    }
+    
+    return { scale, translateY, opacity };
+  };
+
   return (
-    <section 
-      ref={containerRef}
-      className="relative h-[90vh] bg-gradient-to-b from-background to-muted/20 py-8"
-    >
-      {/* Sticky container */}
-      <div className="sticky top-0 h-screen flex items-start justify-center px-4 sm:px-6 lg:px-8 overflow-hidden pt-16">
-        <div className="max-w-6xl mx-auto w-full">
-          {/* Section label and title */}
-          <div className="text-center mb-4 relative z-20">
-           
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
-              Why Viralist Works for{' '}
-              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-                Everyone
-              </span>
-            </h2>
-          </div>
-
-          {/* Stacked cards */}
-          <div className="relative max-w-4xl mx-auto">
-            {cards.map((card, index) => (
-              <div
-                key={index}
-                className={`absolute inset-0 transition-all duration-[800ms] cubic-bezier(0.4, 0, 0.2, 1) ${card.delay} ${
-                  visibleCards[index]
-                    ? 'translate-y-0 opacity-100 scale-100'
-                    : 'translate-y-24 opacity-0 scale-95'
-                }`}
-                style={{
-                  transform: `translateY(${index * 20}px) translateZ(${index * 10}px)`,
-                  zIndex: 10 + index
-                }}
-              >
-                <div className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 min-h-[300px] flex flex-col justify-center backdrop-blur-sm border border-white/10`}>
-                  {/* Subtle background texture */}
-                  <div className="absolute inset-0 opacity-5 bg-[radial-gradient(circle_at_50%_50%,_white_1px,_transparent_1px)] bg-[length:20px_20px] rounded-2xl"></div>
-                  
-                  <div className="relative z-10">
-                    <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6 leading-tight">
-                      {card.title}
-                    </h3>
-                    <p className="text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl">
-                      {card.subtitle}
-                    </p>
-                  </div>
-
-                  {/* Decorative elements */}
-                  <div className="absolute top-6 right-6 w-20 h-20 bg-white/10 rounded-full blur-xl"></div>
-                  <div className="absolute bottom-6 left-6 w-16 h-16 bg-white/5 rounded-full blur-lg"></div>
-                </div>
+    <div style={{ height: '300vh' }}>
+      <section 
+        ref={containerRef}
+        className="relative bg-gradient-to-b from-background to-muted/20"
+      >
+        {/* Sticky container */}
+        <div className="sticky top-0 h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
+          <div className="max-w-6xl mx-auto w-full">
+            {/* Section label and title */}
+            <div className="text-center mb-12 relative z-30">
+              <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-300/30 mb-6">
+                <span className="text-sm font-medium text-foreground">02 Why Viralist Works</span>
               </div>
-            ))}
+              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bold text-foreground leading-tight">
+                Why Viralist Works for{' '}
+                <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                  Everyone
+                </span>
+              </h2>
+            </div>
+
+            {/* Stacked cards */}
+            <div className="relative max-w-4xl mx-auto h-[400px]">
+              {cards.map((card, index) => {
+                const { scale, translateY, opacity } = getCardTransform(index);
+                
+                return (
+                  <div
+                    key={index}
+                    className="absolute inset-0 transition-all duration-700 ease-out hover:scale-105 hover:shadow-2xl group"
+                    style={{
+                      transform: `translateY(${translateY}px) scale(${scale})`,
+                      opacity,
+                      zIndex: 30 - index
+                    }}
+                  >
+                    <div className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 min-h-[280px] flex flex-col justify-center backdrop-blur-sm border border-white/10 transition-all duration-500`}>
+                      {/* Enhanced background texture */}
+                      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_30%,_white_2px,_transparent_2px)] bg-[length:25px_25px] rounded-2xl"></div>
+                      <div className="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,_transparent_30%,_white_32%,_white_34%,_transparent_36%)] rounded-2xl"></div>
+                      
+                      <div className="relative z-10">
+                        <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6 leading-tight group-hover:scale-105 transition-transform duration-300">
+                          {card.title}
+                        </h3>
+                        <p className="text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl">
+                          {card.subtitle}
+                        </p>
+                      </div>
+
+                      {/* Enhanced decorative elements */}
+                      <div className="absolute top-6 right-6 w-24 h-24 bg-white/15 rounded-full blur-xl animate-pulse"></div>
+                      <div className="absolute bottom-8 left-8 w-20 h-20 bg-white/10 rounded-full blur-lg"></div>
+                      <div className="absolute top-1/2 right-1/4 w-12 h-12 bg-white/5 rounded-full blur-md"></div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+    </div>
   );
 };
 
