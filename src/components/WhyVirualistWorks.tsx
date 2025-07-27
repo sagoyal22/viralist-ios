@@ -37,18 +37,18 @@ const WhyVirualistWorks = () => {
 
   const cards = [
     {
-      title: "People Trust People",
-      subtitle: "Turn everyday customers into your brand's storytellers. Real posts, real influence.",
+      title: "UGC that feels real",
+      subtitle: "Looks fun, and makes people want to try your brand—without screaming ‘ad'",
       gradient: "from-pink-500 via-purple-600 to-orange-400"
     },
     {
-      title: "Get Perks for Sharing",
-      subtitle: "Enjoy free products, discounts & perks just by posting what you already love.",
+      title: "Post authentic content & get perks",
+      subtitle: "Enjoy freebies & exclusive deals from your favorite local spots",
       gradient: "from-orange-400 via-pink-500 to-purple-500"
     },
     {
-      title: "Boost Local Businesses",
-      subtitle: "Your posts drive real customers & help local shops grow.",
+      title: "Help local businesses grow",
+      subtitle: "Try new places, share your experience, and help your community thrive.",
       gradient: "from-purple-500 via-pink-400 to-pink-300"
     }
   ];
