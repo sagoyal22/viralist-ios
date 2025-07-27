@@ -89,7 +89,7 @@ const WhyVirualistWorks = () => {
         <div className="sticky top-0 h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
           <div className="max-w-6xl mx-auto w-full">
             {/* Section label and title */}
-            <div className="text-center mb-6 relative z-30">
+            <div className="text-center mb-8 relative z-30">
               <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-300/30 mb-6">
               </div>
               <h2 className="text-3xl md:text-4xl lg:text-5xl font-bricolage font-semibold text-foreground leading-tight">
