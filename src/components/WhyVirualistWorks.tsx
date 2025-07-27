@@ -1,143 +1,133 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from "react";
 
 const WhyVirualistWorks = () => {
-  const containerRef = useRef<HTMLDivElement>(null);
+  const sectionRef = useRef<HTMLDivElement>(null);
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
 
   useEffect(() => {
     const handleScroll = () => {
-      if (!containerRef.current) return;
+      if (!sectionRef.current) return;
 
-      const rect = containerRef.current.getBoundingClientRect();
+      const rect = sectionRef.current.getBoundingClientRect();
       const viewportHeight = window.innerHeight;
 
-      // Only start calculating when the section is in view
-      if (rect.top <= viewportHeight && rect.bottom >= 0) {
-        const distanceScrolled = viewportHeight - rect.top; 
-        const totalScrollable = viewportHeight * 0.8; // artificially stretch
+      // mimic HumanoidSection timing, but keep 120vh total height
+      const totalScrollDistance = viewportHeight * 2; // artificially stretch
+      let progress = 0;
+      if (rect.top <= 0) {
+        progress = Math.min(
+          1,
+          Math.max(0, Math.abs(rect.top) / totalScrollDistance)
+        );
+      }
 
-        const progress = Math.max(0, Math.min(1, distanceScrolled / totalScrollable));
+      setScrollProgress(progress);
 
-        if (progress < 0.4) {
-          setActiveCardIndex(0);
-        } else if (progress < 0.75) {
-          setActiveCardIndex(1);
-        } else {
-          setActiveCardIndex(2);
-        }
+      // Determine which card is active
+      if (progress >= 0.66) {
+        setActiveCardIndex(2);
+      } else if (progress >= 0.33) {
+        setActiveCardIndex(1);
+      } else {
+        setActiveCardIndex(0);
       }
     };
 
-    window.addEventListener('scroll', handleScroll, { passive: true });
+    window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
 
-    return () => window.removeEventListener('scroll', handleScroll);
+    return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
   const cards = [
     {
       title: "UGC that feels real",
-      subtitle: "Looks fun, and makes people want to try your brand—without screaming ‘ad'",
-      gradient: "from-pink-500 via-purple-600 to-orange-400"
+      subtitle:
+        "Looks fun, and makes people want to try your brand—without screaming 'ad'",
+      gradient: "from-pink-500 via-purple-600 to-orange-400",
     },
     {
       title: "Post authentic content & get perks",
-      subtitle: "Enjoy freebies & exclusive deals from your favorite local spots",
-      gradient: "from-orange-400 via-pink-500 to-purple-500"
+      subtitle:
+        "Enjoy freebies & exclusive deals from your favorite local spots",
+      gradient: "from-orange-400 via-pink-500 to-purple-500",
     },
     {
       title: "Help local businesses grow",
-      subtitle: "Try new places, share your experience, and help your community thrive.",
-      gradient: "from-purple-500 via-pink-400 to-pink-300"
-    }
+      subtitle:
+        "Try new places, share your experience, and help your community thrive.",
+      gradient: "from-purple-500 via-pink-400 to-pink-300",
+    },
   ];
 
   const getCardTransform = (index: number) => {
     const isActive = index === activeCardIndex;
     const isPast = index < activeCardIndex;
-    
-    let scale = 0.85;  // slightly smaller default
-    let translateY = 120; // deeper stacked look
+
+    let scale = 0.85;
+    let translateY = 120;
     let opacity = 0.25;
-    
+
     if (isPast) {
       scale = 0.8;
       translateY = 150;
       opacity = 0.1;
     } else if (isActive) {
       scale = 1;
-      const activeTranslateY = 15 - scrollProgress * 10;
-      translateY = activeTranslateY; // sits perfectly in place when active with easing
+      translateY = 15; // active card sits almost flush
       opacity = 1;
     } else if (index === activeCardIndex + 1) {
       scale = 0.92;
       translateY = 70;
       opacity = 0.7;
     }
-    
+
     return { scale, translateY, opacity };
   };
 
   return (
-    <div style={{ height: '120vh' }}>
-      <section 
-        ref={containerRef}
-        className="relative bg-gradient-to-b from-background to-muted/20"
-      >
-        {/* Sticky container */}
-        <div className="sticky top-0 h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 overflow-hidden">
-          <div className="max-w-6xl mx-auto w-full">
-            {/* Section label and title */}
-            <div className="text-center mb-8 relative z-30">
-              <div className="inline-flex items-center px-4 py-2 rounded-full bg-gradient-to-r from-pink-500/20 to-purple-500/20 border border-pink-300/30 mb-6">
-              </div>
-              <h2 className="text-3xl md:text-4xl lg:text-5xl font-bricolage font-semibold text-foreground leading-tight">
-                Why Viralist Works for{' '}
-                <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-                  Everyone
-                </span>
-              </h2>
-            </div>
+    <div ref={sectionRef} className="relative" style={{ height: "120vh" }}>
+      <section className="w-full h-screen sticky top-0 overflow-hidden bg-white">
+        <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
+          <div className="text-center mb-6 relative z-30">
+            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bricolage font-semibold leading-tight">
+              Why Viralist Works for{" "}
+              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+                Everyone
+              </span>
+            </h2>
+          </div>
 
-            {/* Stacked cards */}
-            <div className="relative max-w-5xl mx-auto h-[550px]">
-              {cards.map((card, index) => {
-                const { scale, translateY, opacity } = getCardTransform(index);
-                
-                return (
+          <div className="relative max-w-4xl mx-auto h-[500px]">
+            {cards.map((card, index) => {
+              const { scale, translateY, opacity } = getCardTransform(index);
+
+              return (
+                <div
+                  key={index}
+                  className="absolute inset-0 transition-all duration-700 ease-out group"
+                  style={{
+                    transform: `translateY(${translateY}px) scale(${scale})`,
+                    opacity,
+                    zIndex: 30 - index,
+                  }}
+                >
                   <div
-                    key={index}
-                    className="absolute inset-0 transition-all duration-700 ease-out hover:scale-105 hover:shadow-2xl group"
-                    style={{
-                      transform: `translateY(${translateY}px) scale(${scale})`,
-                      opacity,
-                      zIndex: 30 - index
-                    }}
+                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 min-h-[450px] flex flex-col justify-center`}
                   >
-                    <div className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-12 md:p-16 lg:p-20 min-h-[500px] flex flex-col justify-center backdrop-blur-sm border border-white/10 transition-all duration-500`}>
-                      {/* Enhanced background texture */}
-                      <div className="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_30%_30%,_white_2px,_transparent_2px)] bg-[length:25px_25px] rounded-2xl"></div>
-                      <div className="absolute inset-0 opacity-5 bg-[linear-gradient(45deg,_transparent_30%,_white_32%,_white_34%,_transparent_36%)] rounded-2xl"></div>
-                      
-                      <div className="relative z-10">
-                        <h3 className="text-3xl md:text-4xl lg:text-5xl font-bold text-white mb-6 leading-tight group-hover:scale-105 transition-transform duration-300">
-                          {card.title}
-                        </h3>
-                        <p className="text-lg md:text-xl text-white/90 leading-relaxed max-w-2xl">
-                          {card.subtitle}
-                        </p>
-                      </div>
-
-                      {/* Enhanced decorative elements */}
-                      <div className="absolute top-6 right-6 w-24 h-24 bg-white/15 rounded-full blur-xl animate-pulse"></div>
-                      <div className="absolute bottom-8 left-8 w-20 h-20 bg-white/10 rounded-full blur-lg"></div>
-                      <div className="absolute top-1/2 right-1/4 w-12 h-12 bg-white/5 rounded-full blur-md"></div>
+                    <div className="relative z-10">
+                      <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4">
+                        {card.title}
+                      </h3>
+                      <p className="text-lg md:text-xl text-white/90">
+                        {card.subtitle}
+                      </p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
