@@ -8,35 +8,30 @@ const WhyVirualistWorks = () => {
   useEffect(() => {
     const handleScroll = () => {
       if (!containerRef.current) return;
-      
+
       const rect = containerRef.current.getBoundingClientRect();
-      const totalHeight = containerRef.current.offsetHeight;
       const viewportHeight = window.innerHeight;
-      
-      // Calculate scroll progress within the section
-      const progress = Math.max(
-        0,
-        Math.min(
-          1,
-          (window.scrollY - containerRef.current.offsetTop) /
-            (containerRef.current.offsetHeight * 1.5) // artificially "stretch" the scroll
-        )
-      );
-      setScrollProgress(progress);
-      
-      // Determine active card based on scroll progress
-      if (progress < 0.5) {
-        setActiveCardIndex(0);
-      } else if (progress < 0.8) {
-        setActiveCardIndex(1);
-      } else {
-        setActiveCardIndex(2);
+
+      // Only start calculating when the section is in view
+      if (rect.top <= viewportHeight && rect.bottom >= 0) {
+        const distanceScrolled = viewportHeight - rect.top; 
+        const totalScrollable = viewportHeight * 0.8; // artificially stretch
+
+        const progress = Math.max(0, Math.min(1, distanceScrolled / totalScrollable));
+
+        if (progress < 0.4) {
+          setActiveCardIndex(0);
+        } else if (progress < 0.75) {
+          setActiveCardIndex(1);
+        } else {
+          setActiveCardIndex(2);
+        }
       }
     };
 
-    window.addEventListener('scroll', handleScroll);
-    handleScroll(); // Initial call
-    
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
+
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
