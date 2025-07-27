@@ -65,22 +65,22 @@ const WhyVirualistWorks = () => {
     const isActive = index === activeCardIndex;
     const isPast = index < activeCardIndex;
 
-    let scale = 0.85;
-    let translateY = 120;
-    let opacity = 0.25;
+    let scale = 0.9;
+    let translateY = 80;
+    let opacity = 0.4;
 
     if (isPast) {
-      scale = 0.8;
-      translateY = 150;
-      opacity = 0.1;
+      scale = 0.85;
+      translateY = 100;
+      opacity = 0.2;
     } else if (isActive) {
       scale = 1;
-      translateY = 15; // active card sits almost flush
+      translateY = 0; // active card sits perfectly centered
       opacity = 1;
     } else if (index === activeCardIndex + 1) {
-      scale = 0.92;
-      translateY = 70;
-      opacity = 0.7;
+      scale = 0.95;
+      translateY = 40;
+      opacity = 0.8;
     }
 
     return { scale, translateY, opacity };
@@ -99,7 +99,7 @@ const WhyVirualistWorks = () => {
             </h2>
           </div>
 
-          <div className="relative max-w-4xl mx-auto h-[500px]">
+          <div className="relative max-w-4xl mx-auto h-[600px] flex items-center justify-center">
             {cards.map((card, index) => {
               const { scale, translateY, opacity } = getCardTransform(index);
 
