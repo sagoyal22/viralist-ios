@@ -25,14 +25,14 @@ const BusinessInsights = () => {
   ];
 
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-pink-50/80 via-white to-pink-50/60">
+    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
       <div className="max-w-7xl mx-auto">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           {/* Left side - Testimonial Text */}
           <div className="space-y-6">
-            <h2 className="text-4xl md:text-5xl font-bold leading-tight text-gray-900">
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight text-gray-900">
               We interviewed State Street business owners.{" "}
-              <span className="text-gradient">Here's what we learned!</span>
+              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Here's what we learned!</span>
             </h2>
             <p className="text-gray-600 text-lg leading-relaxed">
               Most small businesses struggle with marketing because managers are overwhelmed, 
@@ -45,10 +45,10 @@ const BusinessInsights = () => {
             {insights.map((item, index) => (
               <div
                 key={index}
-                className="bg-white rounded-2xl p-6 hover:shadow-lg hover:scale-105 transition-all duration-300 border border-purple-100 shadow-md"
+                className="bg-white rounded-2xl p-6 hover:shadow-lg hover:scale-105 transition-all duration-300 border border-gray-100 shadow-md"
               >
                 {/* Large Number */}
-                <div className="text-3xl md:text-4xl font-bold text-gradient mb-2">
+                <div className="text-3xl md:text-4xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">
                   {item.percent}
                 </div>
                 

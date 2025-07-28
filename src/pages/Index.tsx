@@ -13,8 +13,8 @@ const Index = () => {
       <Navigation />
       <Hero />
       <WhyVirualistWorks />
-      <ValueProposition />
       <BusinessInsights />
+      <ValueProposition />
       <HowItWorks />
       <Footer />
     </div>
