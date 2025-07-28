@@ -91,7 +91,7 @@ const WhyVirualistWorks = () => {
       <section className="w-full h-screen sticky top-0 overflow-hidden bg-white">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-center mb-6 relative z-30">
-            <h2 className="text-3xl md:text-4xl lg:text-5xl font-bricolage font-semibold leading-tight">
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight">
               Why Viralist Works for{" "}
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
                 Everyone
@@ -103,10 +103,9 @@ const WhyVirualistWorks = () => {
             {cards.map((card, index) => {
               const { scale, translateY, opacity } = getCardTransform(index);
 
+              // Only render the active and next card to avoid ghosting
               const isVisible =
-                index === activeCardIndex ||
-                index === activeCardIndex - 1 ||
-                index === activeCardIndex + 1;
+                index === activeCardIndex || index === activeCardIndex + 1;
 
               if (!isVisible) return null;
 
@@ -118,6 +117,7 @@ const WhyVirualistWorks = () => {
                     transform: `translateY(${translateY}px) scale(${scale})`,
                     opacity,
                     zIndex: 30 - index,
+                    pointerEvents: index === activeCardIndex ? "auto" : "none",
                   }}
                 >
                   <div
