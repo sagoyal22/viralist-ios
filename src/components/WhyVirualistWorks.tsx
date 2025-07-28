@@ -99,7 +99,7 @@ const WhyVirualistWorks = () => {
             </h2>
           </div>
 
-          <div className="relative max-w-4xl mx-auto h-[400px] flex items-center justify-center">
+          <div className="relative max-w-4xl mx-auto h-[600px] flex items-center justify-center">
             {cards.map((card, index) => {
               const { scale, translateY, opacity } = getCardTransform(index);
 
