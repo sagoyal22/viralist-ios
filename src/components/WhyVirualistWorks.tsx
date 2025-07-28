@@ -99,7 +99,7 @@ const WhyVirualistWorks = () => {
             </h2>
           </div>
 
-          <div className="relative max-w-4xl mx-auto h-[600px] flex items-center justify-center">
+          <div className="relative w-full h-[600px] flex items-center justify-center px-4">
             {cards.map((card, index) => {
               const { scale, translateY, opacity } = getCardTransform(index);
 
@@ -114,7 +114,7 @@ const WhyVirualistWorks = () => {
                   }}
                 >
                   <div
-                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 w-[90%] max-w-4xl h-full mx-auto flex flex-col justify-center`}
+                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 w-full max-w-3xl h-full mx-auto flex flex-col justify-center`}
                   >
                     <div className="relative z-10 w-full">
                       <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4">
