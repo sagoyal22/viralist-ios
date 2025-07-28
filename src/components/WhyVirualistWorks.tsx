@@ -103,6 +103,13 @@ const WhyVirualistWorks = () => {
             {cards.map((card, index) => {
               const { scale, translateY, opacity } = getCardTransform(index);
 
+              const isVisible =
+                index === activeCardIndex ||
+                index === activeCardIndex - 1 ||
+                index === activeCardIndex + 1;
+
+              if (!isVisible) return null;
+
               return (
                 <div
                   key={index}
