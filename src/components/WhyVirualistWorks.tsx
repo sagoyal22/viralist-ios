@@ -114,7 +114,7 @@ const WhyVirualistWorks = () => {
                   }}
                 >
                   <div
-                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 w-full h-full flex flex-col justify-center`}
+                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 w-[90%] max-w-2xl h-full mx-auto flex flex-col justify-center`}
                   >
                     <div className="relative z-10 max-w-lg">
                       <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-4">
