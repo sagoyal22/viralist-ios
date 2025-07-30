@@ -47,7 +47,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
               localStorage.removeItem('signupUserType');
               if (savedStep) {
                 localStorage.removeItem('signupStep');
-                window.location.href = `/business-signup/${savedStep}`;
+                window.location.href = '/business-signup';
               } else {
                 window.location.href = '/business-signup';
               }
@@ -55,9 +55,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
               localStorage.removeItem('signupUserType');
               if (savedStep) {
                 localStorage.removeItem('signupStep');
-                window.location.href = `/onboarding/${savedStep}`;
+                window.location.href = '/influencer-signup';
               } else {
-                window.location.href = '/onboarding';
+                window.location.href = '/influencer-signup';
               }
             }
           }

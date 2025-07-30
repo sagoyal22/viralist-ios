@@ -102,14 +102,16 @@ const Auth = () => {
     setLoading(true);
     setError('');
 
-    // Save user type to localStorage before signup
+    // Save user type and onboarding step to localStorage before signup
     localStorage.setItem('signupUserType', accountType);
+    localStorage.setItem('signupStep', 'step1'); // Store the current step
 
     const { error } = await signUp(signUpData.email, signUpData.password);
     
     if (error) {
       setError(error.message);
       localStorage.removeItem('signupUserType'); // Clean up on error
+      localStorage.removeItem('signupStep'); // Clean up on error
     } else {
       setError('');
       alert('Please check your email to confirm your account!');
