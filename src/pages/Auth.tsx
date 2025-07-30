@@ -104,8 +104,11 @@ const Auth = () => {
     // Check if this is admin login
     if (checkIfAdminEmail(signInData.email)) {
       try {
-        // First, attempt regular sign in
-        const { error: signInError } = await signIn(signInData.email, signInData.password);
+        // For admin, validate credentials WITHOUT logging in yet
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: signInData.email,
+          password: signInData.password,
+        });
         
         if (signInError) {
           setError(signInError.message);
@@ -113,12 +116,23 @@ const Auth = () => {
           return;
         }
 
-        // For admin, generate verification code and send email
-        const { data: verificationCodeResult, error: codeError } = await supabase
-          .rpc('generate_admin_verification_code', { admin_email: signInData.email });
+        // Immediately sign out to prevent auto-login
+        await supabase.auth.signOut();
+
+        // Generate verification code with rate limiting
+        const { data: codeResult, error: codeError } = await supabase
+          .rpc('generate_admin_verification_code_with_rate_limit', { admin_email: signInData.email });
 
         if (codeError) {
           setError('Failed to generate verification code. Please try again.');
+          setLoading(false);
+          return;
+        }
+
+        const typedResult = codeResult as { success: boolean; error: string | null; code: string | null };
+
+        if (!typedResult.success) {
+          setError(typedResult.error || 'Failed to generate code');
           setLoading(false);
           return;
         }
@@ -132,7 +146,7 @@ const Auth = () => {
           },
           body: JSON.stringify({
             email: signInData.email,
-            verificationCode: verificationCodeResult
+            verificationCode: typedResult.code
           })
         });
 
@@ -165,8 +179,8 @@ const Auth = () => {
 
     try {
       // Verify the code
-      const { data: isValid, error: verifyError } = await supabase
-        .rpc('verify_admin_code', { 
+      const { data: result, error: verifyError } = await supabase
+        .rpc('verify_admin_code_enhanced', { 
           admin_email: signInData.email, 
           submitted_code: verificationCode 
         });
@@ -175,13 +189,22 @@ const Auth = () => {
         throw verifyError;
       }
 
-      if (isValid) {
+      const typedResult = result as { valid: boolean; error: string | null };
+
+      if (typedResult.valid) {
+        // Now perform the actual login
+        const { error: finalLoginError } = await signIn(signInData.email, signInData.password);
+        
+        if (finalLoginError) {
+          setError('Failed to complete login. Please try again.');
+          setLoading(false);
+          return;
+        }
+
         setSuccess('Verification successful! Redirecting to admin panel...');
-        setTimeout(() => {
-          navigate('/admin');
-        }, 1000);
+        // The useEffect will handle the redirect
       } else {
-        setError('Invalid or expired verification code. Please try again.');
+        setError(typedResult.error || 'Invalid verification code');
       }
     } catch (error: any) {
       console.error('Verification error:', error);
@@ -322,12 +345,6 @@ const Auth = () => {
                       }}
                       required
                     />
-                    {isAdminLogin && (
-                      <div className="flex items-center gap-2 text-sm text-orange-600 bg-orange-50 p-2 rounded">
-                        <Shield className="w-4 h-4" />
-                        Admin account detected - 2FA required
-                      </div>
-                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signin-password">Password</Label>

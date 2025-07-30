@@ -759,6 +759,10 @@ export type Database = {
         }
         Returns: boolean
       }
+      cleanup_expired_admin_codes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       ensure_influencer_profile: {
         Args: { user_id: string }
         Returns: Json
@@ -766,6 +770,10 @@ export type Database = {
       generate_admin_verification_code: {
         Args: { admin_email: string }
         Returns: string
+      }
+      generate_admin_verification_code_with_rate_limit: {
+        Args: { admin_email: string }
+        Returns: Json
       }
       generate_viral_username: {
         Args: Record<PropertyKey, never>
@@ -813,6 +821,10 @@ export type Database = {
       verify_admin_code: {
         Args: { admin_email: string; submitted_code: string }
         Returns: boolean
+      }
+      verify_admin_code_enhanced: {
+        Args: { admin_email: string; submitted_code: string }
+        Returns: Json
       }
     }
     Enums: {
