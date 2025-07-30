@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { User, Building2 } from 'lucide-react';
+import { User, Building2, Shield } from 'lucide-react';
 
 const Auth = () => {
   const { user, signIn, signUp } = useAuth();
@@ -18,6 +18,10 @@ const Auth = () => {
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [success, setSuccess] = useState('');
+  const [isAdminLogin, setIsAdminLogin] = useState(false);
+  const [verificationCode, setVerificationCode] = useState('');
+  const [awaitingVerification, setAwaitingVerification] = useState(false);
   
   const urlUserType = searchParams.get('type') as 'influencer' | 'business';
   const [accountType, setAccountType] = useState<'influencer' | 'business'>(urlUserType || 'influencer');
@@ -84,15 +88,104 @@ const Auth = () => {
     }
   }, [user, navigate]);
 
+  // Check if email is admin email
+  const checkIfAdminEmail = (email: string) => {
+    const isAdmin = email === 'viralist.llc@gmail.com';
+    setIsAdminLogin(isAdmin);
+    return isAdmin;
+  };
+
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
+    setSuccess('');
 
-    const { error } = await signIn(signInData.email, signInData.password);
-    
-    if (error) {
-      setError(error.message);
+    // Check if this is admin login
+    if (checkIfAdminEmail(signInData.email)) {
+      try {
+        // First, attempt regular sign in
+        const { error: signInError } = await signIn(signInData.email, signInData.password);
+        
+        if (signInError) {
+          setError(signInError.message);
+          setLoading(false);
+          return;
+        }
+
+        // For admin, generate verification code and send email
+        const { data: verificationCodeResult, error: codeError } = await supabase
+          .rpc('generate_admin_verification_code', { admin_email: signInData.email });
+
+        if (codeError) {
+          setError('Failed to generate verification code. Please try again.');
+          setLoading(false);
+          return;
+        }
+
+        // Send verification email
+        const response = await fetch('https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/send-admin-verification-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1Z3VkeHBtbXlxanlhcnhodGRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTEyMzY1MzgsImV4cCI6MjA2NjgxMjUzOH0.kWp2LjCg21SmB6qdtA4WM6rm6H047hEhgxJLnmQIeu8`
+          },
+          body: JSON.stringify({
+            email: signInData.email,
+            verificationCode: verificationCodeResult
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to send verification email');
+        }
+
+        setAwaitingVerification(true);
+        setSuccess('Verification code sent to your email. Please check your inbox.');
+        
+      } catch (error: any) {
+        console.error('Admin sign in error:', error);
+        setError(error.message || 'Failed to send verification code');
+      }
+    } else {
+      // Regular user login
+      const { error } = await signIn(signInData.email, signInData.password);
+      
+      if (error) {
+        setError(error.message);
+      }
+    }
+    setLoading(false);
+  };
+
+  const handleVerifyCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+
+    try {
+      // Verify the code
+      const { data: isValid, error: verifyError } = await supabase
+        .rpc('verify_admin_code', { 
+          admin_email: signInData.email, 
+          submitted_code: verificationCode 
+        });
+
+      if (verifyError) {
+        throw verifyError;
+      }
+
+      if (isValid) {
+        setSuccess('Verification successful! Redirecting to admin panel...');
+        setTimeout(() => {
+          navigate('/admin');
+        }, 1000);
+      } else {
+        setError('Invalid or expired verification code. Please try again.');
+      }
+    } catch (error: any) {
+      console.error('Verification error:', error);
+      setError('Verification failed. Please try again.');
     }
     setLoading(false);
   };
@@ -123,10 +216,10 @@ const Auth = () => {
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
             {accountType === 'business' ? <Building2 className="w-8 h-8 text-white" /> : <User className="w-8 h-8 text-white" />}
           </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">Welcome to Viralist</h1>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">Welcome to Viralist</h1>
           <p className="text-gray-600">
             {accountType === 'business' 
               ? 'Join as a business and connect with influencers' 
@@ -136,12 +229,78 @@ const Auth = () => {
         </div>
 
         <Tabs defaultValue="signin" className="w-full">
-          <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="signin">Sign In</TabsTrigger>
-            <TabsTrigger value="signup">Sign Up</TabsTrigger>
+          <TabsList className="grid w-full grid-cols-2 bg-white/80 backdrop-blur-sm">
+            <TabsTrigger value="signin" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign In</TabsTrigger>
+            <TabsTrigger value="signup" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign Up</TabsTrigger>
           </TabsList>
           
-          <TabsContent value="signin">
+          {/* Admin verification or regular signin */}
+          <TabsContent value="signin">{awaitingVerification && isAdminLogin ? (
+            // Admin verification form
+            <Card className="border-orange-200 bg-gradient-to-r from-orange-50 to-red-50">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Shield className="w-5 h-5 text-orange-600" />
+                  Admin Verification Required
+                </CardTitle>
+                <CardDescription>
+                  Enter the 6-digit code sent to your email
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <form onSubmit={handleVerifyCode} className="space-y-4">
+                  <div className="space-y-2">
+                    <Label htmlFor="verification-code">Verification Code</Label>
+                    <Input
+                      id="verification-code"
+                      type="text"
+                      placeholder="000000"
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value)}
+                      maxLength={6}
+                      className="text-center text-lg font-mono tracking-widest"
+                      required
+                    />
+                  </div>
+                  {error && (
+                    <Alert variant="destructive">
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  )}
+                  {success && (
+                    <Alert className="border-green-200 bg-green-50">
+                      <AlertDescription className="text-green-800">{success}</AlertDescription>
+                    </Alert>
+                  )}
+                  <div className="flex gap-2">
+                    <Button 
+                      type="submit" 
+                      size="lg"
+                      className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" 
+                      disabled={loading || verificationCode.length !== 6}
+                    >
+                      {loading ? 'Verifying...' : 'Verify & Access Admin'}
+                    </Button>
+                    <Button 
+                      type="button" 
+                      variant="outline"
+                      size="lg"
+                      onClick={() => {
+                        setAwaitingVerification(false);
+                        setVerificationCode('');
+                        setError('');
+                        setSuccess('');
+                      }}
+                      className="px-4 py-4"
+                    >
+                      Back
+                    </Button>
+                  </div>
+                </form>
+              </CardContent>
+            </Card>
+          ) : (
+            // Regular signin form
             <Card>
               <CardHeader>
                 <CardTitle>Sign In</CardTitle>
@@ -157,9 +316,18 @@ const Auth = () => {
                       id="signin-email"
                       type="email"
                       value={signInData.email}
-                      onChange={(e) => setSignInData({...signInData, email: e.target.value})}
+                      onChange={(e) => {
+                        setSignInData({...signInData, email: e.target.value});
+                        checkIfAdminEmail(e.target.value);
+                      }}
                       required
                     />
+                    {isAdminLogin && (
+                      <div className="flex items-center gap-2 text-sm text-orange-600 bg-orange-50 p-2 rounded">
+                        <Shield className="w-4 h-4" />
+                        Admin account detected - 2FA required
+                      </div>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signin-password">Password</Label>
@@ -171,10 +339,19 @@ const Auth = () => {
                       required
                     />
                   </div>
-                  {error && (
-                    <Alert variant="destructive">
-                      <AlertDescription>{error}</AlertDescription>
-                    </Alert>
+                  {(error || success) && (
+                    <>
+                      {error && (
+                        <Alert variant="destructive">
+                          <AlertDescription>{error}</AlertDescription>
+                        </Alert>
+                      )}
+                      {success && (
+                        <Alert className="border-green-200 bg-green-50">
+                          <AlertDescription className="text-green-800">{success}</AlertDescription>
+                        </Alert>
+                      )}
+                    </>
                   )}
                   <div className="flex justify-end mb-4">
                     <Link 
@@ -187,14 +364,18 @@ const Auth = () => {
                   <Button 
                     type="submit" 
                     size="lg"
-                    className="w-full bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors" 
+                    className={`w-full ${isAdminLogin 
+                      ? 'bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600' 
+                      : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'
+                    } text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full`} 
                     disabled={loading}
                   >
-                    {loading ? 'Signing In...' : 'Sign In'}
+                    {loading ? (isAdminLogin ? 'Sending Code...' : 'Signing In...') : (isAdminLogin ? 'Send Verification Code' : 'Sign In')}
                   </Button>
                 </form>
               </CardContent>
             </Card>
+          )}
           </TabsContent>
           
           <TabsContent value="signup">
@@ -267,7 +448,7 @@ const Auth = () => {
                   <Button 
                     type="submit" 
                     size="lg"
-                    className="w-full bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors" 
+                    className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" 
                     disabled={loading}
                   >
                     {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}

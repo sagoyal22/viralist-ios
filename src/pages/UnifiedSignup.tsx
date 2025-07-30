@@ -183,10 +183,10 @@ const UnifiedSignup = () => {
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
             {accountType === 'business' ? <Building2 className="w-8 h-8 text-white" /> : <User className="w-8 h-8 text-white" />}
           </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">Join Viralist</h1>
+          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">Join Viralist</h1>
           <p className="text-gray-600">Choose your account type and get started</p>
         </div>
 
@@ -379,7 +379,7 @@ const UnifiedSignup = () => {
                 </Alert>
               )}
 
-              <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
+              <Button type="submit" className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading}>
                 {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
               </Button>
             </form>

@@ -101,6 +101,36 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_verification_codes: {
+        Row: {
+          created_at: string
+          email: string
+          expires_at: string
+          id: string
+          updated_at: string
+          used: boolean
+          verification_code: string
+        }
+        Insert: {
+          created_at?: string
+          email: string
+          expires_at: string
+          id?: string
+          updated_at?: string
+          used?: boolean
+          verification_code: string
+        }
+        Update: {
+          created_at?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          updated_at?: string
+          used?: boolean
+          verification_code?: string
+        }
+        Relationships: []
+      }
       admin_verification_queue: {
         Row: {
           created_at: string | null
@@ -733,6 +763,10 @@ export type Database = {
         Args: { user_id: string }
         Returns: Json
       }
+      generate_admin_verification_code: {
+        Args: { admin_email: string }
+        Returns: string
+      }
       generate_viral_username: {
         Args: Record<PropertyKey, never>
         Returns: string
@@ -753,6 +787,10 @@ export type Database = {
         Args: { target_business_id: string }
         Returns: undefined
       }
+      is_admin_email: {
+        Args: { email_address: string }
+        Returns: boolean
+      }
       is_user_admin: {
         Args: { user_id: string }
         Returns: boolean
@@ -771,6 +809,10 @@ export type Database = {
       update_business_analytics_monthly: {
         Args: Record<PropertyKey, never>
         Returns: undefined
+      }
+      verify_admin_code: {
+        Args: { admin_email: string; submitted_code: string }
+        Returns: boolean
       }
     }
     Enums: {
