@@ -30,36 +30,43 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
         // Handle email verification completion
         if (event === 'SIGNED_IN' && session?.user) {
+          console.log('SIGNED_IN event detected, checking URL for verification...');
+          console.log('Current URL:', window.location.href);
+          console.log('Hash:', window.location.hash);
+          
           const urlParams = new URLSearchParams(window.location.hash.substring(1));
           const type = urlParams.get('type');
+          console.log('URL type parameter:', type);
           
           // If this is from email verification (signup type in URL)
           if (type === 'signup') {
+            console.log('Email verification detected!');
             // Get the saved user type and onboarding step from localStorage
             const savedUserType = localStorage.getItem('signupUserType');
             const savedStep = localStorage.getItem('signupStep');
+            console.log('Saved user type:', savedUserType);
+            console.log('Saved step:', savedStep);
             
             // Clear the URL hash to clean up the tokens from the URL
             window.history.replaceState({}, document.title, window.location.pathname);
             
-            // Redirect to appropriate onboarding flow
-            if (savedUserType === 'business') {
-              localStorage.removeItem('signupUserType');
-              if (savedStep) {
+            // Small delay to ensure state is properly set before redirect
+            setTimeout(() => {
+              // Redirect to appropriate onboarding flow
+              if (savedUserType === 'business') {
+                console.log('Redirecting to business signup...');
+                localStorage.removeItem('signupUserType');
                 localStorage.removeItem('signupStep');
                 window.location.href = '/business-signup';
               } else {
-                window.location.href = '/business-signup';
-              }
-            } else {
-              localStorage.removeItem('signupUserType');
-              if (savedStep) {
+                console.log('Redirecting to influencer signup...');
+                localStorage.removeItem('signupUserType');
                 localStorage.removeItem('signupStep');
                 window.location.href = '/influencer-signup';
-              } else {
-                window.location.href = '/influencer-signup';
               }
-            }
+            }, 100);
+          } else {
+            console.log('No signup type in URL, checking for existing user profile...');
           }
         }
       }
