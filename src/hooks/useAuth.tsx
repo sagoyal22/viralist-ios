@@ -52,18 +52,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             
             // Small delay to ensure state is properly set before redirect
             setTimeout(() => {
-              // Redirect to appropriate onboarding flow
+              // Construct redirect URL based on saved step
+              let redirectUrl;
               if (savedUserType === 'business') {
                 console.log('Redirecting to business signup...');
-                localStorage.removeItem('signupUserType');
-                localStorage.removeItem('signupStep');
-                window.location.href = '/business-signup';
+                redirectUrl = savedStep ? `/business-signup/${savedStep}` : '/business-signup';
               } else {
                 console.log('Redirecting to influencer signup...');
-                localStorage.removeItem('signupUserType');
-                localStorage.removeItem('signupStep');
-                window.location.href = '/influencer-signup';
+                redirectUrl = savedStep ? `/influencer-signup/${savedStep}` : '/influencer-signup';
               }
+              
+              console.log('Redirecting to:', redirectUrl);
+              localStorage.removeItem('signupUserType');
+              localStorage.removeItem('signupStep');
+              window.location.href = redirectUrl;
             }, 100);
           } else {
             console.log('No signup type in URL, checking for existing user profile...');
