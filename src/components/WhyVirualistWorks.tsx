@@ -93,11 +93,10 @@ const WhyVirualistWorks = () => {
 
   return (
     <div ref={sectionRef} className="relative" style={{ height: "280vh" }}>
-      <section className="w-full h-screen sticky top-0 overflow-hidden bg-white grid grid-rows-[auto_1fr] place-items-center">
-        <div className="max-w-6xl mx-auto w-full grid grid-rows-[auto_1fr] gap-6 h-full py-8">
-          {/* Header grid */}
-          <div className="grid place-items-center text-center px-4">
-            <h2 className="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight">
+      <section className="w-full h-screen sticky top-0 overflow-hidden bg-white">
+        <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
+          <div className="text-center mb-6 relative z-30">
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight">
               Why Viralist Works for{" "}
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
                 Everyone
@@ -105,45 +104,42 @@ const WhyVirualistWorks = () => {
             </h2>
           </div>
 
-          {/* Cards container grid */}
-          <div className="grid place-items-center w-full px-4">
-            <div className="relative w-full h-[300px] sm:h-[400px] md:h-[500px] grid place-items-center">
-              {cards.map((card, index) => {
-                const { scale, translateY, opacity } = getCardTransform(index);
+          <div className="relative w-full h-[500px] flex items-center justify-center px-4">
+            {cards.map((card, index) => {
+              const { scale, translateY, opacity } = getCardTransform(index);
 
-                // Only render the active and next card to avoid ghosting
-                const isVisible =
-                  index === activeCardIndex || index === activeCardIndex + 1;
+              // Only render the active and next card to avoid ghosting
+              const isVisible =
+                index === activeCardIndex || index === activeCardIndex + 1;
 
-                if (!isVisible) return null;
+              if (!isVisible) return null;
 
-                return (
+              return (
+                <div
+                  key={index}
+                  className="absolute top-0 left-0 w-full h-full transition-all duration-700 ease-out group"
+                  style={{
+                    transform: `translateY(${translateY}px) scale(${scale})`,
+                    opacity,
+                    zIndex: 30 - index,
+                    pointerEvents: index === activeCardIndex ? "auto" : "none",
+                  }}
+                >
                   <div
-                    key={index}
-                    className="absolute top-0 left-0 w-full h-full transition-all duration-700 ease-out grid place-items-center"
-                    style={{
-                      transform: `translateY(${translateY}px) scale(${scale})`,
-                      opacity,
-                      zIndex: 30 - index,
-                      pointerEvents: index === activeCardIndex ? "auto" : "none",
-                    }}
+                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 w-full max-w-4xl h-full mx-auto flex flex-col justify-center`}
                   >
-                    <div
-                      className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl w-full max-w-sm sm:max-w-2xl md:max-w-3xl lg:max-w-4xl h-full grid place-items-center`}
-                    >
-                      <div className="grid gap-3 sm:gap-4 md:gap-6 text-center p-4 sm:p-6 md:p-8 lg:p-16 w-full">
-                        <h3 className="text-lg sm:text-xl md:text-2xl lg:text-3xl xl:text-4xl font-bold text-white">
-                          {card.title}
-                        </h3>
-                        <p className="text-sm sm:text-base md:text-lg lg:text-xl xl:text-2xl text-white/90 leading-relaxed">
-                          {card.subtitle}
-                        </p>
-                      </div>
+                    <div className="relative z-10 w-full">
+                      <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">
+                        {card.title}
+                      </h3>
+                      <p className="text-lg md:text-xl lg:text-2xl text-white/90 leading-relaxed">
+                        {card.subtitle}
+                      </p>
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
