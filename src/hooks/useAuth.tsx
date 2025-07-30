@@ -22,11 +22,35 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     // Set up auth state listener FIRST
     const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      (event, session) => {
+      async (event, session) => {
         console.log('Auth state change:', event, session?.user?.id);
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
+
+        // Handle email verification completion
+        if (event === 'SIGNED_IN' && session?.user) {
+          const urlParams = new URLSearchParams(window.location.hash.substring(1));
+          const type = urlParams.get('type');
+          
+          // If this is from email verification (signup type in URL)
+          if (type === 'signup') {
+            // Get the saved user type from localStorage
+            const savedUserType = localStorage.getItem('signupUserType');
+            
+            // Clear the URL hash to clean up the tokens from the URL
+            window.history.replaceState({}, document.title, window.location.pathname);
+            
+            // Redirect to appropriate onboarding flow
+            if (savedUserType === 'business') {
+              localStorage.removeItem('signupUserType');
+              window.location.href = '/business-signup';
+            } else {
+              localStorage.removeItem('signupUserType');
+              window.location.href = '/onboarding';
+            }
+          }
+        }
       }
     );
 
