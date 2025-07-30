@@ -37,6 +37,27 @@ const WhyVirualistWorks = () => {
       // Check if section is in view
       const inView = rect.top < viewportHeight && rect.bottom > 0;
       setIsInView(inView);
+
+      // Calculate scroll progress for card transitions
+      const totalScrollDistance = viewportHeight * 2;
+      let progress = 0;
+      if (rect.top <= 0) {
+        progress = Math.min(
+          1,
+          Math.max(0, Math.abs(rect.top) / totalScrollDistance)
+        );
+      }
+
+      setScrollProgress(progress);
+
+      // Determine which card is active based on scroll
+      if (progress >= 0.66) {
+        setActiveCardIndex(2);
+      } else if (progress >= 0.33) {
+        setActiveCardIndex(1);
+      } else {
+        setActiveCardIndex(0);
+      }
     };
 
     window.addEventListener("scroll", handleScroll, { passive: true });
@@ -44,17 +65,6 @@ const WhyVirualistWorks = () => {
 
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
-
-  // Auto-cycle cards when in view
-  useEffect(() => {
-    if (!isInView) return;
-
-    const interval = setInterval(() => {
-      setActiveCardIndex((prev) => (prev + 1) % cards.length);
-    }, 2000);
-
-    return () => clearInterval(interval);
-  }, [isInView, cards.length]);
 
   const getCardTransform = (index: number) => {
     const isActive = index === activeCardIndex;
@@ -82,7 +92,7 @@ const WhyVirualistWorks = () => {
   };
 
   return (
-    <div ref={sectionRef} className="relative" style={{ height: "120vh" }}>
+    <div ref={sectionRef} className="relative" style={{ height: "280vh" }}>
       <section className="w-full h-screen sticky top-0 overflow-hidden bg-white">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-center mb-6 relative z-30">
@@ -94,7 +104,7 @@ const WhyVirualistWorks = () => {
             </h2>
           </div>
 
-          <div className="relative w-full h-[400px] flex items-center justify-center px-4">
+          <div className="relative w-full h-[500px] flex items-center justify-center px-4">
             {cards.map((card, index) => {
               const { scale, translateY, opacity } = getCardTransform(index);
 
@@ -116,13 +126,13 @@ const WhyVirualistWorks = () => {
                   }}
                 >
                   <div
-                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-6 md:p-8 lg:p-10 w-full max-w-3xl h-full mx-auto flex flex-col justify-center`}
+                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 w-full max-w-4xl h-full mx-auto flex flex-col justify-center`}
                   >
                     <div className="relative z-10 w-full">
-                      <h3 className="text-xl md:text-2xl lg:text-3xl font-bold text-white mb-3">
+                      <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">
                         {card.title}
                       </h3>
-                      <p className="text-base md:text-lg text-white/90">
+                      <p className="text-lg md:text-xl lg:text-2xl text-white/90 leading-relaxed">
                         {card.subtitle}
                       </p>
                     </div>
