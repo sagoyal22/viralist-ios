@@ -35,8 +35,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           
           // If this is from email verification (signup type in URL)
           if (type === 'signup') {
-            // Get the saved user type from localStorage
+            // Get the saved user type and onboarding step from localStorage
             const savedUserType = localStorage.getItem('signupUserType');
+            const savedStep = localStorage.getItem('signupStep');
             
             // Clear the URL hash to clean up the tokens from the URL
             window.history.replaceState({}, document.title, window.location.pathname);
@@ -44,10 +45,20 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
             // Redirect to appropriate onboarding flow
             if (savedUserType === 'business') {
               localStorage.removeItem('signupUserType');
-              window.location.href = '/business-signup';
+              if (savedStep) {
+                localStorage.removeItem('signupStep');
+                window.location.href = `/business-signup/${savedStep}`;
+              } else {
+                window.location.href = '/business-signup';
+              }
             } else {
               localStorage.removeItem('signupUserType');
-              window.location.href = '/onboarding';
+              if (savedStep) {
+                localStorage.removeItem('signupStep');
+                window.location.href = `/onboarding/${savedStep}`;
+              } else {
+                window.location.href = '/onboarding';
+              }
             }
           }
         }
@@ -65,7 +76,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const signUp = async (email: string, password: string) => {
-    const redirectUrl = `${window.location.origin}/`;
+    const redirectUrl = 'https://viralist.live';
     
     const { data, error } = await supabase.auth.signUp({
       email,
