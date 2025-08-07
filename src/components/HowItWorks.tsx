@@ -34,37 +34,48 @@ const HowItWorks = () => {
 
   return (
     <section className="py-12 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden">
-      {/* Floating social media icons background */}
+      {/* Orbital social media design */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        {/* Central orbit area */}
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96">
-          {/* Circular orbit paths */}
-          <div className="absolute inset-0 border border-purple-100/30 rounded-full animate-spin" style={{ animationDuration: '20s' }}>
-            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-10 h-10 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl p-2 opacity-20">
-              <img src={instagramIcon} alt="" className="w-full h-full" />
+        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+          {/* Outer orbit ring */}
+          <div className="relative w-80 h-80">
+            <div className="absolute inset-0 border border-gray-200/30 rounded-full"></div>
+            
+            {/* TikTok - Top */}
+            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center">
+              <img src={tiktokIcon} alt="" className="w-6 h-6" />
+            </div>
+            
+            {/* Facebook - Right */}
+            <div className="absolute top-1/2 right-0 transform translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center">
+              <Facebook className="w-6 h-6 text-blue-600" />
+            </div>
+            
+            {/* YouTube - Bottom */}
+            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 translate-y-1/2 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center">
+              <img src={youtubeIcon} alt="" className="w-6 h-6" />
+            </div>
+            
+            {/* Instagram - Left */}
+            <div className="absolute top-1/2 left-0 transform -translate-x-1/2 -translate-y-1/2 w-12 h-12 bg-white rounded-full shadow-lg flex items-center justify-center">
+              <img src={instagramIcon} alt="" className="w-6 h-6" />
             </div>
           </div>
-          <div className="absolute inset-4 border border-purple-100/20 rounded-full animate-spin" style={{ animationDuration: '25s', animationDirection: 'reverse' }}>
-            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-8 h-8 bg-gradient-to-r from-purple-500 to-orange-500 rounded-lg p-1.5 opacity-15">
-              <img src={tiktokIcon} alt="" className="w-full h-full" />
+          
+          {/* Inner orbit ring */}
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-56 h-56">
+            <div className="absolute inset-0 border border-gray-200/20 rounded-full"></div>
+            
+            {/* Snapchat - Top Right */}
+            <div className="absolute top-4 right-4 w-10 h-10 bg-white rounded-full shadow-md flex items-center justify-center">
+              <img src={snapchatIcon} alt="" className="w-5 h-5" />
             </div>
           </div>
-          <div className="absolute inset-8 border border-purple-100/25 rounded-full animate-spin" style={{ animationDuration: '30s' }}>
-            <div className="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-9 h-9 bg-gradient-to-r from-purple-500 to-pink-500 rounded-lg p-2 opacity-18">
-              <img src={youtubeIcon} alt="" className="w-full h-full" />
-            </div>
+          
+          {/* Central element */}
+          <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-20 h-20 bg-gradient-to-r from-purple-500 to-orange-500 rounded-2xl shadow-lg flex items-center justify-center">
+            <QrCode className="w-10 h-10 text-white" />
           </div>
-        </div>
-        
-        {/* Scattered floating icons */}
-        <div className="absolute top-20 left-16 w-8 h-8 bg-gradient-to-r from-purple-400 to-pink-400 rounded-lg p-1.5 opacity-10 animate-pulse">
-          <img src={snapchatIcon} alt="" className="w-full h-full" />
-        </div>
-        <div className="absolute bottom-32 right-20 w-6 h-6 bg-gradient-to-r from-purple-500 to-orange-500 rounded-md p-1 opacity-15 animate-bounce" style={{ animationDuration: '3s' }}>
-          <Instagram className="w-full h-full text-white" />
-        </div>
-        <div className="absolute top-32 right-32 w-7 h-7 bg-gradient-to-r from-purple-400 to-pink-500 rounded-lg p-1.5 opacity-12 animate-pulse" style={{ animationDelay: '1s' }}>
-          <img src={tiktokIcon} alt="" className="w-full h-full" />
         </div>
       </div>
       
