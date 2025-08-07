@@ -133,24 +133,7 @@ const HowItWorks = () => {
           </div>
         </div>
 
-        {/* Call to Action */}
-        <div className="text-center mt-12 mb-16">
-          <Button 
-            asChild 
-            className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-12 py-6 text-lg rounded-full transition-all duration-300 shadow-lg hover:shadow-xl group"
-          >
-            <Link to="/auth">
-              Start Now
-              <ArrowRight className="ml-2 w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
-            </Link>
-          </Button>
-          
-          <p className="text-sm text-gray-500 mt-4">
-            Join thousands earning rewards daily!
-          </p>
-        </div>
-
-        {/* Enhanced orbital social media design - moved below CTA */}
+        {/* Enhanced orbital social media design */}
         <div className="relative flex justify-center">
           <div className="relative">
             {/* Outer orbit ring */}
