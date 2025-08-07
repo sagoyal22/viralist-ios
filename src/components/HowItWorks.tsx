@@ -35,7 +35,7 @@ const HowItWorks = () => {
   return (
     <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden min-h-screen">
       
-      <div className="max-w-7xl mx-auto relative">
+      <div className="max-w-7xl mx-auto relative text-center">
         <div className="text-center mb-12">
           <h2 className="text-5xl md:text-6xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-6">
             How It <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Works</span>
