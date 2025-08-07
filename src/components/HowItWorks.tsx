@@ -134,10 +134,10 @@ const HowItWorks = () => {
         </div>
 
         {/* Enhanced orbital social media design */}
-        <div className="relative flex justify-center">
+        <div className="relative flex justify-center mt-20">
           <div className="relative">
-            {/* Outer orbit ring */}
-            <div className="relative w-96 h-96">
+            {/* Outer orbit ring - made wider */}
+            <div className="relative w-[500px] h-96">
               <div className="absolute inset-0 border-2 border-gray-300/40 rounded-full"></div>
               
               {/* TikTok - Top */}
@@ -187,8 +187,8 @@ const HowItWorks = () => {
               </div>
             </div>
             
-            {/* Middle orbit ring */}
-            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-72 h-72">
+            {/* Middle orbit ring - made wider */}
+            <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-[380px] h-72">
               <div className="absolute inset-0 border-2 border-gray-200/50 rounded-full"></div>
             </div>
             
