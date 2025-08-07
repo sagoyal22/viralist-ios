@@ -17,16 +17,17 @@ const Hero = () => {
         {/* Top Left Profile */}
         <div className="absolute top-20 left-10 lg:left-20 animate-float" style={{ animationDelay: '0s' }}>
           <div className="relative">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <img src="/lovable-uploads/62e67f88-de3b-4384-bcb6-6ce68bf91e91.png" alt="Profile" className="w-full h-full object-cover rounded-full" />
+            {/* Location pin shape */}
+            <div className="w-16 h-20 bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] rounded-full rounded-bl-none transform rotate-45 shadow-lg relative">
+              <div className="absolute inset-1 bg-white rounded-full rounded-bl-none">
+                <div className="w-full h-full rounded-full overflow-hidden transform -rotate-45 flex items-center justify-center">
+                  <img src="https://images.unsplash.com/photo-1494790108755-2616b9567edf?w=100&h=100&fit=crop&crop=face" alt="Profile" className="w-full h-full object-cover" />
+                </div>
               </div>
             </div>
-            {/* Location pin tail */}
-            <div className="absolute -bottom-3 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-4 border-r-4 border-t-6 border-l-transparent border-r-transparent border-t-[#8B5CF6]"></div>
             {/* Country flag */}
-            <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center border border-gray-100">
-              🇺🇸
+            <div className="absolute -bottom-2 -right-1 w-6 h-6 rounded-full bg-white shadow-md flex items-center justify-center border border-gray-100 text-xs">
+              US
             </div>
           </div>
         </div>
@@ -34,14 +35,15 @@ const Hero = () => {
         {/* Top Right Profile */}
         <div className="absolute top-32 right-10 lg:right-20 animate-float" style={{ animationDelay: '1s' }}>
           <div className="relative">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <img src="/lovable-uploads/83069c6b-d9de-488d-8508-2750cae03ff5.png" alt="Profile" className="w-full h-full object-cover rounded-full" />
+            <div className="w-14 h-18 bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] rounded-full rounded-bl-none transform rotate-45 shadow-lg relative">
+              <div className="absolute inset-1 bg-white rounded-full rounded-bl-none">
+                <div className="w-full h-full rounded-full overflow-hidden transform -rotate-45 flex items-center justify-center">
+                  <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&h=100&fit=crop&crop=face" alt="Profile" className="w-full h-full object-cover" />
+                </div>
               </div>
             </div>
-            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-3 border-r-3 border-t-4 border-l-transparent border-r-transparent border-t-[#8B5CF6]"></div>
-            <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
-              🇬🇧
+            <div className="absolute -bottom-2 -right-1 w-5 h-5 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
+              GB
             </div>
           </div>
         </div>
@@ -49,14 +51,15 @@ const Hero = () => {
         {/* Bottom Left Profile */}
         <div className="absolute bottom-32 left-16 lg:left-32 animate-float" style={{ animationDelay: '2s' }}>
           <div className="relative">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <img src="/lovable-uploads/6c67ceff-e7bb-4bcb-a7c9-f871bcbfb88b.png" alt="Profile" className="w-full h-full object-cover rounded-full" />
+            <div className="w-12 h-15 bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] rounded-full rounded-bl-none transform rotate-45 shadow-lg relative">
+              <div className="absolute inset-1 bg-white rounded-full rounded-bl-none">
+                <div className="w-full h-full rounded-full overflow-hidden transform -rotate-45 flex items-center justify-center">
+                  <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=100&h=100&fit=crop&crop=face" alt="Profile" className="w-full h-full object-cover" />
+                </div>
               </div>
             </div>
-            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-3 border-l-transparent border-r-transparent border-t-[#8B5CF6]"></div>
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
-              🇮🇹
+            <div className="absolute -bottom-2 -right-1 w-4 h-4 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
+              IT
             </div>
           </div>
         </div>
@@ -64,14 +67,15 @@ const Hero = () => {
         {/* Bottom Right Profile */}
         <div className="absolute bottom-20 right-16 lg:right-32 animate-float" style={{ animationDelay: '3s' }}>
           <div className="relative">
-            <div className="w-14 h-14 rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <img src="/lovable-uploads/4f8c09b2-7862-4d30-9537-1aa81a9a379f.png" alt="Profile" className="w-full h-full object-cover rounded-full" />
+            <div className="w-14 h-18 bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] rounded-full rounded-bl-none transform rotate-45 shadow-lg relative">
+              <div className="absolute inset-1 bg-white rounded-full rounded-bl-none">
+                <div className="w-full h-full rounded-full overflow-hidden transform -rotate-45 flex items-center justify-center">
+                  <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop&crop=face" alt="Profile" className="w-full h-full object-cover" />
+                </div>
               </div>
             </div>
-            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-3 border-r-3 border-t-4 border-l-transparent border-r-transparent border-t-[#8B5CF6]"></div>
-            <div className="absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
-              🇫🇷
+            <div className="absolute -bottom-2 -right-1 w-5 h-5 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
+              FR
             </div>
           </div>
         </div>
@@ -79,14 +83,15 @@ const Hero = () => {
         {/* Middle Left Profile */}
         <div className="absolute top-1/2 left-8 transform -translate-y-1/2 animate-float" style={{ animationDelay: '4s' }}>
           <div className="relative">
-            <div className="w-10 h-10 rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <img src="/lovable-uploads/cf955cc3-a2cb-4de9-8098-03130839e2b6.png" alt="Profile" className="w-full h-full object-cover rounded-full" />
+            <div className="w-10 h-13 bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] rounded-full rounded-bl-none transform rotate-45 shadow-lg relative">
+              <div className="absolute inset-1 bg-white rounded-full rounded-bl-none">
+                <div className="w-full h-full rounded-full overflow-hidden transform -rotate-45 flex items-center justify-center">
+                  <img src="https://images.unsplash.com/photo-1544725176-7c40e5a71c5e?w=100&h=100&fit=crop&crop=face" alt="Profile" className="w-full h-full object-cover" />
+                </div>
               </div>
             </div>
-            <div className="absolute -bottom-1 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-2 border-l-transparent border-r-transparent border-t-[#8B5CF6]"></div>
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
-              🇯🇵
+            <div className="absolute -bottom-2 -right-1 w-4 h-4 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
+              JP
             </div>
           </div>
         </div>
@@ -94,14 +99,15 @@ const Hero = () => {
         {/* Middle Right Profile */}
         <div className="absolute top-1/2 right-8 transform -translate-y-1/2 animate-float" style={{ animationDelay: '5s' }}>
           <div className="relative">
-            <div className="w-12 h-12 rounded-full bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] p-1 shadow-lg">
-              <div className="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">
-                <img src="/lovable-uploads/0e05bdcf-dda9-4297-8b50-c13e88e012ec.png" alt="Profile" className="w-full h-full object-cover rounded-full" />
+            <div className="w-12 h-15 bg-gradient-to-br from-[#8B5CF6] via-[#A855F7] to-[#EC4899] rounded-full rounded-bl-none transform rotate-45 shadow-lg relative">
+              <div className="absolute inset-1 bg-white rounded-full rounded-bl-none">
+                <div className="w-full h-full rounded-full overflow-hidden transform -rotate-45 flex items-center justify-center">
+                  <img src="https://images.unsplash.com/photo-1489424731084-a5d8b219a5bb?w=100&h=100&fit=crop&crop=face" alt="Profile" className="w-full h-full object-cover" />
+                </div>
               </div>
             </div>
-            <div className="absolute -bottom-2 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-2 border-r-2 border-t-3 border-l-transparent border-r-transparent border-t-[#8B5CF6]"></div>
-            <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
-              🇰🇷
+            <div className="absolute -bottom-2 -right-1 w-4 h-4 rounded-full bg-white shadow-md flex items-center justify-center text-xs border border-gray-100">
+              KR
             </div>
           </div>
         </div>
