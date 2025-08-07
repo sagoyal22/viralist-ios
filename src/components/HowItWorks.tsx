@@ -36,7 +36,7 @@ const HowItWorks = () => {
     <section className="py-12 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden">
       {/* Enhanced orbital social media design */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
+        <div className="absolute top-2/3 left-1/2 transform -translate-x-1/2 -translate-y-1/2">
           {/* Outer orbit ring */}
           <div className="relative w-96 h-96">
             <div className="absolute inset-0 border-2 border-gray-300/40 rounded-full"></div>
