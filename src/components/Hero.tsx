@@ -12,104 +12,86 @@ const Hero = () => {
   return (
     <section className="h-[70vh] flex flex-col items-center justify-center px-4 sm:px-6 lg:px-8 bg-cover bg-center bg-no-repeat pt-8 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
       
-      {/* Floating location pins */}
+      {/* Static location pins */}
       <div className="absolute inset-0 pointer-events-none">
-        {/* Pin 1 */}
-        <div className="absolute top-20 left-16 animate-float" style={{ animationDelay: '0s' }}>
-          <div className="relative w-16 h-20">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-500 to-blue-600 p-1 shadow-lg">
-              <img 
-                src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" 
-                alt="Profile" 
-                className="w-full h-full rounded-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-purple-500"></div>
-          </div>
+        {/* Pin 1 - Top left */}
+        <div className="absolute top-20 left-16">
+          <img 
+            src="/lovable-uploads/4a660262-f544-4ab6-8261-179ee23244c0.png" 
+            alt="Location pins"
+            className="w-16 h-20 object-contain"
+            style={{ objectPosition: '12.5% 12.5%' }}
+          />
         </div>
 
-        {/* Pin 2 */}
-        <div className="absolute top-32 right-20 animate-float" style={{ animationDelay: '1s' }}>
-          <div className="relative w-16 h-20">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pink-500 to-purple-600 p-1 shadow-lg">
-              <img 
-                src="https://images.unsplash.com/photo-1494790108755-2616b612b890?w=80&h=80&fit=crop&crop=face" 
-                alt="Profile" 
-                className="w-full h-full rounded-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-pink-500"></div>
-          </div>
+        {/* Pin 2 - Top right */}
+        <div className="absolute top-32 right-20">
+          <img 
+            src="/lovable-uploads/4a660262-f544-4ab6-8261-179ee23244c0.png" 
+            alt="Location pins"
+            className="w-16 h-20 object-contain"
+            style={{ objectPosition: '62.5% 12.5%' }}
+          />
         </div>
 
-        {/* Pin 3 */}
-        <div className="absolute bottom-32 left-24 animate-float" style={{ animationDelay: '2s' }}>
-          <div className="relative w-16 h-20">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-600 to-pink-500 p-1 shadow-lg">
-              <img 
-                src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=80&h=80&fit=crop&crop=face" 
-                alt="Profile" 
-                className="w-full h-full rounded-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-purple-600"></div>
-          </div>
+        {/* Pin 3 - Middle left */}
+        <div className="absolute top-48 left-24">
+          <img 
+            src="/lovable-uploads/4a660262-f544-4ab6-8261-179ee23244c0.png" 
+            alt="Location pins"
+            className="w-16 h-20 object-contain"
+            style={{ objectPosition: '12.5% 62.5%' }}
+          />
         </div>
 
-        {/* Pin 4 */}
-        <div className="absolute bottom-40 right-32 animate-float" style={{ animationDelay: '0.5s' }}>
-          <div className="relative w-16 h-20">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-pink-600 to-purple-500 p-1 shadow-lg">
-              <img 
-                src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=80&h=80&fit=crop&crop=face" 
-                alt="Profile" 
-                className="w-full h-full rounded-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-pink-600"></div>
-          </div>
+        {/* Pin 4 - Middle center */}
+        <div className="absolute top-52 right-40">
+          <img 
+            src="/lovable-uploads/4a660262-f544-4ab6-8261-179ee23244c0.png" 
+            alt="Location pins"
+            className="w-16 h-20 object-contain"
+            style={{ objectPosition: '62.5% 62.5%' }}
+          />
         </div>
 
-        {/* Pin 5 */}
-        <div className="absolute top-48 right-40 animate-float" style={{ animationDelay: '1.5s' }}>
-          <div className="relative w-16 h-20">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-400 to-pink-400 p-1 shadow-lg">
-              <img 
-                src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=80&h=80&fit=crop&crop=face" 
-                alt="Profile" 
-                className="w-full h-full rounded-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-purple-400"></div>
-          </div>
+        {/* Pin 5 - Middle right */}
+        <div className="absolute bottom-40 right-32">
+          <img 
+            src="/lovable-uploads/4a660262-f544-4ab6-8261-179ee23244c0.png" 
+            alt="Location pins"
+            className="w-16 h-20 object-contain"
+            style={{ objectPosition: '87.5% 62.5%' }}
+          />
         </div>
 
-        {/* Pin 6 */}
-        <div className="absolute bottom-24 left-40 animate-float" style={{ animationDelay: '3s' }}>
-          <div className="relative w-16 h-20">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-black to-gray-700 p-1 shadow-lg">
-              <img 
-                src="https://images.unsplash.com/photo-1519244703995-f4e0f30006d5?w=80&h=80&fit=crop&crop=face" 
-                alt="Profile" 
-                className="w-full h-full rounded-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-black"></div>
-          </div>
+        {/* Pin 6 - Bottom center */}
+        <div className="absolute bottom-32 left-1/2 transform -translate-x-1/2">
+          <img 
+            src="/lovable-uploads/4a660262-f544-4ab6-8261-179ee23244c0.png" 
+            alt="Location pins"
+            className="w-16 h-20 object-contain"
+            style={{ objectPosition: '37.5% 87.5%' }}
+          />
         </div>
 
-        {/* Pin 7 */}
-        <div className="absolute top-40 left-32 animate-float" style={{ animationDelay: '2.5s' }}>
-          <div className="relative w-16 h-20">
-            <div className="w-16 h-16 rounded-full bg-gradient-to-br from-purple-300 to-pink-300 p-1 shadow-lg">
-              <img 
-                src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=80&h=80&fit=crop&crop=face" 
-                alt="Profile" 
-                className="w-full h-full rounded-full object-cover"
-              />
-            </div>
-            <div className="absolute bottom-0 left-1/2 transform -translate-x-1/2 w-0 h-0 border-l-8 border-r-8 border-t-8 border-l-transparent border-r-transparent border-t-purple-300"></div>
-          </div>
+        {/* Pin 7 - Bottom left */}
+        <div className="absolute bottom-24 left-40">
+          <img 
+            src="/lovable-uploads/4a660262-f544-4ab6-8261-179ee23244c0.png" 
+            alt="Location pins"
+            className="w-16 h-20 object-contain"
+            style={{ objectPosition: '12.5% 87.5%' }}
+          />
+        </div>
+
+        {/* Pin 8 - Bottom right */}
+        <div className="absolute bottom-36 right-24">
+          <img 
+            src="/lovable-uploads/4a660262-f544-4ab6-8261-179ee23244c0.png" 
+            alt="Location pins"
+            className="w-16 h-20 object-contain"
+            style={{ objectPosition: '87.5% 87.5%' }}
+          />
         </div>
       </div>
 
