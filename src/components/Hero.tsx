@@ -19,7 +19,7 @@ const Hero = () => {
         </h1>
         
         {/* Platform tags */}
-        <div className="inline-flex flex-wrap justify-center items-center gap-4 mb-8 text-gray-600 bg-white/90 backdrop-blur-sm px-6 py-4 rounded-full shadow-lg border border-white/20">
+        <div className="inline-flex flex-wrap justify-center items-center gap-4 mb-7 text-gray-600 bg-white/90 backdrop-blur-sm px-6 py-4 rounded-full shadow-lg border border-white/20">
           <span className="text-lg font-medium">for:</span>
           <div className="flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white shadow-md">
             <img src={instagramIcon} alt="Instagram" className="w-4 h-4" />
