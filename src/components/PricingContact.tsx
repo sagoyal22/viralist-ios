@@ -74,12 +74,17 @@ const PricingContact = () => {
     setIsSubmitting(true);
 
     try {
+      console.log("Attempting to invoke edge function...");
+      console.log("Form data:", formData);
+      
       const { data, error } = await supabase.functions.invoke('send-contact-email', {
         body: {
           ...formData,
           company_website: "" // honeypot field
         }
       });
+
+      console.log("Supabase response:", { data, error });
 
       if (error) {
         throw error;
