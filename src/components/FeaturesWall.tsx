@@ -50,23 +50,6 @@ const FeaturesWall = () => {
             <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 via-purple-400/10 to-pink-400/10 rounded-3xl"></div>
             <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-white/20 to-transparent rounded-3xl"></div>
             
-            {/* Floating Icons */}
-            <div className="absolute -top-2 -right-2 w-12 h-12 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '0s', animationDuration: '3s' }}>
-              <Camera className="w-6 h-6 text-white" />
-            </div>
-            <div className="absolute top-8 -left-2 w-10 h-10 bg-gradient-to-br from-orange-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '1s', animationDuration: '3s' }}>
-              <Video className="w-5 h-5 text-white" />
-            </div>
-            <div className="absolute -bottom-1 left-4 w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '2s', animationDuration: '3s' }}>
-              <Edit3 className="w-4 h-4 text-white" />
-            </div>
-            <div className="absolute bottom-6 -right-1 w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '0.5s', animationDuration: '3s' }}>
-              <Share2 className="w-5 h-5 text-white" />
-            </div>
-            <div className="absolute top-1/2 -left-1 w-6 h-6 bg-gradient-to-br from-pink-500 to-red-500 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '1.5s', animationDuration: '3s' }}>
-              <Grid3X3 className="w-3 h-3 text-white" />
-            </div>
-            
             {/* Content */}
             <div className="relative z-10">
               <div className="flex items-center mb-6">
@@ -75,11 +58,26 @@ const FeaturesWall = () => {
                 </div>
                 <h3 className="text-2xl font-bold text-gray-900">Turnkey content</h3>
               </div>
-              <p className="text-gray-700 text-lg leading-relaxed mb-4">
+              <p className="text-gray-700 text-lg leading-relaxed mb-6">
                 Complete content creation service - from concept to posting. We handle everything while you focus on your business.
               </p>
-              <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-xl text-center font-semibold shadow-lg">
-                ✨ Full-Service Creation
+              
+              {/* Bottom Action Button */}
+              <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-4 rounded-2xl text-center shadow-lg hover:shadow-xl transition-all duration-300">
+                <div className="flex items-center justify-center space-x-3">
+                  <div className="flex -space-x-2">
+                    <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/30">
+                      <Camera className="w-4 h-4 text-white" />
+                    </div>
+                    <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/30">
+                      <Video className="w-4 h-4 text-white" />
+                    </div>
+                    <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/30">
+                      <Edit3 className="w-4 h-4 text-white" />
+                    </div>
+                  </div>
+                  <span className="font-semibold text-lg">Full-Service Creation</span>
+                </div>
               </div>
             </div>
           </div>
