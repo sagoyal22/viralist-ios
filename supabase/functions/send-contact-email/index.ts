@@ -99,7 +99,7 @@ const handler = async (req: Request): Promise<Response> => {
 
     // Send email via Resend
     const emailResponse = await resend.emails.send({
-      from: "Viralist Contact <noreply@virualist.com>",
+      from: "Viralist Contact <onboarding@resend.dev>",
       to: ["theviralist.llc@gmail.com"],
       replyTo: email,
       subject: `Viralist Contact – ${brand} – ${name}`,
