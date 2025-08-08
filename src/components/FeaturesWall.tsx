@@ -59,7 +59,7 @@ const FeaturesWall = () => {
           </div>
 
           {/* Creativity */}
-          <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl p-8 text-white shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
+          <div className="bg-gradient-to-br from-purple-500 to-orange-500 rounded-3xl p-8 text-white shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             <div className="text-center">
               <h3 className="text-2xl font-bold mb-4">Creativity</h3>
               <p className="text-white/90 text-lg mb-8">
