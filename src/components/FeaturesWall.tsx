@@ -1,10 +1,8 @@
 import { Clock, Users, Zap, Target, TrendingUp, Heart, Camera, Video, Edit3, Share2, Grid3X3 } from "lucide-react";
 import creativityGraphic from "@/assets/creativity-graphic.png";
 import BackgroundRemovedImage from "@/components/BackgroundRemovedImage";
-
 const FeaturesWall = () => {
-  return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
+  return <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
       <div className="max-w-7xl mx-auto">
         <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight text-gray-900 mb-12 text-center">
           Best quality for the success of{" "}
@@ -25,9 +23,7 @@ const FeaturesWall = () => {
             <p className="text-gray-600 mb-4">
               Get your marketing campaign live in just 7 days! Our platform connects you with local influencers instantly.
             </p>
-            <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg text-center font-semibold">
-              7 days
-            </div>
+            
           </div>
 
           {/* Great Amount of Creators */}
@@ -50,11 +46,7 @@ const FeaturesWall = () => {
           <div className="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             {/* 3D Gift Box Image */}
             <div className="flex justify-center mb-6">
-              <img 
-                src="/lovable-uploads/d5c23b78-b19f-4c8b-a56e-06f0a1887d84.png" 
-                alt="3D holographic gift box with floating social media icons"
-                className="w-64 h-64 object-contain"
-              />
+              <img src="/lovable-uploads/d5c23b78-b19f-4c8b-a56e-06f0a1887d84.png" alt="3D holographic gift box with floating social media icons" className="w-64 h-64 object-contain" />
             </div>
             
             {/* Content */}
@@ -76,12 +68,7 @@ const FeaturesWall = () => {
               
               {/* Hearts and Cursor Graphic */}
               <div className="flex justify-center mt-6">
-                <BackgroundRemovedImage 
-                  src="/lovable-uploads/1e7453e5-81e7-4643-bde7-8ad596511380.png" 
-                  alt="Floating hearts with cursor representing creative engagement"
-                  className="w-48 h-48 object-contain"
-                  fallbackClassName="w-48 h-48 object-contain"
-                />
+                <BackgroundRemovedImage src="/lovable-uploads/1e7453e5-81e7-4643-bde7-8ad596511380.png" alt="Floating hearts with cursor representing creative engagement" className="w-48 h-48 object-contain" fallbackClassName="w-48 h-48 object-contain" />
               </div>
             </div>
           </div>
@@ -155,8 +142,6 @@ const FeaturesWall = () => {
           </div>
         </div>
       </div>
-    </section>
-  );
+    </section>;
 };
-
 export default FeaturesWall;
