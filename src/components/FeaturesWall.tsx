@@ -61,19 +61,21 @@ const FeaturesWall = () => {
           {/* Creativity */}
           <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl p-8 text-white shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             <div className="text-center">
+              <h3 className="text-2xl font-bold mb-4">Creativity</h3>
+              <p className="text-white/90 text-lg mb-6">
+                Authentic, engaging content that resonates with your local community and drives real results.
+              </p>
+              
               {/* Lit Lightbulb Icon */}
-              <div className="flex justify-center mb-6">
+              <div className="flex justify-center">
                 <div className="relative">
-                  <div className="absolute inset-0 bg-yellow-300 rounded-full blur-xl opacity-60 animate-pulse"></div>
-                  <div className="relative w-16 h-16 bg-yellow-300 rounded-full flex items-center justify-center shadow-lg">
-                    <Lightbulb className="w-8 h-8 text-yellow-800 fill-yellow-300" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-300 to-pink-300 rounded-full blur-xl opacity-80 animate-pulse"></div>
+                  <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full blur-lg opacity-60 animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+                  <div className="relative w-16 h-16 bg-gradient-to-r from-purple-300 to-pink-300 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30">
+                    <Lightbulb className="w-8 h-8 text-white fill-white drop-shadow-lg" />
                   </div>
                 </div>
               </div>
-              <h3 className="text-2xl font-bold mb-4">Creativity</h3>
-              <p className="text-white/90 text-lg">
-                Authentic, engaging content that resonates with your local community and drives real results.
-              </p>
             </div>
           </div>
 
