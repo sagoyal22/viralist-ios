@@ -134,6 +134,7 @@ const Auth = () => {
         if (!typedResult.success) {
           setError(typedResult.error || 'Failed to generate code');
           setLoading(false);
+          setAwaitingVerification(false); // Don't show verification form on error
           return;
         }
 
