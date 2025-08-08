@@ -129,16 +129,59 @@ const FeaturesWall = () => {
           </div>
 
           {/* Best Match */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
-                <Target className="w-5 h-5 text-red-600" />
+          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 lg:col-span-2">
+            <div className="flex justify-between items-start">
+              <div className="flex-1">
+                <h3 className="text-2xl font-bold text-gray-900 mb-3">Best match</h3>
+                <p className="text-gray-600 mb-6 max-w-md">
+                  We find creators that the best choice for your niche and submit it with you before filming. 
+                  You will need just to describe for us which type of creator you want. We will do everything else 
+                  ourselves!
+                </p>
+                
+                {/* Profile Connection Diagram */}
+                <div className="relative w-48 h-32">
+                  {/* Central YOU circle */}
+                  <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center text-white font-semibold text-sm border-4 border-white shadow-lg z-10">
+                    YOU
+                  </div>
+                  
+                  {/* Connected profile pictures */}
+                  <div className="absolute top-0 left-4 w-10 h-10 bg-gray-200 rounded-full border-2 border-white shadow-md overflow-hidden">
+                    <div className="w-full h-full bg-gradient-to-br from-blue-400 to-purple-500"></div>
+                  </div>
+                  <div className="absolute top-2 right-4 w-10 h-10 bg-gray-200 rounded-full border-2 border-white shadow-md overflow-hidden">
+                    <div className="w-full h-full bg-gradient-to-br from-green-400 to-blue-500"></div>
+                  </div>
+                  <div className="absolute bottom-0 left-8 w-10 h-10 bg-gray-200 rounded-full border-2 border-white shadow-md overflow-hidden">
+                    <div className="w-full h-full bg-gradient-to-br from-pink-400 to-red-500"></div>
+                  </div>
+                  <div className="absolute bottom-2 right-8 w-10 h-10 bg-gray-200 rounded-full border-2 border-white shadow-md overflow-hidden">
+                    <div className="w-full h-full bg-gradient-to-br from-yellow-400 to-orange-500"></div>
+                  </div>
+                  
+                  {/* Connection lines */}
+                  <svg className="absolute inset-0 w-full h-full" style={{ zIndex: 1 }}>
+                    <line x1="50%" y1="50%" x2="24" y2="20" stroke="#e5e7eb" strokeWidth="2" strokeDasharray="4,4" />
+                    <line x1="50%" y1="50%" x2="168" y2="28" stroke="#e5e7eb" strokeWidth="2" strokeDasharray="4,4" />
+                    <line x1="50%" y1="50%" x2="56" y2="108" stroke="#e5e7eb" strokeWidth="2" strokeDasharray="4,4" />
+                    <line x1="50%" y1="50%" x2="152" y2="100" stroke="#e5e7eb" strokeWidth="2" strokeDasharray="4,4" />
+                  </svg>
+                </div>
               </div>
-              <h3 className="text-xl font-semibold text-gray-900">Best match</h3>
+              
+              {/* Flame graphic */}
+              <div className="flex-shrink-0 ml-6">
+                <div className="w-32 h-32 relative">
+                  <div className="absolute inset-0 bg-gradient-to-br from-yellow-400 via-orange-500 via-red-500 via-purple-600 to-blue-600 rounded-full opacity-20 blur-xl"></div>
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    <div className="w-24 h-24 bg-gradient-to-br from-yellow-400 via-orange-500 via-red-500 via-purple-600 to-blue-600 rounded-full opacity-80 animate-pulse"></div>
+                    <div className="absolute w-16 h-16 bg-gradient-to-br from-yellow-300 via-orange-400 to-red-500 rounded-full animate-pulse delay-100"></div>
+                    <div className="absolute w-8 h-8 bg-gradient-to-br from-yellow-200 to-orange-300 rounded-full animate-pulse delay-200"></div>
+                  </div>
+                </div>
+              </div>
             </div>
-            <p className="text-gray-600">
-              Our AI matches you with influencers who align perfectly with your brand and target audience.
-            </p>
           </div>
         </div>
       </div>
