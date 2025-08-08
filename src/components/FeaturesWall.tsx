@@ -66,15 +66,21 @@ const FeaturesWall = () => {
 
           {/* Creativity */}
           <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all duration-300">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center mr-3">
-                <Heart className="w-5 h-5 text-white" />
-              </div>
-              <h3 className="text-xl font-semibold">Creativity</h3>
+            {/* Creative Graphic */}
+            <div className="flex justify-center mb-4">
+              <img 
+                src="/src/assets/creativity-graphic.png" 
+                alt="3D creative design elements with paintbrush and artistic tools"
+                className="w-32 h-32 object-contain"
+              />
             </div>
-            <p className="text-white/90">
-              Authentic, engaging content that resonates with your local community and drives real results.
-            </p>
+            
+            <div className="text-center">
+              <h3 className="text-xl font-semibold mb-3">Creativity</h3>
+              <p className="text-white/90">
+                Authentic, engaging content that resonates with your local community and drives real results.
+              </p>
+            </div>
           </div>
 
           {/* Scalability */}
