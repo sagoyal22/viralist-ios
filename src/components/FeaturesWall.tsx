@@ -21,7 +21,7 @@ const FeaturesWall = () => {
               <h3 className="text-xl font-semibold text-gray-900">In a speed of light</h3>
             </div>
             <p className="text-gray-600 mb-4">
-              Get your marketing campaign live in just 7 days! Our platform connects you with local influencers instantly.
+              Get your marketing campaign live in just a day! Our platform connects you with local influencers instantly.
             </p>
             
           </div>
@@ -61,8 +61,8 @@ const FeaturesWall = () => {
           {/* Creativity */}
           <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all duration-300">
             <div className="text-center">
-              <h3 className="text-xl font-semibold mb-3">Creativity</h3>
-              <p className="text-white/90 mb-4">
+              <h3 className="text-2xl font-bold mb-4">Creativity</h3>
+              <p className="text-white/90 mb-4 text-lg">
                 Authentic, engaging content that resonates with your local community and drives real results.
               </p>
               
