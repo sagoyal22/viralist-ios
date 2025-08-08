@@ -44,12 +44,8 @@ const FeaturesWall = () => {
             </div>
           </div>
 
-          {/* Turnkey Content - Special Card with 3D Effect */}
-          <div className="relative bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 overflow-hidden border border-purple-100/50">
-            {/* 3D Holographic Background Effect */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 via-purple-400/10 to-pink-400/10 rounded-3xl"></div>
-            <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-white/20 to-transparent rounded-3xl"></div>
-            
+          {/* Turnkey Content - Special Card */}
+          <div className="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             {/* 3D Gift Box Image */}
             <div className="flex justify-center mb-6">
               <img 
@@ -60,34 +56,11 @@ const FeaturesWall = () => {
             </div>
             
             {/* Content */}
-            <div className="relative z-10">
-              <div className="flex items-center mb-6">
-                <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg">
-                  <Zap className="w-7 h-7 text-white" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900">Turnkey content</h3>
-              </div>
-              <p className="text-gray-700 text-lg leading-relaxed mb-6">
+            <div className="text-center">
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">Turnkey content</h3>
+              <p className="text-gray-600 text-lg leading-relaxed">
                 Complete content creation service - from concept to posting. We handle everything while you focus on your business.
               </p>
-              
-              {/* Bottom Action Button */}
-              <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-4 rounded-2xl text-center shadow-lg hover:shadow-xl transition-all duration-300">
-                <div className="flex items-center justify-center space-x-3">
-                  <div className="flex -space-x-2">
-                    <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/30">
-                      <Camera className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/30">
-                      <Video className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="w-8 h-8 bg-white/20 rounded-full flex items-center justify-center border-2 border-white/30">
-                      <Edit3 className="w-4 h-4 text-white" />
-                    </div>
-                  </div>
-                  <span className="font-semibold text-lg">Full-Service Creation</span>
-                </div>
-              </div>
             </div>
           </div>
 
