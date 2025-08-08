@@ -1,125 +1,141 @@
-import { Clock, Users, Zap, Target, TrendingUp, Heart, Camera, Video, Edit3, Share2, Grid3X3 } from "lucide-react";
+import { Clock, Users, Zap, Target, TrendingUp, Heart, Rocket, Sparkles, Camera, Globe, Package, UserCheck } from "lucide-react";
+import creatorsMap from "@/assets/creators-map.png";
+import creativeBox from "@/assets/creative-box.png";
+import contentCreator from "@/assets/content-creator.png";
 
 const FeaturesWall = () => {
   return (
-    <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
-      <div className="max-w-7xl mx-auto">
-        <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight text-gray-900 mb-12 text-center">
-          Best quality for the success of{" "}
-          <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-            your local marketing
+    <section className="py-32 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden">
+      {/* Background decorative elements */}
+      <div className="absolute inset-0 opacity-10">
+        <div className="absolute top-10 left-10 w-72 h-72 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full mix-blend-multiply filter blur-xl animate-pulse"></div>
+        <div className="absolute top-1/2 right-10 w-96 h-96 bg-gradient-to-r from-purple-400 to-indigo-400 rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-75"></div>
+        <div className="absolute bottom-10 left-1/3 w-80 h-80 bg-gradient-to-r from-orange-400 to-pink-400 rounded-full mix-blend-multiply filter blur-xl animate-pulse delay-150"></div>
+      </div>
+      
+      <div className="max-w-8xl mx-auto relative z-10">
+        <h2 className="text-5xl md:text-6xl lg:text-7xl font-bricolage font-bold leading-tight text-gray-900 mb-20 text-center">
+          🚀 Launch your{" "}
+          <span className="bg-gradient-to-r from-pink-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent animate-pulse">
+            viral campaign
           </span>
+          {" "}into space ✨
         </h2>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 lg:gap-12">
           {/* Speed Card */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
-                <Clock className="w-5 h-5 text-purple-600" />
+          <div className="bg-white rounded-3xl p-8 border border-gray-200 shadow-2xl hover:shadow-pink-500/25 transition-all duration-500 hover:scale-105 transform group">
+            <div className="flex items-center mb-6">
+              <div className="w-14 h-14 bg-gradient-to-r from-pink-500 to-orange-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg group-hover:rotate-12 transition-transform">
+                <Rocket className="w-7 h-7 text-white" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900">In a speed of light</h3>
+              <h3 className="text-2xl font-bold text-gray-900">Rocket Speed ⚡</h3>
             </div>
-            <p className="text-gray-600 mb-4">
-              Get your marketing campaign live in just 7 days! Our platform connects you with local influencers instantly.
+            <p className="text-gray-600 mb-6 text-lg leading-relaxed">
+              If you need content ASAP, we're here to rocket-launch ready videos your way in just 7 days! 
             </p>
-            <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-4 py-2 rounded-lg text-center font-semibold">
-              7 days
+            <div className="bg-gradient-to-r from-pink-500 to-orange-500 text-white px-6 py-4 rounded-2xl text-center font-bold text-xl shadow-lg">
+              🕐 7 days
             </div>
           </div>
 
-          {/* Great Amount of Creators */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 lg:col-span-2">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
-                <Users className="w-5 h-5 text-blue-600" />
+          {/* Great Amount of Creators - Large Card */}
+          <div className="bg-white rounded-3xl p-8 border border-gray-200 shadow-2xl hover:shadow-cyan-500/25 transition-all duration-500 hover:scale-105 transform group lg:col-span-2">
+            <div className="flex items-center mb-6">
+              <div className="w-14 h-14 bg-gradient-to-r from-cyan-500 to-blue-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg group-hover:rotate-12 transition-transform">
+                <Globe className="w-7 h-7 text-white" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900">Great amount of creators</h3>
+              <h3 className="text-2xl font-bold text-gray-900">Creator Galaxy 🌟</h3>
             </div>
-            <p className="text-gray-600 mb-4">
-              We have thousands of local content creators across different cities, ready to showcase your business authentically.
+            <p className="text-gray-600 mb-8 text-lg leading-relaxed">
+              We have professional UGC creators from different countries (Europe, Asia, America) so we'll find best for your videos. Our creators are fluent in English, German, Japanese, and Italian, ready to sprinkle that multilingual stardust on your content.
             </p>
-            <div className="bg-gray-100 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-gray-700">1000+ Local Influencers</div>
+            <div className="bg-gray-50 rounded-2xl p-6 border border-gray-100">
+              <img src={creatorsMap} alt="Global creators map" className="w-full h-auto rounded-xl shadow-lg" />
             </div>
           </div>
 
-          {/* Turnkey Content - Special Card with 3D Effect */}
-          <div className="relative bg-gradient-to-br from-indigo-50 via-purple-50 to-pink-50 rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 overflow-hidden border border-purple-100/50">
-            {/* 3D Holographic Background Effect */}
-            <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 via-purple-400/10 to-pink-400/10 rounded-3xl"></div>
-            <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-white/20 to-transparent rounded-3xl"></div>
+          {/* Turnkey Content - Enhanced with inspiration styling */}
+          <div className="bg-gradient-to-br from-purple-500/10 to-pink-500/10 rounded-3xl p-8 border border-purple-200 shadow-2xl hover:shadow-purple-500/25 transition-all duration-500 hover:scale-105 transform group lg:col-span-2 relative overflow-hidden">
+            {/* Holographic background effect */}
+            <div className="absolute inset-0 bg-gradient-to-br from-purple-400/5 via-pink-400/5 to-cyan-400/5 rounded-3xl"></div>
+            <div className="absolute top-0 right-0 w-32 h-32 bg-gradient-to-br from-pink-400 to-purple-500 rounded-full opacity-10 blur-2xl"></div>
+            <div className="absolute bottom-0 left-0 w-24 h-24 bg-gradient-to-tr from-cyan-400 to-pink-400 rounded-full opacity-10 blur-xl"></div>
             
-            {/* Floating Icons */}
-            <div className="absolute -top-2 -right-2 w-12 h-12 bg-gradient-to-br from-pink-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '0s', animationDuration: '3s' }}>
-              <Camera className="w-6 h-6 text-white" />
-            </div>
-            <div className="absolute top-8 -left-2 w-10 h-10 bg-gradient-to-br from-orange-500 to-pink-500 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '1s', animationDuration: '3s' }}>
-              <Video className="w-5 h-5 text-white" />
-            </div>
-            <div className="absolute -bottom-1 left-4 w-8 h-8 bg-gradient-to-br from-purple-500 to-blue-600 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '2s', animationDuration: '3s' }}>
-              <Edit3 className="w-4 h-4 text-white" />
-            </div>
-            <div className="absolute bottom-6 -right-1 w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '0.5s', animationDuration: '3s' }}>
-              <Share2 className="w-5 h-5 text-white" />
-            </div>
-            <div className="absolute top-1/2 -left-1 w-6 h-6 bg-gradient-to-br from-pink-500 to-red-500 rounded-full flex items-center justify-center shadow-lg animate-bounce" style={{ animationDelay: '1.5s', animationDuration: '3s' }}>
-              <Grid3X3 className="w-3 h-3 text-white" />
-            </div>
-            
-            {/* Content */}
             <div className="relative z-10">
               <div className="flex items-center mb-6">
-                <div className="w-14 h-14 bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg">
-                  <Zap className="w-7 h-7 text-white" />
+                <div className="w-14 h-14 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg group-hover:rotate-12 transition-transform">
+                  <Package className="w-7 h-7 text-white" />
                 </div>
-                <h3 className="text-2xl font-bold text-gray-900">Turnkey content</h3>
+                <h3 className="text-2xl font-bold text-gray-900">Turnkey content 📦</h3>
               </div>
-              <p className="text-gray-700 text-lg leading-relaxed mb-4">
-                Complete content creation service - from concept to posting. We handle everything while you focus on your business.
+              <p className="text-gray-600 mb-8 text-lg leading-relaxed">
+                Creative box for your goals: market, competitor and niche analysis, creative concept, scripts, videos and sources, post-shots, stardust promotion.
               </p>
-              <div className="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-6 py-3 rounded-xl text-center font-semibold shadow-lg">
-                ✨ Full-Service Creation
+              
+              {/* Enhanced visual elements inspired by the reference */}
+              <div className="flex items-center justify-between">
+                <div className="flex space-x-4">
+                  <div className="w-12 h-12 bg-gradient-to-r from-pink-500 to-purple-500 rounded-xl flex items-center justify-center shadow-lg transform rotate-12">
+                    <Sparkles className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="w-12 h-12 bg-gradient-to-r from-purple-500 to-cyan-500 rounded-xl flex items-center justify-center shadow-lg transform -rotate-6">
+                    <Camera className="w-6 h-6 text-white" />
+                  </div>
+                  <div className="w-12 h-12 bg-gradient-to-r from-cyan-500 to-pink-500 rounded-xl flex items-center justify-center shadow-lg transform rotate-6">
+                    <Zap className="w-6 h-6 text-white" />
+                  </div>
+                </div>
+                <div className="relative">
+                  <img src={creativeBox} alt="Creative 3D box" className="w-24 h-24 object-contain drop-shadow-2xl" />
+                  <div className="absolute -top-2 -right-2 w-6 h-6 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full animate-pulse"></div>
+                </div>
               </div>
+            </div>
+          </div>
+
+          {/* Best Match */}
+          <div className="bg-white rounded-3xl p-8 border border-gray-200 shadow-2xl hover:shadow-green-500/25 transition-all duration-500 hover:scale-105 transform group">
+            <div className="flex items-center mb-6">
+              <div className="w-14 h-14 bg-gradient-to-r from-green-500 to-emerald-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg group-hover:rotate-12 transition-transform">
+                <UserCheck className="w-7 h-7 text-white" />
+              </div>
+              <h3 className="text-2xl font-bold text-gray-900">Perfect Match 💫</h3>
+            </div>
+            <p className="text-gray-600 text-lg leading-relaxed">
+              We find creators that are the best choice for your niche and submit it with you before filming. No swiping needed! 
+            </p>
+            <div className="mt-6 flex items-center space-x-2">
+              <div className="w-10 h-10 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full border-2 border-white shadow-lg"></div>
+              <div className="w-8 h-8 bg-gradient-to-r from-purple-400 to-cyan-400 rounded-full border-2 border-white shadow-lg -ml-3"></div>
+              <div className="w-6 h-6 bg-gradient-to-r from-cyan-400 to-green-400 rounded-full border-2 border-white shadow-lg -ml-2"></div>
+              <span className="text-gray-500 text-sm ml-2">+1000 creators</span>
             </div>
           </div>
 
           {/* Creativity */}
-          <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all duration-300">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-white/20 rounded-full flex items-center justify-center mr-3">
-                <Heart className="w-5 h-5 text-white" />
+          <div className="bg-gradient-to-br from-pink-500/10 to-purple-500/10 rounded-3xl p-8 border border-pink-200 shadow-2xl hover:shadow-pink-500/25 transition-all duration-500 hover:scale-105 transform group">
+            <div className="flex items-center mb-6">
+              <div className="w-14 h-14 bg-gradient-to-r from-pink-500 to-purple-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg group-hover:rotate-12 transition-transform">
+                <Heart className="w-7 h-7 text-white" />
               </div>
-              <h3 className="text-xl font-semibold">Creativity</h3>
+              <h3 className="text-2xl font-bold text-gray-900">Creativity ✨</h3>
             </div>
-            <p className="text-white/90">
+            <p className="text-gray-600 text-lg leading-relaxed">
               Authentic, engaging content that resonates with your local community and drives real results.
             </p>
           </div>
 
           {/* Scalability */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
-                <TrendingUp className="w-5 h-5 text-orange-600" />
+          <div className="bg-white rounded-3xl p-8 border border-gray-200 shadow-2xl hover:shadow-blue-500/25 transition-all duration-500 hover:scale-105 transform group">
+            <div className="flex items-center mb-6">
+              <div className="w-14 h-14 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-2xl flex items-center justify-center mr-4 shadow-lg group-hover:rotate-12 transition-transform">
+                <TrendingUp className="w-7 h-7 text-white" />
               </div>
-              <h3 className="text-xl font-semibold text-gray-900">Scalability</h3>
+              <h3 className="text-2xl font-bold text-gray-900">Scalability 📈</h3>
             </div>
-            <p className="text-gray-600">
+            <p className="text-gray-600 text-lg leading-relaxed">
               Start small and grow big. Our platform adapts to your business size and marketing budget.
-            </p>
-          </div>
-
-          {/* Best Match */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
-            <div className="flex items-center mb-4">
-              <div className="w-10 h-10 bg-red-100 rounded-full flex items-center justify-center mr-3">
-                <Target className="w-5 h-5 text-red-600" />
-              </div>
-              <h3 className="text-xl font-semibold text-gray-900">Best match</h3>
-            </div>
-            <p className="text-gray-600">
-              Our AI matches you with influencers who align perfectly with your brand and target audience.
             </p>
           </div>
         </div>
