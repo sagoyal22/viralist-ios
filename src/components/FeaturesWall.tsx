@@ -1,4 +1,7 @@
 import { Clock, Users, Zap, Target, TrendingUp, Heart } from "lucide-react";
+import creatorsMap from "@/assets/creators-map.png";
+import creativeBox from "@/assets/creative-box.png";
+import contentCreator from "@/assets/content-creator.png";
 
 const FeaturesWall = () => {
   return (
@@ -39,8 +42,8 @@ const FeaturesWall = () => {
             <p className="text-gray-600 mb-4">
               We have thousands of local content creators across different cities, ready to showcase your business authentically.
             </p>
-            <div className="bg-gray-100 rounded-lg p-4 text-center">
-              <div className="text-2xl font-bold text-gray-700">1000+ Local Influencers</div>
+            <div className="bg-gray-100 rounded-lg p-4 flex items-center justify-center">
+              <img src={creatorsMap} alt="Global creators map" className="w-full max-w-md h-auto rounded-lg" />
             </div>
           </div>
 
@@ -52,9 +55,13 @@ const FeaturesWall = () => {
               </div>
               <h3 className="text-xl font-semibold text-gray-900">Turnkey content</h3>
             </div>
-            <p className="text-gray-600">
+            <p className="text-gray-600 mb-4">
               Complete content creation service - from concept to posting. We handle everything while you focus on your business.
             </p>
+            <div className="flex justify-between items-center">
+              <img src={creativeBox} alt="Creative 3D box" className="w-20 h-20 object-contain" />
+              <img src={contentCreator} alt="Content creator" className="w-20 h-20 object-cover rounded-lg" />
+            </div>
           </div>
 
           {/* Creativity */}
