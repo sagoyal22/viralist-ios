@@ -9,7 +9,7 @@ const PricingContact = () => {
       <div className="max-w-7xl mx-auto">
         {/* Pricing Card */}
         <div className="mb-24">
-          <div className="bg-white rounded-2xl p-12 lg:p-16 shadow-sm border border-gray-200 mx-auto hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
+          <div className="bg-white rounded-2xl p-12 lg:p-16 shadow-2xl border border-gray-200 mx-auto hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
             <div className="flex flex-col lg:flex-row items-start justify-between gap-12">
               <div className="flex-1">
                 <h3 className="text-4xl lg:text-5xl xl:text-6xl font-bricolage font-bold text-gray-900 mb-6 leading-tight">
@@ -40,7 +40,7 @@ const PricingContact = () => {
 
         <div className="grid lg:grid-cols-2 gap-12">
           {/* Contact Form */}
-          <div className="bg-white rounded-2xl p-10 lg:p-12 shadow-sm border border-gray-200 hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
+          <div className="bg-white rounded-2xl p-10 lg:p-12 shadow-2xl border border-gray-200 hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
             <div className="mb-10">
               <h3 className="text-2xl lg:text-3xl font-bricolage font-medium text-gray-900 mb-3">Feel free to contact us!</h3>
               <p className="text-gray-600 text-lg lg:text-xl">We'll answer all your questions :)</p>
@@ -71,7 +71,7 @@ const PricingContact = () => {
           </div>
 
           {/* Contact Info */}
-          <div className="bg-white rounded-2xl p-10 lg:p-12 shadow-sm border border-gray-200 hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
+          <div className="bg-white rounded-2xl p-10 lg:p-12 shadow-2xl border border-gray-200 hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
             <div className="mb-12">
               <h3 className="text-2xl lg:text-3xl font-bricolage font-medium text-gray-900 mb-3">Don't want to wait?</h3>
               <p className="text-gray-600 text-lg lg:text-xl">Write to us directly!</p>
