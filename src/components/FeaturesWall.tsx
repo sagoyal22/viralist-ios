@@ -1,5 +1,6 @@
 import { Clock, Users, Zap, Target, TrendingUp, Heart, Camera, Video, Edit3, Share2, Grid3X3 } from "lucide-react";
 import creativityGraphic from "@/assets/creativity-graphic.png";
+import BackgroundRemovedImage from "@/components/BackgroundRemovedImage";
 
 const FeaturesWall = () => {
   return (
@@ -74,11 +75,12 @@ const FeaturesWall = () => {
               </p>
               
               {/* Hearts and Cursor Graphic */}
-              <div className="flex justify-center mt-4">
-                <img 
+              <div className="flex justify-center mt-6">
+                <BackgroundRemovedImage 
                   src="/lovable-uploads/1e7453e5-81e7-4643-bde7-8ad596511380.png" 
                   alt="Floating hearts with cursor representing creative engagement"
-                  className="w-32 h-32 object-contain"
+                  className="w-48 h-48 object-contain"
+                  fallbackClassName="w-48 h-48 object-contain"
                 />
               </div>
             </div>
