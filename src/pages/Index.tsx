@@ -4,6 +4,7 @@ import Hero from '@/components/Hero';
 import WhyVirualistWorks from '@/components/WhyVirualistWorks';
 
 import BusinessInsights from '@/components/BusinessInsights';
+import FeaturesWall from '@/components/FeaturesWall';
 import HowItWorks from '@/components/HowItWorks';
 import Footer from '@/components/Footer';
 
@@ -15,7 +16,7 @@ const Index = () => {
       <WhyVirualistWorks />
       <HowItWorks />
       <BusinessInsights />
-      
+      <FeaturesWall />
       <Footer />
     </div>
   );
