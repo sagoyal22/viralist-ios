@@ -10,7 +10,7 @@ const PricingContact = () => {
         {/* Pricing Card */}
         <div className="mb-24">
           <div className="bg-white rounded-2xl p-12 lg:p-16 shadow-2xl border border-gray-200 mx-auto hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
-            <div className="text-center">
+            <div className="flex-1">
               <h3 className="text-4xl lg:text-5xl xl:text-6xl font-bricolage font-bold text-gray-900 mb-6 leading-tight">
                 Want to know exact<br />
                 costs and timing<br />
