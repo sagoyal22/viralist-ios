@@ -152,7 +152,7 @@ Deno.serve(async (req) => {
     try {
       emailResult = await resend.emails.send({
         from: "Viralist Contact <onboarding@resend.dev>",
-        to: ["theviralist.llc@gmail.com"],
+        to: ["viralist.llc@gmail.com"], // Fixed: removed "the"
         reply_to: email,
         subject: `Viralist Contact – ${brand} – ${name}`,
         html: `
@@ -221,7 +221,7 @@ Submitted: ${new Date().toISOString()}
       success: true, 
       message: "Your message has been sent successfully!",
       emailId: data?.id,
-      recipient: "theviralist.llc@gmail.com"
+      recipient: "viralist.llc@gmail.com"
     }), {
       status: 200,
       headers: { "Content-Type": "application/json", ...corsHeaders },
