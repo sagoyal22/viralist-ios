@@ -1,4 +1,5 @@
 import { Clock, Users, Zap, Target, TrendingUp, Heart, Camera, Video, Edit3, Share2, Grid3X3 } from "lucide-react";
+import creativityGraphic from "@/assets/creativity-graphic.png";
 
 const FeaturesWall = () => {
   return (
@@ -69,7 +70,7 @@ const FeaturesWall = () => {
             {/* Creative Graphic */}
             <div className="flex justify-center mb-4">
               <img 
-                src="/src/assets/creativity-graphic.png" 
+                src={creativityGraphic} 
                 alt="3D creative design elements with paintbrush and artistic tools"
                 className="w-32 h-32 object-contain"
               />
