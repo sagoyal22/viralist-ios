@@ -12,6 +12,7 @@ const resend = new Resend(apiKey);
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 interface ContactFormData {
@@ -115,8 +116,8 @@ const handler = async (req: Request): Promise<Response> => {
     // Send email via Resend
     const { data, error } = await resend.emails.send({
       from: "Viralist Contact <onboarding@resend.dev>",
-      to: ["viralist.llc@gmail.com"],
-      replyTo: email, // Changed from replyTo to replyTo
+      to: ["theviralist.llc@gmail.com"], // Fixed recipient
+      reply_to: email, // Fixed: Resend uses reply_to not replyTo
       subject: `Viralist Contact – ${brand} – ${name}`,
       html: `
         <h2>New Contact Form Submission</h2>
