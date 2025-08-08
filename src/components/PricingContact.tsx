@@ -12,7 +12,7 @@ const PricingContact = () => {
           <div className="bg-white rounded-2xl p-12 lg:p-16 shadow-sm border border-gray-200 max-w-6xl mx-auto">
             <div className="flex flex-col lg:flex-row items-start justify-between gap-12">
               <div className="flex-1">
-                <h3 className="text-4xl lg:text-5xl xl:text-6xl font-bold text-gray-900 mb-6 leading-tight">
+                <h3 className="text-4xl lg:text-5xl xl:text-6xl font-bricolage font-bold text-gray-900 mb-6 leading-tight">
                   Want to know exact<br />
                   costs and timing<br />
                   for your task?
@@ -33,7 +33,7 @@ const PricingContact = () => {
 
         {/* Contact Section */}
         <div className="mb-16">
-          <h2 className="text-5xl lg:text-6xl xl:text-7xl font-bold text-gray-900 mb-20">
+          <h2 className="text-5xl lg:text-6xl xl:text-7xl font-bricolage font-bold text-gray-900 mb-20">
             Ready for launch?
           </h2>
         </div>
@@ -42,7 +42,7 @@ const PricingContact = () => {
           {/* Contact Form */}
           <div className="bg-white rounded-2xl p-10 lg:p-12 shadow-sm border border-gray-200">
             <div className="mb-10">
-              <h3 className="text-2xl lg:text-3xl font-medium text-gray-900 mb-3">Feel free to contact us!</h3>
+              <h3 className="text-2xl lg:text-3xl font-bricolage font-medium text-gray-900 mb-3">Feel free to contact us!</h3>
               <p className="text-gray-600 text-lg lg:text-xl">We'll answer all your questions :)</p>
             </div>
             
@@ -73,7 +73,7 @@ const PricingContact = () => {
           {/* Contact Info */}
           <div className="bg-white rounded-2xl p-10 lg:p-12 shadow-sm border border-gray-200">
             <div className="mb-12">
-              <h3 className="text-2xl lg:text-3xl font-medium text-gray-900 mb-3">Don't want to wait?</h3>
+              <h3 className="text-2xl lg:text-3xl font-bricolage font-medium text-gray-900 mb-3">Don't want to wait?</h3>
               <p className="text-gray-600 text-lg lg:text-xl">Write to us directly!</p>
             </div>
 
