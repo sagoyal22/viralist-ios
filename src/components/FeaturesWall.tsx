@@ -84,22 +84,22 @@ const FeaturesWall = () => {
               </div>
               <h3 className="text-xl font-semibold text-gray-900">Scalability</h3>
             </div>
-            <p className="text-gray-600 mb-4">
+            <p className="text-gray-600 mb-6">
               Start small and grow big. Our platform adapts to your business size and marketing budget.
             </p>
             
-            {/* Growth Chart */}
-            <div className="mt-4">
-              <div className="flex items-end justify-between space-x-1 h-20">
-                <div className="bg-gradient-to-t from-orange-200 to-orange-400 rounded-t w-3 h-8"></div>
-                <div className="bg-gradient-to-t from-orange-300 to-orange-500 rounded-t w-3 h-12"></div>
-                <div className="bg-gradient-to-t from-orange-400 to-orange-600 rounded-t w-3 h-16"></div>
-                <div className="bg-gradient-to-t from-orange-500 to-orange-700 rounded-t w-3 h-20"></div>
-                <div className="bg-gradient-to-t from-orange-600 to-orange-800 rounded-t w-3 h-16"></div>
-                <div className="bg-gradient-to-t from-orange-700 to-orange-900 rounded-t w-3 h-12"></div>
-                <div className="bg-gradient-to-t from-orange-800 to-orange-950 rounded-t w-3 h-20"></div>
+            {/* Growth Chart at bottom */}
+            <div className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl p-4">
+              <div className="flex items-end justify-between space-x-2 h-16 mb-2">
+                <div className="bg-gradient-to-t from-orange-300 to-orange-500 rounded-t-lg w-4 h-6 shadow-sm"></div>
+                <div className="bg-gradient-to-t from-orange-400 to-orange-600 rounded-t-lg w-4 h-10 shadow-sm"></div>
+                <div className="bg-gradient-to-t from-orange-500 to-orange-700 rounded-t-lg w-4 h-12 shadow-sm"></div>
+                <div className="bg-gradient-to-t from-orange-600 to-orange-800 rounded-t-lg w-4 h-16 shadow-sm"></div>
+                <div className="bg-gradient-to-t from-orange-500 to-orange-700 rounded-t-lg w-4 h-14 shadow-sm"></div>
+                <div className="bg-gradient-to-t from-orange-400 to-orange-600 rounded-t-lg w-4 h-11 shadow-sm"></div>
+                <div className="bg-gradient-to-t from-orange-600 to-orange-800 rounded-t-lg w-4 h-16 shadow-sm"></div>
               </div>
-              <div className="text-xs text-gray-500 text-center mt-2">Revenue Growth</div>
+              <div className="text-sm font-medium text-orange-700 text-center">Revenue Growth</div>
             </div>
           </div>
 
