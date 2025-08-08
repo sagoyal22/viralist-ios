@@ -59,8 +59,13 @@ const FeaturesWall = () => {
           </div>
 
           {/* Creativity */}
-          <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all duration-300">
-            <div className="text-center">
+          <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all duration-300 relative overflow-hidden">
+            {/* Background Creative Graphic */}
+            <div className="absolute top-0 right-0 w-32 h-32 opacity-20">
+              <img src={creativityGraphic} alt="Creative design elements" className="w-full h-full object-contain" />
+            </div>
+            
+            <div className="relative z-10">
               <h3 className="text-xl font-semibold mb-3">Creativity</h3>
               <p className="text-white/90 mb-4">
                 Authentic, engaging content that resonates with your local community and drives real results.
