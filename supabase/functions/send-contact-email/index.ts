@@ -114,10 +114,10 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Send email via Resend
-    const { data, error } = await resend.emails.send({
+    const sendResult = await resend.emails.send({
       from: "Viralist Contact <onboarding@resend.dev>",
-      to: ["theviralist.llc@gmail.com"], // Fixed recipient
-      reply_to: email, // Fixed: Resend uses reply_to not replyTo
+      to: ["theviralist.llc@gmail.com"],         // ✅ correct recipient
+      reply_to: email,                           // ✅ correct key for Resend
       subject: `Viralist Contact – ${brand} – ${name}`,
       html: `
         <h2>New Contact Form Submission</h2>
@@ -154,13 +154,20 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
-    // Log the actual Resend response
-    console.log("Resend response:", { data, error });
+    console.log("Resend response:", sendResult);
+
+    const { data, error } = sendResult as any;
 
     if (error) {
-      console.error("Resend error:", error);
+      // TEMP: bubble the exact reason to the client so we can see it
+      console.error("Resend error details:", error);
       return new Response(
-        JSON.stringify({ error: `Email service error: ${error.message || error}` }),
+        JSON.stringify({
+          error: "ResendError",
+          name: error.name || "unknown",
+          message: error.message || "unknown error",
+          details: error,
+        }),
         { status: 502, headers: { "Content-Type": "application/json", ...corsHeaders } }
       );
     }
