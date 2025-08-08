@@ -1,7 +1,13 @@
 import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
 import { Resend } from "npm:resend@2.0.0";
 
-const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
+// Sanity check environment variables
+const apiKey = Deno.env.get("RESEND_API_KEY");
+if (!apiKey) {
+  console.error("Missing RESEND_API_KEY environment variable");
+}
+
+const resend = new Resend(apiKey);
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -37,6 +43,15 @@ const handler = async (req: Request): Promise<Response> => {
   }
 
   try {
+    // Check environment variable
+    if (!apiKey) {
+      console.error("RESEND_API_KEY not configured");
+      return new Response(
+        JSON.stringify({ error: "Email service not configured" }),
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
     // Get client IP for rate limiting
     const clientIP = req.headers.get("x-forwarded-for") || req.headers.get("x-real-ip") || "unknown";
     const userAgent = req.headers.get("user-agent") || "";
@@ -98,10 +113,10 @@ const handler = async (req: Request): Promise<Response> => {
     }
 
     // Send email via Resend
-    const emailResponse = await resend.emails.send({
+    const { data, error } = await resend.emails.send({
       from: "Viralist Contact <onboarding@resend.dev>",
       to: ["viralist.llc@gmail.com"],
-      replyTo: email,
+      replyTo: email, // Changed from replyTo to replyTo
       subject: `Viralist Contact – ${brand} – ${name}`,
       html: `
         <h2>New Contact Form Submission</h2>
@@ -138,10 +153,25 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
-    console.log("Email sent successfully:", emailResponse);
+    // Log the actual Resend response
+    console.log("Resend response:", { data, error });
+
+    if (error) {
+      console.error("Resend error:", error);
+      return new Response(
+        JSON.stringify({ error: `Email service error: ${error.message || error}` }),
+        { status: 502, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    console.log("Email sent successfully with ID:", data?.id);
 
     return new Response(
-      JSON.stringify({ success: true, message: "Your message has been sent successfully!" }),
+      JSON.stringify({ 
+        success: true, 
+        message: "Your message has been sent successfully!",
+        id: data?.id 
+      }),
       {
         status: 200,
         headers: {
