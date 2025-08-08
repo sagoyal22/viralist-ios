@@ -82,7 +82,48 @@ const handler = async (req: Request): Promise<Response> => {
       rateLimitMap.set(rateLimitKey, { count: 1, timestamp: now });
     }
 
-    const formData: ContactFormData = await req.json();
+    const contentType = req.headers.get("content-type") || "";
+    console.log("Content-Type:", contentType);
+
+    let formData: ContactFormData;
+
+    try {
+      if (contentType.includes("application/json")) {
+        formData = await req.json();
+      } else if (contentType.includes("multipart/form-data")) {
+        const fd = await req.formData();
+        formData = {
+          name: (fd.get("name") ?? "").toString(),
+          email: (fd.get("email") ?? "").toString(),
+          brand: (fd.get("brand") ?? "").toString(),
+          message: (fd.get("message") ?? "").toString(),
+          company_website: (fd.get("company_website") ?? "").toString(),
+        };
+      } else if (contentType.includes("application/x-www-form-urlencoded")) {
+        const txt = await req.text();
+        const sp = new URLSearchParams(txt);
+        formData = {
+          name: sp.get("name") ?? "",
+          email: sp.get("email") ?? "",
+          brand: sp.get("brand") ?? "",
+          message: sp.get("message") ?? "",
+          company_website: sp.get("company_website") ?? "",
+        };
+      } else {
+        return new Response(
+          JSON.stringify({ error: `Unsupported Content-Type: ${contentType}` }),
+          { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+        );
+      }
+    } catch (e) {
+      console.error("Body parse failed:", e);
+      return new Response(
+        JSON.stringify({ error: "Invalid request body" }),
+        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    console.log("Parsed form data:", { name: formData.name, email: formData.email, brand: formData.brand });
     
     // Honeypot check - if company_website is filled, it's likely spam
     if (formData.company_website && formData.company_website.trim() !== "") {
@@ -94,7 +135,7 @@ const handler = async (req: Request): Promise<Response> => {
       );
     }
 
-    // Validate required fields
+    // Validate required fields (now using formData instead of destructuring)
     const { name, email, brand, message } = formData;
     
     if (!name || !email || !brand || !message) {
