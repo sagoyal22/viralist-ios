@@ -7,7 +7,7 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-console.log("Function starting up...");
+console.log("Function starting up... v2");
 
 const handler = async (req: Request): Promise<Response> => {
   console.log("Handler called with method:", req.method);
