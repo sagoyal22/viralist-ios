@@ -132,9 +132,13 @@ const WhyVirualistWorks = () => {
                       <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">
                         {card.title}
                       </h3>
-                      <p className="text-lg md:text-xl lg:text-2xl text-white/90 leading-relaxed">
-                        {card.subtitle}
-                      </p>
+                      <div className="text-lg md:text-xl lg:text-2xl text-white/90 leading-relaxed">
+                        {card.subtitle.split('\n').map((line, lineIndex) => (
+                          <div key={lineIndex} className="mb-3">
+                            {line}
+                          </div>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
