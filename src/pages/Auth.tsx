@@ -104,22 +104,7 @@ const Auth = () => {
     // Check if this is admin login
     if (checkIfAdminEmail(signInData.email)) {
       try {
-        // For admin, validate credentials WITHOUT logging in yet
-        const { error: signInError } = await supabase.auth.signInWithPassword({
-          email: signInData.email,
-          password: signInData.password,
-        });
-        
-        if (signInError) {
-          setError(signInError.message);
-          setLoading(false);
-          return;
-        }
-
-        // Immediately sign out to prevent auto-login
-        await supabase.auth.signOut();
-
-        // Generate verification code with rate limiting
+        // For admin, generate verification code WITHOUT signing in first
         const { data: codeResult, error: codeError } = await supabase
           .rpc('generate_admin_verification_code_with_rate_limit', { admin_email: signInData.email });
 
