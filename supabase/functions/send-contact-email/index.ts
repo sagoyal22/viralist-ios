@@ -1,4 +1,4 @@
-import { serve } from "https://deno.land/std@0.190.0/http/server.ts";
+// deno-lint-ignore-file no-explicit-any
 import { Resend } from "npm:resend@2.0.0";
 
 const corsHeaders = {
@@ -7,162 +7,87 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
-console.log("Function starting up... v2");
+function json(res: any, status = 200) {
+  return new Response(JSON.stringify(res), {
+    status,
+    headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
+}
 
-const handler = async (req: Request): Promise<Response> => {
-  console.log("Handler called with method:", req.method);
-
-  // Handle CORS preflight requests
-  if (req.method === "OPTIONS") {
-    console.log("Returning CORS response");
-    return new Response(null, { headers: corsHeaders });
+async function parseBody(req: Request) {
+  const ct = req.headers.get("content-type") || "";
+  if (ct.includes("application/json")) {
+    return await req.json();
   }
+  if (ct.includes("multipart/form-data")) {
+    const fd = await req.formData();
+    return {
+      name: (fd.get("name") ?? "").toString(),
+      email: (fd.get("email") ?? "").toString(),
+      brand: (fd.get("brand") ?? "").toString(),
+      message: (fd.get("message") ?? "").toString(),
+      company_website: (fd.get("company_website") ?? "").toString(),
+    };
+  }
+  if (ct.includes("application/x-www-form-urlencoded")) {
+    const txt = await req.text();
+    const sp = new URLSearchParams(txt);
+    return {
+      name: sp.get("name") ?? "",
+      email: sp.get("email") ?? "",
+      brand: sp.get("brand") ?? "",
+      message: sp.get("message") ?? "",
+      company_website: sp.get("company_website") ?? "",
+    };
+  }
+  throw new Error(`Unsupported Content-Type: ${ct}`);
+}
 
-  console.log("Processing POST request...");
-
+Deno.serve(async (req) => {
   try {
-    // Check for RESEND_API_KEY
+    if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders });
+    if (req.method !== "POST") return json({ error: "Method not allowed" }, 405);
+
     const apiKey = Deno.env.get("RESEND_API_KEY");
-    console.log("RESEND_API_KEY configured:", !!apiKey);
-    
-    if (!apiKey) {
-      console.error("RESEND_API_KEY not found in environment");
-      return new Response(
-        JSON.stringify({ 
-          error: "Email service not configured",
-          details: "RESEND_API_KEY missing" 
-        }),
-        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
+    if (!apiKey) return json({ error: "Email service not configured", details: "RESEND_API_KEY missing" }, 500);
 
-    // Initialize Resend
-    const resend = new Resend(apiKey);
-
-    // Parse request body
-    let formData;
+    let body: any;
     try {
-      formData = await req.json();
-      console.log("Parsed form data:", { 
-        name: formData?.name, 
-        email: formData?.email, 
-        brand: formData?.brand 
-      });
+      body = await parseBody(req);
     } catch (e) {
-      console.error("Failed to parse JSON:", e);
-      return new Response(
-        JSON.stringify({ error: "Invalid request body" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+      console.error("Parse body failed:", e);
+      return json({ error: "Invalid request body", details: String(e?.message ?? e) }, 400);
     }
 
-    // Validate required fields
-    const { name, email, brand, message } = formData;
-    if (!name || !email || !brand || !message) {
-      console.log("Missing required fields");
-      return new Response(
-        JSON.stringify({ error: "Missing required fields" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
+    const { name, email, brand, message, company_website } = body ?? {};
+    if (company_website) return json({ success: true }); // honeypot
+    if (!name || !email || !brand || !message) return json({ error: "Missing required fields" }, 400);
 
-    // Basic email validation
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(email)) {
-      console.log("Invalid email format:", email);
-      return new Response(
-        JSON.stringify({ error: "Invalid email format" }),
-        { status: 400, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
-    }
+    if (!emailRegex.test(email)) return json({ error: "Invalid email format" }, 400);
 
-    console.log("Attempting to send email via Resend...");
-
-    // Send email with Resend
-    const emailResult = await resend.emails.send({
-      from: "Viralist Contact <onboarding@resend.dev>",
-      to: ["theviralist.llc@gmail.com"],
+    const resend = new Resend(apiKey);
+    const sendResult = await resend.emails.send({
+      from: "Viralist Contact <onboarding@resend.dev>", // switch to a verified domain later
+      to: ["theviralist.llc@gmail.com"],                 // ensure this is the inbox you actually check
       reply_to: email,
       subject: `Viralist Contact – ${brand} – ${name}`,
-      html: `
-        <h2>New Contact Form Submission</h2>
-        <div style="font-family: Arial, sans-serif; line-height: 1.6;">
-          <p><strong>Name:</strong> ${name}</p>
-          <p><strong>Email:</strong> ${email}</p>
-          <p><strong>Brand Name:</strong> ${brand}</p>
-          <p><strong>Message:</strong></p>
-          <div style="background-color: #f5f5f5; padding: 15px; border-left: 4px solid #007bff; margin: 10px 0;">
-            ${message.replace(/\n/g, '<br>')}
-          </div>
-          <hr style="margin: 20px 0;">
-          <p style="color: #666; font-size: 12px;">
-            <strong>Submitted:</strong> ${new Date().toISOString()}
-          </p>
-        </div>
-      `,
-      text: `
-New Contact Form Submission
-
-Name: ${name}
-Email: ${email}
-Brand Name: ${brand}
-
-Message:
-${message}
-
-Submitted: ${new Date().toISOString()}
-      `,
+      text: `Name: ${name}\nEmail: ${email}\nBrand: ${brand}\n\n${message}`,
+      html: `<p><b>Name:</b> ${name}</p><p><b>Email:</b> ${email}</p><p><b>Brand:</b> ${brand}</p><p>${String(message).replace(/\n/g,"<br>")}</p>`,
     });
 
-    console.log("Resend result:", emailResult);
-
-    const { data, error } = emailResult;
+    console.log("Resend sendResult:", sendResult);
+    const { data, error } = sendResult as any;
 
     if (error) {
-      console.error("Resend error:", error);
-      return new Response(
-        JSON.stringify({
-          error: "Failed to send email",
-          resendError: error.message || "Unknown Resend error",
-          details: error
-        }),
-        { status: 502, headers: { "Content-Type": "application/json", ...corsHeaders } }
-      );
+      // TEMP: bubble exact resend error for debugging
+      return json({ error: "ResendError", message: error.message, name: error.name, details: error }, 502);
     }
 
-    console.log("Email sent successfully! Resend ID:", data?.id);
-
-    return new Response(
-      JSON.stringify({ 
-        success: true, 
-        message: "Your message has been sent successfully!",
-        emailId: data?.id,
-        recipient: "theviralist.llc@gmail.com"
-      }),
-      {
-        status: 200,
-        headers: {
-          "Content-Type": "application/json",
-          ...corsHeaders,
-        },
-      }
-    );
-
-  } catch (error) {
-    console.error("Unexpected error:", error);
-    return new Response(
-      JSON.stringify({ 
-        error: "Server error",
-        message: error?.message || "Unknown error",
-        stack: error?.stack
-      }),
-      {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      }
-    );
+    return json({ ok: true, id: data?.id ?? null });
+  } catch (err) {
+    console.error("Unhandled error:", err);
+    // TEMP: return the error so the client can see it
+    return json({ error: "Server error", message: (err as any)?.message ?? String(err) }, 500);
   }
-};
-
-console.log("Starting server...");
-serve(handler);
+});
