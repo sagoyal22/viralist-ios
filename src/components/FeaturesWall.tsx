@@ -74,11 +74,11 @@ const FeaturesWall = () => {
               </p>
               
               {/* Creative Graphic */}
-              <div className="flex justify-center">
+              <div className="flex justify-center mt-4">
                 <img 
-                  src="/src/assets/creativity-graphic.png" 
+                  src="/lovable-uploads/6c67ceff-e7bb-4bcb-a7c9-f871bcbfb88b.png" 
                   alt="3D creative design elements with paintbrush and artistic tools"
-                  className="w-32 h-32 object-contain"
+                  className="w-48 h-48 object-contain"
                 />
               </div>
             </div>
