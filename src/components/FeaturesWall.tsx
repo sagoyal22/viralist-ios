@@ -89,6 +89,34 @@ const FeaturesWall = () => {
             </p>
           </div>
 
+          {/* Growth Graph */}
+          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
+            <h3 className="text-xl font-semibold text-gray-900 mb-4">Growth Analytics</h3>
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">Reach</span>
+                <div className="flex-1 mx-3 bg-gray-200 rounded-full h-2">
+                  <div className="bg-gradient-to-r from-purple-500 to-pink-500 h-2 rounded-full w-4/5"></div>
+                </div>
+                <span className="text-sm font-semibold text-gray-900">80%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">Engagement</span>
+                <div className="flex-1 mx-3 bg-gray-200 rounded-full h-2">
+                  <div className="bg-gradient-to-r from-blue-500 to-cyan-500 h-2 rounded-full w-3/5"></div>
+                </div>
+                <span className="text-sm font-semibold text-gray-900">65%</span>
+              </div>
+              <div className="flex items-center justify-between">
+                <span className="text-sm text-gray-600">Conversions</span>
+                <div className="flex-1 mx-3 bg-gray-200 rounded-full h-2">
+                  <div className="bg-gradient-to-r from-green-500 to-emerald-500 h-2 rounded-full w-3/4"></div>
+                </div>
+                <span className="text-sm font-semibold text-gray-900">75%</span>
+              </div>
+            </div>
+          </div>
+
           {/* Best Match */}
           <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
             <div className="flex items-center mb-4">
