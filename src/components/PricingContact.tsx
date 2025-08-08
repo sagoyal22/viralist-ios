@@ -5,7 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 const PricingContact = () => {
   return (
-    <section className="py-32 px-4 sm:px-6 lg:px-8 bg-white">
+    <section className="py-32 px-4 sm:px-6 lg:px-9 bg-white">
       <div className="max-w-7xl mx-auto">
         {/* Pricing Card */}
         <div className="mb-24">
