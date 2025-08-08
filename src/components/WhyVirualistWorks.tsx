@@ -14,9 +14,9 @@ const WhyVirualistWorks = () => {
       gradient: "from-pink-500 via-purple-600 to-orange-400",
     },
     {
-      title: "Post authentic content & get perks",
+      title: "For Social Media Users",
       subtitle:
-        "Enjoy freebies & exclusive deals from your favorite local spots",
+        "• Get free stuff from your favorite places\n• Earn exclusive discounts and perks\n• Support local businesses while having fun",
       gradient: "from-orange-400 via-pink-500 to-purple-500",
     },
     {
