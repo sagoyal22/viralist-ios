@@ -75,7 +75,7 @@ const FeaturesWall = () => {
                     <div className="absolute w-16 h-16 bg-gradient-to-br from-purple-300 via-orange-400 to-orange-500 rounded-full animate-pulse delay-100"></div>
                     <div className="absolute w-8 h-8 bg-gradient-to-br from-purple-200 to-orange-300 rounded-full animate-pulse delay-200"></div>
                     <div className="absolute">
-                      <Lightbulb className="w-12 h-12 text-white fill-white drop-shadow-2xl" />
+                      <Lightbulb className="w-16 h-16 text-white fill-white drop-shadow-2xl" />
                     </div>
                   </div>
                 </div>
