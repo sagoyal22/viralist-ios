@@ -13,7 +13,7 @@ const FeaturesWall = () => {
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Speed Card */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
+          <div className="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             <div className="flex items-center mb-4">
               <div className="w-10 h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
                 <Clock className="w-5 h-5 text-purple-600" />
@@ -27,7 +27,7 @@ const FeaturesWall = () => {
           </div>
 
           {/* Great Amount of Creators */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 lg:col-span-2">
+          <div className="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100 lg:col-span-2">
             <div className="flex items-center mb-4">
               <div className="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
                 <Users className="w-5 h-5 text-blue-600" />
@@ -59,7 +59,7 @@ const FeaturesWall = () => {
           </div>
 
           {/* Creativity */}
-          <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-2xl p-6 text-white shadow-lg hover:shadow-xl transition-all duration-300">
+          <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl p-8 text-white shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             <div className="text-center">
               <h3 className="text-2xl font-bold mb-4">Creativity</h3>
               <p className="text-white/90 mb-4 text-lg">
@@ -79,7 +79,7 @@ const FeaturesWall = () => {
           </div>
 
           {/* Scalability */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
+          <div className="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             <div className="flex items-center mb-4">
               <div className="w-10 h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
                 <TrendingUp className="w-5 h-5 text-orange-600" />
@@ -106,7 +106,7 @@ const FeaturesWall = () => {
           </div>
 
           {/* Growth Graph */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300">
+          <div className="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             <h3 className="text-xl font-semibold text-gray-900 mb-4">Growth Analytics</h3>
             <div className="space-y-3">
               <div className="flex items-center justify-between">
@@ -134,7 +134,7 @@ const FeaturesWall = () => {
           </div>
 
           {/* Best Match */}
-          <div className="bg-white rounded-2xl p-6 shadow-lg hover:shadow-xl transition-all duration-300 lg:col-span-2">
+          <div className="bg-white rounded-3xl p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100 lg:col-span-2">
             <div className="flex justify-between items-start">
               <div className="flex-1">
                 <h3 className="text-2xl font-bold text-gray-900 mb-3">Best match</h3>
