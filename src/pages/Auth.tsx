@@ -258,7 +258,8 @@ const Auth = () => {
           </TabsList>
           
           {/* Admin verification or regular signin */}
-          <TabsContent value="signin">{awaitingVerification && isAdminLogin ? (
+          <TabsContent value="signin">
+            {awaitingVerification && isAdminLogin ? (
             // Admin verification form
             <Card className="border-orange-200 bg-gradient-to-r from-orange-50 to-red-50">
               <CardHeader>
