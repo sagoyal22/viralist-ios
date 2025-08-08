@@ -73,14 +73,6 @@ const FeaturesWall = () => {
                 Authentic, engaging content that resonates with your local community and drives real results.
               </p>
               
-              {/* Creative Graphic */}
-              <div className="flex justify-center mt-4">
-                <img 
-                  src="/lovable-uploads/6c67ceff-e7bb-4bcb-a7c9-f871bcbfb88b.png" 
-                  alt="3D creative design elements with paintbrush and artistic tools"
-                  className="w-48 h-48 object-contain"
-                />
-              </div>
             </div>
           </div>
 
