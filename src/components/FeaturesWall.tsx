@@ -89,7 +89,7 @@ const FeaturesWall = () => {
             </p>
             
             {/* Growth Chart at bottom */}
-            <div className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl p-4">
+            <div className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl p-4 mt-6">
               <div className="flex items-end justify-between space-x-2 h-16 mb-2">
                 <div className="bg-gradient-to-t from-orange-300 to-orange-500 rounded-t-lg w-4 h-6 shadow-sm"></div>
                 <div className="bg-gradient-to-t from-orange-400 to-orange-600 rounded-t-lg w-4 h-10 shadow-sm"></div>
