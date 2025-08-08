@@ -68,11 +68,15 @@ const FeaturesWall = () => {
               
               {/* Lit Lightbulb Icon */}
               <div className="flex justify-center">
-                <div className="relative">
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-300 to-pink-300 rounded-full blur-2xl opacity-80 animate-pulse"></div>
-                  <div className="absolute inset-0 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full blur-xl opacity-60 animate-pulse" style={{ animationDelay: '0.5s' }}></div>
-                  <div className="relative w-24 h-24 bg-gradient-to-r from-purple-300 to-pink-300 rounded-full flex items-center justify-center shadow-2xl border-2 border-white/30">
-                    <Lightbulb className="w-12 h-12 text-white fill-white drop-shadow-lg" />
+                <div className="relative w-32 h-32">
+                  <div className="absolute inset-0 bg-gradient-to-br from-purple-400 via-orange-500 to-orange-600 rounded-full opacity-20 blur-xl"></div>
+                  <div className="relative w-full h-full flex items-center justify-center">
+                    <div className="w-24 h-24 bg-gradient-to-br from-purple-400 via-orange-500 to-orange-600 rounded-full opacity-80 animate-pulse"></div>
+                    <div className="absolute w-16 h-16 bg-gradient-to-br from-purple-300 via-orange-400 to-orange-500 rounded-full animate-pulse delay-100"></div>
+                    <div className="absolute w-8 h-8 bg-gradient-to-br from-purple-200 to-orange-300 rounded-full animate-pulse delay-200"></div>
+                    <div className="absolute">
+                      <Lightbulb className="w-12 h-12 text-white fill-white drop-shadow-2xl" />
+                    </div>
                   </div>
                 </div>
               </div>
