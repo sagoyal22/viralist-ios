@@ -50,6 +50,15 @@ const FeaturesWall = () => {
             <div className="absolute inset-0 bg-gradient-to-br from-blue-400/10 via-purple-400/10 to-pink-400/10 rounded-3xl"></div>
             <div className="absolute inset-0 bg-gradient-to-tl from-transparent via-white/20 to-transparent rounded-3xl"></div>
             
+            {/* 3D Gift Box Image */}
+            <div className="flex justify-center mb-6">
+              <img 
+                src="/lovable-uploads/d5c23b78-b19f-4c8b-a56e-06f0a1887d84.png" 
+                alt="3D holographic gift box with floating social media icons"
+                className="w-64 h-64 object-contain"
+              />
+            </div>
+            
             {/* Content */}
             <div className="relative z-10">
               <div className="flex items-center mb-6">
