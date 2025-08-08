@@ -2,8 +2,115 @@ import { Mail, Instagram, Send, Linkedin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+
+interface FormData {
+  name: string;
+  email: string;
+  brand: string;
+  message: string;
+}
+
+interface FormErrors {
+  name?: string;
+  email?: string;
+  brand?: string;
+  message?: string;
+}
 
 const PricingContact = () => {
+  const { toast } = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [formData, setFormData] = useState<FormData>({
+    name: "",
+    email: "",
+    brand: "",
+    message: ""
+  });
+  const [errors, setErrors] = useState<FormErrors>({});
+
+  const validateForm = (): boolean => {
+    const newErrors: FormErrors = {};
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Name is required";
+    }
+
+    if (!formData.email.trim()) {
+      newErrors.email = "Email is required";
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email)) {
+      newErrors.email = "Please enter a valid email address";
+    }
+
+    if (!formData.brand.trim()) {
+      newErrors.brand = "Brand name is required";
+    }
+
+    if (!formData.message.trim()) {
+      newErrors.message = "Message is required";
+    }
+
+    setErrors(newErrors);
+    return Object.keys(newErrors).length === 0;
+  };
+
+  const handleInputChange = (field: keyof FormData, value: string) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    // Clear error when user starts typing
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: undefined }));
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    if (!validateForm()) {
+      return;
+    }
+
+    setIsSubmitting(true);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('send-contact-email', {
+        body: {
+          ...formData,
+          company_website: "" // honeypot field
+        }
+      });
+
+      if (error) {
+        throw error;
+      }
+
+      toast({
+        title: "Message sent successfully!",
+        description: "We'll get back to you as soon as possible.",
+      });
+
+      // Clear form
+      setFormData({
+        name: "",
+        email: "",
+        brand: "",
+        message: ""
+      });
+      setErrors({});
+
+    } catch (error: any) {
+      console.error('Contact form error:', error);
+      toast({
+        title: "Failed to send message",
+        description: error.message || "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
   return (
     <section className="py-32 px-4 sm:px-6 lg:px-9 bg-white">
       <div className="max-w-7xl mx-auto">
@@ -39,26 +146,63 @@ const PricingContact = () => {
               <p className="text-gray-600 text-lg lg:text-xl">We'll answer all your questions :)</p>
             </div>
             
-            <form className="space-y-8">
-              <Input 
-                placeholder="Your name" 
-                className="h-14 lg:h-16 border-0 border-b-2 border-gray-300 rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400"
+            <form onSubmit={handleSubmit} className="space-y-8">
+              <div>
+                <Input 
+                  placeholder="Your name" 
+                  value={formData.name}
+                  onChange={(e) => handleInputChange('name', e.target.value)}
+                  className={`h-14 lg:h-16 border-0 border-b-2 ${errors.name ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400`}
+                />
+                {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
+              </div>
+              
+              <div>
+                <Input 
+                  type="email" 
+                  placeholder="Your Email" 
+                  value={formData.email}
+                  onChange={(e) => handleInputChange('email', e.target.value)}
+                  className={`h-14 lg:h-16 border-0 border-b-2 ${errors.email ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400`}
+                />
+                {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
+              </div>
+              
+              <div>
+                <Input 
+                  placeholder="Your brand name" 
+                  value={formData.brand}
+                  onChange={(e) => handleInputChange('brand', e.target.value)}
+                  className={`h-14 lg:h-16 border-0 border-b-2 ${errors.brand ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400`}
+                />
+                {errors.brand && <p className="text-red-500 text-sm mt-1">{errors.brand}</p>}
+              </div>
+              
+              <div>
+                <Textarea 
+                  placeholder="Tell us about your brand or product" 
+                  value={formData.message}
+                  onChange={(e) => handleInputChange('message', e.target.value)}
+                  className={`min-h-[100px] lg:min-h-[120px] border-0 border-b-2 ${errors.message ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 resize-none text-lg placeholder:text-gray-400`}
+                />
+                {errors.message && <p className="text-red-500 text-sm mt-1">{errors.message}</p>}
+              </div>
+
+              {/* Honeypot field - hidden from users */}
+              <input
+                type="text"
+                name="company_website"
+                tabIndex={-1}
+                autoComplete="off"
+                style={{ display: 'none' }}
               />
-              <Input 
-                type="email" 
-                placeholder="Your Email" 
-                className="h-14 lg:h-16 border-0 border-b-2 border-gray-300 rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400"
-              />
-              <Input 
-                placeholder="Your brand name" 
-                className="h-14 lg:h-16 border-0 border-b-2 border-gray-300 rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400"
-              />
-              <Textarea 
-                placeholder="Tell us about your brand or product" 
-                className="min-h-[100px] lg:min-h-[120px] border-0 border-b-2 border-gray-300 rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 resize-none text-lg placeholder:text-gray-400"
-              />
-              <Button className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-10 py-4 rounded-full font-medium mt-10 text-lg">
-                Send
+              
+              <Button 
+                type="submit"
+                disabled={isSubmitting}
+                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-10 py-4 rounded-full font-medium mt-10 text-lg"
+              >
+                {isSubmitting ? "Sending..." : "Send"}
               </Button>
             </form>
           </div>
