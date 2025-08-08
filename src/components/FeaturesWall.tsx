@@ -66,9 +66,9 @@ const FeaturesWall = () => {
                 Authentic, engaging content that resonates with your local community and drives real results.
               </p>
               
-              {/* Creativity Graphic - More visible and positioned below text */}
+              {/* Creativity Graphic - Background removed and better fitting */}
               <div className="flex justify-center mb-4">
-                <img src={creativityGraphic} alt="Creative design elements" className="w-32 h-32 object-contain" />
+                <BackgroundRemovedImage src={creativityGraphic} alt="Creative design elements" className="w-40 h-40 object-contain" fallbackClassName="w-40 h-40 object-contain" />
               </div>
               
               {/* Hearts and Cursor Graphic */}
