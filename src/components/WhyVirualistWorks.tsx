@@ -8,9 +8,9 @@ const WhyVirualistWorks = () => {
 
   const cards = [
     {
-      title: "UGC that feels real",
+      title: "For Businesses",
       subtitle:
-        "Looks fun, and makes people want to try your brand—without screaming 'ad'",
+        "• Transform everyday people into brand ambassadors\n• Turn local events into marketing moments effortlessly\n• Fully automated, zero manual work",
       gradient: "from-pink-500 via-purple-600 to-orange-400",
     },
     {
