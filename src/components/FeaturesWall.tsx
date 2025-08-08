@@ -62,19 +62,9 @@ const FeaturesWall = () => {
           <div className="bg-gradient-to-br from-purple-500 to-pink-500 rounded-3xl p-8 text-white shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
             <div className="text-center">
               <h3 className="text-2xl font-bold mb-4">Creativity</h3>
-              <p className="text-white/90 mb-4 text-lg">
+              <p className="text-white/90 text-lg">
                 Authentic, engaging content that resonates with your local community and drives real results.
               </p>
-              
-              {/* Creativity Graphic - Background removed and better fitting */}
-              <div className="flex justify-center mb-4">
-                <BackgroundRemovedImage src={creativityGraphic} alt="Creative design elements" className="w-40 h-40 object-contain" fallbackClassName="w-40 h-40 object-contain" />
-              </div>
-              
-              {/* Hearts and Cursor Graphic */}
-              <div className="flex justify-center">
-                <BackgroundRemovedImage src="/lovable-uploads/1e7453e5-81e7-4643-bde7-8ad596511380.png" alt="Floating hearts with cursor representing creative engagement" className="w-48 h-48 object-contain" fallbackClassName="w-48 h-48 object-contain" />
-              </div>
             </div>
           </div>
 
