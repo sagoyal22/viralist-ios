@@ -3,30 +3,28 @@ import { Resend } from "npm:resend@2.0.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
   "Access-Control-Allow-Methods": "POST, OPTIONS",
 };
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
-const TO_EMAIL = "viralist.llc@gmail.com";
-// Use verified domain from your Resend account
+// ✅ must match your verified domain in Resend
 const FROM_EMAIL = "Viralist <no-reply@viralist.live>";
+const TO_EMAIL = "viralist.llc@gmail.com";
 
 function escapeHtml(s: string) {
-  return s.replace(/[&<>"']/g, (c) =>
-    ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[
-      c
-    ]!)
-  );
+  return s.replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]!));
+}
+
+function jsonError(msg: string, status = 500) {
+  return new Response(JSON.stringify({ ok: false, error: msg }), {
+    headers: { "content-type": "application/json", ...corsHeaders },
+    status,
+  });
 }
 
 serve(async (req) => {
-  // CORS preflight
-  if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders, status: 204 });
-  }
-
+  if (req.method === "OPTIONS") return new Response(null, { headers: corsHeaders, status: 204 });
   if (req.method !== "POST") {
     return new Response(JSON.stringify({ ok: false, error: "Method not allowed" }), {
       headers: { "content-type": "application/json", ...corsHeaders },
@@ -40,13 +38,11 @@ serve(async (req) => {
     const email = (body.email ?? "").trim();
     const brand = (body.brand ?? "").trim();
     const message = (body.message ?? "").trim();
-    const website = (body.company_website ?? "").trim(); // honeypot
+    const honeypot = (body.company_website ?? "").trim();
 
-    console.log(`Contact form received from: ${email}`);
-
-    // Honeypot: silently succeed
-    if (website) {
-      console.log("Honeypot triggered, silently discarding");
+    // Honeypot -> silently succeed
+    if (honeypot) {
+      console.log("Honeypot triggered");
       return new Response(JSON.stringify({ ok: true }), {
         headers: { "content-type": "application/json", ...corsHeaders },
         status: 200,
@@ -54,24 +50,9 @@ serve(async (req) => {
     }
 
     // Validation
-    if (!name) {
-      return new Response(JSON.stringify({ ok: false, error: "Name is required" }), {
-        headers: { "content-type": "application/json", ...corsHeaders },
-        status: 400,
-      });
-    }
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return new Response(JSON.stringify({ ok: false, error: "Valid email is required" }), {
-        headers: { "content-type": "application/json", ...corsHeaders },
-        status: 400,
-      });
-    }
-    if (!message || message.length < 5) {
-      return new Response(JSON.stringify({ ok: false, error: "Message must be at least 5 characters" }), {
-        headers: { "content-type": "application/json", ...corsHeaders },
-        status: 400,
-      });
-    }
+    if (!name) return jsonError("Name is required", 400);
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return jsonError("Valid email is required", 400);
+    if (!message || message.length < 5) return jsonError("Message must be at least 5 characters", 400);
 
     const subject = `New Contact Form: ${name}${brand ? ` • ${brand}` : ""}`;
     const html = `
@@ -86,38 +67,38 @@ serve(async (req) => {
         <small>Sent from Viralist contact form</small>
       </div>
     `;
-    const text =
-      `New Contact Form Submission\n\nName: ${name}\nEmail: ${email}\nBrand: ${brand || "-"}\n\nMessage:\n${message}\n`;
+    const text = `New Contact Form Submission
 
-    // Send via Resend with correct API structure
-    const { data: mailData, error: mailError } = await resend.emails.send({
+Name: ${name}
+Email: ${email}
+Brand: ${brand || "-"}
+
+Message:
+${message}
+`;
+
+    // ✅ Correct Resend v2 usage
+    const { data, error } = await resend.emails.send({
       from: FROM_EMAIL,
       to: [TO_EMAIL],
-      reply_to: email,  // snake_case for Resend v2
+      replyTo: email, // optional
       subject,
       html,
       text,
     });
 
-    if (mailError) {
-      console.error("Resend error:", mailError);
-      return new Response(JSON.stringify({ ok: false, error: "Failed to send message (mailer)" }), {
-        headers: { "content-type": "application/json", ...corsHeaders },
-        status: 502,
-      });
+    if (error) {
+      console.error("Resend error:", error);
+      return jsonError("Failed to send message (mailer)", 502);
     }
 
-    console.log("Contact email sent successfully:", mailData?.id);
-
+    console.log("Contact email sent:", data?.id);
     return new Response(JSON.stringify({ ok: true }), {
       headers: { "content-type": "application/json", ...corsHeaders },
       status: 200,
     });
   } catch (err) {
     console.error("Unhandled error:", err);
-    return new Response(JSON.stringify({ ok: false, error: "Failed to send message" }), {
-      headers: { "content-type": "application/json", ...corsHeaders },
-      status: 500,
-    });
+    return jsonError("Failed to send message", 500);
   }
 });
