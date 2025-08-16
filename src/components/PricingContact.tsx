@@ -84,8 +84,22 @@ const PricingContact = () => {
 
       console.log("Supabase response:", { data, error });
 
+      // Handle edge function errors (400, 500, etc.)
       if (error) {
-        throw error;
+        // Try to get the actual error message from the response
+        let errorMessage = "Something went wrong—please try again.";
+        
+        if (error.message?.includes('non-2xx status code')) {
+          // For non-2xx responses, we need to check if there's additional error info
+          // The actual error should be in the data if it's a structured response
+          if (data?.error) {
+            errorMessage = data.error;
+          }
+        } else {
+          errorMessage = error.message;
+        }
+        
+        throw new Error(errorMessage);
       }
 
       if (data?.ok) {
