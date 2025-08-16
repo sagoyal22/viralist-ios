@@ -10,8 +10,8 @@ const corsHeaders = {
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 const TO_EMAIL = "viralist.llc@gmail.com";
-// Use exact verified sender from admin 2FA
-const FROM_EMAIL = "Viralist <no-reply@viralist.com>";
+// Use verified domain from your Resend account
+const FROM_EMAIL = "Viralist <security@viralist.live>";
 
 function escapeHtml(s: string) {
   return s.replace(/[&<>"']/g, (c) =>
