@@ -44,9 +44,7 @@ const PricingContact = () => {
       newErrors.email = "Please enter a valid email address";
     }
 
-    if (!formData.brand.trim()) {
-      newErrors.brand = "Brand name is required";
-    }
+    // Brand is optional, no validation needed
 
     if (!formData.message.trim()) {
       newErrors.message = "Message is required";
@@ -90,25 +88,29 @@ const PricingContact = () => {
         throw error;
       }
 
-      toast({
-        title: "Message sent successfully!",
-        description: "We'll get back to you as soon as possible.",
-      });
+      if (data?.ok) {
+        toast({
+          title: "Message sent!",
+          description: "Thanks! We'll be in touch soon.",
+        });
 
-      // Clear form
-      setFormData({
-        name: "",
-        email: "",
-        brand: "",
-        message: ""
-      });
-      setErrors({});
+        // Clear form
+        setFormData({
+          name: "",
+          email: "",
+          brand: "",
+          message: ""
+        });
+        setErrors({});
+      } else {
+        throw new Error(data?.error || 'Unknown error');
+      }
 
     } catch (error: any) {
       console.error('Contact form error:', error);
       toast({
-        title: "Failed to send message",
-        description: error.message || "Please try again later.",
+        title: "Error",
+        description: error.message || "Something went wrong—please try again.",
         variant: "destructive",
       });
     } finally {

@@ -5,8 +5,7 @@ const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers":
-    "authorization, x-client-info, apikey, content-type",
+  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
 };
 
 interface ContactFormRequest {
@@ -14,119 +13,195 @@ interface ContactFormRequest {
   email: string;
   brand?: string;
   message: string;
+  website?: string; // honeypot field
+  company_website?: string; // legacy honeypot field
+}
+
+// Simple in-memory rate limiting
+const rateLimitMap = new Map<string, number>();
+const RATE_LIMIT_WINDOW = 60000; // 60 seconds
+const MAX_REQUESTS = 1;
+
+function isRateLimited(ip: string): boolean {
+  const now = Date.now();
+  const lastRequest = rateLimitMap.get(ip);
+  
+  if (!lastRequest || now - lastRequest > RATE_LIMIT_WINDOW) {
+    rateLimitMap.set(ip, now);
+    return false;
+  }
+  
+  return true;
+}
+
+function validateEmail(email: string): boolean {
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  return emailRegex.test(email);
+}
+
+function escapeHtml(text: string): string {
+  return text
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function formatMessage(message: string): string {
+  return escapeHtml(message).replace(/\n/g, '<br>');
 }
 
 const handler = async (req: Request): Promise<Response> => {
   // Handle CORS preflight requests
   if (req.method === "OPTIONS") {
-    return new Response(null, { headers: corsHeaders });
+    return new Response(null, { 
+      status: 204,
+      headers: corsHeaders 
+    });
+  }
+
+  if (req.method !== "POST") {
+    return new Response(
+      JSON.stringify({ ok: false, error: "Method not allowed" }),
+      {
+        status: 405,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      }
+    );
   }
 
   try {
-    console.log("Contact form submission received");
+    // Rate limiting by IP
+    const clientIP = req.headers.get("cf-connecting-ip") || 
+                    req.headers.get("x-forwarded-for") || 
+                    "unknown";
     
-    // Check if RESEND_API_KEY is available
-    const resendKey = Deno.env.get("RESEND_API_KEY");
-    if (!resendKey) {
-      console.error("RESEND_API_KEY not found");
-      return new Response(JSON.stringify({ 
-        error: "Email service not configured" 
-      }), {
-        status: 500,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+    if (isRateLimited(clientIP)) {
+      console.log(`Rate limit exceeded for IP: ${clientIP}`);
+      return new Response(
+        JSON.stringify({ ok: false, error: "Too many requests" }),
+        {
+          status: 429,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        }
+      );
     }
 
-    const { name, email, brand, message }: ContactFormRequest = await req.json();
-    console.log("Form data:", { name, email, brand, message });
+    const { name, email, brand, message, website, company_website }: ContactFormRequest = await req.json();
 
-    // Validate required fields
-    if (!name || !email || !message) {
-      return new Response(JSON.stringify({ 
-        error: "Missing required fields" 
-      }), {
-        status: 400,
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      });
+    console.log(`Contact form received from: ${email}`);
+
+    // Honeypot spam protection - check both fields for backwards compatibility
+    if ((website && website.trim() !== "") || (company_website && company_website.trim() !== "")) {
+      console.log("Honeypot triggered, silently discarding");
+      return new Response(
+        JSON.stringify({ ok: true }),
+        {
+          status: 200,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        }
+      );
     }
 
-    // Send email to viralist.llc@gmail.com
-    const emailResponse = await resend.emails.send({
-      from: "Viralist Contact <onboarding@resend.dev>",
-      to: ["viralist.llc@gmail.com"],
-      subject: `New Contact Form Submission from ${name}`,
-      html: `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <style>
-            body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; line-height: 1.6; color: #333; }
-            .container { max-width: 600px; margin: 0 auto; padding: 20px; }
-            .header { background: linear-gradient(135deg, #8b5cf6, #ec4899); padding: 30px; text-align: center; border-radius: 12px 12px 0 0; }
-            .content { background: white; padding: 30px; border: 1px solid #e5e7eb; border-radius: 0 0 12px 12px; }
-            .field { margin-bottom: 20px; padding: 15px; background: #f9fafb; border-radius: 8px; }
-            .label { font-weight: bold; color: #374151; margin-bottom: 5px; }
-            .value { color: #6b7280; }
-            .message-box { background: #f3f4f6; border-left: 4px solid #8b5cf6; padding: 20px; margin: 20px 0; }
-          </style>
-        </head>
-        <body>
-          <div class="container">
-            <div class="header">
-              <h1 style="color: white; margin: 0; font-size: 28px;">📧 New Contact Form Submission</h1>
-              <p style="color: rgba(255,255,255,0.9); margin: 10px 0 0 0;">Someone reached out through Viralist</p>
-            </div>
-            <div class="content">
-              <div class="field">
-                <div class="label">Name:</div>
-                <div class="value">${name}</div>
-              </div>
-              
-              <div class="field">
-                <div class="label">Email:</div>
-                <div class="value">${email}</div>
-              </div>
-              
-              ${brand ? `
-                <div class="field">
-                  <div class="label">Brand/Company:</div>
-                  <div class="value">${brand}</div>
-                </div>
-              ` : ''}
-              
-              <div class="message-box">
-                <div class="label">Message:</div>
-                <div style="margin-top: 10px; white-space: pre-wrap;">${message}</div>
-              </div>
-              
-              <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb; color: #6b7280; font-size: 14px;">
-                <p>This message was sent through the Viralist contact form.</p>
-                <p>Reply directly to this email to respond to ${name}.</p>
-              </div>
-            </div>
+    // Validation
+    const trimmedName = name?.trim();
+    const trimmedEmail = email?.trim();
+    const trimmedBrand = brand?.trim();
+    const trimmedMessage = message?.trim();
+
+    if (!trimmedName) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Name is required" }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        }
+      );
+    }
+
+    if (!trimmedEmail || !validateEmail(trimmedEmail)) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Valid email is required" }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        }
+      );
+    }
+
+    if (!trimmedMessage || trimmedMessage.length < 5) {
+      return new Response(
+        JSON.stringify({ ok: false, error: "Message must be at least 5 characters" }),
+        {
+          status: 400,
+          headers: { "Content-Type": "application/json", ...corsHeaders },
+        }
+      );
+    }
+
+    // Prepare email content
+    const subject = `New Contact Form: ${trimmedName}${trimmedBrand ? ' • ' + trimmedBrand : ''}`;
+    
+    const textContent = `
+New contact form submission:
+
+Name: ${trimmedName}
+Email: ${trimmedEmail}
+${trimmedBrand ? `Brand: ${trimmedBrand}` : ''}
+
+Message:
+${trimmedMessage}
+
+Sent from Viralist Contact Form
+    `.trim();
+
+    const htmlContent = `
+      <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+        <h2 style="color: #333;">New Contact Form Submission</h2>
+        
+        <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+          <p><strong>Name:</strong> ${escapeHtml(trimmedName)}</p>
+          <p><strong>Email:</strong> ${escapeHtml(trimmedEmail)}</p>
+          ${trimmedBrand ? `<p><strong>Brand:</strong> ${escapeHtml(trimmedBrand)}</p>` : ''}
+        </div>
+        
+        <div style="margin: 20px 0;">
+          <p><strong>Message:</strong></p>
+          <div style="background: white; padding: 15px; border-left: 4px solid #8B5CF6; border-radius: 4px;">
+            ${formatMessage(trimmedMessage)}
           </div>
-        </body>
-        </html>
-      `,
-      replyTo: email, // This allows direct reply to the sender
+        </div>
+        
+        <hr style="border: none; border-top: 1px solid #eee; margin: 30px 0;">
+        <p style="color: #666; font-size: 12px;">Sent from Viralist Contact Form</p>
+      </div>
+    `;
+
+    // Send email using Resend
+    const emailResponse = await resend.emails.send({
+      from: "Viralist <no-reply@viralist.com>",
+      to: ["viralist.llc@gmail.com"],
+      replyTo: trimmedEmail,
+      subject: subject,
+      text: textContent,
+      html: htmlContent,
     });
 
-    console.log("Email sent successfully:", emailResponse);
+    console.log("Contact email sent successfully:", emailResponse.id);
 
-    return new Response(JSON.stringify({ 
-      success: true, 
-      message: "Message sent successfully!" 
-    }), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        ...corsHeaders,
-      },
-    });
+    return new Response(
+      JSON.stringify({ ok: true }),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...corsHeaders },
+      }
+    );
+
   } catch (error: any) {
     console.error("Error in send-contact-email function:", error);
     return new Response(
-      JSON.stringify({ error: error.message }),
+      JSON.stringify({ ok: false, error: "Failed to send message" }),
       {
         status: 500,
         headers: { "Content-Type": "application/json", ...corsHeaders },
