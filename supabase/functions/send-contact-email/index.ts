@@ -10,7 +10,7 @@ const corsHeaders = {
 
 const resend = new Resend(Deno.env.get("RESEND_API_KEY"));
 const TO_EMAIL = "viralist.llc@gmail.com";
-// Use a verified sender you already use for admin 2FA:
+// Use exact verified sender from admin 2FA
 const FROM_EMAIL = "Viralist <no-reply@viralist.com>";
 
 function escapeHtml(s: string) {
@@ -89,25 +89,25 @@ serve(async (req) => {
     const text =
       `New Contact Form Submission\n\nName: ${name}\nEmail: ${email}\nBrand: ${brand || "-"}\n\nMessage:\n${message}\n`;
 
-    // Send via Resend (same as your admin 2FA pattern)
-    const result = await resend.emails.send({
+    // Send via Resend with correct API structure
+    const { data: mailData, error: mailError } = await resend.emails.send({
       from: FROM_EMAIL,
       to: [TO_EMAIL],
-      replyTo: email,
+      reply_to: email,  // snake_case for Resend v2
       subject,
       html,
       text,
     });
 
-    if ((result as any)?.error) {
-      console.error("Resend error:", (result as any).error);
+    if (mailError) {
+      console.error("Resend error:", mailError);
       return new Response(JSON.stringify({ ok: false, error: "Failed to send message (mailer)" }), {
         headers: { "content-type": "application/json", ...corsHeaders },
         status: 502,
       });
     }
 
-    console.log("Contact email sent successfully:", (result as any).id);
+    console.log("Contact email sent successfully:", mailData?.id);
 
     return new Response(JSON.stringify({ ok: true }), {
       headers: { "content-type": "application/json", ...corsHeaders },

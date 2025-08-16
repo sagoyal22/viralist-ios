@@ -84,8 +84,12 @@ const PricingContact = () => {
 
       if (error) {
         console.error("Invoke error:", error);
-        // If backend returned JSON, Supabase often gives it in `data`
-        const msg = (data && (data as any).error) || error.message || "Something went wrong—please try again.";
+        let msg = "Something went wrong—please try again.";
+        const raw = (error as any).context?.body;
+        try {
+          const parsed = raw ? JSON.parse(raw) : null;
+          if (parsed?.error) msg = parsed.error;
+        } catch {}
         throw new Error(msg);
       }
 
