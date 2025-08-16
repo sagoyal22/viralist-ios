@@ -7,7 +7,7 @@ export type Json =
   | Json[]
 
 export type Database = {
-  // Allows to automatically instanciate createClient with right options
+  // Allows to automatically instantiate createClient with right options
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "12.2.3 (519615d)"
@@ -751,11 +751,11 @@ export type Database = {
     Functions: {
       admin_update_influencer_verification: {
         Args: {
-          target_user_id: string
-          new_status: string
-          is_verified_val?: boolean
           follows_viralist_val?: boolean
+          is_verified_val?: boolean
+          new_status: string
           reason_text?: string
+          target_user_id: string
         }
         Returns: boolean
       }
@@ -805,12 +805,12 @@ export type Database = {
       }
       queue_admin_notification: {
         Args: {
+          p_action: string
+          p_admin_user_id: string
+          p_details?: Json
           p_notification_type: string
           p_target_id: string
           p_target_type: string
-          p_admin_user_id: string
-          p_action: string
-          p_details?: Json
         }
         Returns: string
       }
