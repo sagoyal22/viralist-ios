@@ -100,14 +100,14 @@ const Businesses = () => {
         {/* Header */}
         <div className="flex items-center justify-between mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900 mb-2">Local Businesses</h1>
-            <p className="text-gray-600">Discover businesses and earn rewards for your content <span className="text-pink-600">@viral6683</span></p>
+            <h1 className="text-4xl font-bricolage font-semibold text-[#2a2a2a] mb-2">Local Businesses</h1>
+            <p className="text-lg font-bricolage text-gray-600">Discover businesses and earn rewards for your content <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-medium">@viral6683</span></p>
           </div>
           <div className="flex items-center space-x-4">
             <Button 
               onClick={handleProfileClick}
               variant="outline"
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-2 font-bricolage font-medium"
             >
               <User className="w-4 h-4" />
               <span>Profile</span>
@@ -115,7 +115,7 @@ const Businesses = () => {
             <Button 
               onClick={() => navigate('/auth')}
               variant="outline"
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-2 font-bricolage font-medium"
             >
               <span>Sign Out</span>
             </Button>
@@ -127,7 +127,7 @@ const Businesses = () => {
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
           <Input
             placeholder="Search businesses by name, location, or industry..."
-            className="pl-10 py-3 text-lg"
+            className="pl-10 py-3 text-lg font-bricolage"
             onChange={(e) => handleSearch(e.target.value)}
           />
         </div>
@@ -152,14 +152,14 @@ const Businesses = () => {
                     </div>
                   )}
                   <div className="flex-1">
-                    <h3 className="font-semibold text-lg text-gray-900 mb-1">{business.business_name}</h3>
+                    <h3 className="font-bricolage font-semibold text-lg text-[#2a2a2a] mb-1">{business.business_name}</h3>
                     <Badge 
                       variant="secondary" 
-                      className="text-xs px-2 py-1 bg-purple-100 text-purple-800 mb-2"
+                      className="text-xs px-2 py-1 bg-purple-100 text-purple-800 mb-2 font-bricolage font-medium"
                     >
                       {business.industry}
                     </Badge>
-                    <div className="flex items-center text-gray-600 text-sm">
+                    <div className="flex items-center text-gray-600 text-sm font-bricolage">
                       <MapPin className="w-4 h-4 mr-1" />
                       <span>{business.location}</span>
                     </div>
@@ -167,14 +167,14 @@ const Businesses = () => {
                 </div>
                 
                 {business.description && (
-                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">{business.description}</p>
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2 font-bricolage">{business.description}</p>
                 )}
                 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button 
                       variant="outline" 
-                      className="w-full justify-between bg-gray-50 hover:bg-gray-100 border-gray-200"
+                      className="w-full justify-between bg-gray-50 hover:bg-gray-100 border-gray-200 font-bricolage font-medium"
                     >
                       <span>{business.tasks?.length || 0} Active Task{business.tasks?.length !== 1 ? 's' : ''}</span>
                       <ChevronDown className="h-4 w-4" />
@@ -189,19 +189,19 @@ const Businesses = () => {
                           className="cursor-pointer p-4 hover:bg-gray-50"
                         >
                           <div className="w-full">
-                            <div className="font-medium text-gray-900 mb-1">{task.title}</div>
-                            <div className="text-sm text-gray-600 mb-2">{task.description}</div>
+                            <div className="font-bricolage font-semibold text-[#2a2a2a] mb-1">{task.title}</div>
+                            <div className="text-sm text-gray-600 mb-2 font-bricolage">{task.description}</div>
                             <div className="flex items-center justify-between">
-                              <Badge variant="outline" className="text-xs">
+                              <Badge variant="outline" className="text-xs font-bricolage font-medium">
                                 Reward: ${task.reward}
                               </Badge>
-                              <span className="text-xs text-green-600 font-medium">Apply →</span>
+                              <span className="text-xs bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-bricolage font-medium">Apply →</span>
                             </div>
                           </div>
                         </DropdownMenuItem>
                       ))
                     ) : (
-                      <DropdownMenuItem className="p-4 text-gray-500">
+                      <DropdownMenuItem className="p-4 text-gray-500 font-bricolage">
                         No active tasks available
                       </DropdownMenuItem>
                     )}
@@ -215,12 +215,12 @@ const Businesses = () => {
         {/* Empty State */}
         {filteredBusinesses.length === 0 && businesses.length > 0 && (
           <div className="text-center py-12">
-            <h3 className="text-2xl font-semibold text-gray-700 mb-4">No businesses found</h3>
-            <p className="text-gray-600 mb-4">Try adjusting your search or filters</p>
+            <h3 className="text-2xl font-bricolage font-semibold text-[#2a2a2a] mb-4">No businesses found</h3>
+            <p className="text-gray-600 mb-4 font-bricolage">Try adjusting your search or filters</p>
             <Button 
               onClick={handleClearFilters} 
               size="lg"
-              className="border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-medium px-8 py-4 transition-colors"
+              className="border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-bricolage font-medium px-8 py-4 transition-colors"
             >
               Clear Filters
             </Button>
@@ -229,8 +229,8 @@ const Businesses = () => {
 
         {businesses.length === 0 && (
           <div className="text-center py-12">
-            <h3 className="text-2xl font-semibold text-gray-700 mb-4">No Active Businesses</h3>
-            <p className="text-gray-600">Check back soon for new business opportunities!</p>
+            <h3 className="text-2xl font-bricolage font-semibold text-[#2a2a2a] mb-4">No Active Businesses</h3>
+            <p className="text-gray-600 font-bricolage">Check back soon for new business opportunities!</p>
           </div>
         )}
       </div>
