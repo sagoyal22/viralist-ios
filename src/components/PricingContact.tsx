@@ -5,6 +5,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { Link } from "react-router-dom";
 
 interface FormData {
   name: string;
@@ -126,19 +127,28 @@ const PricingContact = () => {
   return (
     <section id="contact" className="py-32 px-4 sm:px-6 lg:px-9 bg-white">
       <div className="max-w-7xl mx-auto">
-        {/* Pricing Card */}
+        {/* Get Started Card */}
         <div className="mb-24">
           <div className="bg-white rounded-2xl p-12 lg:p-16 shadow-2xl border border-gray-200 mx-auto hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
-            <div className="flex-1">
-              <h3 className="text-4xl lg:text-5xl xl:text-6xl font-bricolage font-bold text-gray-900 mb-6 leading-tight">
-                Want to know exact<br />
-                costs and timing<br />
-                for your task?
-              </h3>
-              <p className="text-gray-600 text-lg lg:text-xl leading-relaxed">
-                Just answer some questions and we<br />
-                will send all the information to you!
-              </p>
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+              <div className="flex-1">
+                <h3 className="text-4xl lg:text-5xl xl:text-6xl font-bricolage font-bold text-gray-900 mb-6 leading-tight">
+                  Want to Get Started?
+                </h3>
+                <p className="text-gray-600 text-lg lg:text-xl leading-relaxed">
+                  Join Viralist today and start connecting with influencers and businesses instantly.
+                </p>
+              </div>
+              
+              <div className="flex-shrink-0 text-center lg:text-right">
+                <Button 
+                  asChild
+                  className="bg-gradient-to-r from-pink-500 via-orange-500 to-purple-500 hover:from-pink-600 hover:via-orange-600 hover:to-purple-600 text-white px-12 py-6 rounded-full font-bold text-xl transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl"
+                  aria-label="Get started with Viralist"
+                >
+                  <Link to="/auth">Get Started</Link>
+                </Button>
+              </div>
             </div>
           </div>
         </div>
