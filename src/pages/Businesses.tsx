@@ -88,9 +88,9 @@ const Businesses = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-50 flex items-center justify-center">
+      <div className="min-h-screen bg-white flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse">
+          <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse">
             <Building2 className="w-8 h-8 text-white" />
           </div>
           <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-purple-500 mx-auto mb-4"></div>
@@ -101,27 +101,32 @@ const Businesses = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 p-4">
-      <div className="max-w-7xl mx-auto pt-8">
-        {/* Header */}
-        <div className="flex items-center justify-between mb-12">
-          <div>
-            <h1 className="text-4xl md:text-5xl font-bricolage font-bold text-[#2a2a2a] mb-3">
-              Local <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Businesses</span>
+    <div className="min-h-screen bg-white px-4 sm:px-6 lg:px-8">
+      <div className="max-w-6xl mx-auto pt-16">
+        {/* Header - Match Homepage Hero Typography */}
+        <div className="flex items-center justify-between mb-16">
+          <div className="max-w-4xl">
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-7xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-6">
+              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Local</span>{' '}
+              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Businesses</span>
             </h1>
-            <p className="text-xl font-bricolage text-gray-600">Discover businesses and earn rewards for your content <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-semibold">@viral6683</span></p>
+            <p className="text-lg sm:text-xl font-bricolage text-gray-600 leading-relaxed">
+              Discover businesses and earn rewards for your content{' '}
+              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-semibold">@viral6683</span>
+            </p>
           </div>
           <div className="flex items-center space-x-4">
             <Button 
               onClick={handleProfileClick}
-              className="bg-white hover:bg-gray-50 text-gray-700 border border-gray-200 shadow-sm font-bricolage font-medium transition-all hover:shadow-md"
+              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-bricolage font-medium px-8 py-3 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105"
+              aria-label="Go to profile"
             >
               <User className="w-4 h-4 mr-2" />
               <span>Profile</span>
             </Button>
             <Button 
               onClick={() => navigate('/auth')}
-              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-bricolage font-medium shadow-lg hover:shadow-xl transition-all"
+              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-bricolage font-medium px-8 py-3 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105"
             >
               <span>Sign Out</span>
             </Button>
@@ -129,13 +134,13 @@ const Businesses = () => {
         </div>
 
         {/* Search */}
-        <div className="relative mb-12">
-          <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 p-1">
+        <div className="relative mb-16">
+          <div className="bg-white rounded-2xl shadow-lg border border-gray-100 p-1 max-w-2xl mx-auto">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
               <Input
                 placeholder="Search businesses by name, location, or industry..."
-                className="pl-12 pr-4 py-4 text-lg font-bricolage border-0 bg-transparent focus:ring-0 focus:outline-none"
+                className="pl-12 pr-4 py-4 text-lg font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-xl"
                 onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
@@ -143,13 +148,16 @@ const Businesses = () => {
         </div>
 
         {/* Businesses Grid */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-2 xl:grid-cols-3 gap-8">
           {filteredBusinesses.map((business) => (
-            <Card key={business.id} className="overflow-hidden hover:shadow-xl transition-all transform hover:-translate-y-2 bg-white border border-gray-200 rounded-2xl">
+            <Card 
+              key={business.id} 
+              className="overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-2 hover:scale-[1.01] bg-white border border-gray-100 rounded-2xl shadow-sm"
+            >
               <CardContent className="p-8">
                 <div className="flex items-start space-x-6 mb-6">
                   {business.logo_url ? (
-                    <div className="w-20 h-20 rounded-2xl overflow-hidden bg-gray-50 flex-shrink-0">
+                    <div className="w-28 h-28 rounded-2xl overflow-hidden bg-gray-50 flex-shrink-0 shadow-md">
                       <img 
                         src={business.logo_url} 
                         alt={`${business.business_name} logo`} 
@@ -157,52 +165,54 @@ const Businesses = () => {
                       />
                     </div>
                   ) : (
-                    <div className="w-20 h-20 gradient-primary rounded-2xl flex items-center justify-center flex-shrink-0">
-                      <span className="text-2xl font-bricolage font-bold text-white">
+                    <div className="w-28 h-28 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-md">
+                      <span className="text-3xl font-bricolage font-bold text-white">
                         {business.business_name.charAt(0)}
                       </span>
                     </div>
                   )}
                   <div className="flex-1 min-w-0">
-                    <h3 className="font-bricolage font-bold text-xl text-[#2a2a2a] mb-3 leading-tight">{business.business_name}</h3>
+                    <h3 className="font-bricolage font-bold text-2xl text-[#2a2a2a] mb-4 leading-tight">{business.business_name}</h3>
                     <Badge 
-                      className="mb-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-3 py-1"
+                      className="mb-4 bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-4 py-2 rounded-full text-sm"
                     >
                       {business.industry}
                     </Badge>
-                    <div className="flex items-center text-gray-600 text-sm font-bricolage">
-                      <MapPin className="w-4 h-4 mr-2 flex-shrink-0" />
+                    <div className="flex items-center text-gray-600 text-base font-bricolage">
+                      <MapPin className="w-5 h-5 mr-2 flex-shrink-0" />
                       <span className="truncate">{business.location}</span>
                     </div>
                   </div>
                 </div>
                 
                 {business.description && (
-                  <p className="text-gray-600 text-base mb-6 line-clamp-2 font-bricolage leading-relaxed">{business.description}</p>
+                  <p className="text-gray-600 text-base mb-8 line-clamp-2 font-bricolage leading-relaxed">{business.description}</p>
                 )}
                 
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
                     <Button 
-                      className="w-full justify-between bg-gradient-to-r from-gray-50 to-gray-100 hover:from-gray-100 hover:to-gray-200 border border-gray-200 text-gray-700 font-bricolage font-semibold text-base py-4 rounded-xl shadow-sm hover:shadow-md transition-all"
+                      className="w-full justify-between bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-bricolage font-medium text-base py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
+                      aria-label={`View ${business.tasks?.length || 0} active tasks for ${business.business_name}`}
                     >
                       <span>{business.tasks?.length || 0} Active Task{business.tasks?.length !== 1 ? 's' : ''}</span>
                       <ChevronDown className="h-5 w-5" />
                     </Button>
                   </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-full min-w-[350px] bg-white/95 backdrop-blur-sm border border-gray-200 shadow-2xl z-50 rounded-2xl p-2">
+                  <DropdownMenuContent className="w-full min-w-[400px] bg-white border border-gray-200 shadow-2xl z-50 rounded-2xl p-3">
                     {business.tasks && business.tasks.length > 0 ? (
                       business.tasks.map((task: any) => (
                         <DropdownMenuItem 
                           key={task.id}
                           onClick={() => navigate(`/business/${business.id}/task/${task.id}`)}
-                          className="cursor-pointer p-6 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 rounded-xl mb-2 transition-all"
+                          className="cursor-pointer p-6 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 rounded-xl mb-2 transition-all duration-200"
+                          aria-label={`Apply for task: ${task.title}`}
                         >
                           <div className="w-full">
                             <div className="font-bricolage font-bold text-lg text-[#2a2a2a] mb-2">{task.title}</div>
                             <div className="text-sm text-gray-600 mb-4 font-bricolage leading-relaxed">{task.description}</div>
                             <div className="flex items-center justify-between">
-                              <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-3 py-1">
+                              <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-4 py-2 rounded-full">
                                 Reward: ${task.reward}
                               </Badge>
                               <span className="text-sm bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-bricolage font-bold">Apply →</span>
@@ -226,14 +236,14 @@ const Businesses = () => {
         {filteredBusinesses.length === 0 && businesses.length > 0 && (
           <div className="text-center py-20">
             <div className="max-w-md mx-auto">
-              <div className="w-24 h-24 gradient-primary rounded-3xl flex items-center justify-center mx-auto mb-8">
+              <div className="w-24 h-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-8">
                 <Search className="w-12 h-12 text-white" />
               </div>
               <h3 className="text-3xl font-bricolage font-bold text-[#2a2a2a] mb-4">No businesses found</h3>
               <p className="text-gray-600 mb-8 font-bricolage text-lg">Try adjusting your search or explore all available businesses</p>
               <Button 
                 onClick={handleClearFilters} 
-                className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-bricolage font-medium px-8 py-4 text-lg rounded-full shadow-lg hover:shadow-xl transition-all"
+                className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-bricolage font-medium px-10 py-4 text-xl rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105"
               >
                 Clear Filters
               </Button>
@@ -244,7 +254,7 @@ const Businesses = () => {
         {businesses.length === 0 && (
           <div className="text-center py-20">
             <div className="max-w-md mx-auto">
-              <div className="w-24 h-24 gradient-secondary rounded-3xl flex items-center justify-center mx-auto mb-8">
+              <div className="w-24 h-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-8">
                 <Building2 className="w-12 h-12 text-white" />
               </div>
               <h3 className="text-3xl font-bricolage font-bold text-[#2a2a2a] mb-4">No Active Businesses</h3>
