@@ -22,7 +22,12 @@ const Businesses = () => {
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Debug log to verify component is loading
+  console.log('🏢 Businesses component loaded at:', new Date().toISOString());
+  console.log('📋 Businesses data:', businesses.length, 'businesses found');
+
   useEffect(() => {
+    console.log('👤 User:', user ? 'logged in' : 'not logged in');
     if (!user) {
       navigate('/auth');
       return;
@@ -101,14 +106,15 @@ const Businesses = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-white px-4 sm:px-6 lg:px-8" style={{ backgroundColor: '#ffffff' }}>
       <div className="max-w-6xl mx-auto pt-16">
         {/* Header - Match Homepage Hero Typography */}
         <div className="flex items-center justify-between mb-16">
           <div className="max-w-4xl">
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-7xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-6">
+            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-7xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-6" style={{ fontSize: 'clamp(48px, 7vw, 80px)' }}>
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Local</span>{' '}
-              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Businesses</span>
+              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Businesses</span> 
+              <span style={{ color: 'red', fontSize: '20px', marginLeft: '10px' }}>UPDATED!</span>
             </h1>
             <p className="text-lg sm:text-xl font-bricolage text-gray-600 leading-relaxed">
               Discover businesses and earn rewards for your content{' '}
