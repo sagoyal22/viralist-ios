@@ -1,4 +1,5 @@
 import { Instagram, Youtube, Twitter } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Footer = () => {
   return (
@@ -47,7 +48,7 @@ const Footer = () => {
           <div>
             <h4 className="text-lg font-bold mb-4">Support</h4>
             <ul className="space-y-2 text-gray-400">
-              <li><a href="#" className="hover:text-white transition-colors">Help Center</a></li>
+              <li><Link to="/help" className="hover:text-white transition-colors">Help Center</Link></li>
               <li><a href="#" className="hover:text-white transition-colors">Contact Us</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
               <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
