@@ -124,7 +124,7 @@ const PricingContact = () => {
   };
 
   return (
-    <section className="py-32 px-4 sm:px-6 lg:px-9 bg-white">
+    <section id="contact" className="py-32 px-4 sm:px-6 lg:px-9 bg-white">
       <div className="max-w-7xl mx-auto">
         {/* Pricing Card */}
         <div className="mb-24">

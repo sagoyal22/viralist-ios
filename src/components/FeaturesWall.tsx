@@ -2,7 +2,7 @@ import { Clock, Users, Zap, Target, TrendingUp, Heart, Camera, Video, Edit3, Sha
 import creativityGraphic from "@/assets/creativity-graphic.png";
 import BackgroundRemovedImage from "@/components/BackgroundRemovedImage";
 const FeaturesWall = () => {
-  return <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+  return <section id="why-us" className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
       <div className="max-w-7xl mx-auto">
         <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight text-gray-900 mb-12 text-center">
           Best quality for the success of{" "}
