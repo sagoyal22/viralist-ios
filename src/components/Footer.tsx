@@ -1,4 +1,4 @@
-import { Instagram, Youtube, Twitter } from 'lucide-react';
+import { Instagram } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const Footer = () => {
@@ -19,9 +19,14 @@ const Footer = () => {
               Connecting influencers with local businesses for authentic, rewarding partnerships.
             </p>
             <div className="flex space-x-4">
-              <Instagram className="w-5 h-5 text-gray-400 hover:text-white cursor-pointer transition-colors" />
-              <Youtube className="w-5 h-5 text-gray-400 hover:text-white cursor-pointer transition-colors" />
-              <Twitter className="w-5 h-5 text-gray-400 hover:text-white cursor-pointer transition-colors" />
+              <a 
+                href="https://www.instagram.com/viraalist?igsh=ZnVpa3Y1dXBmNnpq" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                aria-label="Follow Viralist on Instagram"
+              >
+                <Instagram className="w-5 h-5 text-gray-400 hover:text-white cursor-pointer transition-colors" />
+              </a>
             </div>
           </div>
 

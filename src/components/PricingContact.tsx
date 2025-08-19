@@ -1,4 +1,4 @@
-import { Mail, Instagram, Send, Linkedin } from "lucide-react";
+import { Mail, Instagram } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -241,27 +241,36 @@ const PricingContact = () => {
               <div className="bg-gray-100 rounded-xl p-6 lg:p-8 text-center">
                 <div className="flex items-center justify-center space-x-3">
                   <Mail className="w-5 h-5 lg:w-6 lg:h-6 text-gray-600" />
-                  <span className="text-gray-900 font-medium text-lg lg:text-xl">info@virualist.com</span>
+                  <a 
+                    href="mailto:viralist.lcc@gmail.com" 
+                    className="text-gray-900 font-medium text-lg lg:text-xl hover:text-purple-600 transition-colors"
+                    aria-label="Email Viralist"
+                  >
+                    viralist.lcc@gmail.com
+                  </a>
                 </div>
               </div>
             </div>
 
             {/* Social Links */}
             <div className="space-y-4">
-              <div className="flex space-x-4">
-                <Button variant="outline" className="flex items-center space-x-3 px-6 py-4 text-base lg:text-lg rounded-lg border-gray-300 hover:border-gray-400 bg-white">
-                  <Instagram className="w-5 h-5 lg:w-6 lg:h-6" />
-                  <span>Instagram</span>
-                </Button>
-                <Button variant="outline" className="flex items-center space-x-3 px-6 py-4 text-base lg:text-lg rounded-lg border-gray-300 hover:border-gray-400 bg-white">
-                  <Send className="w-5 h-5 lg:w-6 lg:h-6" />
-                  <span>Telegram</span>
+              <div className="flex justify-center">
+                <Button 
+                  variant="outline" 
+                  className="flex items-center space-x-3 px-6 py-4 text-base lg:text-lg rounded-lg border-gray-300 hover:border-gray-400 bg-white"
+                  asChild
+                >
+                  <a 
+                    href="https://www.instagram.com/viraalist?igsh=ZnVpa3Y1dXBmNnpq" 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    aria-label="Follow Viralist on Instagram"
+                  >
+                    <Instagram className="w-5 h-5 lg:w-6 lg:h-6" />
+                    <span>Instagram</span>
+                  </a>
                 </Button>
               </div>
-              <Button variant="outline" className="flex items-center space-x-3 px-6 py-4 text-base lg:text-lg rounded-lg border-gray-300 hover:border-gray-400 bg-white w-fit">
-                <Linkedin className="w-5 h-5 lg:w-6 lg:h-6" />
-                <span>LinkedIn</span>
-              </Button>
             </div>
           </div>
         </div>
