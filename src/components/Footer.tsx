@@ -9,7 +9,7 @@ const Footer = () => {
           <div className="col-span-2 md:col-span-1">
             <div className="flex items-center space-x-3 mb-4">
               <img 
-                src="/lovable-uploads/59005c68-ac3e-411f-bc6d-be9355cb4c77.png" 
+                src="/lovable-uploads/689ccfca-8b05-4cc9-920c-0cf4a204e074.png" 
                 alt="Viralist Logo" 
                 className="w-8 h-8 object-contain"
               />
