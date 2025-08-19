@@ -30,8 +30,6 @@ const Footer = () => {
             <ul className="space-y-2 text-gray-400">
               <li><a href="#how-it-works" className="hover:text-white transition-colors" aria-label="Navigate to How It Works section">How It Works</a></li>
               <li><a href="#why-viralist-works" className="hover:text-white transition-colors" aria-label="Navigate to What We Do section">What We Do</a></li>
-              <li><span className="text-gray-500 cursor-not-allowed">Reward System</span></li>
-              <li><span className="text-gray-500 cursor-not-allowed">Community</span></li>
             </ul>
           </div>
 
