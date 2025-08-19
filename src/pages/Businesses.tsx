@@ -3,11 +3,17 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, Star, TrendingUp, Monitor, Users, Building2, User } from 'lucide-react';
-import BusinessFilter from '@/components/BusinessFilter';
+import { MapPin, ChevronDown, Monitor, Users, Building2, User, Search } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 
 const Businesses = () => {
   const { user } = useAuth();
@@ -27,9 +33,10 @@ const Businesses = () => {
         .from('businesses')
         .select(`
           *,
-          tasks!inner(count)
+          tasks!inner(id, title, status, reward, description)
         `)
-        .eq('is_active', true);
+        .eq('is_active', true)
+        .eq('tasks.status', 'live');
 
       if (data) {
         setBusinesses(data);
@@ -90,114 +97,116 @@ const Businesses = () => {
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
       <div className="max-w-7xl mx-auto pt-8">
-        {/* Header with Navigation */}
-        <div className="text-center mb-12">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Building2 className="w-8 h-8 text-white" />
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-3xl font-bold text-gray-900 mb-2">Local Businesses</h1>
+            <p className="text-gray-600">Discover businesses and earn rewards for your content <span className="text-pink-600">@viral6683</span></p>
           </div>
-          <h1 className="text-4xl font-bold text-gradient mb-4">Discover Local Businesses</h1>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto mb-6">
-            Find amazing local businesses and complete tasks to earn rewards
-          </p>
-          <div className="flex justify-center space-x-4">
-            <Badge variant="secondary" className="text-sm px-4 py-2">
-              <Users className="w-4 h-4 mr-2" />
-              {businesses.length} Active Businesses
-            </Badge>
-            <Button 
-              onClick={() => navigate('/monitor')}
-              size="lg"
-              className="flex items-center space-x-2 border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-medium px-8 py-4 transition-colors"
-            >
-              <Monitor className="w-4 h-4" />
-              <span>Post Monitor</span>
-            </Button>
+          <div className="flex items-center space-x-4">
             <Button 
               onClick={handleProfileClick}
-              size="lg"
-              className="flex items-center space-x-2 border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-700 font-medium px-8 py-4 transition-colors"
+              variant="outline"
+              className="flex items-center space-x-2"
             >
               <User className="w-4 h-4" />
               <span>Profile</span>
             </Button>
+            <Button 
+              onClick={() => navigate('/auth')}
+              variant="outline"
+              className="flex items-center space-x-2"
+            >
+              <span>Sign Out</span>
+            </Button>
           </div>
         </div>
 
-        {/* Search and Filters */}
-        <BusinessFilter
-          onSearch={handleSearch}
-          onIndustryFilter={handleIndustryFilter}
-          onLocationFilter={() => {}} // Location filter can be implemented later
-          onClearFilters={handleClearFilters}
-        />
-
-        {/* Results Count */}
-        {filteredBusinesses.length !== businesses.length && (
-          <div className="mb-6">
-            <p className="text-gray-600">
-              Showing {filteredBusinesses.length} of {businesses.length} businesses
-            </p>
-          </div>
-        )}
+        {/* Search */}
+        <div className="relative mb-8">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+          <Input
+            placeholder="Search businesses by name, location, or industry..."
+            className="pl-10 py-3 text-lg"
+            onChange={(e) => handleSearch(e.target.value)}
+          />
+        </div>
 
         {/* Businesses Grid */}
         <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
           {filteredBusinesses.map((business) => (
-            <Card key={business.id} className="overflow-hidden hover:shadow-xl transition-all transform hover:-translate-y-1">
-              <div className="relative bg-gray-50 p-6 flex items-center justify-center">
-                {business.logo_url ? (
-                  <img 
-                    src={business.logo_url} 
-                    alt={`${business.business_name} logo`} 
-                    className="w-20 h-20 object-cover rounded-lg"
-                  />
-                ) : (
-                  <div className="w-20 h-20 bg-gradient-primary rounded-lg flex items-center justify-center">
-                    <span className="text-2xl font-bold text-white">
-                      {business.business_name.charAt(0)}
-                    </span>
+            <Card key={business.id} className="overflow-hidden hover:shadow-lg transition-shadow bg-white border border-gray-200">
+              <CardContent className="p-6">
+                <div className="flex items-start space-x-4 mb-4">
+                  {business.logo_url ? (
+                    <img 
+                      src={business.logo_url} 
+                      alt={`${business.business_name} logo`} 
+                      className="w-16 h-16 object-cover rounded-lg bg-gray-100"
+                    />
+                  ) : (
+                    <div className="w-16 h-16 bg-gray-800 rounded-lg flex items-center justify-center">
+                      <span className="text-xl font-bold text-white">
+                        {business.business_name.charAt(0)}
+                      </span>
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <h3 className="font-semibold text-lg text-gray-900 mb-1">{business.business_name}</h3>
+                    <Badge 
+                      variant="secondary" 
+                      className="text-xs px-2 py-1 bg-purple-100 text-purple-800 mb-2"
+                    >
+                      {business.industry}
+                    </Badge>
+                    <div className="flex items-center text-gray-600 text-sm">
+                      <MapPin className="w-4 h-4 mr-1" />
+                      <span>{business.location}</span>
+                    </div>
                   </div>
-                )}
-                <Badge className="absolute top-4 right-4 bg-green-100 text-green-800">
-                  {business.industry}
-                </Badge>
-              </div>
-              
-              <CardHeader>
-                <CardTitle className="flex items-center justify-between">
-                  {business.business_name}
-                  <div className="flex items-center space-x-1 text-yellow-500">
-                    <Star className="w-4 h-4 fill-current" />
-                    <span className="text-sm text-gray-600">Active</span>
-                  </div>
-                </CardTitle>
-                <CardDescription className="flex items-center space-x-2">
-                  <MapPin className="w-4 h-4" />
-                  <span>{business.location}</span>
-                </CardDescription>
-                {business.description && (
-                  <p className="text-sm text-gray-600 mt-2 line-clamp-2">{business.description}</p>
-                )}
-              </CardHeader>
-              
-              <CardContent>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center space-x-2 text-sm text-gray-600">
-                    <TrendingUp className="w-4 h-4" />
-                    <span>Tasks Available</span>
-                  </div>
-                  <Badge variant="secondary">
-                    {Math.floor(Math.random() * 5) + 1} active
-                  </Badge>
                 </div>
                 
-                <Button 
-                  onClick={() => handleViewTasks(business.id)}
-                  size="lg"
-                  className="w-full bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
-                >
-                  View Tasks & Earn
-                </Button>
+                {business.description && (
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2">{business.description}</p>
+                )}
+                
+                <DropdownMenu>
+                  <DropdownMenuTrigger asChild>
+                    <Button 
+                      variant="outline" 
+                      className="w-full justify-between bg-gray-50 hover:bg-gray-100 border-gray-200"
+                    >
+                      <span>{business.tasks?.length || 0} Active Task{business.tasks?.length !== 1 ? 's' : ''}</span>
+                      <ChevronDown className="h-4 w-4" />
+                    </Button>
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent className="w-full min-w-[300px] bg-white border border-gray-200 shadow-lg z-50">
+                    {business.tasks && business.tasks.length > 0 ? (
+                      business.tasks.map((task: any) => (
+                        <DropdownMenuItem 
+                          key={task.id}
+                          onClick={() => navigate(`/business/${business.id}/task/${task.id}`)}
+                          className="cursor-pointer p-4 hover:bg-gray-50"
+                        >
+                          <div className="w-full">
+                            <div className="font-medium text-gray-900 mb-1">{task.title}</div>
+                            <div className="text-sm text-gray-600 mb-2">{task.description}</div>
+                            <div className="flex items-center justify-between">
+                              <Badge variant="outline" className="text-xs">
+                                Reward: ${task.reward}
+                              </Badge>
+                              <span className="text-xs text-green-600 font-medium">Apply →</span>
+                            </div>
+                          </div>
+                        </DropdownMenuItem>
+                      ))
+                    ) : (
+                      <DropdownMenuItem className="p-4 text-gray-500">
+                        No active tasks available
+                      </DropdownMenuItem>
+                    )}
+                  </DropdownMenuContent>
+                </DropdownMenu>
               </CardContent>
             </Card>
           ))}
