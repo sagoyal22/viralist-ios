@@ -257,7 +257,7 @@ const PricingContact = () => {
               <div className="flex justify-center">
                 <Button 
                   variant="outline" 
-                  className="flex items-center space-x-3 px-6 py-4 text-base lg:text-lg rounded-lg border-gray-300 hover:border-gray-400 bg-white"
+                  className="bg-gray-100 rounded-xl p-6 lg:p-8 text-center w-full border-gray-300 hover:border-gray-400 bg-white hover:bg-gray-50 transition-all duration-200"
                   asChild
                 >
                   <a 
@@ -265,9 +265,10 @@ const PricingContact = () => {
                     target="_blank" 
                     rel="noopener noreferrer"
                     aria-label="Follow Viralist on Instagram"
+                    className="flex items-center justify-center space-x-3"
                   >
-                    <Instagram className="w-5 h-5 lg:w-6 lg:h-6" />
-                    <span>Instagram</span>
+                    <Instagram className="w-5 h-5 lg:w-6 lg:h-6 text-gray-600" />
+                    <span className="text-gray-900 font-medium text-lg lg:text-xl">Instagram</span>
                   </a>
                 </Button>
               </div>

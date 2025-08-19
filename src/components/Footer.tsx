@@ -53,8 +53,6 @@ const Footer = () => {
             <ul className="space-y-2 text-gray-400">
               <li><Link to="/help" className="hover:text-white transition-colors">Help Center</Link></li>
               <li><a href="#contact" className="hover:text-white transition-colors" aria-label="Navigate to Contact Us section">Contact Us</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Terms of Service</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Privacy Policy</a></li>
             </ul>
           </div>
         </div>
