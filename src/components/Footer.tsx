@@ -28,10 +28,10 @@ const Footer = () => {
           <div>
             <h4 className="text-lg font-bold mb-4">For Influencers</h4>
             <ul className="space-y-2 text-gray-400">
-              <li><a href="#" className="hover:text-white transition-colors">How to Earn</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Task Guidelines</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Reward System</a></li>
-              <li><a href="#" className="hover:text-white transition-colors">Community</a></li>
+              <li><a href="#how-it-works" className="hover:text-white transition-colors" aria-label="Navigate to How It Works section">How It Works</a></li>
+              <li><a href="#why-viralist-works" className="hover:text-white transition-colors" aria-label="Navigate to What We Do section">What We Do</a></li>
+              <li><span className="text-gray-500 cursor-not-allowed">Reward System</span></li>
+              <li><span className="text-gray-500 cursor-not-allowed">Community</span></li>
             </ul>
           </div>
 
@@ -57,7 +57,7 @@ const Footer = () => {
         </div>
 
         <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
-          <p>&copy; 2024 Viralist. All rights reserved. Built with ❤️ for creators and businesses.</p>
+          <p>&copy; 2024 Viralist. All rights reserved.</p>
         </div>
       </div>
     </footer>

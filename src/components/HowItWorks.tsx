@@ -33,7 +33,7 @@ const HowItWorks = () => {
   ];
 
   return (
-    <section className="py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden min-h-screen">
+    <section id="how-it-works" className="py-24 px-4 sm:px-6 lg:px-8 bg-white relative overflow-hidden min-h-screen">
       
       <div className="max-w-7xl mx-auto relative text-center">
         <div className="text-center mb-12">

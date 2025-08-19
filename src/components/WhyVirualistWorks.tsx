@@ -92,7 +92,7 @@ const WhyVirualistWorks = () => {
   };
 
   return (
-    <div ref={sectionRef} className="relative" style={{ height: "280vh" }}>
+    <div id="why-viralist-works" ref={sectionRef} className="relative" style={{ height: "280vh" }}>
       <section className="w-full h-screen sticky top-0 overflow-hidden bg-white">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-center mb-6 relative z-30">
