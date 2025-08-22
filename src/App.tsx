@@ -59,7 +59,7 @@ const App = () => (
             <Route path="/influencer-signup" element={<InfluencerSignup />} />
             <Route path="/signup/influencer" element={<InfluencerSignup />} />
             <Route path="/pending-verification" element={<PendingVerification />} />
-            <Route path="/businesses" element={<InfluencerBusinesses />} />
+            <Route path="/businesses" element={<Businesses />} />
             <Route path="/tasks/:taskId/submit" element={<TaskSubmission />} />
             <Route path="/qr/:businessId" element={<QRLanding />} />
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
