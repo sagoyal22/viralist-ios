@@ -270,10 +270,10 @@ const Profile = () => {
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between mb-12 gap-4">
           <div>
-            <h1 className="text-4xl sm:text-5xl font-bold font-bricolage mb-2">
-              My <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Profile</span>
+            <h1 className="text-4xl sm:text-5xl font-bricolage font-bold mb-2 text-black">
+              My Profile
             </h1>
-            <p className="text-base sm:text-lg font-bricolage text-gray-600">Manage your influencer account</p>
+            <p className="text-base sm:text-lg font-sans text-black">Manage your influencer account</p>
           </div>
           <Button
             onClick={() => navigate('/businesses')}
@@ -302,13 +302,13 @@ const Profile = () => {
 
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Profile Information */}
-          <Card className="rounded-2xl shadow-lg border-0 overflow-hidden group hover:shadow-xl transition-all duration-300">
-            <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50 pb-4">
-              <CardTitle className="flex items-center space-x-3 text-xl font-bold">
+          <Card className="rounded-2xl shadow-lg border border-black/5 overflow-hidden group hover:shadow-xl transition-all duration-300">
+            <CardHeader className="bg-[#F2F3F5] border-b border-black/5 pb-4">
+              <CardTitle className="flex items-center space-x-3 text-xl font-bricolage font-semibold text-black">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
                   <User className="w-4 h-4 text-white" />
                 </div>
-                <span className="bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">Profile Information</span>
+                Profile Information
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
@@ -317,8 +317,8 @@ const Profile = () => {
                   <User className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Full Name</p>
-                  <p className="font-semibold text-gray-800">{influencerData.full_name || 'Not provided'}</p>
+                  <p className="text-sm font-sans text-black font-medium">Full Name</p>
+                  <p className="font-semibold font-sans text-black">{influencerData.full_name || 'Not provided'}</p>
                 </div>
               </div>
 
@@ -327,8 +327,8 @@ const Profile = () => {
                   <Mail className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Email</p>
-                  <p className="font-semibold text-gray-800">{influencerData.email || user?.email}</p>
+                  <p className="text-sm font-sans text-black font-medium">Email</p>
+                  <p className="font-semibold font-sans text-black">{influencerData.email || user?.email}</p>
                 </div>
               </div>
 
@@ -338,8 +338,8 @@ const Profile = () => {
                     <Instagram className="w-4 h-4 text-white" />
                   </div>
                   <div>
-                    <p className="text-sm text-gray-500 font-medium">Instagram Handle</p>
-                    <p className="font-semibold text-gray-800">@{influencerData.instagram_handle}</p>
+                    <p className="text-sm font-sans text-black font-medium">Instagram Handle</p>
+                    <p className="font-semibold font-sans text-black">@{influencerData.instagram_handle}</p>
                   </div>
                 </div>
               )}
@@ -350,8 +350,8 @@ const Profile = () => {
                     <span className="text-white text-sm">📱</span>
                   </div>
                   <div>
-                    <p className="text-sm text-gray-500 font-medium">TikTok Handle</p>
-                    <p className="font-semibold text-gray-800">@{influencerData.tiktok_handle}</p>
+                    <p className="text-sm font-sans text-black font-medium">TikTok Handle</p>
+                    <p className="font-semibold font-sans text-black">@{influencerData.tiktok_handle}</p>
                   </div>
                 </div>
               )}
@@ -361,8 +361,8 @@ const Profile = () => {
                   <Users className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Follower Count</p>
-                  <p className="font-semibold text-gray-800">{influencerData.follower_count?.toLocaleString() || 0}</p>
+                  <p className="text-sm font-sans text-black font-medium">Follower Count</p>
+                  <p className="font-semibold font-sans text-black">{influencerData.follower_count?.toLocaleString() || 0}</p>
                 </div>
               </div>
 
@@ -371,8 +371,8 @@ const Profile = () => {
                   <Calendar className="w-4 h-4 text-white" />
                 </div>
                 <div>
-                  <p className="text-sm text-gray-500 font-medium">Member Since</p>
-                  <p className="font-semibold text-gray-800">
+                  <p className="text-sm font-sans text-black font-medium">Member Since</p>
+                  <p className="font-semibold font-sans text-black">
                     {new Date(influencerData.created_at).toLocaleDateString()}
                   </p>
                 </div>
@@ -381,18 +381,18 @@ const Profile = () => {
           </Card>
 
           {/* Verification Status */}
-          <Card className="rounded-2xl shadow-lg border-0 overflow-hidden group hover:shadow-xl transition-all duration-300">
-            <CardHeader className="bg-gradient-to-r from-blue-50 to-purple-50 pb-4">
-              <CardTitle className="flex items-center space-x-3 text-xl font-bold">
+          <Card className="rounded-2xl shadow-lg border border-black/5 overflow-hidden group hover:shadow-xl transition-all duration-300">
+            <CardHeader className="bg-[#F2F3F5] border-b border-black/5 pb-4">
+              <CardTitle className="flex items-center space-x-3 text-xl font-bricolage font-semibold text-black">
                 <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
                   <Shield className="w-4 h-4 text-white" />
                 </div>
-                <span className="bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">Verification Status</span>
+                Verification Status
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6 pt-6">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500 font-medium">Current Status</span>
+                <span className="text-sm font-sans text-black font-medium">Current Status</span>
                 <Badge className={`${getStatusColor(influencerData.verification_status)} flex items-center space-x-1 px-3 py-1 rounded-full`}>
                   {getStatusIcon(influencerData.verification_status)}
                   <span className="capitalize font-medium">{influencerData.verification_status}</span>
@@ -401,7 +401,7 @@ const Profile = () => {
 
               {influencerData.pending_reason && (
                 <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                  <p className="text-red-800 text-sm">
+                  <p className="text-red-800 text-sm font-sans">
                     <strong>Reason:</strong> {influencerData.pending_reason}
                   </p>
                 </div>
@@ -419,7 +419,7 @@ const Profile = () => {
 
               {influencerData.verification_status === 'approved' && (
                 <div className="bg-green-50 border border-green-200 rounded-xl p-4">
-                  <p className="text-green-800 text-sm font-medium">
+                  <p className="text-green-800 text-sm font-sans font-medium">
                     ✅ Your account is verified! You have full access to all features.
                   </p>
                 </div>
@@ -427,7 +427,7 @@ const Profile = () => {
 
               {influencerData.verification_status === 'pending' && (
                 <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                  <p className="text-blue-800 text-sm font-medium">
+                  <p className="text-blue-800 text-sm font-sans font-medium">
                     ⏳ Your verification is under review. We'll notify you once it's processed.
                   </p>
                 </div>
@@ -437,20 +437,20 @@ const Profile = () => {
         </div>
 
         {/* My Submissions Section */}
-        <Card className="mt-8 rounded-2xl shadow-lg border-0 overflow-hidden">
-          <CardHeader className="bg-gradient-to-r from-green-50 to-emerald-50 pb-4">
-            <CardTitle className="flex items-center space-x-3 text-xl font-bold">
+        <Card className="mt-8 rounded-2xl shadow-lg border border-black/5 overflow-hidden">
+          <CardHeader className="bg-[#F2F3F5] border-b-2 border-[#E5E7EB] pb-4 mb-5">
+            <CardTitle className="flex items-center space-x-3 text-xl font-bricolage font-bold text-black">
               <div className="w-8 h-8 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center">
                 <Trophy className="w-4 h-4 text-white" />
               </div>
-              <span className="bg-gradient-to-r from-green-600 to-emerald-600 bg-clip-text text-transparent">My Submissions</span>
+              My Submissions
             </CardTitle>
           </CardHeader>
-          <CardContent className="pt-6">
+          <CardContent className="pt-0">
             {loadingSubmissions ? (
               <div className="text-center py-12">
                 <div className="animate-spin rounded-full h-12 w-12 border-4 border-purple-200 border-t-purple-500 mx-auto"></div>
-                <p className="text-gray-500 mt-4">Loading submissions...</p>
+                <p className="font-sans text-black mt-4">Loading submissions...</p>
               </div>
             ) : (
               <Tabs defaultValue="pending" className="w-full">
@@ -471,34 +471,34 @@ const Profile = () => {
                 
                 <TabsContent value="pending" className="space-y-6 mt-8">
                   {pendingSubmissions.length === 0 ? (
-                    <div className="text-center py-16 text-gray-500">
+                    <div className="text-center py-16">
                       <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-purple-100 to-pink-100 rounded-full flex items-center justify-center">
                         <Clock className="w-10 h-10 text-purple-400" />
                       </div>
-                      <p className="text-lg font-medium text-gray-700">No pending submissions</p>
-                      <p className="text-sm mt-2">Complete a task to see it here!</p>
+                      <p className="text-lg font-medium font-sans text-black">No pending submissions</p>
+                      <p className="text-sm mt-2 font-sans text-black">Complete a task to see it here!</p>
                     </div>
                   ) : (
                     <div className="grid gap-4">
                       {pendingSubmissions.map((submission) => (
                         <Card 
                           key={submission.id} 
-                          className="rounded-2xl shadow-sm border-0 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] border-l-4 border-l-yellow-400"
+                          className="rounded-2xl shadow-sm border border-black/5 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] border-l-4 border-l-yellow-400"
                           onClick={() => handleSubmissionClick(submission)}
                         >
                           <CardContent className="p-6">
                             <div className="flex items-start justify-between mb-4">
                               <div className="flex-1">
-                                <h4 className="font-bold text-lg text-gray-800 mb-1">{submission.tasks.title}</h4>
-                                <p className="text-gray-600 font-medium">{submission.tasks.businesses.business_name}</p>
-                                <p className="text-sm text-gray-500 mt-1">Submitted: {new Date(submission.submitted_at).toLocaleDateString()}</p>
+                                <h4 className="font-bold text-lg font-sans text-black mb-1">{submission.tasks.title}</h4>
+                                <p className="font-sans text-black font-medium">{submission.tasks.businesses.business_name}</p>
+                                <p className="text-sm font-sans text-black mt-1">Submitted: {new Date(submission.submitted_at).toLocaleDateString()}</p>
                               </div>
                               <div className="flex flex-col items-end space-y-2">
                                 <Badge className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-medium flex items-center space-x-1">
                                   <Clock className="w-3 h-3" />
                                   <span>Pending</span>
                                 </Badge>
-                                <span className="font-bold text-lg text-purple-600">${submission.tasks.reward}</span>
+                                <span className="font-bold text-lg text-purple-600 font-sans">${submission.tasks.reward}</span>
                               </div>
                             </div>
                             <Button
@@ -521,38 +521,38 @@ const Profile = () => {
                     <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400 flex items-center justify-center">
                       <Info className="w-4 h-4 text-white" />
                     </div>
-                    <p className="text-blue-800 text-sm font-medium">Only tasks approved today are shown here</p>
+                    <p className="text-blue-800 text-sm font-medium font-sans">Only tasks approved today are shown here</p>
                   </div>
                   
                   {approvedSubmissions.length === 0 ? (
-                    <div className="text-center py-16 text-gray-500">
+                    <div className="text-center py-16">
                       <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
                         <CheckCircle className="w-10 h-10 text-green-400" />
                       </div>
-                      <p className="text-lg font-medium text-gray-700">No tasks approved today</p>
-                      <p className="text-sm mt-2">Approved tasks will appear here!</p>
+                      <p className="text-lg font-medium font-sans text-black">No tasks approved today</p>
+                      <p className="text-sm mt-2 font-sans text-black">Approved tasks will appear here!</p>
                     </div>
                   ) : (
                     <div className="grid gap-4">
                       {approvedSubmissions.map((submission) => (
                         <Card 
                           key={submission.id} 
-                          className="rounded-2xl shadow-sm border-0 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] border-l-4 border-l-green-400"
+                          className="rounded-2xl shadow-sm border border-black/5 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] border-l-4 border-l-green-400"
                           onClick={() => handleSubmissionClick(submission)}
                         >
                           <CardContent className="p-6">
                             <div className="flex items-start justify-between mb-4">
                               <div className="flex-1">
-                                <h4 className="font-bold text-lg text-gray-800 mb-1">{submission.tasks.title}</h4>
-                                <p className="text-gray-600 font-medium">{submission.tasks.businesses.business_name}</p>
-                                <p className="text-sm text-gray-500 mt-1">Completed: {new Date(submission.submitted_at).toLocaleDateString()}</p>
+                                <h4 className="font-bold text-lg font-sans text-black mb-1">{submission.tasks.title}</h4>
+                                <p className="font-sans text-black font-medium">{submission.tasks.businesses.business_name}</p>
+                                <p className="text-sm font-sans text-black mt-1">Completed: {new Date(submission.submitted_at).toLocaleDateString()}</p>
                               </div>
                               <div className="flex flex-col items-end space-y-2">
                                 <Badge className="bg-green-100 text-green-800 px-3 py-1 rounded-full font-medium flex items-center space-x-1">
                                   <CheckCircle className="w-3 h-3" />
                                   <span>Approved</span>
                                 </Badge>
-                                <span className="font-bold text-lg text-green-600">${submission.tasks.reward}</span>
+                                <span className="font-bold text-lg text-green-600 font-sans">${submission.tasks.reward}</span>
                               </div>
                             </div>
                             <div className="flex gap-3">
