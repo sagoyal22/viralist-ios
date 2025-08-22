@@ -60,11 +60,7 @@ const QRLanding = () => {
   }, [businessId, user]);
 
   const handleGetStarted = () => {
-    if (!user) {
-      navigate(`/signin?next=/qr/${businessId}`);
-    } else {
-      navigate('/rewards');
-    }
+    navigate('/auth');
   };
 
   const handleApplyNow = (taskId: string) => {
@@ -107,7 +103,7 @@ const QRLanding = () => {
     <div className="min-h-screen bg-white">
       <div className="container mx-auto px-4 py-8 max-w-[1100px]">
         {/* Business Hero Card */}
-        <Card className="mb-8 border border-border/60 rounded-2xl shadow-sm overflow-hidden transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:shadow-lg hover:border-border/40 active:scale-[0.995] motion-reduce:hover:transform-none motion-reduce:hover:scale-100">
+        <Card className="mb-8 border border-border/60 rounded-2xl shadow-md overflow-hidden transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-2xl hover:border-border/40 motion-reduce:hover:transform-none">
           {/* Banner Logo */}
           <div className="w-full h-[150px] md:h-[200px] lg:h-[240px] bg-white border-b border-border/60 flex items-center justify-center overflow-hidden">
             {business.logo_url ? (
@@ -139,7 +135,7 @@ const QRLanding = () => {
         </Card>
 
         {/* Welcome / How It Works */}
-        <Card className="mb-8 border border-border/60 rounded-2xl shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:shadow-lg hover:border-border/40 active:scale-[0.995] motion-reduce:hover:transform-none motion-reduce:hover:scale-100">
+        <Card className="mb-8 border border-border/60 rounded-2xl shadow-md transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-2xl hover:border-border/40 motion-reduce:hover:transform-none">
           <CardHeader>
             <CardTitle className="text-2xl font-bricolage font-bold text-black">Welcome to Viralist! 🎉</CardTitle>
             <CardDescription className="text-muted-foreground">
@@ -171,11 +167,10 @@ const QRLanding = () => {
               </div>
             </div>
             
-            <div className="mt-8 text-center">
+            <div className="mt-8">
               <Button 
                 onClick={handleGetStarted}
-                size="lg" 
-                className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:scale-[1.02] hover:shadow-lg active:scale-[0.99] text-white font-bold px-8 py-4 transition-all duration-200 ease-out rounded-full motion-reduce:hover:scale-100"
+                className="w-full h-12 bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:scale-[1.01] hover:shadow-lg text-white font-semibold transition-all duration-200 ease-out rounded-full motion-reduce:hover:scale-100"
                 aria-label="Get started now"
               >
                 Get started now!
@@ -188,7 +183,7 @@ const QRLanding = () => {
         {tasks.length > 0 ? (
           <div className="mb-8">
             <div className="mb-6">
-              <h2 className="text-2xl font-bricolage font-bold text-black mb-2">Available Tasks</h2>
+              <h2 className="text-2xl font-bricolage font-bold text-black mb-2">Currently Available Tasks</h2>
               <p className="text-muted-foreground">Complete these tasks to earn rewards from {business.business_name}.</p>
             </div>
             
@@ -196,47 +191,33 @@ const QRLanding = () => {
               {tasks.map((task) => (
                 <Card 
                   key={task.id} 
-                  className="border border-border/60 rounded-2xl shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:shadow-lg hover:border-border/40 active:scale-[0.995] motion-reduce:hover:transform-none motion-reduce:hover:scale-100"
+                  className="border border-border/60 rounded-2xl shadow-md transition-all duration-200 ease-out hover:-translate-y-0.5 hover:shadow-2xl hover:border-border/40 motion-reduce:hover:transform-none"
                 >
                   <CardContent className="p-6">
-                    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
-                      <div className="flex-1">
-                        <div className="flex items-start justify-between mb-3">
-                          <h3 className="font-semibold text-black text-lg">{task.title}</h3>
-                          <Badge 
-                            variant="secondary" 
-                            className="capitalize bg-muted text-muted-foreground"
-                          >
-                            {task.platform}
-                          </Badge>
-                        </div>
-                        
-                        <p className="text-muted-foreground mb-4 leading-relaxed">{task.description}</p>
-                        
-                        <div className="space-y-2 text-sm">
-                          <div className="flex items-center text-black">
-                            <Gift className="w-4 h-4 mr-2 text-muted-foreground" aria-hidden="true" />
-                            <span className="font-medium">Reward:</span>
-                            <span className="ml-2">{formatRewardDisplay(task)}</span>
-                          </div>
-                          {task.quantity && (
-                            <div className="flex items-center text-muted-foreground">
-                              <span className="font-medium">Quantity:</span>
-                              <span className="ml-2">{task.quantity} available</span>
-                            </div>
-                          )}
-                        </div>
+                    <div className="flex items-start justify-between mb-3">
+                      <h3 className="font-semibold text-black text-lg">{task.title}</h3>
+                      <Badge 
+                        variant="secondary" 
+                        className="capitalize bg-muted text-muted-foreground"
+                      >
+                        {task.platform}
+                      </Badge>
+                    </div>
+                    
+                    <p className="text-muted-foreground mb-4 leading-relaxed">{task.description}</p>
+                    
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center text-black">
+                        <Gift className="w-4 h-4 mr-2 text-muted-foreground" aria-hidden="true" />
+                        <span className="font-medium">Reward:</span>
+                        <span className="ml-2">{formatRewardDisplay(task)}</span>
                       </div>
-                      
-                      <div className="md:ml-6">
-                        <Button
-                          onClick={() => handleApplyNow(task.id)}
-                          className="w-full md:w-auto bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:scale-[1.02] hover:shadow-lg active:scale-[0.99] text-white font-medium px-6 py-2 transition-all duration-200 ease-out rounded-full motion-reduce:hover:scale-100"
-                          aria-label={`Apply now for ${task.title} task`}
-                        >
-                          Apply Now
-                        </Button>
-                      </div>
+                      {task.quantity && (
+                        <div className="flex items-center text-muted-foreground">
+                          <span className="font-medium">Quantity:</span>
+                          <span className="ml-2">{task.quantity} available</span>
+                        </div>
+                      )}
                     </div>
                   </CardContent>
                 </Card>
