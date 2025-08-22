@@ -15,7 +15,8 @@ import {
   Eye, 
   Store,
   Calendar,
-  Gift
+  Gift,
+  User
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -124,7 +125,17 @@ const Rewards = () => {
     <div className="min-h-screen bg-white">
       <div className="container mx-auto px-4 py-8 max-w-4xl">
         {/* Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-8 relative">
+          <div className="absolute top-0 right-0">
+            <Button
+              onClick={() => navigate('/profile')}
+              variant="outline"
+              className="border-black/20 hover:bg-gray-50"
+            >
+              <User className="w-4 h-4 mr-2" />
+              Profile
+            </Button>
+          </div>
           <h1 id="rewardsTitle" className="text-4xl font-bricolage font-bold text-black mb-2">
             My Rewards
           </h1>
