@@ -117,94 +117,100 @@ const Businesses = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-[1200px] mx-auto px-5 md:px-6 py-8">
-        {/* Header - Compact */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-4">
-          <div className="mb-4 lg:mb-0">
-            <h1 className="text-2xl font-bold text-black mb-1">
+    <div className="min-h-screen bg-background px-4 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto pt-12">
+        {/* Header - Scaled Down */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-12">
+          <div className="max-w-4xl mb-6 lg:mb-0">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-4" style={{ fontSize: 'clamp(28px, 5.5vw, 48px)' }}>
               Local Businesses
             </h1>
-            <p className="text-sm text-gray-600">
+            <p className="text-base sm:text-lg font-bricolage text-gray-600 leading-relaxed">
               Complete fun social media tasks for businesses and earn rewards instantly.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center space-x-3">
             <Button 
               onClick={handleProfileClick}
-              className="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
+              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-6 py-2.5 text-base rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
               aria-label="Go to profile"
             >
-              <User className="w-3.5 h-3.5 mr-1.5" />
+              <User className="w-4 h-4 mr-2" />
               Profile
             </Button>
             <Button 
               onClick={handleSignOut}
-              className="rounded-full border border-black/10 bg-white px-3 py-1 text-xs font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
+              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-6 py-2.5 text-base rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
             >
               Sign Out
             </Button>
           </div>
         </div>
 
-        {/* Search Section - Compact */}
-        <div className="relative mt-3 mb-4">
-          <div className="relative max-w-xl mx-auto">
-            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
-            <Input
-              placeholder="Search businesses by name, location, or industry..."
-              className="h-9 pl-10 pr-3 text-sm rounded-full border border-black/10 bg-white shadow-sm focus-within:ring-2 focus-within:ring-black/20"
-              onChange={(e) => handleSearch(e.target.value)}
-            />
+        {/* Search Section - Scaled Down */}
+        <div className="relative mb-12">
+          <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-white/20 p-1 max-w-xl mx-auto">
+            <div className="relative">
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Input
+                placeholder="Search businesses by name, location, or industry..."
+                className="pl-10 pr-4 py-3 text-sm font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg"
+                onChange={(e) => handleSearch(e.target.value)}
+              />
+            </div>
           </div>
         </div>
 
-        {/* Business Cards Grid - Compact */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-3">
+        {/* Businesses Grid - New Image-First Layout */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-fit" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
           {filteredBusinesses.map((business) => (
             <Card 
               key={business.id} 
-              className="rounded-xl border border-black/10 bg-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-lg p-3 flex flex-col"
+              className="group overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 flex flex-col max-w-[380px] mx-auto w-full"
             >
-              {/* Header Image - Compact */}
-              <div className="w-full h-28 overflow-hidden bg-white relative rounded-lg mb-2">
+              {/* Full-width Header Image */}
+              <div className="w-full h-40 sm:h-36 lg:h-44 overflow-hidden bg-white relative">
                 {business.logo_url ? (
                   <img 
                     src={business.logo_url} 
                     alt={`${business.business_name} header`} 
-                    className="w-full h-full object-cover"
+                    className="w-full h-full object-cover object-center"
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-3xl font-bold text-gray-600">
+                    <span className="text-6xl font-bricolage font-bold text-gray-600">
                       {business.business_name.charAt(0)}
                     </span>
                   </div>
                 )}
               </div>
               
-              <div className="space-y-2 flex-1 flex flex-col">
-                {/* Business Info - Compact */}
-                <h3 className="text-base font-semibold text-black leading-tight">{business.business_name}</h3>
-                
-                <div className="inline-flex items-center rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-xs font-medium w-fit">
-                  {business.industry}
+              <CardContent className="p-4 flex flex-col flex-1">
+                {/* Business Metadata - Below Image */}
+                <div className="mb-3">
+                  <h3 className="font-bricolage font-bold text-lg text-[#2a2a2a] mb-2 leading-tight">{business.business_name}</h3>
                 </div>
                 
-                <div className="flex items-center text-xs text-gray-600">
-                  <MapPin className="w-3.5 h-3.5 mr-1.5 text-gray-500" />
+                <div className="flex justify-start mb-2">
+                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-3 py-1 rounded-full text-xs">
+                    {business.industry}
+                  </Badge>
+                </div>
+                
+                <div className="flex items-center text-gray-600 text-sm font-bricolage mb-3">
+                  <MapPin className="w-4 h-4 mr-2 flex-shrink-0" />
                   <span>{business.location}</span>
                 </div>
                 
                 {business.description && (
-                  <p className="text-xs text-gray-600 line-clamp-2">{business.description}</p>
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2 font-bricolage leading-relaxed">{business.description}</p>
                 )}
                 
-                {/* Active Tasks Button - Compact */}
-                <div className="mt-auto pt-2">
-                  <button 
+                {/* Active Tasks Button - Pinned to Bottom */}
+                <div className="mt-auto">
+                  <Button 
                     onClick={() => toggleTaskExpansion(business.id)}
-                    className="inline-flex items-center gap-1.5 rounded-full bg-gray-100 text-gray-700 px-2.5 py-1 text-xs font-medium hover:bg-gray-200 focus-visible:ring-2 focus-visible:ring-black/20 w-full justify-between"
+                    className="w-full justify-between bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium text-sm py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
                     aria-label={`Open tasks for ${business.business_name}`}
                     aria-expanded={expandedCard === business.id}
                     aria-controls={`tasks-${business.id}`}
@@ -212,21 +218,21 @@ const Businesses = () => {
                     <span>
                       {loadingTasks === business.id ? (
                         <>
-                          <Loader2 className="w-3.5 h-3.5 mr-1 animate-spin inline" />
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin inline" />
                           Loading...
                         </>
                       ) : (
                         `${business.tasks?.length || 0} Active Task${business.tasks?.length !== 1 ? 's' : ''}`
                       )}
                     </span>
-                    <ChevronDown className={`h-3.5 w-3.5 transition-transform duration-200 ${expandedCard === business.id ? 'rotate-180' : ''}`} />
-                  </button>
+                    <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${expandedCard === business.id ? 'rotate-180' : ''}`} />
+                  </Button>
                   
-                  {/* Task Dropdown - Compact */}
+                  {/* Task Dropdown - Expanded State */}
                   {expandedCard === business.id && (
                     <div 
                       id={`tasks-${business.id}`}
-                      className="mt-2 rounded-2xl border border-black/10 bg-white shadow-xl p-2"
+                      className="mt-3 bg-white border border-gray-200 shadow-xl rounded-xl p-3 z-50"
                       role="region"
                       aria-label={`Tasks for ${business.business_name}`}
                     >
@@ -239,29 +245,29 @@ const Businesses = () => {
                           return (
                             <div
                               key={task.id}
-                              className="p-2.5 hover:bg-gray-50 rounded-lg mb-1.5 last:mb-0 transition-colors"
+                              className="p-3 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 rounded-lg mb-2 last:mb-0 transition-colors duration-200 border border-gray-100"
                             >
-                              <div className="font-semibold text-xs text-black mb-1">{task.title}</div>
-                              <div className="text-[11px] text-gray-600 mb-2 line-clamp-2">{task.description}</div>
-                              <div className="flex items-center justify-between mb-2">
-                                <div className="inline-flex items-center rounded-full bg-gray-100 text-gray-700 px-2 py-0.5 text-[11px] font-medium">
+                              <div className="font-bricolage font-bold text-sm text-[#2a2a2a] mb-2">{task.title}</div>
+                              <div className="text-xs text-gray-600 mb-3 font-bricolage leading-relaxed line-clamp-2">{task.description}</div>
+                              <div className="flex items-center justify-between mb-3">
+                                <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-2 py-1 rounded-full text-xs">
                                   ${task.reward}
-                                </div>
+                                </Badge>
                                 {taskIsFull && (
-                                  <div className="inline-flex items-center rounded-full bg-gray-100 text-gray-600 px-2 py-0.5 text-[11px]">
+                                  <Badge variant="secondary" className="text-xs">
                                     Full
-                                  </div>
+                                  </Badge>
                                 )}
                                 {taskIsClosed && (
-                                  <div className="inline-flex items-center rounded-full bg-red-100 text-red-600 px-2 py-0.5 text-[11px]">
+                                  <Badge variant="destructive" className="text-xs">
                                     Closed
-                                  </div>
+                                  </Badge>
                                 )}
                               </div>
                               <Button
                                 onClick={() => handleApplyNow(task.id)}
                                 disabled={isDisabled}
-                                className="w-full rounded-full border border-black/10 bg-white px-3 py-1.5 text-[11px] font-medium hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 disabled:opacity-50 disabled:cursor-not-allowed"
+                                className="w-full bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium text-xs py-2 rounded-full shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
                                 aria-label={`Apply now for task: ${task.title}`}
                               >
                                 {taskIsFull ? 'Full' : taskIsClosed ? 'Closed' : 'Apply Now'}
@@ -270,14 +276,14 @@ const Businesses = () => {
                           );
                         })
                       ) : (
-                        <div className="p-3 text-gray-500 text-center text-xs">
+                        <div className="p-4 text-gray-500 font-bricolage text-center text-sm rounded-lg">
                           No active tasks available
                         </div>
                       )}
                     </div>
                   )}
                 </div>
-              </div>
+              </CardContent>
             </Card>
           ))}
         </div>
