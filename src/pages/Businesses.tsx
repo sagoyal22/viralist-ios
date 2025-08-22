@@ -123,8 +123,7 @@ const Businesses = () => {
         <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-12">
           <div className="max-w-4xl mb-6 lg:mb-0">
             <h1 className="text-4xl sm:text-5xl md:text-6xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-4" style={{ fontSize: 'clamp(28px, 5.5vw, 48px)' }}>
-              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Local</span>{' '}
-              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Businesses</span>
+              Local Businesses
             </h1>
             <p className="text-base sm:text-lg font-bricolage text-gray-600 leading-relaxed">
               Complete fun social media tasks for businesses and earn rewards instantly.
