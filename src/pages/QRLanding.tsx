@@ -61,7 +61,7 @@ const QRLanding = () => {
 
   const handleGetStarted = () => {
     if (!user) {
-      navigate('/auth');
+      navigate(`/signin?next=/qr/${businessId}`);
     } else {
       navigate('/rewards');
     }
@@ -107,18 +107,29 @@ const QRLanding = () => {
     <div className="min-h-screen bg-white">
       <div className="container mx-auto px-4 py-8 max-w-[1100px]">
         {/* Business Hero Card */}
-        <Card className="mb-8 border border-border/60 rounded-2xl shadow-sm">
+        <Card className="mb-8 border border-border/60 rounded-2xl shadow-sm overflow-hidden transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:shadow-lg hover:border-border/40 active:scale-[0.995] motion-reduce:hover:transform-none motion-reduce:hover:scale-100">
+          {/* Banner Logo */}
+          <div className="w-full h-[150px] md:h-[200px] lg:h-[240px] bg-white border-b border-border/60 flex items-center justify-center overflow-hidden">
+            {business.logo_url ? (
+              <img 
+                src={business.logo_url} 
+                alt={`${business.business_name} logo`} 
+                className="w-full h-full object-cover" 
+              />
+            ) : (
+              <div className="w-full h-full bg-white flex items-center justify-center">
+                <div className="w-20 h-20 rounded-full bg-muted flex items-center justify-center text-2xl font-bold text-muted-foreground">
+                  {business.business_name?.charAt(0)?.toUpperCase() || 'B'}
+                </div>
+              </div>
+            )}
+          </div>
+          
+          {/* Business Info */}
           <CardContent className="p-6 md:p-8 text-center">
-            <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-white border border-border/60 flex items-center justify-center overflow-hidden">
-              {business.logo_url ? (
-                <img src={business.logo_url} alt={business.business_name} className="w-full h-full object-cover" />
-              ) : (
-                <QrCode className="w-12 h-12 text-muted-foreground" />
-              )}
-            </div>
             <h1 className="text-2xl md:text-3xl font-bricolage font-bold text-black mb-2">{business.business_name}</h1>
             <div className="flex items-center justify-center space-x-2 text-muted-foreground mb-4">
-              <MapPin className="w-4 h-4" />
+              <MapPin className="w-4 h-4" aria-hidden="true" />
               <span>{business.location}</span>
             </div>
             {business.description && (
@@ -128,7 +139,7 @@ const QRLanding = () => {
         </Card>
 
         {/* Welcome / How It Works */}
-        <Card className="mb-8 border border-border/60 rounded-2xl shadow-sm">
+        <Card className="mb-8 border border-border/60 rounded-2xl shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:shadow-lg hover:border-border/40 active:scale-[0.995] motion-reduce:hover:transform-none motion-reduce:hover:scale-100">
           <CardHeader>
             <CardTitle className="text-2xl font-bricolage font-bold text-black">Welcome to Viralist! 🎉</CardTitle>
             <CardDescription className="text-muted-foreground">
@@ -164,10 +175,10 @@ const QRLanding = () => {
               <Button 
                 onClick={handleGetStarted}
                 size="lg" 
-                className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity rounded-full"
-                aria-label={user ? "Open My Rewards" : "Sign in as an Influencer"}
+                className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:scale-[1.02] hover:shadow-lg active:scale-[0.99] text-white font-bold px-8 py-4 transition-all duration-200 ease-out rounded-full motion-reduce:hover:scale-100"
+                aria-label="Get started now"
               >
-                {user ? 'Go to My Rewards' : 'Sign In as an Influencer'}
+                Get started now!
               </Button>
             </div>
           </CardContent>
@@ -185,7 +196,7 @@ const QRLanding = () => {
               {tasks.map((task) => (
                 <Card 
                   key={task.id} 
-                  className="border border-border/60 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                  className="border border-border/60 rounded-2xl shadow-sm transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:shadow-lg hover:border-border/40 active:scale-[0.995] motion-reduce:hover:transform-none motion-reduce:hover:scale-100"
                 >
                   <CardContent className="p-6">
                     <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
@@ -204,7 +215,7 @@ const QRLanding = () => {
                         
                         <div className="space-y-2 text-sm">
                           <div className="flex items-center text-black">
-                            <Gift className="w-4 h-4 mr-2 text-muted-foreground" />
+                            <Gift className="w-4 h-4 mr-2 text-muted-foreground" aria-hidden="true" />
                             <span className="font-medium">Reward:</span>
                             <span className="ml-2">{formatRewardDisplay(task)}</span>
                           </div>
@@ -220,8 +231,8 @@ const QRLanding = () => {
                       <div className="md:ml-6">
                         <Button
                           onClick={() => handleApplyNow(task.id)}
-                          className="w-full md:w-auto bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium px-6 py-2 transition-opacity rounded-full"
-                          aria-label={`Apply for ${task.title} task`}
+                          className="w-full md:w-auto bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:scale-[1.02] hover:shadow-lg active:scale-[0.99] text-white font-medium px-6 py-2 transition-all duration-200 ease-out rounded-full motion-reduce:hover:scale-100"
+                          aria-label={`Apply now for ${task.title} task`}
                         >
                           Apply Now
                         </Button>
