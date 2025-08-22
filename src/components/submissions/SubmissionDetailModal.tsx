@@ -3,6 +3,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar, ExternalLink, Clock, CheckCircle, Building, User } from 'lucide-react';
+import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
 interface SubmissionDetailModalProps {
   submission: any;
@@ -60,7 +61,11 @@ export const SubmissionDetailModal = ({ submission, isOpen, onClose }: Submissio
             <div className="flex items-center space-x-4 text-sm text-gray-600">
               <span className="flex items-center space-x-1">
                 <span>💰</span>
-                <span>${submission.tasks?.reward}</span>
+                <span 
+                  aria-label={getRewardAriaLabel(submission.tasks)}
+                >
+                  {formatRewardDisplay(submission.tasks)}
+                </span>
               </span>
               <span className="flex items-center space-x-1">
                 <Calendar className="w-4 h-4" />

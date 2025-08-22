@@ -24,6 +24,7 @@ import {
   Trophy,
   Info
 } from 'lucide-react';
+import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
 interface TaskSubmission {
   id: string;
@@ -34,6 +35,7 @@ interface TaskSubmission {
   tasks: {
     title: string;
     reward: number;
+    reward_description?: string;
     platform: string;
     businesses: {
       business_name: string;
@@ -79,6 +81,7 @@ const Profile = () => {
             tasks (
               title,
               reward,
+              reward_description,
               platform,
               description,
               businesses (
@@ -303,9 +306,9 @@ const Profile = () => {
         <div className="grid lg:grid-cols-2 gap-8">
           {/* Profile Information */}
           <Card className="rounded-2xl shadow-lg border border-black/5 overflow-hidden group hover:shadow-xl transition-all duration-300">
-            <CardHeader className="bg-[#F2F3F5] border-b border-black/5 pb-4">
-              <CardTitle className="flex items-center space-x-3 text-xl font-bricolage font-semibold text-black">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center">
+            <CardHeader className="bg-[#F2F3F5] border-b border-black/5 pb-4 pl-4">
+              <CardTitle className="flex items-center text-xl font-bricolage font-semibold text-black">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 flex items-center justify-center mr-3">
                   <User className="w-4 h-4 text-white" />
                 </div>
                 Profile Information
@@ -382,9 +385,9 @@ const Profile = () => {
 
           {/* Verification Status */}
           <Card className="rounded-2xl shadow-lg border border-black/5 overflow-hidden group hover:shadow-xl transition-all duration-300">
-            <CardHeader className="bg-[#F2F3F5] border-b border-black/5 pb-4">
-              <CardTitle className="flex items-center space-x-3 text-xl font-bricolage font-semibold text-black">
-                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center">
+            <CardHeader className="bg-[#F2F3F5] border-b border-black/5 pb-4 pl-4">
+              <CardTitle className="flex items-center text-xl font-bricolage font-semibold text-black">
+                <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center mr-3">
                   <Shield className="w-4 h-4 text-white" />
                 </div>
                 Verification Status
@@ -438,9 +441,9 @@ const Profile = () => {
 
         {/* My Submissions Section */}
         <Card className="mt-8 rounded-2xl shadow-lg border border-black/5 overflow-hidden">
-          <CardHeader className="bg-[#F2F3F5] border-b-2 border-[#E5E7EB] pb-4 mb-5">
-            <CardTitle className="flex items-center space-x-3 text-xl font-bricolage font-bold text-black">
-              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center">
+          <CardHeader className="bg-[#F2F3F5] border-b-2 border-[#E5E7EB] pb-4 mb-5 pl-4">
+            <CardTitle className="flex items-center text-xl font-bricolage font-bold text-black">
+              <div className="w-8 h-8 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center mr-3">
                 <Trophy className="w-4 h-4 text-white" />
               </div>
               My Submissions
@@ -498,7 +501,12 @@ const Profile = () => {
                                   <Clock className="w-3 h-3" />
                                   <span>Pending</span>
                                 </Badge>
-                                <span className="font-bold text-lg text-purple-600 font-sans">${submission.tasks.reward}</span>
+                                <span 
+                                  className="font-bold text-lg text-purple-600 font-sans"
+                                  aria-label={getRewardAriaLabel(submission.tasks)}
+                                >
+                                  {formatRewardDisplay(submission.tasks)}
+                                </span>
                               </div>
                             </div>
                             <Button
@@ -552,7 +560,12 @@ const Profile = () => {
                                   <CheckCircle className="w-3 h-3" />
                                   <span>Approved</span>
                                 </Badge>
-                                <span className="font-bold text-lg text-green-600 font-sans">${submission.tasks.reward}</span>
+                                <span 
+                                  className="font-bold text-lg text-green-600 font-sans"
+                                  aria-label={getRewardAriaLabel(submission.tasks)}
+                                >
+                                  {formatRewardDisplay(submission.tasks)}
+                                </span>
                               </div>
                             </div>
                             <div className="flex gap-3">

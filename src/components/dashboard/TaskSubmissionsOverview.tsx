@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Clock, CheckCircle, ExternalLink, RefreshCw } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
 interface TaskSubmissionsOverviewProps {
   businessId: string;
@@ -212,7 +213,13 @@ export const TaskSubmissionsOverview = ({ businessId }: TaskSubmissionsOverviewP
                         
                         <div>
                           <span className="font-medium text-gray-700">Reward:</span>
-                          <div className="mt-1">{submission.tasks?.reward_description || `$${submission.tasks?.reward}`}</div>
+                          <div className="mt-1">
+                            <span 
+                              aria-label={getRewardAriaLabel(submission.tasks)}
+                            >
+                              {formatRewardDisplay(submission.tasks)}
+                            </span>
+                          </div>
                         </div>
                         
                         <div>

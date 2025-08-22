@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, Clock, ExternalLink, AlertTriangle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
 const AdminSubmissions = () => {
   const { toast } = useToast();
@@ -335,9 +336,9 @@ const AdminSubmissions = () => {
                           <div>
                             <strong>Platform:</strong> {submission.tasks?.platform}
                           </div>
-                          <div>
-                            <strong>Reward:</strong> ${submission.tasks?.reward}
-                          </div>
+          <div>
+            <strong>Reward:</strong> <span aria-label={getRewardAriaLabel(submission.tasks)}>{formatRewardDisplay(submission.tasks)}</span>
+          </div>
                           <div className="text-xs text-gray-400 mt-2">
                             User ID: {submission.influencer_id}
                           </div>
