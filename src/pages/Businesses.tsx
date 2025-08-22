@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MapPin, ChevronDown, Building2, User, Search, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { formatRewardDisplay } from '@/utils/rewardDisplay';
 
 const Businesses = () => {
   const { user, signOut } = useAuth();
@@ -29,7 +30,7 @@ const Businesses = () => {
         .from('businesses')
         .select(`
           *,
-          tasks!inner(id, title, status, reward, description)
+          tasks!inner(id, title, status, reward, description, reward_description)
         `)
         .eq('is_active', true)
         .eq('tasks.status', 'live');
@@ -251,7 +252,7 @@ const Businesses = () => {
                               <div className="text-xs text-gray-600 mb-3 font-bricolage leading-relaxed line-clamp-2">{task.description}</div>
                               <div className="flex items-center justify-between mb-3">
                                 <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-2 py-1 rounded-full text-xs">
-                                  ${task.reward}
+                                  {formatRewardDisplay(task)}
                                 </Badge>
                                 {taskIsFull && (
                                   <Badge variant="secondary" className="text-xs">
