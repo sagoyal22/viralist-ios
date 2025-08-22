@@ -189,7 +189,7 @@ const Businesses = () => {
               <CardContent className="p-4 flex flex-col flex-1">
                 {/* Business Metadata - Below Image */}
                 <div className="mb-3">
-                  <h3 className="font-bricolage font-bold text-lg text-[#2a2a2a] mb-2 leading-tight">{business.business_name}</h3>
+                  <h3 className="font-bricolage font-bold text-xl text-[#2a2a2a] mb-2 leading-tight">{business.business_name}</h3>
                 </div>
                 
                 <div className="flex justify-start mb-2">
