@@ -6,7 +6,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { QrCode, MapPin, Clock, Target, DollarSign } from 'lucide-react';
+import { QrCode, MapPin, UserPlus, CheckCircle, Gift } from 'lucide-react';
+import { formatRewardDisplay } from '@/utils/rewardDisplay';
 
 const QRLanding = () => {
   const { businessId } = useParams();
@@ -62,31 +63,39 @@ const QRLanding = () => {
     if (!user) {
       navigate('/auth');
     } else {
-      navigate('/businesses');
+      navigate('/rewards');
+    }
+  };
+
+  const handleApplyNow = (taskId: string) => {
+    if (!user) {
+      navigate(`/signin?next=/tasks/${taskId}/submit`);
+    } else {
+      navigate(`/tasks/${taskId}/submit`);
     }
   };
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-primary"></div>
       </div>
     );
   }
 
   if (!business) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
-        <Card className="w-full max-w-md text-center">
+      <div className="min-h-screen bg-white flex items-center justify-center p-4">
+        <Card className="w-full max-w-md text-center border border-border/60 rounded-2xl shadow-sm">
           <CardContent className="pt-6">
-            <h2 className="text-2xl font-bold mb-4">Business Not Found</h2>
-            <p className="text-gray-600 mb-6">The QR code you scanned is not valid or the business is no longer active.</p>
+            <h2 className="text-2xl font-bricolage font-bold text-black mb-4">Business Not Found</h2>
+            <p className="text-muted-foreground mb-6">The QR code you scanned is not valid or the business is no longer active.</p>
             <Button 
               onClick={() => navigate('/')}
               size="lg"
-              className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
+              className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity rounded-full"
             >
-              Go Home
+              Back to Home
             </Button>
           </CardContent>
         </Card>
@@ -95,127 +104,148 @@ const QRLanding = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
-      <div className="max-w-2xl mx-auto pt-8">
-        {/* Business Header */}
-        <Card className="mb-8">
-          <CardHeader className="text-center">
-            <div className="w-20 h-20 mx-auto mb-4 rounded-full bg-gray-100 flex items-center justify-center overflow-hidden">
+    <div className="min-h-screen bg-white">
+      <div className="container mx-auto px-4 py-8 max-w-[1100px]">
+        {/* Business Hero Card */}
+        <Card className="mb-8 border border-border/60 rounded-2xl shadow-sm">
+          <CardContent className="p-6 md:p-8 text-center">
+            <div className="w-24 h-24 mx-auto mb-6 rounded-2xl bg-white border border-border/60 flex items-center justify-center overflow-hidden">
               {business.logo_url ? (
                 <img src={business.logo_url} alt={business.business_name} className="w-full h-full object-cover" />
               ) : (
-                <QrCode className="w-10 h-10 text-gray-500" />
+                <QrCode className="w-12 h-12 text-muted-foreground" />
               )}
             </div>
-            <CardTitle className="text-2xl text-gradient">{business.business_name}</CardTitle>
-            <CardDescription className="flex items-center justify-center space-x-2">
+            <h1 className="text-2xl md:text-3xl font-bricolage font-bold text-black mb-2">{business.business_name}</h1>
+            <div className="flex items-center justify-center space-x-2 text-muted-foreground mb-4">
               <MapPin className="w-4 h-4" />
               <span>{business.location}</span>
-            </CardDescription>
+            </div>
             {business.description && (
-              <p className="text-gray-600 mt-4">{business.description}</p>
+              <p className="text-muted-foreground max-w-2xl mx-auto">{business.description}</p>
             )}
-          </CardHeader>
+          </CardContent>
         </Card>
 
-        <Card className="mb-8">
+        {/* Welcome / How It Works */}
+        <Card className="mb-8 border border-border/60 rounded-2xl shadow-sm">
           <CardHeader>
-            <CardTitle>Welcome to Viralist! 🎉</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl font-bricolage font-bold text-black">Welcome to Viralist! 🎉</CardTitle>
+            <CardDescription className="text-muted-foreground">
               You've discovered {business.business_name}! Complete social media tasks to earn rewards and help local businesses grow.
             </CardDescription>
           </CardHeader>
           <CardContent>
-            <div className="space-y-4">
-              <div className="flex items-start space-x-3">
-                <div className="w-6 h-6 bg-pink-100 rounded-full flex items-center justify-center text-pink-600 font-bold text-sm mt-1">1</div>
+            <div className="space-y-6">
+              <div className="flex items-start space-x-4">
+                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 to-purple-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">1</div>
                 <div>
-                  <h4 className="font-semibold">Create Your Account</h4>
-                  <p className="text-sm text-gray-600">Sign up and verify your social media accounts</p>
+                  <h4 className="font-semibold text-black mb-1">Create Your Account</h4>
+                  <p className="text-sm text-muted-foreground">Sign up and verify your social media accounts</p>
                 </div>
               </div>
-              <div className="flex items-start space-x-3">
-                <div className="w-6 h-6 bg-pink-100 rounded-full flex items-center justify-center text-pink-600 font-bold text-sm mt-1">2</div>
+              <div className="flex items-start space-x-4">
+                <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-orange-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">2</div>
                 <div>
-                  <h4 className="font-semibold">Complete Tasks</h4>
-                  <p className="text-sm text-gray-600">Post about businesses and earn rewards</p>
+                  <h4 className="font-semibold text-black mb-1">Complete Tasks</h4>
+                  <p className="text-sm text-muted-foreground">Post about local businesses and earn rewards</p>
                 </div>
               </div>
-              <div className="flex items-start space-x-3">
-                <div className="w-6 h-6 bg-pink-100 rounded-full flex items-center justify-center text-pink-600 font-bold text-sm mt-1">3</div>
+              <div className="flex items-start space-x-4">
+                <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">3</div>
                 <div>
-                  <h4 className="font-semibold">Claim Rewards</h4>
-                  <p className="text-sm text-gray-600">Show your approved tasks to get free stuff!</p>
+                  <h4 className="font-semibold text-black mb-1">Claim Rewards</h4>
+                  <p className="text-sm text-muted-foreground">Show your approved tasks in-store to get free stuff!</p>
                 </div>
               </div>
+            </div>
+            
+            <div className="mt-8 text-center">
+              <Button 
+                onClick={handleGetStarted}
+                size="lg" 
+                className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity rounded-full"
+                aria-label={user ? "Open My Rewards" : "Sign in as an Influencer"}
+              >
+                {user ? 'Go to My Rewards' : 'Sign In as an Influencer'}
+              </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Sign In Button */}
-        <div className="text-center mb-8">
-          <Button 
-            size="lg" 
-            className="bg-primary text-primary-foreground hover:bg-primary/90 px-8 py-3 text-lg font-semibold"
-            onClick={() => navigate('/auth')}
-          >
-            Sign In as an Influencer
-          </Button>
-        </div>
-
-        {/* Active Tasks */}
-        {tasks.length > 0 && (
-          <Card className="mb-8">
-            <CardHeader>
-              <CardTitle className="flex items-center space-x-2">
-                <Target className="w-5 h-5" />
-                <span>Available Tasks</span>
-              </CardTitle>
-              <CardDescription>
-                Complete these tasks to earn rewards from {business.business_name}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {tasks.map((task) => (
-                  <div key={task.id} className="border rounded-lg p-4 bg-white/50">
-                    <div className="flex justify-between items-start mb-2">
-                      <h4 className="font-semibold">{task.title}</h4>
-                      <div className="flex items-center space-x-2">
-                        <Badge variant="secondary" className="capitalize">
-                          {task.platform}
-                        </Badge>
-                        <div className="flex items-center text-green-600 font-medium">
-                          <span>{task.reward}</span>
+        {/* Available Tasks Section */}
+        {tasks.length > 0 ? (
+          <div className="mb-8">
+            <div className="mb-6">
+              <h2 className="text-2xl font-bricolage font-bold text-black mb-2">Available Tasks</h2>
+              <p className="text-muted-foreground">Complete these tasks to earn rewards from {business.business_name}.</p>
+            </div>
+            
+            <div className="grid gap-4 md:gap-6">
+              {tasks.map((task) => (
+                <Card 
+                  key={task.id} 
+                  className="border border-border/60 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all duration-200"
+                >
+                  <CardContent className="p-6">
+                    <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4">
+                      <div className="flex-1">
+                        <div className="flex items-start justify-between mb-3">
+                          <h3 className="font-semibold text-black text-lg">{task.title}</h3>
+                          <Badge 
+                            variant="secondary" 
+                            className="capitalize bg-muted text-muted-foreground"
+                          >
+                            {task.platform}
+                          </Badge>
+                        </div>
+                        
+                        <p className="text-muted-foreground mb-4 leading-relaxed">{task.description}</p>
+                        
+                        <div className="space-y-2 text-sm">
+                          <div className="flex items-center text-black">
+                            <Gift className="w-4 h-4 mr-2 text-muted-foreground" />
+                            <span className="font-medium">Reward:</span>
+                            <span className="ml-2">{formatRewardDisplay(task)}</span>
+                          </div>
+                          {task.quantity && (
+                            <div className="flex items-center text-muted-foreground">
+                              <span className="font-medium">Quantity:</span>
+                              <span className="ml-2">{task.quantity} available</span>
+                            </div>
+                          )}
                         </div>
                       </div>
+                      
+                      <div className="md:ml-6">
+                        <Button
+                          onClick={() => handleApplyNow(task.id)}
+                          className="w-full md:w-auto bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium px-6 py-2 transition-opacity rounded-full"
+                          aria-label={`Apply for ${task.title} task`}
+                        >
+                          Apply Now
+                        </Button>
+                      </div>
                     </div>
-                    <p className="text-sm text-gray-600 mb-3">{task.description}</p>
-                    <div className="flex justify-between items-center text-xs text-gray-500">
-                      <span>Reward: {task.reward_description}</span>
-                      <span>Quantity: {task.quantity} available</span>
-                    </div>
-                  </div>
-                ))}
-              </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          </div>
+        ) : (
+          <Card className="border border-border/60 rounded-2xl shadow-sm text-center">
+            <CardContent className="p-8">
+              <h3 className="text-xl font-bricolage font-bold text-black mb-2">No tasks available right now</h3>
+              <p className="text-muted-foreground mb-6">Check back soon or browse other businesses.</p>
+              <Button
+                onClick={() => navigate('/businesses')}
+                className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium px-6 py-2 transition-opacity rounded-full"
+              >
+                Browse Businesses
+              </Button>
             </CardContent>
           </Card>
         )}
-
-        {/* CTA */}
-        <div className="text-center">
-          <Button 
-            onClick={handleGetStarted} 
-            size="lg" 
-            className="bg-gradient-primary hover:opacity-90 text-white font-medium px-8 py-4 transition-opacity"
-          >
-            {user ? 'See Active Tasks' : 'Get Started Now'}
-          </Button>
-          <p className="text-sm text-gray-500 mt-4">
-            <Clock className="w-4 h-4 inline mr-1" />
-            Tasks are monitored for 24 hours after posting
-          </p>
-        </div>
       </div>
     </div>
   );
