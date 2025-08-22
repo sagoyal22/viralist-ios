@@ -61,6 +61,17 @@ const BusinessDashboard = () => {
     fetchData();
   }, [businessId, user, navigate]);
 
+  const handleSignOut = async () => {
+    try {
+      await supabase.auth.signOut();
+      navigate('/auth');
+    } catch (error) {
+      console.error('Error signing out:', error);
+      // Still navigate to auth page even if sign out fails
+      navigate('/auth');
+    }
+  };
+
   if (loading) {
     return <LoadingSpinner />;
   }
@@ -139,7 +150,7 @@ const BusinessDashboard = () => {
             </Link>
           </Button>
           <Button 
-            onClick={() => {/* Add sign out logic */}}
+            onClick={handleSignOut}
             variant="outline"
             className="rounded-full font-bold border-gray-300 bg-white hover:bg-gray-50 px-6"
           >
