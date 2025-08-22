@@ -101,138 +101,144 @@ const ManageBusinessTasks = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
-      <div className="max-w-6xl mx-auto pt-8">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[1200px] mx-auto px-6 py-6">
         <div className="flex items-center justify-between mb-6">
           <div className="flex items-center space-x-4">
             <Button
               variant="outline"
               size="sm"
               onClick={() => navigate(`/business/${businessId}/dashboard`)}
+              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Dashboard
             </Button>
-            <h1 className="text-2xl font-bold text-gradient">Manage Tasks</h1>
+            <div>
+              <h1 className="text-3xl font-bold text-black">Manage Tasks</h1>
+              <p className="text-gray-500">Manage all tasks created for your business</p>
+            </div>
           </div>
           <Button
             onClick={() => navigate(`/business/${businessId}/create-task`)}
-            className="bg-gradient-primary hover:opacity-90"
+            className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-bold px-6 py-3 transition-all"
           >
             <Plus className="w-4 h-4 mr-2" />
             Create Task
           </Button>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Your Tasks</CardTitle>
-            <CardDescription>
-              Manage all tasks created for your business
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            {tasks.length === 0 ? (
-              <div className="text-center py-12">
-                <h3 className="text-xl font-semibold text-gray-700 mb-4">No Tasks Yet</h3>
-                <p className="text-gray-600 mb-6">Create your first task to start working with influencers!</p>
-                <Button
-                  onClick={() => navigate(`/business/${businessId}/create-task`)}
-                  className="bg-gradient-primary hover:opacity-90"
-                >
-                  Create Your First Task
-                </Button>
+        {tasks.length === 0 ? (
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-8">
+            <div className="text-center py-12">
+              <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
+                <Plus className="w-8 h-8 text-gray-400" />
               </div>
-            ) : (
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Task Name</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Platform</TableHead>
-                    <TableHead>Submissions</TableHead>
-                    <TableHead>Created</TableHead>
-                    <TableHead>Last Updated</TableHead>
-                    <TableHead>Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {tasks.map((task) => (
-                    <TableRow key={task.id} className="hover:bg-muted/50 transition-colors">
-                      <TableCell className="font-medium">{task.title}</TableCell>
-                      <TableCell>
-                        <Badge variant={task.status === 'live' ? 'default' : task.status === 'paused' ? 'secondary' : 'outline'}>
-                          {task.status}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        <span className="capitalize">{task.platform}</span>
-                      </TableCell>
-                      <TableCell>{task.task_submissions?.[0]?.count || 0}</TableCell>
-                      <TableCell>
-                        {new Date(task.created_at).toLocaleDateString()}
-                      </TableCell>
-                      <TableCell>
-                        <span className="text-sm text-muted-foreground">
-                          {new Date(task.updated_at || task.created_at).toLocaleDateString()}
-                        </span>
-                      </TableCell>
-                      <TableCell>
-                        <div className="flex space-x-2">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => navigate(`/business/${businessId}/tasks/${task.id}/submissions`)}
-                            title="View Submissions"
+              <h3 className="text-xl font-bold text-black mb-2">You haven't created any tasks yet</h3>
+              <p className="text-gray-500 mb-6">Create your first task to start working with influencers!</p>
+              <Button
+                onClick={() => navigate(`/business/${businessId}/create-task`)}
+                className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-bold px-6 py-3"
+              >
+                Create Task
+              </Button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {tasks.map((task) => (
+              <div 
+                key={task.id} 
+                className="rounded-2xl border border-black/10 bg-white shadow-md transition-all hover:-translate-y-0.5 hover:shadow-2xl p-6"
+              >
+                <div className="flex items-start justify-between mb-4">
+                  <div className="flex-1">
+                    <div className="flex items-center space-x-3 mb-2">
+                      <h3 className="text-lg font-bold text-black">{task.title}</h3>
+                      <div className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
+                        task.status === 'live' 
+                          ? 'bg-green-50 text-green-700' 
+                          : 'bg-gray-100 text-gray-600'
+                      }`}>
+                        {task.status}
+                      </div>
+                    </div>
+                    
+                    <div className="flex items-center space-x-4 mb-3 text-sm">
+                      <div className="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 capitalize">
+                        {task.platform}
+                      </div>
+                      <span className="text-gray-500">
+                        {task.reward_description || task.reward_text || (task.reward > 0 ? `$${task.reward}` : 'Free item')}
+                      </span>
+                      <span className="text-gray-500">Max {task.quantity} influencers</span>
+                    </div>
+                    
+                    <p className="text-gray-600 text-sm line-clamp-2">{task.description}</p>
+                  </div>
+                </div>
+                
+                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                  <div className="flex items-center space-x-4 text-xs text-gray-500">
+                    <span>Created {new Date(task.created_at).toLocaleDateString()}</span>
+                    <span>Last updated {new Date(task.updated_at || task.created_at).toLocaleDateString()}</span>
+                  </div>
+                  
+                  <div className="flex items-center space-x-2">
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => navigate(`/business/${businessId}/tasks/${task.id}/submissions`)}
+                      title="View Submissions"
+                      className="h-8 w-8 p-0 hover:bg-gray-100"
+                    >
+                      <Eye className="w-4 h-4" />
+                    </Button>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleEditTask(task)}
+                      title="Edit Task"
+                      className="h-8 w-8 p-0 hover:bg-gray-100"
+                    >
+                      <Edit className="w-4 h-4" />
+                    </Button>
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          disabled={deleting === task.id}
+                          title="Delete Task"
+                          className="h-8 w-8 p-0 hover:bg-red-50 hover:text-red-600"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent className="rounded-2xl">
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Delete Task</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Are you sure you want to delete "{task.title}"? This action cannot be undone.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel className="rounded-full">Cancel</AlertDialogCancel>
+                          <AlertDialogAction
+                            onClick={() => handleDeleteTask(task.id)}
+                            className="rounded-full bg-red-600 hover:bg-red-700 text-white"
                           >
-                            <Eye className="w-4 h-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => handleEditTask(task)}
-                            title="Edit Task"
-                          >
-                            <Edit className="w-4 h-4" />
-                          </Button>
-                          <AlertDialog>
-                            <AlertDialogTrigger asChild>
-                              <Button
-                                variant="ghost"
-                                size="sm"
-                                disabled={deleting === task.id}
-                                title="Delete Task"
-                              >
-                                <Trash2 className="w-4 h-4" />
-                              </Button>
-                            </AlertDialogTrigger>
-                            <AlertDialogContent>
-                              <AlertDialogHeader>
-                                <AlertDialogTitle>Delete Task</AlertDialogTitle>
-                                <AlertDialogDescription>
-                                  Are you sure you want to delete "{task.title}"? This action cannot be undone.
-                                </AlertDialogDescription>
-                              </AlertDialogHeader>
-                              <AlertDialogFooter>
-                                <AlertDialogCancel>Cancel</AlertDialogCancel>
-                                <AlertDialogAction
-                                  onClick={() => handleDeleteTask(task.id)}
-                                  className="bg-red-600 hover:bg-red-700"
-                                >
-                                  Delete
-                                </AlertDialogAction>
-                              </AlertDialogFooter>
-                            </AlertDialogContent>
-                          </AlertDialog>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            )}
-          </CardContent>
-        </Card>
+                            Delete
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
 
         <EditTaskModal
           open={editModalOpen}
