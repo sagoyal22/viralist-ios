@@ -127,8 +127,7 @@ const Businesses = () => {
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Businesses</span>
             </h1>
             <p className="text-base sm:text-lg font-bricolage text-gray-600 leading-relaxed">
-              Discover businesses and earn rewards for your content{' '}
-              <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-semibold">@viral6683</span>
+              Complete fun social media tasks for businesses and earn rewards instantly.
             </p>
           </div>
           <div className="flex items-center space-x-3">
@@ -171,7 +170,7 @@ const Businesses = () => {
               className="group overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 flex flex-col max-w-[380px] mx-auto w-full"
             >
               {/* Full-width Header Image */}
-              <div className="w-full h-40 sm:h-36 lg:h-44 overflow-hidden bg-gradient-to-r from-purple-500 to-pink-500 relative">
+              <div className="w-full h-40 sm:h-36 lg:h-44 overflow-hidden bg-white relative">
                 {business.logo_url ? (
                   <img 
                     src={business.logo_url} 
@@ -180,7 +179,7 @@ const Businesses = () => {
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-6xl font-bricolage font-bold text-white">
+                    <span className="text-6xl font-bricolage font-bold text-gray-600">
                       {business.business_name.charAt(0)}
                     </span>
                   </div>
