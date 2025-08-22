@@ -32,6 +32,7 @@ import AdminSubmissions from "./pages/AdminSubmissions";
 import AdminBusinesses from "./pages/AdminBusinesses";
 import Profile from "./pages/Profile";
 import BusinessProfile from "./pages/BusinessProfile";
+import BusinessPreview from "./pages/BusinessPreview";
 import Rewards from "./pages/Rewards";
 import Help from "./pages/Help";
 import ForgotPassword from "./pages/ForgotPassword";
@@ -68,6 +69,7 @@ const App = () => (
             <Route path="/business-signup" element={<BusinessSignup />} />
             <Route path="/business/:businessId/success" element={<BusinessSuccess />} />
             <Route path="/business/:businessId/dashboard" element={<BusinessDashboard />} />
+            <Route path="/business/:businessId/preview" element={<BusinessPreview />} />
             <Route path="/business/:businessId/create-task" element={<CreateTask />} />
             <Route path="/business/:businessId/tasks-manage" element={<ManageTasks />} />
             <Route path="/business/:businessId/analytics" element={<BusinessAnalytics />} />
