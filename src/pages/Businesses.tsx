@@ -6,14 +6,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, ChevronDown, Monitor, Users, Building2, User, Search } from 'lucide-react';
+import { MapPin, ChevronDown, Building2, User, Search, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
 
 const Businesses = () => {
   const { user } = useAuth();
@@ -21,13 +15,10 @@ const Businesses = () => {
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // Debug log to verify component is loading
-  console.log('🏢 Businesses component loaded at:', new Date().toISOString());
-  console.log('📋 Businesses data:', businesses.length, 'businesses found');
+  const [expandedCard, setExpandedCard] = useState<string | null>(null);
+  const [loadingTasks, setLoadingTasks] = useState<string | null>(null);
 
   useEffect(() => {
-    console.log('👤 User:', user ? 'logged in' : 'not logged in');
     if (!user) {
       navigate('/auth');
       return;
@@ -67,39 +58,31 @@ const Businesses = () => {
     setFilteredBusinesses(filtered);
   };
 
-  const handleIndustryFilter = (industry: string) => {
-    if (!industry) {
-      setFilteredBusinesses(businesses);
-      return;
-    }
-
-    const filtered = businesses.filter(business => 
-      business.industry === industry
-    );
-    setFilteredBusinesses(filtered);
-  };
-
   const handleClearFilters = () => {
     setFilteredBusinesses(businesses);
-  };
-
-  const handleViewTasks = (businessId: string) => {
-    navigate(`/business/${businessId}/tasks`);
   };
 
   const handleProfileClick = () => {
     navigate('/profile');
   };
 
+  const toggleTaskExpansion = (businessId: string) => {
+    setExpandedCard(expandedCard === businessId ? null : businessId);
+  };
+
+  const handleTaskClick = (businessId: string, taskId: string) => {
+    navigate(`/business/${businessId}/task/${taskId}`);
+  };
+
   if (loading) {
     return (
-      <div className="min-h-screen bg-white flex items-center justify-center">
+      <div className="min-h-screen bg-background flex items-center justify-center">
         <div className="text-center">
-          <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse">
-            <Building2 className="w-8 h-8 text-white" />
+          <div className="w-14 h-14 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4 animate-pulse">
+            <Building2 className="w-7 h-7 text-white" />
           </div>
-          <div className="animate-spin rounded-full h-12 w-12 border-4 border-gray-200 border-t-purple-500 mx-auto mb-4"></div>
-          <p className="font-bricolage font-medium text-gray-600">Loading businesses...</p>
+          <div className="animate-spin rounded-full h-10 w-10 border-4 border-gray-200 border-t-purple-500 mx-auto mb-3"></div>
+          <p className="font-bricolage font-medium text-gray-600 text-sm">Loading businesses...</p>
         </div>
       </div>
     );
@@ -107,65 +90,63 @@ const Businesses = () => {
 
   return (
     <div className="min-h-screen bg-background px-4 sm:px-6 lg:px-8">
-      <div className="max-w-6xl mx-auto pt-16">
-        {/* Header - Match Homepage Hero Typography Exactly */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-16">
-          <div className="max-w-4xl mb-8 lg:mb-0">
-            <h1 className="text-5xl sm:text-6xl md:text-7xl lg:text-7xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-6">
+      <div className="max-w-6xl mx-auto pt-14">
+        {/* Header - Scaled Down */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-14">
+          <div className="max-w-4xl mb-6 lg:mb-0">
+            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-5" style={{ fontSize: 'clamp(32px, 6vw, 56px)' }}>
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Local</span>{' '}
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Businesses</span>
             </h1>
-            <p className="text-lg sm:text-xl font-bricolage text-gray-600 leading-relaxed">
+            <p className="text-base sm:text-lg font-bricolage text-gray-600 leading-relaxed">
               Discover businesses and earn rewards for your content{' '}
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-semibold">@viral6683</span>
             </p>
           </div>
-          <div className="flex items-center space-x-4">
+          <div className="flex items-center space-x-3">
             <Button 
               onClick={handleProfileClick}
-              size="lg"
-              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-10 py-4 text-xl rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
+              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-8 py-3 text-lg rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
               aria-label="Go to profile"
             >
-              <User className="w-5 h-5 mr-2" />
+              <User className="w-4 h-4 mr-2" />
               Profile
             </Button>
             <Button 
               onClick={() => navigate('/auth')}
-              size="lg"
-              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-10 py-4 text-xl rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
+              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-8 py-3 text-lg rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
             >
               Sign Out
             </Button>
           </div>
         </div>
 
-        {/* Search Section */}
-        <div className="relative mb-16">
-          <div className="bg-white/90 backdrop-blur-sm rounded-2xl shadow-lg border border-white/20 p-1 max-w-2xl mx-auto">
+        {/* Search Section - Scaled Down */}
+        <div className="relative mb-14">
+          <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-white/20 p-1 max-w-2xl mx-auto">
             <div className="relative">
-              <Search className="absolute left-6 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+              <Search className="absolute left-5 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
                 placeholder="Search businesses by name, location, or industry..."
-                className="pl-14 pr-6 py-5 text-lg font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-xl"
+                className="pl-12 pr-5 py-4 text-base font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg"
                 onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
           </div>
         </div>
 
-        {/* Businesses Grid - Match Homepage Card Spacing */}
-        <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-6 lg:gap-8">
+        {/* Businesses Grid - New Layout */}
+        <div className="grid md:grid-cols-2 gap-5 lg:gap-6">
           {filteredBusinesses.map((business) => (
             <Card 
               key={business.id} 
-              className="group overflow-hidden bg-card border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-1 hover:scale-[1.01] hover:border-black/10"
+              className="group overflow-hidden bg-white border border-black/8 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/12 flex flex-col min-h-[420px]"
             >
-              <CardContent className="p-6">
-                {/* Business Logo - Much Larger */}
-                <div className="flex items-start gap-6 mb-6">
+              <CardContent className="p-5 flex flex-col flex-1">
+                {/* Logo - Centered, Large */}
+                <div className="flex justify-center mb-4">
                   {business.logo_url ? (
-                    <div className="w-28 h-28 rounded-2xl overflow-hidden bg-muted flex-shrink-0 shadow-sm">
+                    <div className="w-28 h-28 rounded-xl overflow-hidden bg-muted shadow-sm">
                       <img 
                         src={business.logo_url} 
                         alt={`${business.business_name} logo`} 
@@ -173,86 +154,108 @@ const Businesses = () => {
                       />
                     </div>
                   ) : (
-                    <div className="w-28 h-28 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center flex-shrink-0 shadow-sm">
-                      <span className="text-3xl font-bricolage font-bold text-white">
+                    <div className="w-28 h-28 bg-gradient-to-r from-purple-500 to-pink-500 rounded-xl flex items-center justify-center shadow-sm">
+                      <span className="text-2xl font-bricolage font-bold text-white">
                         {business.business_name.charAt(0)}
                       </span>
                     </div>
                   )}
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bricolage font-bold text-xl text-[#2a2a2a] mb-3 leading-tight">{business.business_name}</h3>
-                    <div className="inline-flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white shadow-sm mb-3">
-                      <span className="text-sm font-medium">{business.industry}</span>
-                    </div>
-                    <div className="flex items-center text-gray-600 text-sm font-bricolage">
-                      <MapPin className="w-4 h-4 mr-2 flex-shrink-0" />
-                      <span className="truncate">{business.location}</span>
-                    </div>
-                  </div>
+                </div>
+                
+                {/* Business Metadata - Below Logo */}
+                <div className="text-center mb-3">
+                  <h3 className="font-bricolage font-bold text-lg text-[#2a2a2a] mb-2 leading-tight">{business.business_name}</h3>
+                </div>
+                
+                <div className="flex justify-center mb-3">
+                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-3 py-1 rounded-full text-xs">
+                    {business.industry}
+                  </Badge>
+                </div>
+                
+                <div className="flex items-center justify-center text-gray-600 text-sm font-bricolage mb-4">
+                  <MapPin className="w-4 h-4 mr-2 flex-shrink-0" />
+                  <span>{business.location}</span>
                 </div>
                 
                 {business.description && (
-                  <p className="text-gray-600 text-sm mb-6 line-clamp-2 font-bricolage leading-relaxed">{business.description}</p>
+                  <p className="text-gray-600 text-sm mb-4 line-clamp-2 font-bricolage leading-relaxed text-center">{business.description}</p>
                 )}
                 
-                {/* Active Tasks Button */}
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <Button 
-                      size="lg"
-                      className="w-full justify-between bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium text-base py-4 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
-                      aria-label={`View ${business.tasks?.length || 0} active tasks for ${business.business_name}`}
+                {/* Active Tasks Button - Pinned to Bottom */}
+                <div className="mt-auto">
+                  <Button 
+                    onClick={() => toggleTaskExpansion(business.id)}
+                    className="w-full justify-between bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium text-sm py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+                    aria-label={`Open tasks for ${business.business_name}`}
+                    aria-expanded={expandedCard === business.id}
+                    aria-controls={`tasks-${business.id}`}
+                  >
+                    <span>
+                      {loadingTasks === business.id ? (
+                        <>
+                          <Loader2 className="w-4 h-4 mr-2 animate-spin inline" />
+                          Loading...
+                        </>
+                      ) : (
+                        `${business.tasks?.length || 0} Active Task${business.tasks?.length !== 1 ? 's' : ''}`
+                      )}
+                    </span>
+                    <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${expandedCard === business.id ? 'rotate-180' : ''}`} />
+                  </Button>
+                  
+                  {/* Task Dropdown - Expanded State */}
+                  {expandedCard === business.id && (
+                    <div 
+                      id={`tasks-${business.id}`}
+                      className="mt-3 bg-white border border-gray-200 shadow-xl rounded-xl p-3 z-50"
+                      role="region"
+                      aria-label={`Tasks for ${business.business_name}`}
                     >
-                      <span>{business.tasks?.length || 0} Active Task{business.tasks?.length !== 1 ? 's' : ''}</span>
-                      <ChevronDown className="h-5 w-5" />
-                    </Button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent className="w-full min-w-[400px] bg-white border border-gray-200 shadow-2xl z-50 rounded-2xl p-3">
-                    {business.tasks && business.tasks.length > 0 ? (
-                      business.tasks.map((task: any) => (
-                        <DropdownMenuItem 
-                          key={task.id}
-                          onClick={() => navigate(`/business/${business.id}/task/${task.id}`)}
-                          className="cursor-pointer p-6 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 rounded-xl mb-2 transition-colors duration-200"
-                          aria-label={`Apply for task: ${task.title}`}
-                        >
-                          <div className="w-full">
-                            <div className="font-bricolage font-bold text-lg text-[#2a2a2a] mb-2">{task.title}</div>
-                            <div className="text-sm text-gray-600 mb-4 font-bricolage leading-relaxed">{task.description}</div>
+                      {business.tasks && business.tasks.length > 0 ? (
+                        business.tasks.map((task: any, index: number) => (
+                          <button
+                            key={task.id}
+                            onClick={() => handleTaskClick(business.id, task.id)}
+                            className="w-full text-left cursor-pointer p-4 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 rounded-lg mb-2 last:mb-0 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            aria-label={`Apply for task: ${task.title}`}
+                            tabIndex={0}
+                          >
+                            <div className="font-bricolage font-bold text-base text-[#2a2a2a] mb-2">{task.title}</div>
+                            <div className="text-xs text-gray-600 mb-3 font-bricolage leading-relaxed">{task.description}</div>
                             <div className="flex items-center justify-between">
-                              <div className="inline-flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white shadow-sm">
-                                <span className="text-sm font-medium">Reward: ${task.reward}</span>
-                              </div>
-                              <span className="text-sm bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-bricolage font-bold">Apply →</span>
+                              <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-3 py-1 rounded-full text-xs">
+                                Reward: ${task.reward}
+                              </Badge>
+                              <span className="text-xs bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-bricolage font-bold">Apply →</span>
                             </div>
-                          </div>
-                        </DropdownMenuItem>
-                      ))
-                    ) : (
-                      <DropdownMenuItem className="p-6 text-gray-500 font-bricolage text-center rounded-xl">
-                        No active tasks available
-                      </DropdownMenuItem>
-                    )}
-                  </DropdownMenuContent>
-                </DropdownMenu>
+                          </button>
+                        ))
+                      ) : (
+                        <div className="p-4 text-gray-500 font-bricolage text-center text-sm rounded-lg">
+                          No active tasks available
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
               </CardContent>
             </Card>
           ))}
         </div>
 
-        {/* Empty State */}
+        {/* Empty State - Scaled Down */}
         {filteredBusinesses.length === 0 && businesses.length > 0 && (
-          <div className="text-center py-20">
+          <div className="text-center py-16">
             <div className="max-w-md mx-auto">
-              <div className="w-24 h-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-8">
-                <Search className="w-12 h-12 text-white" />
+              <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <Search className="w-10 h-10 text-white" />
               </div>
-              <h3 className="text-3xl font-bricolage font-bold text-[#2a2a2a] mb-4">No businesses found</h3>
-              <p className="text-gray-600 mb-8 font-bricolage text-lg">Try adjusting your search or explore all available businesses</p>
+              <h3 className="text-2xl font-bricolage font-bold text-[#2a2a2a] mb-3">No businesses found</h3>
+              <p className="text-gray-600 mb-6 font-bricolage text-base">Try adjusting your search or explore all available businesses</p>
               <Button 
                 onClick={handleClearFilters} 
-                size="lg"
-                className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-10 py-4 text-xl rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
+                className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-8 py-3 text-lg rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
               >
                 Clear Filters
               </Button>
@@ -261,13 +264,13 @@ const Businesses = () => {
         )}
 
         {businesses.length === 0 && (
-          <div className="text-center py-20">
+          <div className="text-center py-16">
             <div className="max-w-md mx-auto">
-              <div className="w-24 h-24 bg-gradient-to-r from-purple-500 to-pink-500 rounded-3xl flex items-center justify-center mx-auto mb-8">
-                <Building2 className="w-12 h-12 text-white" />
+              <div className="w-20 h-20 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
+                <Building2 className="w-10 h-10 text-white" />
               </div>
-              <h3 className="text-3xl font-bricolage font-bold text-[#2a2a2a] mb-4">No Active Businesses</h3>
-              <p className="text-gray-600 font-bricolage text-lg">Check back soon for new business opportunities!</p>
+              <h3 className="text-2xl font-bricolage font-bold text-[#2a2a2a] mb-3">No Active Businesses</h3>
+              <p className="text-gray-600 font-bricolage text-base">Check back soon for new business opportunities!</p>
             </div>
           </div>
         )}
