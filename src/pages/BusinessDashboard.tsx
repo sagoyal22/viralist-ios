@@ -6,12 +6,13 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
-import DashboardHeader from '@/components/dashboard/DashboardHeader';
 import QRCodeCard from '@/components/dashboard/QRCodeCard';
 import QuickStatsCard from '@/components/dashboard/QuickStatsCard';
 import QuickActionsCard from '@/components/dashboard/QuickActionsCard';
 import RecentTasksCard from '@/components/dashboard/RecentTasksCard';
 import { TaskSubmissionsOverview } from '@/components/dashboard/TaskSubmissionsOverview';
+import { Link } from 'react-router-dom';
+import { Eye, BarChart3, LogOut } from 'lucide-react';
 
 const BusinessDashboard = () => {
   const { businessId } = useParams();
@@ -81,15 +82,73 @@ const BusinessDashboard = () => {
   const activeTasks = tasks.filter(t => t.status === 'live').length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
-      <div className="max-w-6xl mx-auto pt-8">
-        <DashboardHeader 
-          businessName={business.business_name}
-          location={business.location}
-          businessId={business.id}
-        />
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[1200px] mx-auto px-6 py-8">
+        {/* Hero Banner */}
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md mb-8 overflow-hidden">
+          {business.logo_url ? (
+            <div className="relative h-48 md:h-56">
+              <img 
+                src={business.logo_url} 
+                alt={`${business.business_name} banner`}
+                className="w-full h-full object-cover"
+              />
+              {/* Edit Logo Button for authorized users */}
+              <button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/20 hover:bg-black/30 backdrop-blur-sm text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-white/50">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+            </div>
+          ) : (
+            <div className="relative h-48 md:h-56 bg-gradient-to-r from-gray-100 to-gray-200 flex items-center justify-center">
+              <span className="text-gray-400 text-lg">Upload your business banner</span>
+              {/* Edit Logo Button for authorized users */}
+              <button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/20 hover:bg-black/30 backdrop-blur-sm text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-white/50">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                </svg>
+              </button>
+            </div>
+          )}
+          <div className="p-6">
+            <h1 className="text-3xl font-bold text-black mb-1">{business.business_name}</h1>
+            <p className="text-gray-600 text-lg">{business.location}</p>
+          </div>
+        </div>
 
-        <div className="grid lg:grid-cols-3 gap-6 mb-6">
+        {/* Top Bar Actions */}
+        <div className="flex flex-wrap gap-3 justify-end mb-8">
+          <Button 
+            asChild 
+            className="rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white px-6"
+          >
+            <Link to={`/business/${business.id}/preview`}>
+              <Eye className="w-4 h-4 mr-2" />
+              Preview Page
+            </Link>
+          </Button>
+          <Button 
+            asChild 
+            variant="outline"
+            className="rounded-full font-bold border-gray-300 bg-white hover:bg-gray-50 px-6"
+          >
+            <Link to={`/business/${business.id}/analytics`}>
+              <BarChart3 className="w-4 h-4 mr-2" />
+              Analytics
+            </Link>
+          </Button>
+          <Button 
+            onClick={() => {/* Add sign out logic */}}
+            variant="outline"
+            className="rounded-full font-bold border-gray-300 bg-white hover:bg-gray-50 px-6"
+          >
+            <LogOut className="w-4 h-4 mr-2" />
+            Sign Out
+          </Button>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           <QRCodeCard businessId={business.id} businessName={business.business_name} />
           <QuickStatsCard 
             activeTasks={activeTasks}
@@ -99,7 +158,7 @@ const BusinessDashboard = () => {
           <QuickActionsCard businessId={business.id} />
         </div>
 
-        <div className="grid lg:grid-cols-1 gap-6 mb-6">
+        <div className="mb-8">
           <RecentTasksCard tasks={tasks} businessId={business.id} />
         </div>
 

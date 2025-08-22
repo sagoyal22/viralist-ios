@@ -61,39 +61,45 @@ const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
   };
 
   return (
-    <Card>
+    <Card className="rounded-2xl border border-black/10 bg-white shadow-md transition-all">
       <CardHeader>
-        <CardTitle className="flex items-center space-x-2">
+        <CardTitle className="flex items-center space-x-2 text-black font-bold">
           <QrCode className="w-5 h-5" />
           <span>QR Code</span>
         </CardTitle>
-        <CardDescription>
+        <CardDescription className="text-gray-600">
           Share this QR code to help influencers find your business
         </CardDescription>
       </CardHeader>
       <CardContent className="text-center">
-        <div className="w-48 h-48 mx-auto bg-white rounded-lg flex items-center justify-center mb-4 border">
+        <div className="w-48 h-48 mx-auto bg-white rounded-lg flex items-center justify-center mb-4 border border-gray-200">
           {qrCodeDataUrl ? (
             <img 
               src={qrCodeDataUrl} 
-              alt="QR Code" 
+              alt={`QR code for ${businessName}`}
               className="w-full h-full object-contain rounded-lg"
             />
           ) : (
             <QrCode className="w-24 h-24 text-gray-400" />
           )}
         </div>
-        <p className="text-sm text-gray-600 mb-4">Links to: {qrCodeUrl}</p>
+        <p className="text-sm text-gray-500 mb-4">Links to: {qrCodeUrl}</p>
         
-        <div className="space-y-2">
-          <Button className="w-full" onClick={() => window.open(qrCodeUrl, '_blank')}>
+        <div className="space-y-3">
+          <Button 
+            className="w-full rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white" 
+            onClick={() => window.open(qrCodeUrl, '_blank')}
+          >
             View Public Page
           </Button>
           
           <div className="grid grid-cols-2 gap-2">
             <Dialog open={isFullscreenOpen} onOpenChange={setIsFullscreenOpen}>
               <DialogTrigger asChild>
-                <Button variant="outline" className="flex-1">
+                <Button 
+                  variant="outline" 
+                  className="flex-1 rounded-full border-gray-300 hover:bg-gray-50"
+                >
                   <Maximize2 className="w-4 h-4 mr-2" />
                   Fullscreen
                 </Button>
@@ -107,7 +113,7 @@ const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
                     {highResQrCode ? (
                       <img 
                         src={highResQrCode} 
-                        alt="QR Code" 
+                        alt={`QR code for ${businessName}`}
                         className="w-full h-full object-contain rounded-lg"
                       />
                     ) : (
@@ -118,7 +124,12 @@ const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
               </DialogContent>
             </Dialog>
             
-            <Button variant="outline" onClick={handleDownload} disabled={!highResQrCode}>
+            <Button 
+              variant="outline" 
+              onClick={handleDownload} 
+              disabled={!highResQrCode}
+              className="rounded-full border-gray-300 hover:bg-gray-50"
+            >
               <Download className="w-4 h-4 mr-2" />
               Download
             </Button>

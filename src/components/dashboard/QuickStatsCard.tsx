@@ -10,24 +10,31 @@ interface QuickStatsCardProps {
 
 const QuickStatsCard = ({ activeTasks, totalTasks, isActive }: QuickStatsCardProps) => {
   return (
-    <Card>
+    <Card className="rounded-2xl border border-black/10 bg-white shadow-md transition-all">
       <CardHeader>
-        <CardTitle>Quick Stats</CardTitle>
+        <CardTitle className="text-black font-bold">Quick Stats</CardTitle>
       </CardHeader>
       <CardContent className="space-y-4">
-        <div className="flex justify-between">
-          <span>Active Tasks</span>
-          <Badge variant="secondary">{activeTasks}</Badge>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <div className="w-2 h-2 rounded-full bg-green-500"></div>
+            <span className="text-gray-600">Active Tasks</span>
+          </div>
+          <span className="font-bold text-lg text-black">{activeTasks}</span>
         </div>
-        <div className="flex justify-between">
-          <span>Total Tasks</span>
-          <Badge variant="outline">{totalTasks}</Badge>
+        <div className="flex items-center justify-between">
+          <span className="text-gray-600">Total Tasks</span>
+          <span className="font-bold text-lg text-black">{totalTasks}</span>
         </div>
-        <div className="flex justify-between">
-          <span>Status</span>
-          <Badge className={isActive ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}>
-            {isActive ? 'Active' : 'Inactive'}
-          </Badge>
+        <div className="flex items-center justify-between">
+          <span className="text-gray-600">Status</span>
+          <span className={`px-3 py-1 rounded-full text-sm font-medium ${
+            isActive 
+              ? 'bg-green-100 text-green-800' 
+              : 'bg-gray-100 text-gray-600'
+          }`}>
+            {isActive ? 'Active' : 'Paused'}
+          </span>
         </div>
       </CardContent>
     </Card>

@@ -10,15 +10,15 @@ interface QuickActionsCardProps {
 
 const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
   return (
-    <Card>
+    <Card className="rounded-2xl border border-black/10 bg-white shadow-md transition-all">
       <CardHeader>
-        <CardTitle>Quick Actions</CardTitle>
+        <CardTitle className="text-black font-bold">Quick Actions</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3">
         <Button 
           asChild 
           size="lg"
-          className="w-full bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
+          className="w-full rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white px-8 py-4 transition-all hover:scale-105 hover:shadow-lg"
         >
           <Link to={`/business/${businessId}/create-task`}>
             <Plus className="w-4 h-4 mr-2" />
@@ -29,7 +29,7 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
           asChild 
           size="lg"
           variant="outline"
-          className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+          className="w-full rounded-full font-bold border-gray-300 text-gray-700 bg-white hover:bg-gray-50 px-8 py-4 transition-all hover:scale-105 hover:shadow-lg"
         >
           <Link to={`/business/${businessId}/preview`}>
             <Eye className="w-4 h-4 mr-2" />
@@ -40,7 +40,7 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
           asChild 
           size="lg"
           variant="outline"
-          className="w-full border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
+          className="w-full rounded-full font-bold border-gray-300 text-gray-700 bg-white hover:bg-gray-50 px-8 py-4 transition-all hover:scale-105 hover:shadow-lg"
         >
           <Link to={`/business/${businessId}/tasks-manage`}>
             <Settings className="w-4 h-4 mr-2" />
