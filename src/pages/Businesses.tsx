@@ -70,8 +70,25 @@ const Businesses = () => {
     setExpandedCard(expandedCard === businessId ? null : businessId);
   };
 
-  const handleTaskClick = (businessId: string, taskId: string) => {
-    navigate(`/business/${businessId}/task/${taskId}`);
+  const handleApplyNow = (taskId: string) => {
+    if (!user) {
+      // Redirect to auth with the task submission URL as next parameter
+      navigate(`/auth?next=${encodeURIComponent(`/tasks/${taskId}/submit`)}`);
+      return;
+    }
+    
+    // Navigate directly to task submission
+    navigate(`/tasks/${taskId}/submit`);
+  };
+
+  const isTaskFull = (task: any) => {
+    // Check if task has maxParticipants and if it's reached
+    return task.max_participants && task.current_participants >= task.max_participants;
+  };
+
+  const isTaskClosed = (task: any) => {
+    // Check if task is closed or expired
+    return task.status === 'closed' || task.status === 'expired';
   };
 
   if (loading) {
@@ -213,24 +230,44 @@ const Businesses = () => {
                       aria-label={`Tasks for ${business.business_name}`}
                     >
                       {business.tasks && business.tasks.length > 0 ? (
-                        business.tasks.map((task: any, index: number) => (
-                          <button
-                            key={task.id}
-                            onClick={() => handleTaskClick(business.id, task.id)}
-                            className="w-full text-left cursor-pointer p-4 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 rounded-lg mb-2 last:mb-0 transition-colors duration-200 focus:outline-none focus:ring-2 focus:ring-purple-500"
-                            aria-label={`Apply for task: ${task.title}`}
-                            tabIndex={0}
-                          >
-                            <div className="font-bricolage font-bold text-base text-[#2a2a2a] mb-2">{task.title}</div>
-                            <div className="text-xs text-gray-600 mb-3 font-bricolage leading-relaxed">{task.description}</div>
-                            <div className="flex items-center justify-between">
-                              <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-3 py-1 rounded-full text-xs">
-                                Reward: ${task.reward}
-                              </Badge>
-                              <span className="text-xs bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent font-bricolage font-bold">Apply →</span>
+                        business.tasks.map((task: any, index: number) => {
+                          const taskIsFull = isTaskFull(task);
+                          const taskIsClosed = isTaskClosed(task);
+                          const isDisabled = taskIsFull || taskIsClosed;
+                          
+                          return (
+                            <div
+                              key={task.id}
+                              className="p-4 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 rounded-lg mb-2 last:mb-0 transition-colors duration-200 border border-gray-100"
+                            >
+                              <div className="font-bricolage font-bold text-base text-[#2a2a2a] mb-2">{task.title}</div>
+                              <div className="text-xs text-gray-600 mb-3 font-bricolage leading-relaxed">{task.description}</div>
+                              <div className="flex items-center justify-between mb-3">
+                                <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-3 py-1 rounded-full text-xs">
+                                  Reward: ${task.reward}
+                                </Badge>
+                                {taskIsFull && (
+                                  <Badge variant="secondary" className="text-xs">
+                                    Full
+                                  </Badge>
+                                )}
+                                {taskIsClosed && (
+                                  <Badge variant="destructive" className="text-xs">
+                                    Closed
+                                  </Badge>
+                                )}
+                              </div>
+                              <Button
+                                onClick={() => handleApplyNow(task.id)}
+                                disabled={isDisabled}
+                                className="w-full bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium text-xs py-2 rounded-full shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+                                aria-label={`Apply now for task: ${task.title}`}
+                              >
+                                {taskIsFull ? 'Full' : taskIsClosed ? 'Closed' : 'Apply Now'}
+                              </Button>
                             </div>
-                          </button>
-                        ))
+                          );
+                        })
                       ) : (
                         <div className="p-4 text-gray-500 font-bricolage text-center text-sm rounded-lg">
                           No active tasks available
