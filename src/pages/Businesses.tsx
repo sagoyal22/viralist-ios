@@ -211,12 +211,12 @@ const Businesses = () => {
                 <div className="mt-auto">
                   <Button 
                     onClick={() => toggleTaskExpansion(business.id)}
-                    className="w-full justify-between bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium text-sm py-3 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02] focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
+                    className="w-full justify-between bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm py-3 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
                     aria-label={`Open tasks for ${business.business_name}`}
                     aria-expanded={expandedCard === business.id}
                     aria-controls={`tasks-${business.id}`}
                   >
-                    <span>
+                    <span className="font-bold">
                       {loadingTasks === business.id ? (
                         <>
                           <Loader2 className="w-4 h-4 mr-2 animate-spin inline" />
@@ -237,6 +237,7 @@ const Businesses = () => {
                       role="region"
                       aria-label={`Tasks for ${business.business_name}`}
                     >
+                      <div className="border-t border-gray-200 mb-3"></div>
                       {business.tasks && business.tasks.length > 0 ? (
                         business.tasks.map((task: any, index: number) => {
                           const taskIsFull = isTaskFull(task);
@@ -251,7 +252,7 @@ const Businesses = () => {
                               <div className="font-bricolage font-bold text-sm text-[#2a2a2a] mb-2">{task.title}</div>
                               <div className="text-xs text-gray-600 mb-3 font-bricolage leading-relaxed line-clamp-2">{task.description}</div>
                               <div className="flex items-center justify-between mb-3">
-                                <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-2 py-1 rounded-full text-xs">
+                                <Badge className="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-bold text-gray-700">
                                   {formatRewardDisplay(task)}
                                 </Badge>
                                 {taskIsFull && (
