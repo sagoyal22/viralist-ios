@@ -244,7 +244,10 @@ const Profile = () => {
               <p className="text-gray-600 mb-6">Your task has been approved! Great work!</p>
               <div className="space-y-2">
                 <Button 
-                  onClick={() => setShowApprovalModal(false)}
+                  onClick={() => {
+                    setShowApprovalModal(false);
+                    navigate('/rewards');
+                  }}
                   className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
                 >
                   View My Rewards

@@ -32,6 +32,7 @@ import AdminSubmissions from "./pages/AdminSubmissions";
 import AdminBusinesses from "./pages/AdminBusinesses";
 import Profile from "./pages/Profile";
 import BusinessProfile from "./pages/BusinessProfile";
+import Rewards from "./pages/Rewards";
 import Help from "./pages/Help";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
@@ -56,6 +57,7 @@ const App = () => (
             <Route path="/verification" element={<Verification />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/business-profile" element={<BusinessProfile />} />
+            <Route path="/rewards" element={<Rewards />} />
             <Route path="/influencer-signup" element={<InfluencerSignup />} />
             <Route path="/signup/influencer" element={<InfluencerSignup />} />
             <Route path="/pending-verification" element={<PendingVerification />} />
