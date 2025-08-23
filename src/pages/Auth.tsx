@@ -1,4 +1,3 @@
-
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate, useSearchParams, Link } from 'react-router-dom';
@@ -11,9 +10,12 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2, Shield } from 'lucide-react';
-
 const Auth = () => {
-  const { user, signIn, signUp } = useAuth();
+  const {
+    user,
+    signIn,
+    signUp
+  } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const [loading, setLoading] = useState(false);
@@ -22,14 +24,15 @@ const Auth = () => {
   const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
   const [awaitingVerification, setAwaitingVerification] = useState(false);
-  
   const urlUserType = searchParams.get('type') as 'influencer' | 'business';
   const [accountType, setAccountType] = useState<'influencer' | 'business'>(urlUserType || 'influencer');
-  
-  const [signInData, setSignInData] = useState({ email: '', password: '' });
+  const [signInData, setSignInData] = useState({
+    email: '',
+    password: ''
+  });
   const [signUpData, setSignUpData] = useState({
     email: '',
-    password: '',
+    password: ''
   });
 
   // Set signup intent when URL type is provided
@@ -49,27 +52,20 @@ const Auth = () => {
         navigate('/admin');
         return;
       }
-
       try {
         // Check if user is a business
-        const { data: businessData } = await supabase
-          .from('businesses')
-          .select('id')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
+        const {
+          data: businessData
+        } = await supabase.from('businesses').select('id').eq('user_id', user.id).maybeSingle();
         if (businessData) {
           navigate(`/business/${businessData.id}/dashboard`);
           return;
         }
 
         // Check if user is an influencer
-        const { data: influencerData } = await supabase
-          .from('influencers')
-          .select('id')
-          .eq('user_id', user.id)
-          .maybeSingle();
-
+        const {
+          data: influencerData
+        } = await supabase.from('influencers').select('id').eq('user_id', user.id).maybeSingle();
         if (influencerData) {
           navigate('/businesses');
           return;
@@ -89,7 +85,6 @@ const Auth = () => {
         navigate('/businesses');
       }
     };
-
     if (user) {
       checkUserAndRedirect();
     }
@@ -101,7 +96,6 @@ const Auth = () => {
     setIsAdminLogin(isAdmin);
     return isAdmin;
   };
-
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -112,17 +106,22 @@ const Auth = () => {
     if (checkIfAdminEmail(signInData.email)) {
       try {
         // For admin, generate verification code WITHOUT signing in first
-        const { data: codeResult, error: codeError } = await supabase
-          .rpc('generate_admin_verification_code_with_rate_limit', { admin_email: signInData.email });
-
+        const {
+          data: codeResult,
+          error: codeError
+        } = await supabase.rpc('generate_admin_verification_code_with_rate_limit', {
+          admin_email: signInData.email
+        });
         if (codeError) {
           setError('Failed to generate verification code. Please try again.');
           setLoading(false);
           return;
         }
-
-        const typedResult = codeResult as { success: boolean; error: string | null; code: string | null };
-
+        const typedResult = codeResult as {
+          success: boolean;
+          error: string | null;
+          code: string | null;
+        };
         if (!typedResult.success) {
           setError(typedResult.error || 'Failed to generate code');
           setLoading(false);
@@ -142,58 +141,56 @@ const Auth = () => {
             verificationCode: typedResult.code
           })
         });
-
         if (!response.ok) {
           throw new Error('Failed to send verification email');
         }
-
         setAwaitingVerification(true);
         setSuccess('Verification code sent to your email. Please check your inbox.');
-        
       } catch (error: any) {
         console.error('Admin sign in error:', error);
         setError(error.message || 'Failed to send verification code');
       }
     } else {
       // Regular user login
-      const { error } = await signIn(signInData.email, signInData.password);
-      
+      const {
+        error
+      } = await signIn(signInData.email, signInData.password);
       if (error) {
         setError(error.message);
       }
     }
     setLoading(false);
   };
-
   const handleVerifyCode = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
     setError('');
-
     try {
       // Verify the code
-      const { data: result, error: verifyError } = await supabase
-        .rpc('verify_admin_code_enhanced', { 
-          admin_email: signInData.email, 
-          submitted_code: verificationCode 
-        });
-
+      const {
+        data: result,
+        error: verifyError
+      } = await supabase.rpc('verify_admin_code_enhanced', {
+        admin_email: signInData.email,
+        submitted_code: verificationCode
+      });
       if (verifyError) {
         throw verifyError;
       }
-
-      const typedResult = result as { valid: boolean; error: string | null };
-
+      const typedResult = result as {
+        valid: boolean;
+        error: string | null;
+      };
       if (typedResult.valid) {
         // Now perform the actual login
-        const { error: finalLoginError } = await signIn(signInData.email, signInData.password);
-        
+        const {
+          error: finalLoginError
+        } = await signIn(signInData.email, signInData.password);
         if (finalLoginError) {
           setError('Failed to complete login. Please try again.');
           setLoading(false);
           return;
         }
-
         setSuccess('Verification successful! Redirecting to admin panel...');
         // The useEffect will handle the redirect
       } else {
@@ -205,7 +202,6 @@ const Auth = () => {
     }
     setLoading(false);
   };
-
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -215,8 +211,9 @@ const Auth = () => {
     localStorage.setItem('signupUserType', accountType);
     localStorage.setItem('signupStep', 'step1'); // Store the current step
 
-    const { error } = await signUp(signUpData.email, signUpData.password);
-    
+    const {
+      error
+    } = await signUp(signUpData.email, signUpData.password);
     if (error) {
       setError(error.message);
       localStorage.removeItem('signupUserType'); // Clean up on error
@@ -227,20 +224,13 @@ const Auth = () => {
     }
     setLoading(false);
   };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
+  return <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-4">
-            {accountType === 'business' ? <Building2 className="w-8 h-8 text-white" /> : <User className="w-8 h-8 text-white" />}
-          </div>
+          
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">Welcome to Viralist</h1>
           <p className="text-gray-600">
-            {accountType === 'business' 
-              ? 'Join as a business and connect with influencers' 
-              : 'Start as an influencer and earn rewards'
-            }
+            {accountType === 'business' ? 'Join as a business and connect with influencers' : 'Start as an influencer and earn rewards'}
           </p>
         </div>
 
@@ -252,9 +242,9 @@ const Auth = () => {
           
           {/* Admin verification or regular signin */}
           <TabsContent value="signin">
-            {awaitingVerification && isAdminLogin ? (
-            // Admin verification form
-            <Card className="border-orange-200 bg-gradient-to-r from-orange-50 to-red-50">
+            {awaitingVerification && isAdminLogin ?
+          // Admin verification form
+          <Card className="border-orange-200 bg-gradient-to-r from-orange-50 to-red-50">
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Shield className="w-5 h-5 text-orange-600" />
@@ -268,57 +258,32 @@ const Auth = () => {
                 <form onSubmit={handleVerifyCode} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="verification-code">Verification Code</Label>
-                    <Input
-                      id="verification-code"
-                      type="text"
-                      placeholder="000000"
-                      value={verificationCode}
-                      onChange={(e) => setVerificationCode(e.target.value)}
-                      maxLength={6}
-                      className="text-center text-lg font-mono tracking-widest"
-                      required
-                    />
+                    <Input id="verification-code" type="text" placeholder="000000" value={verificationCode} onChange={e => setVerificationCode(e.target.value)} maxLength={6} className="text-center text-lg font-mono tracking-widest" required />
                   </div>
-                  {error && (
-                    <Alert variant="destructive">
+                  {error && <Alert variant="destructive">
                       <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                  )}
-                  {success && (
-                    <Alert className="border-green-200 bg-green-50">
+                    </Alert>}
+                  {success && <Alert className="border-green-200 bg-green-50">
                       <AlertDescription className="text-green-800">{success}</AlertDescription>
-                    </Alert>
-                  )}
+                    </Alert>}
                   <div className="flex gap-2">
-                    <Button 
-                      type="submit" 
-                      size="lg"
-                      className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" 
-                      disabled={loading || verificationCode.length !== 6}
-                    >
+                    <Button type="submit" size="lg" className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading || verificationCode.length !== 6}>
                       {loading ? 'Verifying...' : 'Verify & Access Admin'}
                     </Button>
-                    <Button 
-                      type="button" 
-                      variant="outline"
-                      size="lg"
-                      onClick={() => {
-                        setAwaitingVerification(false);
-                        setVerificationCode('');
-                        setError('');
-                        setSuccess('');
-                      }}
-                      className="px-4 py-4"
-                    >
+                    <Button type="button" variant="outline" size="lg" onClick={() => {
+                    setAwaitingVerification(false);
+                    setVerificationCode('');
+                    setError('');
+                    setSuccess('');
+                  }} className="px-4 py-4">
                       Back
                     </Button>
                   </div>
                 </form>
               </CardContent>
-            </Card>
-          ) : (
-            // Regular signin form
-            <Card>
+            </Card> :
+          // Regular signin form
+          <Card>
               <CardHeader>
                 <CardTitle>Sign In</CardTitle>
                 <CardDescription>
@@ -329,64 +294,40 @@ const Auth = () => {
                 <form onSubmit={handleSignIn} className="space-y-4">
                   <div className="space-y-2">
                     <Label htmlFor="signin-email">Email</Label>
-                    <Input
-                      id="signin-email"
-                      type="email"
-                      value={signInData.email}
-                      onChange={(e) => {
-                        setSignInData({...signInData, email: e.target.value});
-                        checkIfAdminEmail(e.target.value);
-                      }}
-                      required
-                    />
+                    <Input id="signin-email" type="email" value={signInData.email} onChange={e => {
+                    setSignInData({
+                      ...signInData,
+                      email: e.target.value
+                    });
+                    checkIfAdminEmail(e.target.value);
+                  }} required />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signin-password">Password</Label>
-                    <Input
-                      id="signin-password"
-                      type="password"
-                      value={signInData.password}
-                      onChange={(e) => setSignInData({...signInData, password: e.target.value})}
-                      required
-                    />
+                    <Input id="signin-password" type="password" value={signInData.password} onChange={e => setSignInData({
+                    ...signInData,
+                    password: e.target.value
+                  })} required />
                   </div>
-                  {(error || success) && (
-                    <>
-                      {error && (
-                        <Alert variant="destructive">
+                  {(error || success) && <>
+                      {error && <Alert variant="destructive">
                           <AlertDescription>{error}</AlertDescription>
-                        </Alert>
-                      )}
-                      {success && (
-                        <Alert className="border-green-200 bg-green-50">
+                        </Alert>}
+                      {success && <Alert className="border-green-200 bg-green-50">
                           <AlertDescription className="text-green-800">{success}</AlertDescription>
-                        </Alert>
-                      )}
-                    </>
-                  )}
+                        </Alert>}
+                    </>}
                   <div className="flex justify-end mb-4">
-                    <Link 
-                      to="/forgot-password" 
-                      className="text-sm text-[#ec4899] hover:underline transition-all duration-200"
-                    >
+                    <Link to="/forgot-password" className="text-sm text-[#ec4899] hover:underline transition-all duration-200">
                       Forgot Password?
                     </Link>
                   </div>
-                  <Button 
-                    type="submit" 
-                    size="lg"
-                    className={`w-full ${isAdminLogin 
-                      ? 'bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600' 
-                      : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'
-                    } text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full`} 
-                    disabled={loading}
-                  >
-                    {loading ? (isAdminLogin ? 'Sending Code...' : 'Signing In...') : (isAdminLogin ? 'Send Verification Code' : 'Sign In')}
+                  <Button type="submit" size="lg" className={`w-full ${isAdminLogin ? 'bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600' : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'} text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full`} disabled={loading}>
+                    {loading ? isAdminLogin ? 'Sending Code...' : 'Signing In...' : isAdminLogin ? 'Send Verification Code' : 'Sign In'}
                   </Button>
                 </form>
               </CardContent>
-            </Card>
-          )}
+            </Card>}
           </TabsContent>
           
           <TabsContent value="signup">
@@ -402,11 +343,7 @@ const Auth = () => {
                   {/* Account Type Selection */}
                   <div className="space-y-3">
                     <Label>I want to join as:</Label>
-                    <RadioGroup
-                      value={accountType}
-                      onValueChange={(value) => setAccountType(value as 'influencer' | 'business')}
-                      className="flex flex-col space-y-2"
-                    >
+                    <RadioGroup value={accountType} onValueChange={value => setAccountType(value as 'influencer' | 'business')} className="flex flex-col space-y-2">
                       <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
                         <RadioGroupItem value="influencer" id="influencer" />
                         <div className="flex items-center space-x-2">
@@ -432,36 +369,23 @@ const Auth = () => {
 
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
-                    <Input
-                      id="signup-email"
-                      type="email"
-                      value={signUpData.email}
-                      onChange={(e) => setSignUpData({...signUpData, email: e.target.value})}
-                      required
-                    />
+                    <Input id="signup-email" type="email" value={signUpData.email} onChange={e => setSignUpData({
+                    ...signUpData,
+                    email: e.target.value
+                  })} required />
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Password</Label>
-                    <Input
-                      id="signup-password"
-                      type="password"
-                      value={signUpData.password}
-                      onChange={(e) => setSignUpData({...signUpData, password: e.target.value})}
-                      required
-                    />
+                    <Input id="signup-password" type="password" value={signUpData.password} onChange={e => setSignUpData({
+                    ...signUpData,
+                    password: e.target.value
+                  })} required />
                   </div>
 
-                  {error && (
-                    <Alert variant="destructive">
+                  {error && <Alert variant="destructive">
                       <AlertDescription>{error}</AlertDescription>
-                    </Alert>
-                  )}
-                  <Button 
-                    type="submit" 
-                    size="lg"
-                    className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" 
-                    disabled={loading}
-                  >
+                    </Alert>}
+                  <Button type="submit" size="lg" className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading}>
                     {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
                   </Button>
                 </form>
@@ -470,8 +394,6 @@ const Auth = () => {
           </TabsContent>
         </Tabs>
       </div>
-    </div>
-  );
+    </div>;
 };
-
 export default Auth;
