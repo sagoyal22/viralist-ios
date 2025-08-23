@@ -32,6 +32,13 @@ const Auth = () => {
     password: '',
   });
 
+  // Set signup intent when URL type is provided
+  useEffect(() => {
+    if (urlUserType) {
+      localStorage.setItem('signupUserType', urlUserType);
+    }
+  }, [urlUserType]);
+
   // Handle redirect after login
   useEffect(() => {
     const checkUserAndRedirect = async () => {

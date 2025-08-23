@@ -60,7 +60,9 @@ const QRLanding = () => {
   }, [businessId, user]);
 
   const handleGetStarted = () => {
-    navigate('/auth');
+    // Set signup intent as influencer by default for QR scans
+    localStorage.setItem('signupUserType', 'influencer');
+    navigate('/auth?type=influencer');
   };
 
   const handleApplyNow = (taskId: string) => {
