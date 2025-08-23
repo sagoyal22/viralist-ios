@@ -3,14 +3,11 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const InfluencerSignup = () => {
@@ -98,129 +95,119 @@ const InfluencerSignup = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[700px] mx-auto px-4 md:px-6 py-8">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <User className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">Complete Your Profile</h1>
-          <p className="text-gray-600">Tell us about yourself to get started</p>
+          <h1 className="text-3xl font-bold text-black mb-2">Complete Your Profile</h1>
+          <p className="text-gray-500">Tell us about yourself to get started</p>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Influencer Profile</CardTitle>
-            <CardDescription>
-              Complete your profile to start earning rewards
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="fullName">Full Name</Label>
-                <Input
-                  id="fullName"
-                  name="fullName"
-                  type="text"
-                  value={formData.fullName}
-                  onChange={handleChange}
-                  required
-                />
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-6 transition-all hover:shadow-lg focus-within:shadow-lg">
+          <h2 className="text-xl font-bold text-black mb-2">Influencer Profile</h2>
+          <p className="text-gray-500 text-sm mb-6">Complete your profile to start earning rewards</p>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="fullName" className="text-sm font-medium text-gray-700">Full Name *</Label>
+              <Input
+                id="fullName"
+                name="fullName"
+                type="text"
+                value={formData.fullName}
+                onChange={handleChange}
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                aria-label="Full name"
+                required
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="instagramHandle" className="text-sm font-medium text-gray-700">Instagram Handle</Label>
+              <Input
+                id="instagramHandle"
+                name="instagramHandle"
+                type="text"
+                value={formData.instagramHandle}
+                onChange={handleChange}
+                placeholder="@username"
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                aria-label="Instagram handle"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="tiktokHandle" className="text-sm font-medium text-gray-700">TikTok Handle (Optional)</Label>
+              <Input
+                id="tiktokHandle"
+                name="tiktokHandle"
+                type="text"
+                value={formData.tiktokHandle}
+                onChange={handleChange}
+                placeholder="@username"
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                aria-label="TikTok handle"
+              />
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="followerCount" className="text-sm font-medium text-gray-700">Follower Count (Approximate) *</Label>
+              <Input
+                id="followerCount"
+                name="followerCount"
+                type="number"
+                value={formData.followerCount}
+                onChange={handleChange}
+                placeholder="e.g., 1000"
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                aria-label="Follower count"
+                required
+              />
+              <p className="text-xs text-gray-500">
+                Minimum 100 followers required for approval.
+              </p>
+            </div>
+
+            <div className="space-y-2">
+              <Label htmlFor="primaryPlatform" className="text-sm font-medium text-gray-700">Primary Platform *</Label>
+              <Select onValueChange={handleSelectChange} defaultValue="instagram">
+                <SelectTrigger className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm">
+                  <SelectValue placeholder="Select platform" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="instagram">Instagram</SelectItem>
+                  <SelectItem value="tiktok">TikTok</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {error && (
+              <Alert variant="destructive">
+                <AlertDescription>{error}</AlertDescription>
+              </Alert>
+            )}
+
+            <div className="rounded-xl border border-black/10 bg-gray-50 p-4 mt-4 text-sm text-gray-700">
+              <h3 className="font-bold text-black mb-2">Want to get verified on Viralist?</h3>
+              <ul className="list-disc ml-4 space-y-1 text-black">
+                <li>Follow @Viralist on Instagram and make sure we follow you back</li>
+                <li>Have at least 50 followers on your primary platform</li>
+              </ul>
+              <div className="mt-3 p-3 bg-white rounded-lg">
+                <p className="text-sm font-medium text-black">
+                  ✨ Our team will review your profile manually and approve verified influencers — so make sure your info is accurate!
+                </p>
               </div>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="instagramHandle">Instagram Handle</Label>
-                <Input
-                  id="instagramHandle"
-                  name="instagramHandle"
-                  type="text"
-                  value={formData.instagramHandle}
-                  onChange={handleChange}
-                  placeholder="@username"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="tiktokHandle">TikTok Handle (Optional)</Label>
-                <Input
-                  id="tiktokHandle"
-                  name="tiktokHandle"
-                  type="text"
-                  value={formData.tiktokHandle}
-                  onChange={handleChange}
-                  placeholder="@username"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="followerCount">Follower Count</Label>
-                <Input
-                  id="followerCount"
-                  name="followerCount"
-                  type="number"
-                  value={formData.followerCount}
-                  onChange={handleChange}
-                  placeholder="Number of followers"
-                />
-              </div>
-
-              <div className="space-y-2">
-                <Label htmlFor="primaryPlatform">Primary Platform</Label>
-                <Select onValueChange={handleSelectChange} defaultValue="instagram">
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select platform" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="instagram">Instagram</SelectItem>
-                    <SelectItem value="tiktok">TikTok</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-
-              {error && (
-                <Alert variant="destructive">
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
-              )}
-
-              {/* Verification Instructions */}
-              <div className="bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-200 rounded-lg p-4 mt-6 mb-6">
-                <div className="text-sm text-gray-700">
-                  <div className="flex items-center gap-2 mb-2">
-                    <span className="text-lg">🔒</span>
-                    <span className="font-semibold text-purple-700">Want to get verified on Viraalist?</span>
-                  </div>
-                  <p className="mb-3">To be eligible for verification and start submitting tasks:</p>
-                  <ul className="space-y-1 mb-3 text-sm">
-                    <li className="flex items-center gap-2">
-                      <span className="text-purple-500">•</span>
-                      Follow us on Instagram @viraalist and make sure we follow you back
-                    </li>
-                    <li className="flex items-center gap-2">
-                      <span className="text-purple-500">•</span>
-                      Have at least 50 followers on your primary platform
-                    </li>
-                  </ul>
-                  <div className="flex items-center gap-2">
-                    <span className="text-lg">✨</span>
-                    <span className="text-sm font-medium text-purple-700">
-                      Our team will review your profile manually and approve verified influencers — so make sure your info is accurate!
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <Button 
-                type="submit" 
-                className="w-full gradient-primary hover:opacity-90 text-white font-medium py-3 text-base transition-opacity" 
-                disabled={loading}
-              >
-                {loading ? 'Creating Profile...' : 'Submit Profile'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            <Button 
+              type="submit" 
+              className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-medium px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all mt-6"
+              aria-label="Submit influencer profile"
+              disabled={loading}
+            >
+              {loading ? 'Creating Profile...' : 'Submit Profile'}
+            </Button>
+          </form>
+        </div>
       </div>
     </div>
   );
