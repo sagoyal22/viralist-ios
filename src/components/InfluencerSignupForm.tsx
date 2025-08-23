@@ -8,9 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/hooks/use-toast';
-import { User } from 'lucide-react';
 
 interface FormData {
   name: string;
@@ -104,105 +102,118 @@ const InfluencerSignupForm = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[700px] mx-auto px-4 md:px-6 py-8">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <User className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">Join as Influencer</h1>
-          <p className="text-gray-600">Connect with local businesses and earn rewards</p>
+          <h1 className="text-3xl font-bold text-black mb-2">Complete Your Profile</h1>
+          <p className="text-gray-500">Fill out your information to get started as an influencer</p>
         </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Influencer Signup</CardTitle>
-            <CardDescription>
-              Create your influencer profile to start earning
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="name">Full Name *</Label>
-                <Input
-                  id="name"
-                  type="text"
-                  value={formData.name}
-                  onChange={(e) => setFormData({...formData, name: e.target.value})}
-                  required
-                />
-              </div>
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-6 transition-all hover:shadow-lg focus-within:shadow-lg">
+          <h2 className="text-xl font-bold text-black mb-6">Influencer Profile</h2>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div className="space-y-2">
+              <Label htmlFor="name" className="text-sm font-medium text-gray-700">Full Name *</Label>
+              <Input
+                id="name"
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                aria-label="Full name"
+                required
+              />
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address *</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={(e) => setFormData({...formData, email: e.target.value})}
-                  required
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="email" className="text-sm font-medium text-gray-700">Email Address *</Label>
+              <Input
+                id="email"
+                type="email"
+                value={formData.email}
+                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                aria-label="Email address"
+                required
+              />
+            </div>
 
-              <div className="space-y-2">
-                <Label>Primary Platform *</Label>
-                <RadioGroup
-                  value={formData.platform}
-                  onValueChange={(value) => setFormData({...formData, platform: value as 'instagram' | 'tiktok'})}
-                >
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="instagram" id="instagram" />
-                    <Label htmlFor="instagram">Instagram</Label>
-                  </div>
-                  <div className="flex items-center space-x-2">
-                    <RadioGroupItem value="tiktok" id="tiktok" />
-                    <Label htmlFor="tiktok">TikTok</Label>
-                  </div>
-                </RadioGroup>
-              </div>
+            <div className="space-y-2">
+              <Label className="text-sm font-medium text-gray-700">Primary Platform *</Label>
+              <RadioGroup
+                value={formData.platform}
+                onValueChange={(value) => setFormData({...formData, platform: value as 'instagram' | 'tiktok'})}
+              >
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="instagram" id="instagram" />
+                  <Label htmlFor="instagram">Instagram</Label>
+                </div>
+                <div className="flex items-center space-x-2">
+                  <RadioGroupItem value="tiktok" id="tiktok" />
+                  <Label htmlFor="tiktok">TikTok</Label>
+                </div>
+              </RadioGroup>
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="instagramHandle">Instagram Handle</Label>
-                <Input
-                  id="instagramHandle"
-                  type="text"
-                  placeholder="@your_handle"
-                  value={formData.instagramHandle}
-                  onChange={(e) => setFormData({...formData, instagramHandle: e.target.value})}
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="instagramHandle" className="text-sm font-medium text-gray-700">Instagram Handle</Label>
+              <Input
+                id="instagramHandle"
+                type="text"
+                placeholder="@your_handle"
+                value={formData.instagramHandle}
+                onChange={(e) => setFormData({...formData, instagramHandle: e.target.value})}
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                aria-label="Instagram handle"
+              />
+            </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="tiktokHandle">TikTok Handle</Label>
-                <Input
-                  id="tiktokHandle"
-                  type="text"
-                  placeholder="@your_handle"
-                  value={formData.tiktokHandle}
-                  onChange={(e) => setFormData({...formData, tiktokHandle: e.target.value})}
-                />
-              </div>
+            <div className="space-y-2">
+              <Label htmlFor="tiktokHandle" className="text-sm font-medium text-gray-700">TikTok Handle</Label>
+              <Input
+                id="tiktokHandle"
+                type="text"
+                placeholder="@your_handle"
+                value={formData.tiktokHandle}
+                onChange={(e) => setFormData({...formData, tiktokHandle: e.target.value})}
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                aria-label="TikTok handle"
+              />
+            </div>
 
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="terms"
-                  checked={formData.termsAccepted}
-                  onCheckedChange={(checked) => 
-                    setFormData({...formData, termsAccepted: checked as boolean})
-                  }
-                />
-                <Label htmlFor="terms" className="text-sm">
-                  I accept the Terms & Conditions and agree to follow @Viralist on Instagram *
-                </Label>
-              </div>
+            <div className="rounded-xl border border-black/10 bg-gray-50 p-4 mt-4 text-sm text-gray-700">
+              <h3 className="font-bold text-black mb-2">Want to get verified on Viralist?</h3>
+              <ul className="list-disc ml-4 space-y-1 text-black">
+                <li>Follow @Viralist on Instagram</li>
+                <li>Submit your profile for review</li>
+                <li>Wait for our team to verify your account</li>
+                <li>Get access to exclusive tasks and higher rewards</li>
+              </ul>
+            </div>
 
-              <Button type="submit" className="w-full bg-gradient-primary hover:opacity-90" disabled={loading}>
-                {loading ? 'Creating Profile...' : 'Join as Influencer'}
-              </Button>
-            </form>
-          </CardContent>
-        </Card>
+            <div className="flex items-center space-x-2 mt-6">
+              <Checkbox
+                id="terms"
+                checked={formData.termsAccepted}
+                onCheckedChange={(checked) => 
+                  setFormData({...formData, termsAccepted: checked as boolean})
+                }
+              />
+              <Label htmlFor="terms" className="text-sm">
+                I accept the Terms & Conditions and agree to follow @Viralist on Instagram *
+              </Label>
+            </div>
+
+            <Button 
+              type="submit" 
+              className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-medium px-6 py-3 rounded-full shadow-md hover:shadow-lg transition-all mt-6"
+              aria-label="Submit influencer profile"
+              disabled={loading}
+            >
+              {loading ? 'Creating Profile...' : 'Submit Profile'}
+            </Button>
+          </form>
+        </div>
       </div>
     </div>
   );
