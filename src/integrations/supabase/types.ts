@@ -218,6 +218,13 @@ export type Database = {
             foreignKeyName: "business_analytics_business_id_fkey"
             columns: ["business_id"]
             isOneToOne: false
+            referencedRelation: "business_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_analytics_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
@@ -499,6 +506,13 @@ export type Database = {
             foreignKeyName: "qr_scans_business_id_fkey"
             columns: ["business_id"]
             isOneToOne: false
+            referencedRelation: "business_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "qr_scans_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
             referencedRelation: "businesses"
             referencedColumns: ["id"]
           },
@@ -573,6 +587,13 @@ export type Database = {
             foreignKeyName: "task_submissions_task_id_fkey"
             columns: ["task_id"]
             isOneToOne: false
+            referencedRelation: "public_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_submissions_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
             referencedRelation: "tasks"
             referencedColumns: ["id"]
           },
@@ -625,6 +646,13 @@ export type Database = {
           updated_at?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "tasks_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_directory"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tasks_business_id_fkey"
             columns: ["business_id"]
@@ -746,7 +774,70 @@ export type Database = {
       }
     }
     Views: {
-      [_ in never]: never
+      business_directory: {
+        Row: {
+          business_name: string | null
+          created_at: string | null
+          description: string | null
+          id: string | null
+          industry: Database["public"]["Enums"]["industry_type"] | null
+          is_active: boolean | null
+          location: string | null
+          logo_url: string | null
+        }
+        Insert: {
+          business_name?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string | null
+          industry?: Database["public"]["Enums"]["industry_type"] | null
+          is_active?: boolean | null
+          location?: string | null
+          logo_url?: string | null
+        }
+        Update: {
+          business_name?: string | null
+          created_at?: string | null
+          description?: string | null
+          id?: string | null
+          industry?: Database["public"]["Enums"]["industry_type"] | null
+          is_active?: boolean | null
+          location?: string | null
+          logo_url?: string | null
+        }
+        Relationships: []
+      }
+      public_tasks: {
+        Row: {
+          business_id: string | null
+          business_name: string | null
+          created_at: string | null
+          description: string | null
+          id: string | null
+          location: string | null
+          platform: Database["public"]["Enums"]["platform_type"] | null
+          quantity: number | null
+          reward: number | null
+          reward_description: string | null
+          title: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tasks_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tasks_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       admin_update_influencer_verification: {
