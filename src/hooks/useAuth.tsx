@@ -85,7 +85,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const signUp = async (email: string, password: string) => {
-    const redirectUrl = 'https://viralist.live';
+    // Get signup intent from localStorage to include in redirect
+    const signupIntent = localStorage.getItem('signupUserType') || 'influencer';
+    const origin = window.location.origin;
+    const redirectUrl = `${origin}/auth/confirm?role=${signupIntent}`;
     
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -116,6 +119,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       
       // Clear localStorage manually as a backup
       localStorage.removeItem('sb-uugudxpmmyqjyarxhtds-auth-token');
+      
+      // Clear signup intent and other temporary data
+      localStorage.removeItem('signupUserType');
+      localStorage.removeItem('signupStep');
       
       // Attempt to sign out from Supabase, but don't fail if session is missing
       try {

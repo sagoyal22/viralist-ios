@@ -6,6 +6,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
+import AuthConfirm from "./pages/AuthConfirm";
 import Signup from "./pages/Signup";
 import UnifiedSignup from "./pages/UnifiedSignup";
 import Onboarding from "./pages/Onboarding";
@@ -50,6 +51,7 @@ const App = () => (
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
+            <Route path="/auth/confirm" element={<AuthConfirm />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/signup" element={<Signup />} />
@@ -67,6 +69,7 @@ const App = () => (
             <Route path="/qr/:businessId" element={<QRLanding />} />
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
             <Route path="/business-signup" element={<BusinessSignup />} />
+            <Route path="/business/onboarding" element={<BusinessSignup />} />
             <Route path="/business/:businessId/success" element={<BusinessSuccess />} />
             <Route path="/business/:businessId/dashboard" element={<BusinessDashboard />} />
             <Route path="/business/:businessId/preview" element={<BusinessPreview />} />
