@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/components/ui/use-toast';
-import { Building2 } from 'lucide-react';
 import LogoUpload from '@/components/LogoUpload';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -127,124 +126,156 @@ const BusinessSignup = () => {
   if (!user) return null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
-      <div className="max-w-2xl mx-auto pt-8">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[800px] mx-auto px-4 md:px-6 py-10">
         {/* Header */}
-        <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <Building2 className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">Complete Your Business Profile</h1>
-          <p className="text-gray-600">Tell us about your business to get started</p>
+        <div className="text-center mb-10">
+          <h1 className="text-3xl font-bold text-black mb-2">Complete Your Business Profile</h1>
+          <p className="text-gray-500">Tell us about your business to get started</p>
         </div>
 
-        {/* Signup Form */}
-        <div className="bg-white rounded-lg shadow-md p-8">
+        {/* Form Card */}
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-4 md:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
           <form onSubmit={handleSubmit} className="space-y-6">
-            <div>
-              <Label htmlFor="businessName">Business Name</Label>
-              <Input
-                type="text"
-                id="businessName"
-                name="businessName"
-                value={formData.businessName}
-                onChange={handleChange}
-                placeholder="Enter business name"
-                required
+            <div className="space-y-5">
+              <div>
+                <Label htmlFor="businessName" className="text-sm font-bold text-black">Business Name</Label>
+                <Input
+                  type="text"
+                  id="businessName"
+                  name="businessName"
+                  value={formData.businessName}
+                  onChange={handleChange}
+                  placeholder="Enter business name..."
+                  className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full mt-1"
+                  aria-label="Business name"
+                  required
+                />
+              </div>
+
+              <LogoUpload 
+                onLogoUpload={handleLogoUpload}
+                currentLogo={formData.logoUrl}
               />
+
+              <div>
+                <Label htmlFor="industry" className="text-sm font-bold text-black">Industry</Label>
+                <Select onValueChange={handleSelectChange}>
+                  <SelectTrigger className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full mt-1">
+                    <SelectValue placeholder="Select an industry" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {industries.map(industry => (
+                      <SelectItem key={industry} value={industry}>
+                        {industry.charAt(0).toUpperCase() + industry.slice(1)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="location" className="text-sm font-bold text-black">Location</Label>
+                <Input
+                  type="text"
+                  id="location"
+                  name="location"
+                  value={formData.location}
+                  onChange={handleChange}
+                  placeholder="Enter location..."
+                  className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full mt-1"
+                  aria-label="Business location"
+                  required
+                />
+              </div>
+
+              <div>
+                <Label htmlFor="description" className="text-sm font-bold text-black">Description</Label>
+                <Textarea
+                  id="description"
+                  name="description"
+                  value={formData.description}
+                  onChange={handleChange}
+                  placeholder="Tell us about your business..."
+                  rows={4}
+                  className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full mt-1"
+                  aria-label="Business description"
+                />
+              </div>
+
+              {/* Optional Links Section */}
+              <div className="pt-4 border-t border-gray-100">
+                <h3 className="text-sm font-medium text-gray-500 mb-4">Optional Links</h3>
+                
+                <div className="space-y-4">
+                  <div>
+                    <Label htmlFor="menuUrl" className="text-sm font-bold text-black">Menu URL</Label>
+                    <Input
+                      type="url"
+                      id="menuUrl"
+                      name="menuUrl"
+                      value={formData.menuUrl}
+                      onChange={handleChange}
+                      placeholder="https://yourmenu.com"
+                      className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full mt-1"
+                      aria-label="Menu URL"
+                    />
+                  </div>
+
+                  <div>
+                    <Label className="text-sm font-bold text-black">Social Links</Label>
+                    <div className="space-y-3 mt-1">
+                      <Input
+                        type="url"
+                        name="instagram"
+                        value={formData.instagram}
+                        onChange={handleChange}
+                        placeholder="https://instagram.com/yourbusiness"
+                        className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
+                        aria-label="Instagram URL"
+                      />
+                      <Input
+                        type="url"
+                        name="facebook"
+                        value={formData.facebook}
+                        onChange={handleChange}
+                        placeholder="https://facebook.com/yourbusiness"
+                        className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
+                        aria-label="Facebook URL"
+                      />
+                      <Input
+                        type="url"
+                        name="website"
+                        value={formData.website}
+                        onChange={handleChange}
+                        placeholder="https://yourbusiness.com"
+                        className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
+                        aria-label="Website URL"
+                      />
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
-            <LogoUpload 
-              onLogoUpload={handleLogoUpload}
-              currentLogo={formData.logoUrl}
-            />
+            {error && (
+              <div className="bg-red-50 border border-red-200 text-red-600 px-4 py-3 rounded-lg">
+                {error}
+              </div>
+            )}
 
-            <div>
-              <Label htmlFor="industry">Industry</Label>
-              <Select onValueChange={handleSelectChange}>
-                <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Select an industry" />
-                </SelectTrigger>
-                <SelectContent>
-                  {industries.map(industry => (
-                    <SelectItem key={industry} value={industry}>
-                      {industry.charAt(0).toUpperCase() + industry.slice(1)}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+            {/* Info Box */}
+            <div className="bg-gray-50 border border-gray-200 rounded-lg p-4 text-center">
+              <p className="text-sm text-gray-600">
+                Your business profile helps influencers discover and promote you.
+              </p>
             </div>
-
-            <div>
-              <Label htmlFor="location">Location</Label>
-              <Input
-                type="text"
-                id="location"
-                name="location"
-                value={formData.location}
-                onChange={handleChange}
-                placeholder="Enter location"
-                required
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="description">Description</Label>
-              <Textarea
-                id="description"
-                name="description"
-                value={formData.description}
-                onChange={handleChange}
-                placeholder="Tell us about your business..."
-                rows={4}
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="menuUrl">Menu URL (Optional)</Label>
-              <Input
-                type="url"
-                id="menuUrl"
-                name="menuUrl"
-                value={formData.menuUrl}
-                onChange={handleChange}
-                placeholder="Enter menu URL"
-              />
-            </div>
-
-            <div>
-              <Label>Social Links (Optional)</Label>
-              <Input
-                type="url"
-                name="instagram"
-                value={formData.instagram}
-                onChange={handleChange}
-                placeholder="Instagram URL"
-                className="mb-2"
-              />
-              <Input
-                type="url"
-                name="facebook"
-                value={formData.facebook}
-                onChange={handleChange}
-                placeholder="Facebook URL"
-                className="mb-2"
-              />
-              <Input
-                type="url"
-                name="website"
-                value={formData.website}
-                onChange={handleChange}
-                placeholder="Website URL"
-              />
-            </div>
-
-            {error && <p className="text-red-500">{error}</p>}
 
             <Button 
               type="submit" 
               disabled={loading} 
-              className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-medium py-3"
+              className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-bold px-6 py-3 rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
+              aria-label="Complete business profile"
             >
               {loading ? 'Creating Profile...' : 'Complete Profile'}
             </Button>
