@@ -38,6 +38,7 @@ import Rewards from "./pages/Rewards";
 import Help from "./pages/Help";
 import ForgotPassword from "./pages/ForgotPassword";
 import ResetPassword from "./pages/ResetPassword";
+import Contact from "./pages/Contact";
 
 const queryClient = new QueryClient();
 
@@ -83,6 +84,7 @@ const App = () => (
             <Route path="/admin/submissions" element={<AdminSubmissions />} />
             <Route path="/admin/businesses" element={<AdminBusinesses />} />
             <Route path="/help" element={<Help />} />
+            <Route path="/contact" element={<Contact />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>
