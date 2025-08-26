@@ -28,8 +28,7 @@ const CreateTask = () => {
     description: '',
     platform: '' as PlatformType,
     reward_description: '',
-    quantity: '1',
-    repeat_allowed: false
+    quantity: '1'
   });
 
   const platforms: PlatformType[] = ['instagram', 'tiktok'];
@@ -54,7 +53,7 @@ const CreateTask = () => {
           reward: 0, // Legacy field, keeping for compatibility
           reward_description: formData.reward_description,
           quantity: parseInt(formData.quantity),
-          repeat_allowed: formData.repeat_allowed,
+          repeat_allowed: false,
           status: 'live'
         });
 
@@ -83,64 +82,51 @@ const CreateTask = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-[1000px] mx-auto px-6 py-6">
-        <div className="flex items-center space-x-4 mb-6">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => navigate(`/business/${businessId}/dashboard`)}
-            className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-          >
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            Back to Dashboard
-          </Button>
-          <div>
-            <h1 className="text-3xl font-bold text-black">Create New Task</h1>
-            <p className="text-gray-500">Create a campaign for influencers to promote your business</p>
-          </div>
+      <div className="max-w-[800px] mx-auto px-6 py-10">
+        <div className="text-center mb-10">
+          <h1 className="text-4xl md:text-5xl font-bold text-black mb-4">Create New Task</h1>
+          <p className="text-lg text-muted-foreground">
+            Create a campaign for influencers to promote your business
+          </p>
         </div>
 
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="title" className="text-sm font-medium text-black">Task Title *</Label>
+              <Label htmlFor="title" className="text-sm font-semibold text-black">Task Title *</Label>
               <Input
                 id="title"
                 required
                 placeholder="e.g., Post about our new menu item"
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                className="rounded-xl border-black/10 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description" className="text-sm font-medium text-black">Description / Instructions *</Label>
+              <Label htmlFor="description" className="text-sm font-semibold text-black">Description / Instructions *</Label>
               <Textarea
                 id="description"
                 required
                 placeholder="Describe what you want influencers to do..."
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="rounded-xl border-black/10 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 min-h-[100px]"
+                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full min-h-[100px]"
               />
             </div>
 
-            <div className="grid md:grid-cols-2 gap-6">
+            <div className="grid md:grid-cols-2 gap-5">
               <div className="space-y-2">
-                <Label htmlFor="platform" className="text-sm font-medium text-black">Platform *</Label>
+                <Label htmlFor="platform" className="text-sm font-semibold text-black">Platform *</Label>
                 <Select onValueChange={(value: PlatformType) => setFormData(prev => ({ ...prev, platform: value }))}>
-                  <SelectTrigger className="rounded-xl border-black/10 focus:ring-2 focus:ring-purple-500">
+                  <SelectTrigger className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full">
                     <SelectValue placeholder="Select platform" />
                   </SelectTrigger>
-                  <SelectContent className="rounded-xl">
+                  <SelectContent>
                     {platforms.map(platform => (
-                      <SelectItem key={platform} value={platform} className="rounded-lg">
-                        <div className="flex items-center space-x-2">
-                          <div className="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-medium text-gray-600 capitalize">
-                            {platform}
-                          </div>
-                        </div>
+                      <SelectItem key={platform} value={platform} className="capitalize">
+                        {platform}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -148,7 +134,7 @@ const CreateTask = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="quantity" className="text-sm font-medium text-black">Max Influencers Allowed *</Label>
+                <Label htmlFor="quantity" className="text-sm font-semibold text-black">Max Influencers Allowed *</Label>
                 <Input
                   id="quantity"
                   type="number"
@@ -157,48 +143,45 @@ const CreateTask = () => {
                   placeholder="10"
                   value={formData.quantity}
                   onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
-                  className="rounded-xl border-black/10 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                  className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="reward_description" className="text-sm font-medium text-black">What free item is the influencer receiving? *</Label>
+              <Label htmlFor="reward_description" className="text-sm font-semibold text-black">What free item is the influencer receiving? *</Label>
               <Input
                 id="reward_description"
                 required
                 placeholder="1 Boba drink of choice"
                 value={formData.reward_description}
                 onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
-                className="rounded-xl border-black/10 focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
               />
-              <p className="text-xs text-gray-500">This is what will be displayed to influencers as their reward</p>
+              <p className="text-xs text-muted-foreground">This is what will be displayed to influencers as their reward</p>
             </div>
 
-            <div className="flex items-center space-x-3 p-4 rounded-xl border border-black/10 bg-gray-50/50">
-              <Switch
-                id="repeat_allowed"
-                checked={formData.repeat_allowed}
-                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, repeat_allowed: checked }))}
-              />
-              <Label htmlFor="repeat_allowed" className="text-sm font-medium text-black cursor-pointer">
-                Allow repeat submissions from same influencer
-              </Label>
+            <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg">
+              <p className="text-purple-900 text-sm mb-2 font-medium">Changes go live immediately</p>
+              <p className="text-purple-800 text-xs">
+                Your task will be visible to influencers as soon as you create it.
+              </p>
             </div>
 
-            <div className="flex flex-col md:flex-row gap-3 pt-6 border-t border-gray-100">
-              <Button 
-                type="submit" 
-                className="flex-1 md:min-w-[240px] rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-bold px-8 py-4 transition-all"
-                disabled={loading}
-              >
-                {loading ? 'Creating Task...' : 'Create Task'}
-              </Button>
+            <Button 
+              type="submit" 
+              className="w-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:brightness-110 hover:-translate-y-0.5 text-white font-bold px-6 py-3 transition-all shadow-md"
+              disabled={loading}
+            >
+              {loading ? 'Creating Task...' : 'Create Task'}
+            </Button>
+
+            <div className="flex justify-center">
               <Button 
                 type="button" 
-                variant="outline"
+                variant="ghost"
                 onClick={() => navigate(`/business/${businessId}/dashboard`)}
-                className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 font-medium px-8 py-4"
+                className="text-muted-foreground hover:text-black"
               >
                 Cancel
               </Button>

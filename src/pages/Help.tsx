@@ -5,42 +5,55 @@ import Footer from '@/components/Footer';
 
 const Help = () => {
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-white">
       <Navigation />
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
-        <div className="max-w-2xl mx-auto pt-8">
-          <Card className="border-purple-100 shadow-lg">
-            <CardHeader className="bg-gradient-to-r from-purple-50 to-pink-50">
-              <CardTitle className="text-2xl bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Help & Support</CardTitle>
-              <CardDescription className="text-gray-600">
-                Need assistance? Get in touch with our team
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border border-purple-100">
-                <Mail className="h-6 w-6 text-purple-600" />
-                <div>
-                  <h3 className="font-semibold text-gray-900">Email Support</h3>
-                  <p className="text-gray-600">viralist.llc@gmail.com</p>
-                </div>
+      <div className="max-w-[900px] mx-auto px-6 py-10">
+        <div className="text-center mb-10">
+          <h1 className="text-4xl md:text-5xl font-bold text-black mb-4">Help & Support</h1>
+          <p className="text-lg text-muted-foreground">
+            Need assistance? Get in touch with our team
+          </p>
+        </div>
+
+        <div className="space-y-6">
+          <Card className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+            <div className="flex items-center space-x-4">
+              <Mail className="h-6 w-6 text-black" aria-hidden="true" />
+              <div>
+                <h3 className="font-semibold text-black text-sm">Email Support</h3>
+                <a 
+                  href="mailto:viralist.llc@gmail.com"
+                  className="text-muted-foreground hover:text-black hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:underline"
+                >
+                  viralist.llc@gmail.com
+                </a>
               </div>
-              
-              <div className="flex items-center space-x-4 p-4 bg-gradient-to-r from-purple-50 to-pink-50 rounded-lg border border-purple-100">
-                <Phone className="h-6 w-6 text-purple-600" />
-                <div>
-                  <h3 className="font-semibold text-gray-900">Phone Support</h3>
-                  <p className="text-gray-600">224-279-7270</p>
-                </div>
+            </div>
+          </Card>
+
+          <Card className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+            <div className="flex items-center space-x-4">
+              <Phone className="h-6 w-6 text-black" aria-hidden="true" />
+              <div>
+                <h3 className="font-semibold text-black text-sm">Phone Support</h3>
+                <a 
+                  href="tel:224-279-7270"
+                  className="text-muted-foreground hover:text-black hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:underline"
+                >
+                  224-279-7270
+                </a>
               </div>
-              
-              <div className="mt-6 p-4 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg">
-                <h3 className="font-semibold text-purple-900 mb-2">Support Hours</h3>
-                <p className="text-purple-800 text-sm">
-                  Our team is available Monday through Friday, 9 AM to 5 PM CST. 
-                  We typically respond to emails within 24 hours.
-                </p>
-              </div>
-            </CardContent>
+            </div>
+          </Card>
+
+          <Card className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+            <div>
+              <h3 className="font-semibold text-black text-sm mb-2">Support Hours</h3>
+              <p className="text-muted-foreground text-sm">
+                Our team is available Monday through Friday, 9 AM to 5 PM CST. 
+                We typically respond to emails within 24 hours.
+              </p>
+            </div>
           </Card>
         </div>
       </div>

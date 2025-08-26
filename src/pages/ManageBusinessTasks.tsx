@@ -206,15 +206,15 @@ const ManageBusinessTasks = () => {
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => navigate(`/business/${businessId}/tasks/${task.id}/submissions`)}
+                          onClick={() => navigate(`/business/${businessId}/tasks/${task.id}`)}
                           className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-                          aria-label="View submissions"
+                          aria-label="View task details"
                         >
                           <Eye className="w-4 h-4" aria-hidden="true" />
                         </Button>
                       </TooltipTrigger>
                       <TooltipContent>
-                        <p>View submissions</p>
+                        <p>View task details</p>
                       </TooltipContent>
                     </Tooltip>
                     
