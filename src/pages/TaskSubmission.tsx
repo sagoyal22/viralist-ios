@@ -214,209 +214,199 @@ const TaskSubmission = () => {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center">
-        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-pink-600"></div>
+      <div className="min-h-screen bg-white flex items-center justify-center">
+        <div className="animate-spin rounded-full h-32 w-32 border-b-2 border-black/20"></div>
       </div>
     );
   }
 
   if (submitted) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
-        <div className="max-w-2xl mx-auto pt-16">
-          <Card className="text-center">
-            <CardHeader className="pb-6">
-              <div className="w-16 h-16 mx-auto mb-4 bg-yellow-100 rounded-full flex items-center justify-center">
-                <Clock className="w-8 h-8 text-yellow-600" />
-              </div>
-              <CardTitle className="text-2xl text-gradient">Submission Under Review</CardTitle>
-              <CardDescription className="text-lg">
-                Your task submission has been received and is being reviewed by our team.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-6">
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <p className="text-blue-800 text-sm">
-                  <strong>What happens next?</strong> Our admin team will review your submission within 24-48 hours. 
-                  You'll receive a notification once your task is approved and your reward is ready!
-                </p>
-              </div>
-              
-              <div className="flex flex-col sm:flex-row gap-3">
-                <Button
-                  onClick={() => navigate('/profile')}
-                  className="flex-1 bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
-                >
-                  View My Submissions
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => navigate('/businesses')}
-                  className="flex-1 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
-                >
-                  Browse More Tasks
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
+      <div className="min-h-screen bg-white">
+        <div className="max-w-[720px] mx-auto px-6 py-10">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl text-center" role="status" aria-live="polite">
+            <div className="w-16 h-16 mx-auto mb-6 bg-black/5 rounded-full flex items-center justify-center">
+              <Clock className="w-8 h-8 text-black/60" aria-hidden="true" />
+            </div>
+            
+            <h1 className="text-2xl font-bold text-black mb-4">Submission Under Review</h1>
+            <p className="text-sm text-black/60 mb-8">
+              Your task submission has been received and is being reviewed by our team.
+            </p>
+            
+            <div className="rounded-xl border border-black/10 bg-black/5 p-4 text-sm mb-8">
+              <p className="text-black">
+                <span className="font-semibold">What happens next?</span> Our admin team will review your submission within 24–48 hours. You'll receive a notification once your task is approved and your reward is ready!
+              </p>
+            </div>
+            
+            <div className="flex flex-col sm:flex-row gap-4 justify-center">
+              <button
+                onClick={() => navigate('/profile')}
+                className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-semibold px-6 py-3 rounded-full hover:-translate-y-0.5 transition-transform focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none"
+              >
+                View My Submissions
+              </button>
+              <button
+                onClick={() => navigate('/businesses')}
+                className="rounded-lg border border-black/10 px-4 py-2 hover:shadow-sm transition-shadow text-black focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none"
+              >
+                Browse More Tasks
+              </button>
+            </div>
+          </div>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 p-4">
-      <div className="max-w-2xl mx-auto pt-8">
-        <div className="flex items-center space-x-4 mb-8">
-          <Button 
-            variant="ghost" 
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[900px] mx-auto px-6 py-10">
+        {/* Header */}
+        <div className="text-center mb-8">
+          <button
             onClick={() => navigate('/businesses')}
-            className="p-2"
+            className="inline-flex items-center mb-4 text-black/60 hover:text-black transition-colors focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none rounded-lg p-2"
           >
-            <ArrowLeft className="w-5 h-5" />
-          </Button>
-          <h1 className="text-3xl font-bold text-gradient">Submit Task</h1>
+            <ArrowLeft className="w-5 h-5 mr-2" aria-hidden="true" />
+            Back
+          </button>
+          <h1 className="text-2xl font-bold text-black mb-2">Submit Task</h1>
+          <p className="text-sm text-black/60">Provide your post link and any notes. We'll review it shortly.</p>
         </div>
 
-        {/* Business Info */}
-        <Card className="mb-6">
-          <CardHeader>
-            <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-gray-100 rounded-lg flex items-center justify-center">
-                {business?.logo_url ? (
-                  <img 
-                    src={business.logo_url} 
-                    alt={business.business_name}
-                    className="w-full h-full object-cover rounded-lg"
-                  />
-                ) : (
-                  <div className="w-8 h-8 bg-gradient-primary rounded text-white flex items-center justify-center text-sm font-bold">
-                    {business?.business_name?.charAt(0)}
-                  </div>
-                )}
-              </div>
-              <div>
-                <CardTitle>{business?.business_name}</CardTitle>
-                <CardDescription>{business?.location}</CardDescription>
-              </div>
+        {/* Business + Task Summary Card */}
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-6">
+          {/* Business Info */}
+          <div className="flex items-center space-x-4 mb-6">
+            <div className="w-12 h-12 bg-black/5 rounded-lg flex items-center justify-center">
+              {business?.logo_url ? (
+                <img 
+                  src={business.logo_url} 
+                  alt={`${business.business_name} logo`}
+                  className="w-full h-full object-cover rounded-lg"
+                />
+              ) : (
+                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 rounded text-white flex items-center justify-center text-sm font-bold">
+                  {business?.business_name?.charAt(0)}
+                </div>
+              )}
             </div>
-          </CardHeader>
-        </Card>
-
-        {/* Task Details */}
-        <Card className="mb-6">
-          <CardHeader>
-            <div className="space-y-4">
-              {/* Task Title */}
-              <CardTitle className="text-xl">{task?.title}</CardTitle>
-              
-              {/* Platform and Reward Badges */}
-              <div className="flex items-center space-x-2">
-                <Badge variant="secondary" className="capitalize">
-                  {task?.platform}
-                </Badge>
-                <Badge className="bg-green-100 text-green-800">
-                  {task?.reward_description}
-                </Badge>
-                {task?.is_repeatable && (
-                  <Badge variant="outline" className="text-xs">
-                    ✓ Repeatable
-                  </Badge>
-                )}
-              </div>
-              
-              {/* Task Description */}
-              <div>
-                <h4 className="font-medium text-sm text-gray-700 mb-2">Task Description:</h4>
-                <CardDescription className="text-sm leading-relaxed">{task?.description}</CardDescription>
-              </div>
-              
-              {/* Task Details Grid */}
-              <div className="grid grid-cols-3 gap-4 pt-2 border-t border-gray-100">
-                <div>
-                  <span className="font-medium text-sm text-gray-700">Platform:</span>
-                  <p className="text-gray-600 capitalize">{task?.platform}</p>
-                </div>
-                <div>
-                  <span className="font-medium text-sm text-gray-700">Reward:</span>
-                  <p className="text-gray-600">{task?.reward_description}</p>
-                </div>
-                <div>
-                  <span className="font-medium text-sm text-gray-700">Max Participants:</span>
-                  <p className="text-gray-600">{task?.quantity}</p>
-                </div>
-              </div>
+            <div>
+              <h2 className="text-2xl font-bold text-black">{business?.business_name}</h2>
+              <p className="text-sm text-black/60">{business?.location}</p>
             </div>
-          </CardHeader>
-        </Card>
-
-        {/* Submission Form */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center space-x-2">
-              <Upload className="w-5 h-5" />
-              <span>Submit Your Work</span>
-            </CardTitle>
-            <CardDescription>
-              Provide proof of your completed task and any additional notes
-            </CardDescription>
-          </CardHeader>
+          </div>
           
-          <CardContent>
-            <form onSubmit={handleSubmit} className="space-y-6">
-              <div className="space-y-2">
-                <Label htmlFor="proof-url">Social Media Post Link *</Label>
-                <Input
-                  id="proof-url"
-                  type="url"
-                  placeholder="https://instagram.com/p/your-post-id"
-                  value={formData.proofUrl}
-                  onChange={(e) => setFormData({...formData, proofUrl: e.target.value})}
-                  required
-                />
-                <p className="text-sm text-gray-500">
-                  Paste the direct link to your Instagram post, TikTok video, or other social media content
-                </p>
-              </div>
+          {/* Task Title */}
+          <h3 className="text-xl font-bold text-black mb-4">{task?.title}</h3>
+          
+          {/* Platform and Category Tags */}
+          <div className="flex flex-wrap gap-2 mb-4">
+            <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black capitalize">
+              {task?.platform}
+            </span>
+            <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">
+              {task?.reward_description}
+            </span>
+            {task?.is_repeatable && (
+              <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">
+                ✓ Repeatable
+              </span>
+            )}
+          </div>
+          
+          {/* 3-column meta */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+            <div>
+              <p className="text-sm font-semibold text-black">Platform:</p>
+              <p className="text-sm text-black/60 capitalize">{task?.platform}</p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-black">Reward:</p>
+              <p className="text-sm text-black/60">{task?.reward_description}</p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-black">Max Participants:</p>
+              <p className="text-sm text-black/60">{task?.quantity}</p>
+            </div>
+          </div>
+          
+          {/* Task Description */}
+          <div>
+            <p className="text-sm font-semibold text-black mb-2">Task Description</p>
+            <p className="text-sm text-black/60 leading-relaxed">{task?.description}</p>
+          </div>
+        </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="message">Additional Message (Optional)</Label>
-                <Textarea
-                  id="message"
-                  placeholder="Any additional notes about your submission..."
-                  value={formData.message}
-                  onChange={(e) => setFormData({...formData, message: e.target.value})}
-                  rows={3}
-                />
-              </div>
+        {/* Submission Form Card */}
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+          <h2 className="text-2xl font-bold text-black mb-2">Submit Your Work</h2>
+          <p className="text-sm text-black/60 mb-6">Provide proof of your completed task and any additional notes.</p>
+          
+          <form onSubmit={handleSubmit} className="space-y-5">
+            <div className="space-y-2">
+              <label htmlFor="proof-url" className="text-sm font-semibold text-black">
+                Social Media Post Link *
+              </label>
+              <input
+                id="proof-url"
+                type="url"
+                placeholder="https://instagram.com/p/your-post-id"
+                value={formData.proofUrl}
+                onChange={(e) => setFormData({...formData, proofUrl: e.target.value})}
+                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black"
+                required
+                aria-describedby="proof-url-help"
+              />
+              <p id="proof-url-help" className="text-sm text-black/60">
+                Paste the direct link to your Instagram post, TikTok video, or other social media content
+              </p>
+              {!formData.proofUrl.trim() && (
+                <p className="text-sm text-red-600" aria-live="assertive">This field is required</p>
+              )}
+            </div>
 
-              <div className="bg-blue-50 p-4 rounded-lg">
-                <p className="text-blue-800 text-sm">
-                  <strong>Important:</strong> Make sure your post includes all required hashtags and mentions as specified in the task description. You MUST also tag @viraalist on Instagram and TikTok for your submission to be accepted. Our team will review your submission within 24-48 hours.
-                </p>
-              </div>
+            <div className="space-y-2">
+              <label htmlFor="message" className="text-sm font-semibold text-black">
+                Additional Message (Optional)
+              </label>
+              <textarea
+                id="message"
+                placeholder="Any additional notes about your submission..."
+                value={formData.message}
+                onChange={(e) => setFormData({...formData, message: e.target.value})}
+                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black min-h-[80px]"
+                rows={3}
+              />
+            </div>
 
-              <div className="flex space-x-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => navigate('/businesses')}
-                  className="flex-1 border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
-                  disabled={submitting}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  disabled={submitting || !formData.proofUrl.trim()}
-                  className="flex-1 bg-primary hover:bg-primary/90 text-white font-medium px-8 py-4 transition-colors"
-                >
-                  {submitting ? 'Submitting...' : 'Submit Task'}
-                </Button>
-              </div>
-            </form>
-          </CardContent>
-        </Card>
+            <div className="rounded-xl border border-black/10 bg-black/5 p-4 text-sm">
+              <p className="text-black">
+                <span className="font-semibold">Important:</span> Make sure your post includes all required hashtags and mentions specified in the task description. Tag @viraalist on Instagram and TikTok. Our team reviews submissions within 24–48 hours.
+              </p>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-4">
+              <button
+                type="button"
+                onClick={() => navigate('/businesses')}
+                className="rounded-lg border border-black/10 px-4 py-2 hover:shadow-sm transition-shadow text-black focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none"
+                disabled={submitting}
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={submitting || !formData.proofUrl.trim()}
+                className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-semibold px-6 py-3 rounded-full hover:-translate-y-0.5 transition-transform disabled:opacity-50 disabled:transform-none focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none"
+              >
+                {submitting ? 'Submitting...' : 'Submit Task'}
+              </button>
+            </div>
+          </form>
+        </div>
       </div>
     </div>
   );
