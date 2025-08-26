@@ -7,7 +7,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { ArrowLeft, Edit, Trash2, Eye, Plus, Pause, Play } from 'lucide-react';
+import { ArrowLeft, Edit, Trash2, Plus, Pause, Play } from 'lucide-react';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 import { EditTaskModal } from '@/components/tasks/EditTaskModal';
 
@@ -201,23 +201,6 @@ const ManageBusinessTasks = () => {
                   </div>
                   
                   <div className="flex items-center space-x-2">
-                    <Tooltip>
-                      <TooltipTrigger asChild>
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => navigate(`/business/${businessId}/tasks/${task.id}`)}
-                          className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-                          aria-label="View task details"
-                        >
-                          <Eye className="w-4 h-4" aria-hidden="true" />
-                        </Button>
-                      </TooltipTrigger>
-                      <TooltipContent>
-                        <p>View task details</p>
-                      </TooltipContent>
-                    </Tooltip>
-                    
                     <Tooltip>
                       <TooltipTrigger asChild>
                         <Button

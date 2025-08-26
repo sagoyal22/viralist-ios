@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
+import { X } from 'lucide-react';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlatformType = Database['public']['Enums']['platform_type'];
@@ -41,7 +41,6 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
     platform: '' as PlatformType,
     reward_description: '',
     quantity: '1',
-    repeat_allowed: false,
     status: 'live' as TaskStatus
   });
 
@@ -56,7 +55,6 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
         platform: task.platform,
         reward_description: task.reward_description,
         quantity: task.quantity.toString(),
-        repeat_allowed: task.repeat_allowed,
         status: task.status
       });
     }
@@ -77,7 +75,6 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
           platform: formData.platform,
           reward_description: formData.reward_description,
           quantity: parseInt(formData.quantity),
-          repeat_allowed: formData.repeat_allowed,
           status: formData.status,
           updated_at: new Date().toISOString()
         })
@@ -111,50 +108,60 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl h-[85vh] flex flex-col">
-        <DialogHeader className="flex-shrink-0">
-          <DialogTitle className="text-xl text-gradient">Edit Task</DialogTitle>
-          <DialogDescription>
-            Update your task details. Changes will be reflected immediately.
-          </DialogDescription>
-        </DialogHeader>
+      <div className="fixed inset-0 bg-black/30 backdrop-blur-sm z-50" onClick={() => onOpenChange(false)} />
+      <div className="fixed left-[50%] top-[50%] z-50 grid w-full max-w-[720px] translate-x-[-50%] translate-y-[-50%] gap-4 duration-200 data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[state=closed]:slide-out-to-left-1/2 data-[state=closed]:slide-out-to-top-[48%] data-[state=open]:slide-in-from-left-1/2 data-[state=open]:slide-in-from-top-[48%] mx-auto">
+        <div className="rounded-2xl border border-black/10 bg-white shadow-xl p-8 transition-all will-change-transform">
+          {/* Header */}
+          <div className="flex items-center justify-between mb-6">
+            <div>
+              <h2 className="text-2xl font-bold text-black">Edit Task</h2>
+              <p className="text-gray-600 mt-1">Update your task details. Changes are applied immediately.</p>
+            </div>
+            <button
+              onClick={() => onOpenChange(false)}
+              className="rounded-sm opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-none focus:ring-2 focus:ring-black/20 focus:ring-offset-2"
+              aria-label="Close"
+            >
+              <X className="h-4 w-4" />
+            </button>
+          </div>
 
-        <div className="flex-1 overflow-y-auto">
-          <form onSubmit={handleSubmit} className="space-y-4 mt-4 pb-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
-              <Label htmlFor="edit-title">Task Title *</Label>
+              <Label htmlFor="edit-title" className="text-sm font-semibold text-black">Task Title *</Label>
               <Input
                 id="edit-title"
                 required
                 placeholder="e.g., Post about our new menu item"
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-description">Description / Instructions *</Label>
+              <Label htmlFor="edit-description" className="text-sm font-semibold text-black">Description / Instructions *</Label>
               <Textarea
                 id="edit-description"
                 required
                 placeholder="Describe what you want influencers to do..."
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                rows={4}
+                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full min-h-[100px]"
               />
             </div>
 
-            <div className="grid md:grid-cols-2 gap-4">
+            <div className="grid md:grid-cols-2 gap-5">
               <div className="space-y-2">
-                <Label htmlFor="edit-platform">Platform *</Label>
+                <Label htmlFor="edit-platform" className="text-sm font-semibold text-black">Platform *</Label>
                 <Select value={formData.platform} onValueChange={(value: PlatformType) => setFormData(prev => ({ ...prev, platform: value }))}>
-                  <SelectTrigger>
+                  <SelectTrigger className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full">
                     <SelectValue placeholder="Select platform" />
                   </SelectTrigger>
                   <SelectContent>
                     {platforms.map(platform => (
-                      <SelectItem key={platform} value={platform}>
-                        {platform.charAt(0).toUpperCase() + platform.slice(1)}
+                      <SelectItem key={platform} value={platform} className="capitalize">
+                        {platform}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -162,7 +169,7 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="edit-quantity">Max Influencers Allowed *</Label>
+                <Label htmlFor="edit-quantity" className="text-sm font-semibold text-black">Max Influencers Allowed *</Label>
                 <Input
                   id="edit-quantity"
                   type="number"
@@ -171,69 +178,67 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
                   placeholder="10"
                   value={formData.quantity}
                   onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+                  className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
                 />
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-reward">What free item is the influencer receiving? *</Label>
+              <Label htmlFor="edit-reward" className="text-sm font-semibold text-black">What free item is the influencer receiving? *</Label>
               <Input
                 id="edit-reward"
                 required
                 placeholder="1 Boba drink of choice"
                 value={formData.reward_description}
                 onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
+                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="edit-status">Task Status</Label>
+              <Label htmlFor="edit-status" className="text-sm font-semibold text-black">Task Status</Label>
               <Select value={formData.status} onValueChange={(value: TaskStatus) => setFormData(prev => ({ ...prev, status: value }))}>
-                <SelectTrigger>
+                <SelectTrigger className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full">
                   <SelectValue placeholder="Select status" />
                 </SelectTrigger>
                 <SelectContent>
                   {statuses.map(status => (
-                    <SelectItem key={status} value={status}>
-                      {status.charAt(0).toUpperCase() + status.slice(1)}
+                    <SelectItem key={status} value={status} className="capitalize">
+                      {status}
                     </SelectItem>
                   ))}
                 </SelectContent>
               </Select>
             </div>
 
-            <div className="flex items-center space-x-2">
-              <Switch
-                id="edit-repeat"
-                checked={formData.repeat_allowed}
-                onCheckedChange={(checked) => setFormData(prev => ({ ...prev, repeat_allowed: checked }))}
-              />
-              <Label htmlFor="edit-repeat">Allow repeat submissions from same influencer</Label>
+            <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg">
+              <p className="text-purple-900 text-sm mb-2 font-medium">Changes go live immediately</p>
+              <p className="text-purple-800 text-xs">
+                Updates to your task will be visible to influencers right away.
+              </p>
+            </div>
+
+            <Button 
+              type="submit" 
+              className="w-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:brightness-110 hover:-translate-y-0.5 text-white font-bold px-6 py-3 transition-all shadow-md"
+              disabled={loading}
+            >
+              {loading ? 'Saving Changes...' : 'Update Task'}
+            </Button>
+
+            <div className="flex justify-center">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => onOpenChange(false)}
+                className="rounded-full border border-black/10 px-6 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
+              >
+                Cancel
+              </Button>
             </div>
           </form>
         </div>
-
-        {/* Fixed footer with buttons - always visible */}
-        <div className="flex-shrink-0 border-t pt-4 mt-4 bg-background">
-          <div className="flex gap-3 w-full">
-            <Button 
-              onClick={handleSubmit}
-              className="flex-1 gradient-primary hover:opacity-90 text-white font-medium py-3 transition-opacity"
-              disabled={loading}
-            >
-              {loading ? 'Updating Task...' : 'Update Task'}
-            </Button>
-            <Button 
-              type="button" 
-              variant="outline"
-              onClick={() => onOpenChange(false)}
-              className="px-8 py-3 transition-colors"
-            >
-              Cancel
-            </Button>
-          </div>
-        </div>
-      </DialogContent>
+      </div>
     </Dialog>
   );
 };
