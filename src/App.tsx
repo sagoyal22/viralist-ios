@@ -79,6 +79,7 @@ const App = () => (
             <Route path="/business/:businessId/create-task" element={<CreateTask />} />
             <Route path="/business/:businessId/tasks-manage" element={<ManageTasks />} />
             <Route path="/business/:businessId/tasks/:taskId" element={<TaskDetails />} />
+            <Route path="/business/:businessId/tasks/:taskId/submissions" element={<AdminSubmissions />} />
             <Route path="/business/:businessId/tasks/:taskId/edit" element={<EditTask />} />
             <Route path="/business/:businessId/analytics" element={<BusinessAnalytics />} />
             <Route path="/reward/:submissionId" element={<RewardScreen />} />
