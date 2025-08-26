@@ -207,26 +207,9 @@ const ManageTasks = () => {
                         {task.status}
                       </div>
                     </div>
-                    
-                    <div className="flex items-center space-x-2">
-                      <Tooltip>
-                        <TooltipTrigger asChild>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => navigate(`/business/${businessId}/tasks/${task.id}/submissions`)}
-                            className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-                            aria-label="View submissions"
-                          >
-                            <Eye className="w-4 h-4" aria-hidden="true" />
-                          </Button>
-                        </TooltipTrigger>
-                        <TooltipContent>
-                          <p>View submissions</p>
-                        </TooltipContent>
-                      </Tooltip>
-                      
-                      <Tooltip>
+                     
+                     <div className="flex items-center space-x-2">
+                       <Tooltip>
                         <TooltipTrigger asChild>
                           <Button
                             variant="ghost"
