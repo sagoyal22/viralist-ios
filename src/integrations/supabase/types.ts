@@ -281,6 +281,45 @@ export type Database = {
         }
         Relationships: []
       }
+      contact_messages: {
+        Row: {
+          brand_name: string | null
+          created_at: string
+          email: string
+          id: string
+          ip: string | null
+          message: string
+          name: string | null
+          notes: string | null
+          status: string
+          user_agent: string | null
+        }
+        Insert: {
+          brand_name?: string | null
+          created_at?: string
+          email: string
+          id?: string
+          ip?: string | null
+          message: string
+          name?: string | null
+          notes?: string | null
+          status?: string
+          user_agent?: string | null
+        }
+        Update: {
+          brand_name?: string | null
+          created_at?: string
+          email?: string
+          id?: string
+          ip?: string | null
+          message?: string
+          name?: string | null
+          notes?: string | null
+          status?: string
+          user_agent?: string | null
+        }
+        Relationships: []
+      }
       influencers: {
         Row: {
           created_at: string | null

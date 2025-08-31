@@ -10,14 +10,14 @@ import { Link } from "react-router-dom";
 interface FormData {
   name: string;
   email: string;
-  brand: string;
+  brand_name: string;
   message: string;
 }
 
 interface FormErrors {
   name?: string;
   email?: string;
-  brand?: string;
+  brand_name?: string;
   message?: string;
 }
 
@@ -27,7 +27,7 @@ const PricingContact = () => {
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
-    brand: "",
+    brand_name: "",
     message: ""
   });
   const [errors, setErrors] = useState<FormErrors>({});
@@ -73,44 +73,51 @@ const PricingContact = () => {
     setIsSubmitting(true);
 
     try {
-      console.log("Attempting to invoke edge function...");
-      console.log("Form data:", formData);
-      
-      const { data, error } = await supabase.functions.invoke('send-contact-email', {
+      // 1) Insert into Supabase table
+      const { error: insertError } = await supabase
+        .from('contact_messages')
+        .insert({
+          name: formData.name,
+          email: formData.email,
+          brand_name: formData.brand_name,
+          message: formData.message,
+          user_agent: navigator.userAgent
+        });
+
+      if (insertError) {
+        console.error('Database insert error:', insertError);
+        throw new Error('Failed to save your message. Please try again.');
+      }
+
+      // 2) Send email notification via edge function
+      const { error: emailError } = await supabase.functions.invoke('contact-intake', {
         body: {
-          ...formData,
-          company_website: "" // honeypot field
+          name: formData.name,
+          email: formData.email,
+          brand_name: formData.brand_name,
+          message: formData.message,
+          user_agent: navigator.userAgent
         }
       });
 
-      if (error) {
-        console.error("Invoke error:", error);
-        let msg = "Something went wrong—please try again.";
-        const raw = (error as any).context?.body;
-        try {
-          const parsed = raw ? JSON.parse(raw) : null;
-          if (parsed?.error) msg = parsed.error;
-        } catch {}
-        throw new Error(msg);
+      if (emailError) {
+        console.error('Email function error:', emailError);
+        // Don't throw here - the message was saved, email is just a notification
       }
 
-      if (data?.ok) {
-        toast({
-          title: "Message sent!",
-          description: "Thanks! We'll be in touch soon.",
-        });
+      toast({
+        title: "Message sent!",
+        description: "Thanks! We'll be in touch soon.",
+      });
 
-        // Clear form
-        setFormData({
-          name: "",
-          email: "",
-          brand: "",
-          message: ""
-        });
-        setErrors({});
-      } else {
-        throw new Error(data?.error || 'Unknown error');
-      }
+      // Clear form
+      setFormData({
+        name: "",
+        email: "",
+        brand_name: "",
+        message: ""
+      });
+      setErrors({});
 
     } catch (error: any) {
       console.error('Contact form error:', error);
@@ -193,11 +200,11 @@ const PricingContact = () => {
               <div>
                 <Input 
                   placeholder="Your brand name" 
-                  value={formData.brand}
-                  onChange={(e) => handleInputChange('brand', e.target.value)}
-                  className={`h-14 lg:h-16 border-0 border-b-2 ${errors.brand ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400`}
+                  value={formData.brand_name}
+                  onChange={(e) => handleInputChange('brand_name', e.target.value)}
+                  className={`h-14 lg:h-16 border-0 border-b-2 ${errors.brand_name ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400`}
                 />
-                {errors.brand && <p className="text-red-500 text-sm mt-1">{errors.brand}</p>}
+                {errors.brand_name && <p className="text-red-500 text-sm mt-1">{errors.brand_name}</p>}
               </div>
               
               <div>
