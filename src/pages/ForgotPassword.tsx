@@ -34,72 +34,75 @@ const ForgotPassword = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
-      <div className="w-full max-w-md animate-fade-in">
+    <div className="min-h-screen bg-white">
+      <main className="max-w-[600px] mx-auto px-6 py-16 md:py-24">
         <div className="text-center mb-8">
-          <div className="w-16 h-16 bg-gradient-primary rounded-2xl flex items-center justify-center mx-auto mb-4">
-            <ArrowLeft className="w-8 h-8 text-white" />
-          </div>
-          <h1 className="text-3xl font-bold text-gradient mb-2">Forgot Your Password?</h1>
-          <p className="text-gray-600">
+          <h1 className="text-3xl font-bold text-black mb-2">Forgot Your Password?</h1>
+          <p className="text-black/60">
             Enter your email address and we'll send you a reset link
           </p>
         </div>
 
-        <Card className="shadow-md">
-          <CardHeader>
-            <CardTitle>Reset Password</CardTitle>
-            <CardDescription>
-              We'll send you an email with instructions to reset your password
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <form onSubmit={handleResetPassword} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="Enter your email address"
-                  required
-                />
-              </div>
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+          <div className="mb-6">
+            <h2 className="text-xl font-bold text-black mb-2">Reset Password</h2>
+            {!message && (
+              <p className="text-sm text-black/60">
+                We'll send you an email with instructions to reset your password
+              </p>
+            )}
+          </div>
 
+          <form onSubmit={handleResetPassword} className="space-y-5">
+            <div className="space-y-2">
+              <label htmlFor="email" className="text-sm font-semibold text-black">
+                Email Address
+              </label>
+              <input
+                id="email"
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="Enter your email address"
+                autoComplete="email"
+                required
+                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 focus-visible:outline-none"
+                aria-describedby={error ? "email-error" : message ? "email-success" : "email-helper"}
+              />
               {error && (
-                <Alert variant="destructive">
-                  <AlertDescription>{error}</AlertDescription>
-                </Alert>
+                <p id="email-error" className="text-sm text-red-600" aria-live="assertive">
+                  {error}
+                </p>
               )}
+            </div>
 
-              {message && (
-                <Alert className="border-green-200 bg-green-50">
-                  <AlertDescription className="text-green-800">{message}</AlertDescription>
-                </Alert>
-              )}
-
-              <Button 
-                type="submit" 
-                size="lg"
-                className="w-full gradient-black-to-pink text-white font-medium px-8 py-4 rounded-full transition-all duration-300 shadow-lg hover:shadow-xl" 
-                disabled={loading}
-              >
-                {loading ? 'Sending Reset Link...' : 'Send Reset Link'}
-              </Button>
-
-              <div className="text-center pt-4">
-                <Link 
-                  to="/auth" 
-                  className="text-sm text-[#ec4899] hover:underline transition-all duration-200"
-                >
-                  Back to Sign In
-                </Link>
+            {message && (
+              <div className="rounded-xl border border-black/10 bg-black/5 p-4 text-sm">
+                <p className="text-black/80">
+                  <strong>Check your inbox.</strong> If an account exists for that email, you'll receive a link to reset your password.
+                </p>
               </div>
-            </form>
-          </CardContent>
-        </Card>
-      </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-semibold rounded-full px-6 py-3 hover:-translate-y-0.5 transition-all duration-300 focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none disabled:opacity-50 disabled:cursor-not-allowed disabled:transform-none"
+            >
+              {loading ? 'Sending Reset Link...' : 'Send Reset Link'}
+            </button>
+
+            <div className="text-center pt-4">
+              <Link 
+                to="/auth" 
+                className="text-sm text-black/60 hover:text-black hover:underline transition-all duration-200 focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none"
+              >
+                Back to Sign In
+              </Link>
+            </div>
+          </form>
+        </div>
+      </main>
     </div>
   );
 };
