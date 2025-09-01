@@ -51,7 +51,6 @@ const Profile = () => {
   const [resubmitting, setResubmitting] = useState(false);
   const [submissions, setSubmissions] = useState<TaskSubmission[]>([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(true);
-  const [showApprovalModal, setShowApprovalModal] = useState(false);
   const [selectedSubmission, setSelectedSubmission] = useState<any>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
 
@@ -101,17 +100,6 @@ const Profile = () => {
 
         console.log('Fetched submissions:', data);
         setSubmissions(data || []);
-
-        // Check for newly approved submissions (only show modal if reviewed recently, not submitted recently)
-        const newlyApproved = data?.filter(s => 
-          s.status === 'approved' && 
-          s.reviewed_at &&
-          new Date(s.reviewed_at).getTime() > Date.now() - 24 * 60 * 60 * 1000
-        );
-
-        if (newlyApproved && newlyApproved.length > 0) {
-          setShowApprovalModal(true);
-        }
 
       } catch (error: any) {
         console.error('Error fetching submissions:', error);
@@ -232,39 +220,6 @@ const Profile = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      {/* Approval Success Modal */}
-      {showApprovalModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <Card className="w-full max-w-md rounded-2xl shadow-xl">
-            <CardContent className="text-center pt-6">
-              <div className="w-16 h-16 mx-auto mb-4 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full flex items-center justify-center">
-                <CheckCircle className="w-8 h-8 text-white" />
-              </div>
-              <h2 className="text-2xl font-bold mb-2 bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Task Approved! 🎉</h2>
-              <p className="text-gray-600 mb-6">Your task has been approved! Great work!</p>
-              <div className="space-y-2">
-                <Button 
-                  onClick={() => {
-                    setShowApprovalModal(false);
-                    navigate('/rewards');
-                  }}
-                  className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white"
-                >
-                  View My Rewards
-                </Button>
-                <Button 
-                  variant="outline" 
-                  onClick={() => setShowApprovalModal(false)}
-                  className="w-full border-gray-200 hover:bg-gray-50"
-                >
-                  Continue
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-      )}
-
       {/* Submission Detail Modal */}
       <SubmissionDetailModal
         submission={selectedSubmission}
