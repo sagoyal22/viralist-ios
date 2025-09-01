@@ -22,6 +22,7 @@ import { format } from 'date-fns';
 
 interface RewardSubmission {
   id: string;
+  code?: string;
   status: string;
   reviewed_at: string;
   task: {
@@ -57,33 +58,58 @@ const Rewards = () => {
 
   const fetchApprovedSubmissions = async () => {
     try {
+      // Fetch active vouchers for this influencer
       const { data, error } = await supabase
-        .from('task_submissions')
+        .from('vouchers')
         .select(`
           id,
+          code,
           status,
-          reviewed_at,
-          task:tasks (
-            id,
-            title,
-            reward,
-            reward_description,
-            business:businesses (
-              id,
-              business_name,
-              location,
-              logo_url
-            )
-          )
+          approved_at,
+          task_id,
+          business_id
         `)
         .eq('influencer_id', user?.id)
-        .eq('status', 'approved')
-        .order('reviewed_at', { ascending: false });
+        .eq('status', 'active')
+        .order('approved_at', { ascending: false });
 
       if (error) throw error;
-      setSubmissions(data || []);
+
+      // For each voucher, fetch the related task and business data
+      const vouchersWithDetails = await Promise.all(
+        (data || []).map(async (voucher) => {
+          const { data: taskData, error: taskError } = await supabase
+            .from('tasks')
+            .select(`
+              id,
+              title,
+              reward,
+              reward_description,
+              business:businesses (
+                id,
+                business_name,
+                location,
+                logo_url
+              )
+            `)
+            .eq('id', voucher.task_id)
+            .single();
+
+          if (taskError) throw taskError;
+
+          return {
+            id: voucher.id,
+            code: voucher.code,
+            status: 'approved',
+            reviewed_at: voucher.approved_at,
+            task: taskData
+          };
+        })
+      );
+
+      setSubmissions(vouchersWithDetails);
     } catch (error: any) {
-      console.error('Error fetching approved submissions:', error);
+      console.error('Error fetching vouchers:', error);
       toast({
         title: "Error",
         description: "Failed to load your rewards",
@@ -94,8 +120,8 @@ const Rewards = () => {
     }
   };
 
-  const generateVerificationCode = (submissionId: string) => {
-    return `VRL-${submissionId.slice(-6).toUpperCase()}`;
+  const generateVerificationCode = (submission: RewardSubmission) => {
+    return submission.code || `VRL-${submission.id.slice(-6).toUpperCase()}`;
   };
 
   const copyToClipboard = (text: string) => {
@@ -167,7 +193,7 @@ const Rewards = () => {
           /* Rewards List */
           <div className="space-y-6">
             {submissions.map((submission) => {
-              const verificationCode = generateVerificationCode(submission.id);
+              const verificationCode = generateVerificationCode(submission);
               const isExpanded = expandedCard === submission.id;
               
               return (

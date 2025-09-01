@@ -811,6 +811,78 @@ export type Database = {
         }
         Relationships: []
       }
+      voucher_redemptions: {
+        Row: {
+          business_id: string
+          code: string
+          created_at: string
+          id: string
+          outcome: string
+          redeemed_by: string | null
+          voucher_id: string | null
+        }
+        Insert: {
+          business_id: string
+          code: string
+          created_at?: string
+          id?: string
+          outcome: string
+          redeemed_by?: string | null
+          voucher_id?: string | null
+        }
+        Update: {
+          business_id?: string
+          code?: string
+          created_at?: string
+          id?: string
+          outcome?: string
+          redeemed_by?: string | null
+          voucher_id?: string | null
+        }
+        Relationships: []
+      }
+      vouchers: {
+        Row: {
+          approved_at: string
+          business_id: string
+          code: string
+          created_at: string
+          id: string
+          influencer_id: string
+          redeemed_at: string | null
+          redeemed_by: string | null
+          status: string
+          task_id: string
+          updated_at: string
+        }
+        Insert: {
+          approved_at?: string
+          business_id: string
+          code: string
+          created_at?: string
+          id?: string
+          influencer_id: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          status?: string
+          task_id: string
+          updated_at?: string
+        }
+        Update: {
+          approved_at?: string
+          business_id?: string
+          code?: string
+          created_at?: string
+          id?: string
+          influencer_id?: string
+          redeemed_at?: string | null
+          redeemed_by?: string | null
+          status?: string
+          task_id?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       business_directory: {
@@ -943,6 +1015,10 @@ export type Database = {
           p_target_type: string
         }
         Returns: string
+      }
+      redeem_voucher: {
+        Args: { p_business_id: string; p_code: string; p_redeemed_by?: string }
+        Returns: Json
       }
       update_business_analytics_monthly: {
         Args: Record<PropertyKey, never>

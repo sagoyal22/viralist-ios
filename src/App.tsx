@@ -41,6 +41,7 @@ import ResetPassword from "./pages/ResetPassword";
 import Contact from "./pages/Contact";
 import TaskDetails from "./pages/TaskDetails";
 import EditTask from "./pages/EditTask";
+import RedeemRewards from "./pages/RedeemRewards";
 
 const queryClient = new QueryClient();
 
@@ -81,6 +82,7 @@ const App = () => (
             <Route path="/business/:businessId/tasks/:taskId" element={<TaskDetails />} />
             <Route path="/business/:businessId/tasks/:taskId/submissions" element={<AdminSubmissions />} />
             <Route path="/business/:businessId/tasks/:taskId/edit" element={<EditTask />} />
+            <Route path="/business/:businessId/redeem" element={<RedeemRewards />} />
             <Route path="/business/:businessId/analytics" element={<BusinessAnalytics />} />
             <Route path="/reward/:submissionId" element={<RewardScreen />} />
             <Route path="/monitor" element={<PostMonitor />} />
