@@ -140,7 +140,7 @@ const RedeemRewards = () => {
       case 'success':
         return <CheckCircle className="w-4 h-4 text-green-600" />;
       case 'already_redeemed':
-      case 'expired':
+      case 'void':
         return <XCircle className="w-4 h-4 text-red-600" />;
       default:
         return <AlertCircle className="w-4 h-4 text-yellow-600" />;
@@ -155,8 +155,8 @@ const RedeemRewards = () => {
         return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Already Used</Badge>;
       case 'wrong_business':
         return <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100">Wrong Business</Badge>;
-      case 'expired':
-        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Expired</Badge>;
+      case 'void':
+        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Voided</Badge>;
       case 'invalid':
         return <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100">Invalid</Badge>;
       default:

@@ -99,8 +99,8 @@ const Businesses = () => {
   };
 
   const isTaskClosed = (task: any) => {
-    // Check if task is closed or expired
-    return task.status === 'closed' || task.status === 'expired';
+    // Check if task is closed
+    return task.status === 'closed';
   };
 
   if (loading) {

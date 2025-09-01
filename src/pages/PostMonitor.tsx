@@ -9,7 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, AlertTriangle, XCircle, Clock, ExternalLink, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
-type PostStatus = 'healthy' | 'tag_missing' | 'deleted' | 'expired';
+type PostStatus = 'healthy' | 'tag_missing' | 'deleted';
 
 const PostMonitor = () => {
   const { user } = useAuth();
@@ -94,7 +94,6 @@ const PostMonitor = () => {
       case 'healthy': return 'bg-green-100 text-green-800';
       case 'tag_missing': return 'bg-yellow-100 text-yellow-800';
       case 'deleted': return 'bg-red-100 text-red-800';
-      case 'expired': return 'bg-gray-100 text-gray-800';
       default: return 'bg-blue-100 text-blue-800';
     }
   };
@@ -104,7 +103,6 @@ const PostMonitor = () => {
       case 'healthy': return <CheckCircle className="w-4 h-4" />;
       case 'tag_missing': return <AlertTriangle className="w-4 h-4" />;
       case 'deleted': return <XCircle className="w-4 h-4" />;
-      case 'expired': return <Clock className="w-4 h-4" />;
       default: return <Clock className="w-4 h-4" />;
     }
   };
@@ -116,7 +114,7 @@ const PostMonitor = () => {
     const diffHours = Math.floor(diffMs / (1000 * 60 * 60));
     const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
     
-    if (diffMs <= 0) return 'Expired';
+    if (diffMs <= 0) return 'Monitoring ended';
     return `${diffHours}h ${diffMinutes}m remaining`;
   };
 
