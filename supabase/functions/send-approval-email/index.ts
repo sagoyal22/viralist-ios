@@ -39,22 +39,28 @@ const handler = async (req: Request): Promise<Response> => {
 
     console.log(`Processing approval email request: ${type} for influencer ${influencerId}`);
 
-    // Check for recent duplicate emails (idempotency)
-    const { data: recentEmail } = await supabase
+    // Check for recent duplicate emails (idempotency) - 10 minute window
+    const windowIso = new Date(Date.now() - 10 * 60 * 1000).toISOString(); // 10 minutes
+
+    let dupQuery = supabase
       .from('email_events')
       .select('*')
       .eq('event_type', type)
       .eq('influencer_id', influencerId)
-      .eq('task_id', taskId || null)
       .eq('status', 'sent')
-      .gte('created_at', new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString())
-      .maybeSingle();
+      .gte('created_at', windowIso);
+
+    if (type === 'task_approved' && taskId) {
+      dupQuery = dupQuery.eq('task_id', taskId);
+    }
+
+    const { data: recentEmail } = await dupQuery.maybeSingle();
 
     if (recentEmail) {
-      console.log('Duplicate email prevented - recent email already sent');
+      console.log('Duplicate email prevented - recent email already sent within 10 minutes');
       return new Response(JSON.stringify({ 
         success: true, 
-        message: 'Email already sent recently' 
+        message: 'Skipped duplicate (idempotency)' 
       }), {
         status: 200,
         headers: { "Content-Type": "application/json", ...corsHeaders },
@@ -68,11 +74,25 @@ const handler = async (req: Request): Promise<Response> => {
       .eq('user_id', influencerId)
       .single();
 
-    if (influencerError || !influencer) {
-      throw new Error(`Influencer not found: ${influencerError?.message}`);
+    if (influencerError || !influencer?.email) {
+      console.error('Influencer lookup failed:', influencerError);
+      await supabase.from('email_events').insert({
+        event_type: type,
+        recipient_email: influencer?.email ?? '(missing)',
+        influencer_id: influencerId,
+        task_id: taskId || null,
+        status: 'failed',
+        error: influencerError?.message ?? 'Influencer not found / missing email'
+      });
+      return new Response(JSON.stringify({ 
+        error: 'Influencer not found / missing email' 
+      }), { 
+        status: 400, 
+        headers: { "Content-Type": "application/json", ...corsHeaders }
+      });
     }
 
-    const firstName = influencer.full_name?.split(' ')[0] || 'there';
+    const firstName = (influencer.full_name || '').split(' ')[0] || 'there';
     let emailData: { to: string; subject: string; html: string };
 
     // Create email event log (queued status)
@@ -83,14 +103,15 @@ const handler = async (req: Request): Promise<Response> => {
         recipient_email: influencer.email,
         influencer_id: influencerId,
         task_id: taskId || null,
-        payload: { firstName, type },
+        payload: { firstName, type, influencerId, taskId },
         status: 'queued'
       })
       .select()
       .single();
 
-    if (eventError) {
-      throw new Error(`Failed to create email event: ${eventError.message}`);
+    if (eventError || !emailEvent) {
+      console.error('Failed to create email event:', eventError);
+      throw new Error(`Failed to create email event: ${eventError?.message}`);
     }
 
     if (type === "profile_approved") {
@@ -198,8 +219,22 @@ const handler = async (req: Request): Promise<Response> => {
       html: emailData.html,
     });
 
-    if (emailResponse.error) {
-      throw new Error(`Email sending failed: ${emailResponse.error.message}`);
+    if (emailResponse?.error) {
+      console.error('Email provider failed:', emailResponse.error);
+      await supabase
+        .from('email_events')
+        .update({
+          status: 'failed',
+          error: String(emailResponse.error)
+        })
+        .eq('id', emailEvent.id);
+
+      return new Response(JSON.stringify({ 
+        error: 'Email provider failed' 
+      }), { 
+        status: 502, 
+        headers: { "Content-Type": "application/json", ...corsHeaders }
+      });
     }
 
     // Update email event to sent status
@@ -228,9 +263,11 @@ const handler = async (req: Request): Promise<Response> => {
   } catch (error: any) {
     console.error("Error in send-approval-email function:", error);
     
-    // Try to update email event to failed status if we have the event ID
+    // Try to update any queued email event to failed status
     try {
-      const { influencerId, taskId, type } = await req.json();
+      const requestBody = await req.clone().json();
+      const { influencerId, taskId, type } = requestBody;
+      
       await supabase
         .from('email_events')
         .update({ 
