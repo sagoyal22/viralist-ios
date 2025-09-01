@@ -149,7 +149,9 @@ const AdminVerification = () => {
 
       // Send approval email
       try {
-        const { error: emailError } = await supabase.functions.invoke('send-approval-email', {
+        console.log('Attempting to send profile approval email for user:', userId);
+
+        const { data: emailResponse, error: emailError } = await supabase.functions.invoke('send-approval-email', {
           body: {
             type: 'profile_approved',
             influencerId: userId
@@ -158,13 +160,21 @@ const AdminVerification = () => {
 
         if (emailError) {
           console.error('Email sending failed:', emailError);
-          // Don't throw here - we still want to show success for the approval
+          toast({
+            title: "Email Warning",
+            description: `Profile approved but email failed: ${emailError.message}`,
+            variant: "destructive"
+          });
         } else {
-          console.log('Approval email sent successfully');
+          console.log('Profile approval email sent successfully:', emailResponse);
         }
-      } catch (emailError) {
+      } catch (emailError: any) {
         console.error('Email function call failed:', emailError);
-        // Don't throw here - we still want to show success for the approval
+        toast({
+          title: "Email Error",
+          description: `Profile approved but email system error: ${emailError.message}`,
+          variant: "destructive"
+        });
       }
 
       toast({

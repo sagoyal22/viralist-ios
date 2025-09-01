@@ -200,7 +200,14 @@ const AdminSubmissions = () => {
 
       // Send approval email
       try {
-        const { error: emailError } = await supabase.functions.invoke('send-approval-email', {
+        console.log('Attempting to send approval email for:', {
+          type: 'task_approved',
+          influencerId: submission.influencer_id,
+          taskId: submission.task_id,
+          email: submission.influencers?.email
+        });
+
+        const { data: emailResponse, error: emailError } = await supabase.functions.invoke('send-approval-email', {
           body: {
             type: 'task_approved',
             influencerId: submission.influencer_id,
@@ -209,14 +216,26 @@ const AdminSubmissions = () => {
         });
 
         if (emailError) {
-          console.error('Email sending failed:', emailError);
-          // Don't throw here - we still want to show success for the approval
+          console.error('Email sending failed with error:', emailError);
+          toast({
+            title: "Email Warning", 
+            description: `Task approved but email failed: ${emailError.message}`,
+            variant: "destructive"
+          });
         } else {
-          console.log('Task approval email sent successfully');
+          console.log('Task approval email sent successfully:', emailResponse);
+          toast({
+            title: "Email Sent",
+            description: "Approval email has been sent to the influencer.",
+          });
         }
-      } catch (emailError) {
+      } catch (emailError: any) {
         console.error('Email function call failed:', emailError);
-        // Don't throw here - we still want to show success for the approval
+        toast({
+          title: "Email Error",
+          description: `Task approved but email system error: ${emailError.message}`,
+          variant: "destructive"
+        });
       }
 
       toast({
