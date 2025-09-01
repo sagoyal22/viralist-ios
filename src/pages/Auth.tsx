@@ -107,25 +107,14 @@ const Auth = () => {
       try {
         // For admin, generate verification code WITHOUT signing in first
         const {
-          data: codeResult,
+          data: verificationCode,
           error: codeError
-        } = await supabase.rpc('generate_admin_verification_code_with_rate_limit', {
+        } = await supabase.rpc('generate_admin_verification_code', {
           admin_email: signInData.email
         });
         if (codeError) {
           setError('Failed to generate verification code. Please try again.');
           setLoading(false);
-          return;
-        }
-        const typedResult = codeResult as {
-          success: boolean;
-          error: string | null;
-          code: string | null;
-        };
-        if (!typedResult.success) {
-          setError(typedResult.error || 'Failed to generate code');
-          setLoading(false);
-          setAwaitingVerification(false); // Don't show verification form on error
           return;
         }
 
@@ -138,7 +127,7 @@ const Auth = () => {
           },
           body: JSON.stringify({
             email: signInData.email,
-            verificationCode: typedResult.code
+            verificationCode: verificationCode
           })
         });
         if (!response.ok) {
