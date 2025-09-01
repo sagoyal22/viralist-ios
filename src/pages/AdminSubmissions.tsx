@@ -179,6 +179,12 @@ const AdminSubmissions = () => {
     try {
       console.log('Approving submission:', submissionId);
       
+      // Find the submission to get influencer and task details
+      const submission = submissions.find(s => s.id === submissionId);
+      if (!submission) {
+        throw new Error('Submission not found');
+      }
+
       const { error } = await supabase
         .from('task_submissions')
         .update({
@@ -190,6 +196,27 @@ const AdminSubmissions = () => {
       if (error) {
         console.error('Approval error details:', error);
         throw error;
+      }
+
+      // Send approval email
+      try {
+        const { error: emailError } = await supabase.functions.invoke('send-approval-email', {
+          body: {
+            type: 'task_approved',
+            influencerId: submission.influencer_id,
+            taskId: submission.task_id
+          }
+        });
+
+        if (emailError) {
+          console.error('Email sending failed:', emailError);
+          // Don't throw here - we still want to show success for the approval
+        } else {
+          console.log('Task approval email sent successfully');
+        }
+      } catch (emailError) {
+        console.error('Email function call failed:', emailError);
+        // Don't throw here - we still want to show success for the approval
       }
 
       toast({

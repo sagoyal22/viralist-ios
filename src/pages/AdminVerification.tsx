@@ -147,6 +147,26 @@ const AdminVerification = () => {
         throw queueError;
       }
 
+      // Send approval email
+      try {
+        const { error: emailError } = await supabase.functions.invoke('send-approval-email', {
+          body: {
+            type: 'profile_approved',
+            influencerId: userId
+          }
+        });
+
+        if (emailError) {
+          console.error('Email sending failed:', emailError);
+          // Don't throw here - we still want to show success for the approval
+        } else {
+          console.log('Approval email sent successfully');
+        }
+      } catch (emailError) {
+        console.error('Email function call failed:', emailError);
+        // Don't throw here - we still want to show success for the approval
+      }
+
       toast({
         title: "User Approved",
         description: "The user has been successfully verified and can now access all features.",

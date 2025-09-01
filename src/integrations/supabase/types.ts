@@ -320,6 +320,45 @@ export type Database = {
         }
         Relationships: []
       }
+      email_events: {
+        Row: {
+          created_at: string
+          error: string | null
+          event_type: string
+          id: string
+          influencer_id: string
+          payload: Json | null
+          recipient_email: string
+          sent_at: string | null
+          status: string
+          task_id: string | null
+        }
+        Insert: {
+          created_at?: string
+          error?: string | null
+          event_type: string
+          id?: string
+          influencer_id: string
+          payload?: Json | null
+          recipient_email: string
+          sent_at?: string | null
+          status?: string
+          task_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          error?: string | null
+          event_type?: string
+          id?: string
+          influencer_id?: string
+          payload?: Json | null
+          recipient_email?: string
+          sent_at?: string | null
+          status?: string
+          task_id?: string | null
+        }
+        Relationships: []
+      }
       influencers: {
         Row: {
           created_at: string | null
