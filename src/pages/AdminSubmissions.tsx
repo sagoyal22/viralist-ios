@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, Clock, ExternalLink, AlertTriangle } from 'lucide-react';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
+import { debugLog } from '@/utils/debugLogger';
 
 const AdminSubmissions = () => {
   const { toast } = useToast();
@@ -422,6 +423,7 @@ const AdminSubmissions = () => {
                           <div className="flex space-x-2">
                             <Button
                               onClick={() => {
+                                debugLog('APPROVE BUTTON CLICKED', { submissionId: submission.id, email: submission.influencers?.email });
                                 console.log('APPROVE BUTTON CLICKED for submission:', submission.id);
                                 approveSubmission(submission.id);
                               }}
