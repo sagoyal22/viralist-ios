@@ -5,6 +5,7 @@ import { AdminHeader } from '@/components/admin/AdminHeader';
 import { VerificationCard } from '@/components/admin/VerificationCard';
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { debugLog } from '@/utils/debugLogger';
 
 const AdminVerification = () => {
   const { toast } = useToast();
@@ -113,6 +114,8 @@ const AdminVerification = () => {
 
   const approveUser = async (queueId: string, userId: string) => {
     try {
+      debugLog('PROFILE APPROVE BUTTON CLICKED', { queueId, userId });
+      console.log('=== APPROVE USER FUNCTION CALLED ===');
       console.log('Approving user:', { queueId, userId });
 
       // Update influencer verification status using admin function
@@ -127,6 +130,7 @@ const AdminVerification = () => {
 
       if (influencerError) {
         console.error('Influencer update error:', influencerError);
+        debugLog('ERROR: Influencer update failed', influencerError);
         throw influencerError;
       }
 
@@ -150,6 +154,7 @@ const AdminVerification = () => {
       // Send approval email
       try {
         console.log('Attempting to send profile approval email for user:', userId);
+        debugLog('SENDING PROFILE APPROVAL EMAIL', { userId });
 
         const { data: emailResponse, error: emailError } = await supabase.functions.invoke('send-approval-email', {
           body: {
@@ -160,6 +165,7 @@ const AdminVerification = () => {
 
         if (emailError) {
           console.error('Email sending failed:', emailError);
+          debugLog('ERROR: Profile approval email failed', emailError);
           toast({
             title: "Email Warning",
             description: `Profile approved but email failed: ${emailError.message}`,
@@ -167,9 +173,11 @@ const AdminVerification = () => {
           });
         } else {
           console.log('Profile approval email sent successfully:', emailResponse);
+          debugLog('SUCCESS: Profile approval email sent', emailResponse);
         }
       } catch (emailError: any) {
         console.error('Email function call failed:', emailError);
+        debugLog('ERROR: Email function call failed', emailError);
         toast({
           title: "Email Error",
           description: `Profile approved but email system error: ${emailError.message}`,
