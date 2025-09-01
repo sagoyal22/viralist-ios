@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserType } from '@/hooks/useUserType';
 import { supabase } from '@/integrations/supabase/client';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -282,28 +282,24 @@ const Profile = () => {
             <p className="text-sm md:text-base text-gray-600 mt-1">Manage your influencer account</p>
           </div>
           <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
-            <Button
-              asChild
-              className="rounded-full px-5 py-2 font-semibold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:-translate-y-0.5 transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none w-full sm:w-auto"
+            <Link
+              to="/businesses"
+              className="rounded-full px-5 py-2 font-semibold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:-translate-y-0.5 transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none w-full sm:w-auto text-center"
               aria-label="Browse businesses"
             >
-              <a href="/businesses">
-                <svg className="w-4 h-4 mr-2" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H3m2 0h4M9 7h1m-1 4h1m4-4h1m-1 4h1" />
-                </svg>
-                Browse Businesses
-              </a>
-            </Button>
-            <Button
-              asChild
-              className="rounded-full px-5 py-2 font-semibold border border-black/10 bg-white hover:shadow-sm transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none w-full sm:w-auto"
+              <svg className="w-4 h-4 mr-2 inline" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H3m2 0h4M9 7h1m-1 4h1m4-4h1m-1 4h1" />
+              </svg>
+              Browse Businesses
+            </Link>
+            <Link
+              to="/rewards"
+              className="rounded-full px-5 py-2 font-semibold border border-black/10 bg-white hover:shadow-sm transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none w-full sm:w-auto text-center"
               aria-label="View my rewards"
             >
-              <a href="/rewards">
-                <Trophy className="w-4 h-4 mr-2" aria-hidden="true" />
-                My Rewards
-              </a>
-            </Button>
+              <Trophy className="w-4 h-4 mr-2 inline" aria-hidden="true" />
+              My Rewards
+            </Link>
           </div>
         </div>
 
