@@ -177,13 +177,17 @@ const AdminSubmissions = () => {
 
   const approveSubmission = async (submissionId: string) => {
     try {
+      console.log('=== APPROVE SUBMISSION FUNCTION CALLED ===');
       console.log('Approving submission:', submissionId);
       
       // Find the submission to get influencer and task details
       const submission = submissions.find(s => s.id === submissionId);
       if (!submission) {
+        console.error('Submission not found for ID:', submissionId);
         throw new Error('Submission not found');
       }
+
+      console.log('Found submission:', submission);
 
       const { error } = await supabase
         .from('task_submissions')
@@ -417,7 +421,10 @@ const AdminSubmissions = () => {
                         {submission.status === 'pending' && (
                           <div className="flex space-x-2">
                             <Button
-                              onClick={() => approveSubmission(submission.id)}
+                              onClick={() => {
+                                console.log('APPROVE BUTTON CLICKED for submission:', submission.id);
+                                approveSubmission(submission.id);
+                              }}
                               className="bg-green-600 hover:bg-green-700"
                             >
                               <CheckCircle className="w-4 h-4 mr-2" />
