@@ -12,13 +12,6 @@ enabled = true
 port = 54324
 site_url = "http://localhost:3000"
 additional_redirect_urls = ["https://localhost:3000"]
-enable_signup = true
-
-[auth.email]
-enable_signup = true
-enable_confirmations = false
-# Disable default email templates to use our custom trigger
-template = { invite = "", confirm = "", magic_link = "", recovery = "", email_change = "", email_change_confirm = "" }
 
 [db]
 enabled = true
@@ -39,7 +32,4 @@ verify_jwt = false
 verify_jwt = false
 
 [functions.send-contact-email]
-verify_jwt = false
-
-[functions.send-signup-confirmation]
 verify_jwt = false
