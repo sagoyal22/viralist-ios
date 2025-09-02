@@ -25,6 +25,15 @@ interface SignupConfirmationData {
   };
 }
 
+// Alternative webhook format that Supabase might send
+interface WebhookPayload {
+  type: string;
+  table: string;
+  record?: any;
+  schema: string;
+  old_record?: any;
+}
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
