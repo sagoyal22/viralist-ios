@@ -16,13 +16,9 @@ enable_signup = true
 
 [auth.email]
 enable_signup = true
-enable_confirmations = true
-# Disable default email templates to use our custom ones
-template = { invite = "", confirm = "", magic_link = "", recovery = "", email_change = "" }
-
-[auth.hook.send_email]
-enabled = true
-uri = "https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/send-signup-confirmation"
+enable_confirmations = false
+# Disable default email templates to use our custom trigger
+template = { invite = "", confirm = "", magic_link = "", recovery = "", email_change = "", email_change_confirm = "" }
 
 [db]
 enabled = true
