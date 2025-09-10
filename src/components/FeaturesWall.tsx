@@ -5,9 +5,8 @@ const FeaturesWall = () => {
   return <section id="why-us" className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
       <div className="max-w-7xl mx-auto">
         <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight text-gray-900 mb-12 text-center">
-          Best quality for the success of{" "}
           <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-            your local marketing
+            Authentic marketing automated for you
           </span>
         </h2>
         
@@ -21,7 +20,7 @@ const FeaturesWall = () => {
               <h3 className="text-xl font-semibold text-gray-900">In a speed of light</h3>
             </div>
             <p className="text-gray-600 mb-4">
-              Get your marketing campaign live in just a day! Our platform connects you with local influencers instantly.
+              Get your marketing campaign live in just a day! Our platform connects you with everyday people instantly.
             </p>
             
           </div>
@@ -51,9 +50,9 @@ const FeaturesWall = () => {
             
             {/* Content */}
             <div className="text-center">
-              <h3 className="text-2xl font-bold text-gray-900 mb-4">Turnkey content</h3>
+              <h3 className="text-2xl font-bold text-gray-900 mb-4">Fully automated, for your convenience</h3>
               <p className="text-gray-600 text-lg leading-relaxed">
-                Complete content creation service - from concept to posting. We handle everything while you focus on your business.
+                From approving content to connecting you with users, we handle everything while you focus on your business.
               </p>
             </div>
           </div>

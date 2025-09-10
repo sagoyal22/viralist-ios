@@ -13,14 +13,14 @@ const HowItWorks = () => {
       step: "01",
       icon: QrCode,
       title: "Scan QR Code",
-      description: "Discover local businesses by scanning their Viralist QR code.",
+      description: "Scan the QR code outside of a Viralist-partnered business.",
       delay: "0ms"
     },
     {
       step: "02",
       icon: Camera,
       title: "Post a Task",
-      description: "Share authentic content on your social media to promote them.",
+      description: "Post yourself completing the task created by that business.",
       delay: "200ms"
     },
     {
