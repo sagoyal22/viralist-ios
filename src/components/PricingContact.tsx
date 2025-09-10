@@ -249,11 +249,11 @@ const PricingContact = () => {
                 <div className="flex items-center justify-center space-x-3">
                   <Mail className="w-5 h-5 lg:w-6 lg:h-6 text-gray-600" />
                   <a 
-                    href="mailto:viralist.lcc@gmail.com" 
+                    href="mailto:viralist.llc@gmail.com" 
                     className="text-gray-900 font-medium text-lg lg:text-xl hover:text-purple-600 transition-colors"
                     aria-label="Email Viralist"
                   >
-                    viralist.lcc@gmail.com
+                    viralist.llc@gmail.com
                   </a>
                 </div>
               </div>

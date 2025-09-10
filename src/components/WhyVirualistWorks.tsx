@@ -10,7 +10,7 @@ const WhyVirualistWorks = () => {
     {
       title: "For Businesses",
       subtitle:
-        "• Transform everyday people into brand ambassadors\n• Turn local events into marketing moments effortlessly\n• Fully automated, zero manual work",
+        "• Transform everyday people into brand ambassadors\n• Create authentic buzz and hype around your business\n• Fully automated, zero manual work",
       gradient: "from-pink-500 via-purple-600 to-orange-400",
     },
     {
