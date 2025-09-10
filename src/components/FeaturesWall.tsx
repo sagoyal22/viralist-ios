@@ -6,7 +6,7 @@ const FeaturesWall = () => {
       <div className="max-w-7xl mx-auto">
         <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight text-gray-900 mb-12 text-center">
           <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-            Authentic marketing automated for you
+            Tap into the new world of marketing - everyday people
           </span>
         </h2>
         
@@ -20,7 +20,7 @@ const FeaturesWall = () => {
               <h3 className="text-xl font-semibold text-gray-900">In a speed of light</h3>
             </div>
             <p className="text-gray-600 mb-4">
-              Get your marketing campaign live in just a day! Our platform connects you with everyday people instantly.
+              Get your marketing campaign live in just a day! Our platform connects you with our users instantly.
             </p>
             
           </div>

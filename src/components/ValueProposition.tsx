@@ -24,7 +24,7 @@ const ValueProposition = () => {
               icon: <Building2 className="w-8 h-8" />,
               desc: [
                 "Transform everyday people into brand ambassadors",
-                "Revive the talk and buzz in town about your business",
+                "Create authentic buzz and hype around your business",
                 "Fully automated, zero manual work",
               ],
             },
