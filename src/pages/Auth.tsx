@@ -176,7 +176,10 @@ const Auth = () => {
           error: finalLoginError
         } = await signIn(signInData.email, signInData.password);
         if (finalLoginError) {
-          setError('Failed to complete login. Please try again.');
+          const msg = finalLoginError.message?.includes('Invalid login credentials') 
+            ? 'Password incorrect. Please check your password or use "Forgot Password" to reset it.'
+            : finalLoginError.message || 'Failed to complete login. Please try again.';
+          setError(msg);
           setLoading(false);
           return;
         }

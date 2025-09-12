@@ -33,18 +33,18 @@ const Footer = () => {
           <div>
             <h4 className="text-lg font-bold mb-4">For Influencers</h4>
             <ul className="space-y-2 text-gray-400">
-              <li><a href="#how-it-works" className="hover:text-white transition-colors" aria-label="Navigate to How It Works section">How It Works</a></li>
-              <li><a href="#why-viralist-works" className="hover:text-white transition-colors" aria-label="Navigate to What We Do section">What We Do</a></li>
+              <li><a href="/#how-it-works" className="hover:text-white transition-colors" aria-label="Navigate to How It Works section">How It Works</a></li>
+              <li><a href="/#why-viralist-works" className="hover:text-white transition-colors" aria-label="Navigate to What We Do section">What We Do</a></li>
             </ul>
           </div>
 
           <div>
             <h4 className="text-lg font-bold mb-4">For Businesses</h4>
             <ul className="space-y-2 text-gray-400">
-              <li><a href="#why-viralist-works" className="hover:text-white transition-colors" aria-label="Navigate to What We Do section">What We Do</a></li>
-              <li><a href="#business-insights" className="hover:text-white transition-colors" aria-label="Navigate to Business Insights section">Business Insights</a></li>
-              <li><a href="#why-us" className="hover:text-white transition-colors" aria-label="Navigate to Why Us section">Why Us</a></li>
-              <li><a href="#contact" className="hover:text-white transition-colors" aria-label="Navigate to Contact Us section">Contact Us</a></li>
+              <li><a href="/#why-viralist-works" className="hover:text-white transition-colors" aria-label="Navigate to What We Do section">What We Do</a></li>
+              <li><a href="/#business-insights" className="hover:text-white transition-colors" aria-label="Navigate to Business Insights section">Business Insights</a></li>
+              <li><a href="/#why-us" className="hover:text-white transition-colors" aria-label="Navigate to Why Us section">Why Us</a></li>
+              <li><a href="/#contact" className="hover:text-white transition-colors" aria-label="Navigate to Contact Us section">Contact Us</a></li>
             </ul>
           </div>
 
@@ -52,7 +52,7 @@ const Footer = () => {
             <h4 className="text-lg font-bold mb-4">Support</h4>
             <ul className="space-y-2 text-gray-400">
               <li><Link to="/help" className="hover:text-white transition-colors">Help Center</Link></li>
-              <li><a href="#contact" className="hover:text-white transition-colors" aria-label="Navigate to Contact Us section">Contact Us</a></li>
+              <li><a href="/#contact" className="hover:text-white transition-colors" aria-label="Navigate to Contact Us section">Contact Us</a></li>
             </ul>
           </div>
         </div>
