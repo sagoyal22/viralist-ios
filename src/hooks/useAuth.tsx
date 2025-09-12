@@ -79,6 +79,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // Clear signup intent and other temporary data
       localStorage.removeItem('signupUserType');
       localStorage.removeItem('signupStep');
+      localStorage.removeItem('admin_otp_verified');
+      localStorage.removeItem('admin_verification_in_progress');
       
       // Attempt to sign out from Supabase, but don't fail if session is missing
       try {

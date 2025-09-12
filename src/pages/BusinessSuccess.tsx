@@ -38,8 +38,8 @@ const BusinessSuccess = () => {
     fetchBusiness();
   }, [businessId, user, navigate]);
 
-  const qrCodeUrl = `${window.location.origin}/qr/${businessId}`;
-  const publicPageUrl = `${window.location.origin}/businesses/${businessId}`;
+  const qrCodeUrl = `https://viralist.live/qr/${businessId}`;
+  const publicPageUrl = qrCodeUrl;
 
   const handleDownloadQR = () => {
     // In a real implementation, this would generate and download a QR code

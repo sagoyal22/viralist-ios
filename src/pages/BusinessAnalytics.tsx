@@ -272,14 +272,24 @@ const BusinessAnalytics = () => {
               {business && <p className="text-gray-500">{business.business_name}</p>}
             </div>
           </div>
-          <Button 
-            onClick={handleExportCSV} 
-            variant="outline"
-            className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-          >
-            <Download className="w-4 h-4 mr-2" />
-            Export CSV
-          </Button>
+          <div className="flex items-center space-x-2">
+            <Button 
+              onClick={() => navigate(`/qr/${businessId}`)} 
+              variant="outline"
+              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
+            >
+              <Eye className="w-4 h-4 mr-2" />
+              View Public Page
+            </Button>
+            <Button 
+              onClick={handleExportCSV} 
+              variant="outline"
+              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
+            >
+              <Download className="w-4 h-4 mr-2" />
+              Export CSV
+            </Button>
+          </div>
         </div>
 
         {/* KPI Tiles */}

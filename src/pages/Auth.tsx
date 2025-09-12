@@ -47,9 +47,18 @@ const Auth = () => {
     const checkUserAndRedirect = async () => {
       if (!user) return;
 
-      // Check for admin credentials
+      // Check for admin credentials with OTP requirement
       if (user.email === 'viralist.llc@gmail.com') {
-        navigate('/admin');
+        const otpVerified = localStorage.getItem('admin_otp_verified') === '1';
+        const inProgress = localStorage.getItem('admin_verification_in_progress') === '1';
+        if (otpVerified) {
+          navigate('/admin');
+        } else {
+          // Ensure we don't redirect before verification is complete
+          if (!inProgress) {
+            await supabase.auth.signOut({ scope: 'local' });
+          }
+        }
         return;
       }
       try {
@@ -105,11 +114,24 @@ const Auth = () => {
     // Check if this is admin login
     if (checkIfAdminEmail(signInData.email)) {
       try {
-        // For admin, generate verification code WITHOUT signing in first
-        const {
-          data: verificationCode,
-          error: codeError
-        } = await supabase.rpc('generate_admin_verification_code', {
+        // Verify password first; do not proceed to OTP if incorrect
+        localStorage.setItem('admin_verification_in_progress', '1');
+        const { error: pwdError } = await supabase.auth.signInWithPassword({
+          email: signInData.email,
+          password: signInData.password
+        });
+        if (pwdError) {
+          localStorage.removeItem('admin_verification_in_progress');
+          setError('Password incorrect. Please check your password or use "Forgot Password" to reset it.');
+          setLoading(false);
+          return;
+        }
+
+        // Immediately sign out to enforce OTP verification
+        await supabase.auth.signOut({ scope: 'local' });
+
+        // Generate verification code
+        const { data: verificationCode, error: codeError } = await supabase.rpc('generate_admin_verification_code', {
           admin_email: signInData.email
         });
         if (codeError) {
@@ -137,13 +159,12 @@ const Auth = () => {
         setSuccess('Verification code sent to your email. Please check your inbox.');
       } catch (error: any) {
         console.error('Admin sign in error:', error);
+        localStorage.removeItem('admin_verification_in_progress');
         setError(error.message || 'Failed to send verification code');
       }
     } else {
       // Regular user login
-      const {
-        error
-      } = await signIn(signInData.email, signInData.password);
+      const { error } = await signIn(signInData.email, signInData.password);
       if (error) {
         setError(error.message);
       }
@@ -171,10 +192,11 @@ const Auth = () => {
         error: string | null;
       };
       if (typedResult.valid) {
-        // Now perform the actual login
-        const {
-          error: finalLoginError
-        } = await signIn(signInData.email, signInData.password);
+        // Mark OTP as verified and proceed to sign in
+        localStorage.setItem('admin_otp_verified', '1');
+        localStorage.removeItem('admin_verification_in_progress');
+
+        const { error: finalLoginError } = await signIn(signInData.email, signInData.password);
         if (finalLoginError) {
           const msg = finalLoginError.message?.includes('Invalid login credentials') 
             ? 'Password incorrect. Please check your password or use "Forgot Password" to reset it.'
@@ -184,7 +206,7 @@ const Auth = () => {
           return;
         }
         setSuccess('Verification successful! Redirecting to admin panel...');
-        // The useEffect will handle the redirect
+        // Redirect will be handled by useEffect once session is active
       } else {
         setError(typedResult.error || 'Invalid verification code');
       }

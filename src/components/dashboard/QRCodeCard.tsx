@@ -12,7 +12,7 @@ interface QRCodeCardProps {
 }
 
 const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
-  const qrCodeUrl = `${window.location.origin}/qr/${businessId}`;
+  const qrCodeUrl = `https://viralist.live/qr/${businessId}`;
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
   const [highResQrCode, setHighResQrCode] = useState<string>('');
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
