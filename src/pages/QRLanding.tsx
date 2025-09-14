@@ -39,16 +39,9 @@ const QRLanding = () => {
         setBusiness(businessData);
         setTasks(tasksData || []);
         
-        // Track QR scan - using direct function call instead of RPC
+        // Track QR scan via RPC to update daily analytics
         try {
-          await supabase
-            .from('qr_scans')
-            .insert({
-              business_id: businessId,
-              scanned_by: user?.id || null,
-              scanned_at: new Date().toISOString(),
-              converted_to_signup: false
-            });
+          await supabase.rpc('increment_qr_scan', { target_business_id: businessId });
         } catch (error) {
           console.log('Error tracking QR scan:', error);
         }

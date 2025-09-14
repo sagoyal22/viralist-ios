@@ -24,6 +24,7 @@ const Auth = () => {
   const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
   const [awaitingVerification, setAwaitingVerification] = useState(false);
+  const [awaitingBusinessVerification, setAwaitingBusinessVerification] = useState(false);
   const urlUserType = searchParams.get('type') as 'influencer' | 'business';
   const [accountType, setAccountType] = useState<'influencer' | 'business'>(urlUserType || 'influencer');
   const [signInData, setSignInData] = useState({
@@ -61,6 +62,13 @@ const Auth = () => {
         }
         return;
       }
+      // Business 2FA in progress guard
+      const businessInProgress = localStorage.getItem('business_verification_in_progress') === '1';
+      if (businessInProgress) {
+        await supabase.auth.signOut({ scope: 'local' });
+        return;
+      }
+
       try {
         // Check if user is a business
         const {
@@ -163,11 +171,67 @@ const Auth = () => {
         setError(error.message || 'Failed to send verification code');
       }
     } else {
-      // Regular user login
-      const { error } = await signIn(signInData.email, signInData.password);
+      // Verify password first
+      const { error } = await supabase.auth.signInWithPassword({
+        email: signInData.email,
+        password: signInData.password
+      });
       if (error) {
         setError(error.message);
+        setLoading(false);
+        return;
       }
+
+      // Determine if this user is a business
+      const { data: userData } = await supabase.auth.getUser();
+      const currentUserId = userData.user?.id;
+
+      if (currentUserId) {
+        const { data: businessData } = await supabase
+          .from('businesses')
+          .select('id')
+          .eq('user_id', currentUserId)
+          .maybeSingle();
+
+        if (businessData) {
+          // Start business 2FA flow
+          localStorage.setItem('business_verification_in_progress', '1');
+          await supabase.auth.signOut({ scope: 'local' });
+
+          // Generate verification code (reuse admin code generator)
+          const { data: businessCode, error: codeErr } = await supabase.rpc('generate_admin_verification_code', {
+            admin_email: signInData.email
+          });
+          if (codeErr) {
+            setError('Failed to generate verification code. Please try again.');
+            setLoading(false);
+            return;
+          }
+
+          // Send verification email via dedicated function
+          const resp = await fetch('https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/send-business-login-code', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1Z3VkeHBtbXlxanlhcnhodGRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTEyMzY1MzgsImV4cCI6MjA2NjgxMjUzOH0.kWp2LjCg21SmB6qdtA4WM6rm6H047hEhgxJLnmQIeu8'}`
+            },
+            body: JSON.stringify({ email: signInData.email, verificationCode: businessCode })
+          });
+          if (!resp.ok) {
+            setError('Failed to send verification email. Please try again.');
+            setLoading(false);
+            return;
+          }
+
+          setAwaitingBusinessVerification(true);
+          setSuccess('We sent a verification code to your email.');
+          setLoading(false);
+          return;
+        }
+      }
+
+      // Regular user (influencer) login completes here; redirect will occur via auth listener
+      setLoading(false);
     }
     setLoading(false);
   };
@@ -216,6 +280,39 @@ const Auth = () => {
     }
     setLoading(false);
   };
+  const handleVerifyBusinessCode = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setLoading(true);
+    setError('');
+    try {
+      const { data: result, error: verifyErr } = await supabase.rpc('verify_admin_code_enhanced', {
+        admin_email: signInData.email,
+        submitted_code: verificationCode
+      });
+      if (verifyErr) throw verifyErr;
+      const typed = result as { valid: boolean; error: string | null };
+      if (!typed.valid) {
+        setError(typed.error || 'Invalid verification code');
+        setLoading(false);
+        return;
+      }
+      localStorage.removeItem('business_verification_in_progress');
+      // Sign in again now that code is verified
+      const { error: finalErr } = await signIn(signInData.email, signInData.password);
+      if (finalErr) {
+        setError(finalErr.message || 'Failed to complete login');
+        setLoading(false);
+        return;
+      }
+      setSuccess('Verification successful! Logging you in...');
+      setAwaitingBusinessVerification(false);
+    } catch (err: any) {
+      console.error('Business verification failed:', err);
+      setError('Verification failed. Please try again.');
+    }
+    setLoading(false);
+  };
+
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
@@ -254,94 +351,136 @@ const Auth = () => {
             <TabsTrigger value="signup" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign Up</TabsTrigger>
           </TabsList>
           
-          {/* Admin verification or regular signin */}
+          {/* Verification flows or regular signin */}
           <TabsContent value="signin">
-            {awaitingVerification && isAdminLogin ?
-          // Admin verification form
-          <Card className="border-orange-200 bg-gradient-to-r from-orange-50 to-red-50">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-orange-600" />
-                  Admin Verification Required
-                </CardTitle>
-                <CardDescription>
-                  Enter the 6-digit code sent to your email
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleVerifyCode} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="verification-code">Verification Code</Label>
-                    <Input id="verification-code" type="text" placeholder="000000" value={verificationCode} onChange={e => setVerificationCode(e.target.value)} maxLength={6} className="text-center text-lg font-mono tracking-widest" required />
-                  </div>
-                  {error && <Alert variant="destructive">
-                      <AlertDescription>{error}</AlertDescription>
-                    </Alert>}
-                  {success && <Alert className="border-green-200 bg-green-50">
-                      <AlertDescription className="text-green-800">{success}</AlertDescription>
-                    </Alert>}
-                  <div className="flex gap-2">
-                    <Button type="submit" size="lg" className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading || verificationCode.length !== 6}>
-                      {loading ? 'Verifying...' : 'Verify & Access Admin'}
-                    </Button>
-                    <Button type="button" variant="outline" size="lg" onClick={() => {
-                    setAwaitingVerification(false);
-                    setVerificationCode('');
-                    setError('');
-                    setSuccess('');
-                  }} className="px-4 py-4">
-                      Back
-                    </Button>
-                  </div>
-                </form>
-              </CardContent>
-            </Card> :
-          // Regular signin form
-          <Card>
-              <CardHeader>
-                <CardTitle>Sign In</CardTitle>
-                <CardDescription>
-                  Enter your credentials to access your account
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <form onSubmit={handleSignIn} className="space-y-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="signin-email">Email</Label>
-                    <Input id="signin-email" type="email" value={signInData.email} onChange={e => {
-                    setSignInData({
-                      ...signInData,
-                      email: e.target.value
-                    });
-                    checkIfAdminEmail(e.target.value);
-                  }} required />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="signin-password">Password</Label>
-                    <Input id="signin-password" type="password" value={signInData.password} onChange={e => setSignInData({
-                    ...signInData,
-                    password: e.target.value
-                  })} required />
-                  </div>
-                  {(error || success) && <>
+            {awaitingBusinessVerification ? (
+              // Business verification form
+              <Card className="border-blue-200 bg-gradient-to-r from-blue-50 to-purple-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Shield className="w-5 h-5 text-blue-600" />
+                    Business Verification Required
+                  </CardTitle>
+                  <CardDescription>
+                    Enter the 6-digit code sent to your business email
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleVerifyBusinessCode} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="verification-code">Verification Code</Label>
+                      <Input id="verification-code" type="text" placeholder="000000" value={verificationCode} onChange={e => setVerificationCode(e.target.value)} maxLength={6} className="text-center text-lg font-mono tracking-widest" required />
+                    </div>
+                    {error && <Alert variant="destructive">
+                        <AlertDescription>{error}</AlertDescription>
+                      </Alert>}
+                    {success && <Alert className="border-green-200 bg-green-50">
+                        <AlertDescription className="text-green-800">{success}</AlertDescription>
+                      </Alert>}
+                    <div className="flex gap-2">
+                      <Button type="submit" size="lg" className="flex-1 bg-gradient-to-r from-blue-500 to-purple-500 hover:from-blue-600 hover:to-purple-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading || verificationCode.length !== 6}>
+                        {loading ? 'Verifying...' : 'Verify & Continue'}
+                      </Button>
+                      <Button type="button" variant="outline" size="lg" onClick={() => {
+                        setAwaitingBusinessVerification(false);
+                        setVerificationCode('');
+                        setError('');
+                        setSuccess('');
+                      }} className="px-4 py-4">
+                        Back
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+            ) : awaitingVerification && isAdminLogin ? (
+              // Admin verification form
+              <Card className="border-orange-200 bg-gradient-to-r from-orange-50 to-red-50">
+                <CardHeader>
+                  <CardTitle className="flex items-center gap-2">
+                    <Shield className="w-5 h-5 text-orange-600" />
+                    Admin Verification Required
+                  </CardTitle>
+                  <CardDescription>
+                    Enter the 6-digit code sent to your email
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleVerifyCode} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="verification-code">Verification Code</Label>
+                      <Input id="verification-code" type="text" placeholder="000000" value={verificationCode} onChange={e => setVerificationCode(e.target.value)} maxLength={6} className="text-center text-lg font-mono tracking-widest" required />
+                    </div>
+                    {error && <Alert variant="destructive">
+                        <AlertDescription>{error}</AlertDescription>
+                      </Alert>}
+                    {success && <Alert className="border-green-200 bg-green-50">
+                        <AlertDescription className="text-green-800">{success}</AlertDescription>
+                      </Alert>}
+                    <div className="flex gap-2">
+                      <Button type="submit" size="lg" className="flex-1 bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading || verificationCode.length !== 6}>
+                        {loading ? 'Verifying...' : 'Verify & Access Admin'}
+                      </Button>
+                      <Button type="button" variant="outline" size="lg" onClick={() => {
+                        setAwaitingVerification(false);
+                        setVerificationCode('');
+                        setError('');
+                        setSuccess('');
+                      }} className="px-4 py-4">
+                        Back
+                      </Button>
+                    </div>
+                  </form>
+                </CardContent>
+              </Card>
+            ) : (
+              // Regular signin form
+              <Card>
+                <CardHeader>
+                  <CardTitle>Sign In</CardTitle>
+                  <CardDescription>
+                    Enter your credentials to access your account
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <form onSubmit={handleSignIn} className="space-y-4">
+                    <div className="space-y-2">
+                      <Label htmlFor="signin-email">Email</Label>
+                      <Input id="signin-email" type="email" value={signInData.email} onChange={e => {
+                        setSignInData({
+                          ...signInData,
+                          email: e.target.value
+                        });
+                        checkIfAdminEmail(e.target.value);
+                      }} required />
+                    </div>
+                    <div className="space-y-2">
+                      <Label htmlFor="signin-password">Password</Label>
+                      <Input id="signin-password" type="password" value={signInData.password} onChange={e => setSignInData({
+                        ...signInData,
+                        password: e.target.value
+                      })} required />
+                    </div>
+                    {(error || success) && <>
                       {error && <Alert variant="destructive">
-                          <AlertDescription>{error}</AlertDescription>
-                        </Alert>}
+                        <AlertDescription>{error}</AlertDescription>
+                      </Alert>}
                       {success && <Alert className="border-green-200 bg-green-50">
-                          <AlertDescription className="text-green-800">{success}</AlertDescription>
-                        </Alert>}
+                        <AlertDescription className="text-green-800">{success}</AlertDescription>
+                      </Alert>}
                     </>}
-                  <div className="flex justify-end mb-4">
-                    <Link to="/forgot-password" className="text-sm text-[#ec4899] hover:underline transition-all duration-200">
-                      Forgot Password?
-                    </Link>
-                  </div>
-                  <Button type="submit" size="lg" className={`w-full ${isAdminLogin ? 'bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600' : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'} text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full`} disabled={loading}>
-                    {loading ? isAdminLogin ? 'Sending Code...' : 'Signing In...' : isAdminLogin ? 'Send Verification Code' : 'Sign In'}
-                  </Button>
-                </form>
-              </CardContent>
-            </Card>}
+                    <div className="flex justify-end mb-4">
+                      <Link to="/forgot-password" className="text-sm text-[#ec4899] hover:underline transition-all duration-200">
+                        Forgot Password?
+                      </Link>
+                    </div>
+                    <Button type="submit" size="lg" className={`w-full ${isAdminLogin ? 'bg-gradient-to-r from-orange-500 to-red-500 hover:from-orange-600 hover:to-red-600' : 'bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600'} text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full`} disabled={loading}>
+                      {loading ? isAdminLogin ? 'Sending Code...' : 'Signing In...' : isAdminLogin ? 'Send Verification Code' : 'Sign In'}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
           
           <TabsContent value="signup">

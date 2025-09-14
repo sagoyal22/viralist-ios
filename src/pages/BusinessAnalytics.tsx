@@ -54,6 +54,7 @@ const BusinessAnalytics = () => {
     totalProductsDistributed: 0,
     avgFollowerGrowth: 0
   });
+  const [platformDistribution, setPlatformDistribution] = useState<Array<{ name: string; value: number }>>([]);
 
   useEffect(() => {
     if (!user) {
@@ -136,13 +137,65 @@ const BusinessAnalytics = () => {
           
           setAnalytics(typedData);
           
-          // Calculate total stats
+          // Calculate totals from analytics
           const totalQRScans = typedData.qr_scans_30_days?.reduce((sum: number, day: any) => sum + day.scans, 0) || 0;
           const totalTasksCompleted = typedData.tasks_completed_30_days?.reduce((sum: number, day: any) => sum + day.count, 0) || 0;
-          
+
+          // Time window: last 30 days
+          const sinceDate = new Date();
+          sinceDate.setDate(sinceDate.getDate() - 30);
+          const sinceIso = sinceDate.toISOString();
+
+          // Fetch voucher redemptions (products distributed) in last 30 days
+          const { count: redeemedCount } = await supabase
+            .from('voucher_redemptions')
+            .select('*', { count: 'exact', head: true })
+            .eq('business_id', businessId)
+            .eq('outcome', 'success')
+            .gte('created_at', sinceIso);
+
+          // Build platform distribution from approved submissions' proof URLs (last 30 days)
+          const { data: businessTasks } = await supabase
+            .from('tasks')
+            .select('id')
+            .eq('business_id', businessId);
+
+          if (businessTasks && businessTasks.length > 0) {
+            const taskIds = businessTasks.map(t => t.id);
+            const { data: submissions } = await supabase
+              .from('task_submissions')
+              .select('proof_url, submitted_at')
+              .eq('status', 'approved')
+              .in('task_id', taskIds)
+              .gte('submitted_at', sinceIso);
+
+            let instagram = 0, tiktok = 0, other = 0;
+            const getPlatform = (url?: string | null) => {
+              const u = (url || '').toLowerCase();
+              if (u.includes('tiktok.com')) return 'tiktok';
+              if (u.includes('instagram.com') || u.includes('instagr.am')) return 'instagram';
+              return 'other';
+            };
+            submissions?.forEach(s => {
+              const p = getPlatform(s.proof_url as string);
+              if (p === 'instagram') instagram++;
+              else if (p === 'tiktok') tiktok++;
+              else other++;
+            });
+            const dist = [
+              instagram > 0 ? { name: 'Instagram', value: instagram } : null,
+              tiktok > 0 ? { name: 'TikTok', value: tiktok } : null,
+              other > 0 ? { name: 'Other', value: other } : null,
+            ].filter(Boolean) as Array<{ name: string; value: number }>;
+            setPlatformDistribution(dist);
+          } else {
+            setPlatformDistribution([]);
+          }
+
           console.log('Calculated totals:', {
             totalQRScans,
             totalTasksCompleted,
+            redeemedCount,
             qr_scans_30_days: typedData.qr_scans_30_days,
             tasks_completed_30_days: typedData.tasks_completed_30_days,
             growth_metrics: typedData.growth_metrics
@@ -151,7 +204,7 @@ const BusinessAnalytics = () => {
           setTotalStats({
             totalQRScans,
             totalTasksCompleted,
-            totalProductsDistributed: totalTasksCompleted, // Products = approved tasks
+            totalProductsDistributed: redeemedCount || 0,
             avgFollowerGrowth: typedData.growth_metrics?.tasks_completed?.growth || 0
           });
         }
@@ -334,7 +387,7 @@ const BusinessAnalytics = () => {
               </div>
             </div>
             <div className="text-2xl font-semibold text-black mb-2">{totalStats.totalProductsDistributed}</div>
-            <span className="text-xs text-gray-500">Based on approved tasks</span>
+            <span className="text-xs text-gray-500">Based on voucher redemptions</span>
           </div>
 
           <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
@@ -450,14 +503,14 @@ const BusinessAnalytics = () => {
               <p className="text-sm text-gray-500">Distribution of tasks across platforms</p>
             </div>
             <div className="h-64">
-              {analytics?.top_tasks && analytics.top_tasks.length > 0 ? (
+              {platformDistribution && platformDistribution.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
                     <Pie
-                      data={analytics.top_tasks.map(task => ({
-                        name: task.platform,
-                        value: task.submission_count,
-                        fill: platformColors[task.platform as keyof typeof platformColors] || platformColors.other
+                      data={platformDistribution.map(item => ({
+                        name: item.name,
+                        value: item.value,
+                        fill: item.name === 'Instagram' ? platformColors.instagram : item.name === 'TikTok' ? platformColors.tiktok : platformColors.other
                       }))}
                       cx="50%"
                       cy="50%"
@@ -467,8 +520,8 @@ const BusinessAnalytics = () => {
                       fill="#8884d8"
                       dataKey="value"
                     >
-                      {analytics.top_tasks.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={platformColors[entry.platform as keyof typeof platformColors] || platformColors.other} />
+                      {platformDistribution.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.name === 'Instagram' ? platformColors.instagram : entry.name === 'TikTok' ? platformColors.tiktok : platformColors.other} />
                       ))}
                     </Pie>
                     <Tooltip 
