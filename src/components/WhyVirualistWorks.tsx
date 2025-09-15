@@ -14,10 +14,16 @@ const WhyVirualistWorks = () => {
       gradient: "from-pink-500 via-purple-600 to-orange-400",
     },
     {
-      title: "Best Match",
+      title: "For Social Media Users",
       subtitle:
-        "Viralist connects you with influencers directly in your street or neighborhood—so no more wasted marketing dollars on people who will never try your products. Find your best match close by and start growing authentically!",
+        "• Get free stuff from your favorite places\n• Earn exclusive discounts and perks\n• Support local businesses while having fun",
       gradient: "from-orange-400 via-pink-500 to-purple-500",
+    },
+    {
+      title: "Help local businesses grow",
+      subtitle:
+        "Try new places, share your experience, and help your community thrive.",
+      gradient: "from-purple-500 via-pink-400 to-pink-300",
     },
   ];
 
@@ -44,8 +50,10 @@ const WhyVirualistWorks = () => {
 
       setScrollProgress(progress);
 
-      // Determine which card is active based on scroll (2 cards now)
-      if (progress >= 0.5) {
+      // Determine which card is active based on scroll
+      if (progress >= 0.66) {
+        setActiveCardIndex(2);
+      } else if (progress >= 0.33) {
         setActiveCardIndex(1);
       } else {
         setActiveCardIndex(0);
@@ -84,7 +92,7 @@ const WhyVirualistWorks = () => {
   };
 
   return (
-    <div id="why-viralist-works" ref={sectionRef} className="relative" style={{ height: "180vh" }}>
+    <div id="why-viralist-works" ref={sectionRef} className="relative" style={{ height: "280vh" }}>
       <section className="w-full h-screen sticky top-0 overflow-hidden bg-white">
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
           <div className="text-center mb-6 relative z-30">
