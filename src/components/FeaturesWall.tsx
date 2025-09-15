@@ -143,9 +143,7 @@ const FeaturesWall = () => {
               <div className="flex-1">
                 <h3 className="text-2xl font-bold text-gray-900 mb-3">Best match</h3>
                 <p className="text-gray-600 mb-6 max-w-md">
-                  We find creators that the best choice for your niche and submit it with you before filming. 
-                  You will need just to describe for us which type of creator you want. We will do everything else 
-                  ourselves!
+                  Viralist connects you with influencers directly in your street or neighborhood—so no more wasted marketing dollars on people who will never try your products. Find your best match close by and start growing authentically!
                 </p>
                 
                 {/* Profile Connection Diagram */}
