@@ -1,18 +1,21 @@
 import { Clock, Users, Zap, Target, TrendingUp, Heart, Camera, Video, Edit3, Share2, Grid3X3, Lightbulb } from "lucide-react";
 import creativityGraphic from "@/assets/creativity-graphic.png";
 import BackgroundRemovedImage from "@/components/BackgroundRemovedImage";
+
 const FeaturesWall = () => {
-  return <section id="why-us" className="py-12 sm:py-20 bg-white">
+  return (
+    <section id="why-us" className="py-8 sm:py-12 bg-transparent">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
-        <h2 className="font-bricolage font-semibold leading-tight text-gray-900 mb-8 sm:mb-12 text-center tracking-tight [text-wrap:balance] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
+        <h2 className="font-bricolage font-semibold leading-tight text-gray-900 mb-6 text-center tracking-tight [text-wrap:balance] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
           <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
             Tap into the new world of marketing - everyday people
           </span>
         </h2>
         
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+        {/* Masonry: 2 cols on mobile, 3 from md up */}
+        <div className="mt-6 columns-2 md:columns-3 gap-4 [column-fill:_balance]">
           {/* Speed Card */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
+          <article className="mb-4 break-inside-avoid bg-white rounded-3xl p-5 sm:p-6 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 border border-gray-100">
             <div className="flex items-center mb-3 sm:mb-4">
               <div className="w-8 h-8 sm:w-10 sm:h-10 bg-purple-100 rounded-full flex items-center justify-center mr-3">
                 <Clock className="w-4 h-4 sm:w-5 sm:h-5 text-purple-600" />
@@ -22,10 +25,10 @@ const FeaturesWall = () => {
             <p className="text-sm sm:text-base text-gray-600 mb-4">
               Get your marketing campaign live in just a day! Our platform connects you with our users instantly.
             </p>
-          </div>
+          </article>
 
           {/* Great Amount of Creators */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100 sm:col-span-2">
+          <article className="mb-4 break-inside-avoid bg-white rounded-3xl p-5 sm:p-6 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 border border-gray-100">
             <div className="flex items-center mb-3 sm:mb-4">
               <div className="w-8 h-8 sm:w-10 sm:h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3">
                 <Users className="w-4 h-4 sm:w-5 sm:h-5 text-blue-600" />
@@ -38,13 +41,13 @@ const FeaturesWall = () => {
             <div className="bg-gradient-to-r from-purple-500 to-orange-500 rounded-lg p-3 text-center">
               <div className="text-lg sm:text-xl font-bold text-white">1000+ Local Influencers</div>
             </div>
-          </div>
+          </article>
 
           {/* Turnkey Content - Special Card */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
+          <article className="mb-4 break-inside-avoid bg-white rounded-3xl p-5 sm:p-6 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 border border-gray-100">
             {/* 3D Gift Box Image */}
             <div className="flex justify-center mb-4 sm:mb-6">
-              <img src="/lovable-uploads/d5c23b78-b19f-4c8b-a56e-06f0a1887d84.png" alt="3D holographic gift box with floating social media icons" className="w-48 h-48 sm:w-64 sm:h-64 max-w-full h-auto object-contain" />
+              <img src="/lovable-uploads/d5c23b78-b19f-4c8b-a56e-06f0a1887d84.png" alt="3D holographic gift box with floating social media icons" className="w-32 h-32 sm:w-48 sm:h-48 max-w-full h-auto object-contain" />
             </div>
             
             {/* Content */}
@@ -54,10 +57,10 @@ const FeaturesWall = () => {
                 From approving content to connecting you with users, we handle everything while you focus on your business.
               </p>
             </div>
-          </div>
+          </article>
 
           {/* Creativity */}
-          <div className="bg-gradient-to-br from-purple-500 to-orange-500 rounded-3xl p-6 sm:p-8 text-white shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
+          <article className="mb-4 break-inside-avoid bg-gradient-to-br from-purple-500 to-orange-500 rounded-3xl p-5 sm:p-6 text-white shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105">
             <div className="text-center">
               <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Creativity</h3>
               <p className="text-white/90 text-sm sm:text-base lg:text-lg mb-6 sm:mb-8">
@@ -79,10 +82,10 @@ const FeaturesWall = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </article>
 
           {/* Scalability */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
+          <article className="mb-4 break-inside-avoid bg-white rounded-3xl p-5 sm:p-6 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 border border-gray-100">
             <div className="flex items-center mb-3 sm:mb-4">
               <div className="w-8 h-8 sm:w-10 sm:h-10 bg-orange-100 rounded-full flex items-center justify-center mr-3">
                 <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-orange-600" />
@@ -94,7 +97,7 @@ const FeaturesWall = () => {
             </p>
             
             {/* Growth Chart */}
-            <div className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl p-4 sm:p-6 mt-4 flex-1">
+            <div className="bg-gradient-to-r from-orange-50 to-orange-100 rounded-xl p-4 sm:p-6 mt-4">
               <div className="flex items-end justify-between space-x-2 sm:space-x-3 h-20 sm:h-24 mb-3">
                 <div className="bg-gradient-to-t from-orange-300 to-orange-500 rounded-t-lg w-4 sm:w-6 h-6 sm:h-8 shadow-sm"></div>
                 <div className="bg-gradient-to-t from-orange-400 to-orange-600 rounded-t-lg w-4 sm:w-6 h-10 sm:h-14 shadow-sm"></div>
@@ -106,10 +109,10 @@ const FeaturesWall = () => {
               </div>
               <div className="text-xs sm:text-sm font-medium text-orange-700 text-center">Revenue Growth</div>
             </div>
-          </div>
+          </article>
 
           {/* Growth Graph */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100">
+          <article className="mb-4 break-inside-avoid bg-white rounded-3xl p-5 sm:p-6 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 border border-gray-100">
             <h3 className="text-lg sm:text-xl font-semibold text-gray-900 mb-3 sm:mb-4">Growth Analytics</h3>
             <div className="space-y-2 sm:space-y-3">
               <div className="flex items-center justify-between">
@@ -134,10 +137,10 @@ const FeaturesWall = () => {
                 <span className="text-xs sm:text-sm font-semibold text-gray-900">75%</span>
               </div>
             </div>
-          </div>
+          </article>
 
           {/* Best Match */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-2xl hover:shadow-3xl transition-all duration-500 transform hover:scale-105 border border-gray-100 sm:col-span-2">
+          <article className="mb-4 break-inside-avoid bg-white rounded-3xl p-5 sm:p-6 shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 border border-gray-100">
             <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
               <div className="flex-1">
                 <h3 className="text-xl sm:text-2xl font-bold text-gray-900 mb-3">Best match</h3>
@@ -188,9 +191,11 @@ const FeaturesWall = () => {
                 </div>
               </div>
             </div>
-          </div>
+          </article>
         </div>
       </div>
-    </section>;
+    </section>
+  );
 };
+
 export default FeaturesWall;
