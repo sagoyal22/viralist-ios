@@ -344,7 +344,7 @@ const BusinessAnalytics = () => {
           </div>
           <div className="flex items-center space-x-2">
             <Button 
-              onClick={() => navigate(`/qr/${businessId}`)} 
+              onClick={() => navigate(`/business/${businessId}/preview`)} 
               variant="outline"
               className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
             >

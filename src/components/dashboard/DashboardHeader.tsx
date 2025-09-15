@@ -25,7 +25,7 @@ const DashboardHeader = ({ businessName, location, businessId }: DashboardHeader
           size="lg"
           className="border-gray-300 text-gray-700 bg-white hover:bg-gray-50 hover:border-gray-400 font-medium px-8 py-4 transition-colors"
         >
-          <Link to={`/qr/${businessId}`}>
+          <Link to={`/business/${businessId}/preview`}>
             <Eye className="w-4 h-4 mr-2" />
             Preview Page
           </Link>

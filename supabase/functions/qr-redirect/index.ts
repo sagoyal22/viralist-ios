@@ -47,6 +47,8 @@ Deno.serve(async (req) => {
       return Response.redirect('https://viralist.live/404', 302);
     }
 
+    console.log(`QR code found: ${JSON.stringify(qrCode)}`);
+
     // Check if this is a bot/preview (ignore these)
     const userAgent = req.headers.get('user-agent') || '';
     const botPattern = /bot|spider|facebookexternalhit|whatsapp|telegram|linkedinbot|crawler|preview/i;
