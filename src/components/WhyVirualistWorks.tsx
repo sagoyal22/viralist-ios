@@ -45,7 +45,7 @@ const WhyVirualistWorks = () => {
       setScrollProgress(progress);
 
       // Determine which card is active based on scroll (2 cards, faster transition)
-      if (progress >= 0.2) {
+      if (progress >= 0.1) {
         setActiveCardIndex(1);
       } else {
         setActiveCardIndex(0);
