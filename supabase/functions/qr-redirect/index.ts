@@ -117,8 +117,14 @@ Deno.serve(async (req) => {
     const expires = new Date(Date.now() + 30 * 60 * 1000).toUTCString();
     
     // Create redirect response with cookie
-    const response = Response.redirect(qrCode.target_url, 302);
-    response.headers.set('Set-Cookie', `qr_fp=${cookieFp}; Expires=${expires}; Path=/; SameSite=Lax`);
+    const response = new Response(null, {
+      status: 302,
+      headers: {
+        ...corsHeaders,
+        'Location': qrCode.target_url,
+        'Set-Cookie': `qr_fp=${cookieFp}; Expires=${expires}; Path=/; SameSite=Lax`
+      }
+    });
     
     return response;
 

@@ -160,15 +160,15 @@ const BusinessPreview = () => {
             <div className="space-y-4">
               <div className="flex items-center justify-between">
                 <span className="text-sm text-muted-foreground">QR Landing URL:</span>
-                <code className="text-sm bg-muted px-2 py-1 rounded">/business/{business.id}/preview</code>
+                <code className="text-sm bg-muted px-2 py-1 rounded">/qr/{business.id}</code>
               </div>
               <div className="flex space-x-2">
                 <Button
-                  onClick={() => window.open(`https://viralist.live/business/${business.id}/preview`, '_blank')}
+                  onClick={() => window.open(`https://viralist.live/qr/${business.id}`, '_blank')}
                   variant="outline"
                   className="flex-1"
                 >
-                  View QR Landing Page
+                  View QR Landing
                 </Button>
                 <Button
                   onClick={() => navigate(`/business/${business.id}/dashboard`)}
