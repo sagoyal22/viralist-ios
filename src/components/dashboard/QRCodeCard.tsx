@@ -31,7 +31,7 @@ const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
           return;
         }
 
-        const qrUrl = `https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/qr-redirect/${tokenData}`;
+        const qrUrl = `https://viralist.live/qr/${businessId}`;
         setQrCodeUrl(qrUrl);
         
         // Generate regular QR code
