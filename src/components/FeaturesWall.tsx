@@ -6,10 +6,8 @@ const FeaturesWall = () => {
   return (
     <section id="why-us" className="py-8 sm:py-12 bg-transparent">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
-        <h2 className="font-bricolage font-semibold leading-tight text-gray-900 mb-6 text-center tracking-tight [text-wrap:balance] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
-          <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
-            Tap into the new world of marketing - everyday people
-          </span>
+        <h2 className="font-bricolage font-semibold leading-tight text-black mb-6 text-center tracking-tight [text-wrap:balance] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
+          Tap into the new world of marketing - everyday people
         </h2>
         
         {/* Grid Layout: 1 col on mobile, 2 on sm, 3 on lg */}
@@ -61,9 +59,9 @@ const FeaturesWall = () => {
 
           {/* Creativity - Large card */}
           <article className="bg-gradient-to-br from-purple-500 to-orange-500 rounded-3xl p-5 sm:p-6 text-white shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105 lg:row-span-2">
-            <div className="text-center">
-              <h3 className="text-xl sm:text-2xl font-bold mb-3 sm:mb-4">Creativity</h3>
-              <p className="text-white/90 text-sm sm:text-base lg:text-lg mb-6 sm:mb-8">
+            <div className="text-center pt-8 sm:pt-12">
+              <h3 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-4 sm:mb-6">Creativity</h3>
+              <p className="text-white/90 text-sm sm:text-base lg:text-lg mb-8 sm:mb-12">
                 Authentic, engaging content that resonates with your local community and drives real results.
               </p>
               
