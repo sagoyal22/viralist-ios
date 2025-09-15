@@ -38,13 +38,6 @@ const QRLanding = () => {
       if (businessData) {
         setBusiness(businessData);
         setTasks(tasksData || []);
-        
-        // Track QR scan via RPC to update daily analytics
-        try {
-          await supabase.rpc('increment_qr_scan', { target_business_id: businessId });
-        } catch (error) {
-          console.log('Error tracking QR scan:', error);
-        }
       }
       setLoading(false);
     };
