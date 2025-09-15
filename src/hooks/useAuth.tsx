@@ -41,10 +41,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const signUp = async (email: string, password: string) => {
-    // Get signup intent from localStorage to include in redirect
+    // Always send verification to production domain to avoid preview redirects
     const signupIntent = localStorage.getItem('signupUserType') || 'influencer';
-    const origin = window.location.origin;
-    const redirectUrl = `${origin}/auth/confirm?role=${signupIntent}`;
+    const redirectUrl = `https://viralist.live/auth/confirm?role=${signupIntent}`;
     
     const { data, error } = await supabase.auth.signUp({
       email,
