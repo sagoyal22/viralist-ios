@@ -6,45 +6,15 @@ const QRRedirect = () => {
   const [redirecting, setRedirecting] = useState(true);
 
   useEffect(() => {
-    const handleRedirect = async () => {
-      if (!token) {
-        window.location.href = 'https://viralist.live/404';
-        return;
-      }
+    if (!token) {
+      window.location.replace('https://viralist.live/404');
+      return;
+    }
 
-      try {
-        // Call our edge function to handle the QR redirect with tracking
-        const response = await fetch(`https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/qr-redirect/${token}`, {
-          method: 'GET',
-          headers: {
-            'User-Agent': navigator.userAgent,
-          },
-        });
-
-        if (response.redirected) {
-          // Follow the redirect
-          window.location.href = response.url;
-        } else if (response.status === 302) {
-          // Handle manual redirect for older browsers
-          const redirectUrl = response.headers.get('Location');
-          if (redirectUrl) {
-            window.location.href = redirectUrl;
-          } else {
-            // Fallback - redirect to general page
-            window.location.href = 'https://viralist.live';
-          }
-        } else {
-          // Error case - redirect to 404
-          window.location.href = 'https://viralist.live/404';
-        }
-      } catch (error) {
-        console.error('QR redirect error:', error);
-        // Fallback redirect
-        window.location.href = 'https://viralist.live';
-      }
-    };
-
-    handleRedirect();
+    // Navigate directly to the Edge Function for tracking + redirect
+    // This ensures the scan is tracked server-side and then redirects to the QR Landing URL
+    const functionUrl = `https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/qr-redirect/${token}`;
+    window.location.replace(functionUrl);
   }, [token]);
 
   if (redirecting) {
