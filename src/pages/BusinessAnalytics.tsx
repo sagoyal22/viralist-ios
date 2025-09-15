@@ -363,7 +363,7 @@ const BusinessAnalytics = () => {
         </div>
 
         {/* KPI Tiles */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
           <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-gray-500">QR Scans (30d)</span>
@@ -373,8 +373,16 @@ const BusinessAnalytics = () => {
             </div>
             <div className="text-2xl font-semibold text-black mb-2">{totalStats.totalQRScans}</div>
             {analytics?.growth_metrics?.qr_scans && (
-              <div className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs">
-                <ArrowUp className="w-3 h-3" />
+              <div className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
+                analytics.growth_metrics.qr_scans.growth >= 0 
+                  ? 'bg-green-50 text-green-700' 
+                  : 'bg-red-50 text-red-700'
+              }`}>
+                {analytics.growth_metrics.qr_scans.growth >= 0 ? (
+                  <ArrowUp className="w-3 h-3" />
+                ) : (
+                  <ArrowDown className="w-3 h-3" />
+                )}
                 {Math.abs(analytics.growth_metrics.qr_scans.growth).toFixed(1)}% from last month
               </div>
             )}
@@ -389,8 +397,16 @@ const BusinessAnalytics = () => {
             </div>
             <div className="text-2xl font-semibold text-black mb-2">{totalStats.totalTasksCompleted}</div>
             {analytics?.growth_metrics?.tasks_completed && (
-              <div className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs">
-                <ArrowUp className="w-3 h-3" />
+              <div className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
+                analytics.growth_metrics.tasks_completed.growth >= 0 
+                  ? 'bg-green-50 text-green-700' 
+                  : 'bg-red-50 text-red-700'
+              }`}>
+                {analytics.growth_metrics.tasks_completed.growth >= 0 ? (
+                  <ArrowUp className="w-3 h-3" />
+                ) : (
+                  <ArrowDown className="w-3 h-3" />
+                )}
                 {Math.abs(analytics.growth_metrics.tasks_completed.growth).toFixed(1)}% from last month
               </div>
             )}
@@ -405,17 +421,6 @@ const BusinessAnalytics = () => {
             </div>
             <div className="text-2xl font-semibold text-black mb-2">{totalStats.totalProductsDistributed}</div>
             <span className="text-xs text-gray-500">Based on voucher redemptions</span>
-          </div>
-
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-gray-500">Avg Follower Growth</span>
-              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" aria-hidden="true">
-                <Users className="w-4 h-4 text-gray-500" />
-              </div>
-            </div>
-            <div className="text-2xl font-semibold text-black mb-2">{totalStats.avgFollowerGrowth}</div>
-            <span className="text-xs text-gray-500">Estimated monthly growth</span>
           </div>
         </div>
 
