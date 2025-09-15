@@ -78,7 +78,7 @@ Deno.serve(async (req) => {
     // Hash IP for privacy (simple hash)
     const ipHash = await crypto.subtle.digest(
       'SHA-256',
-      new TextEncoder().encode(clientIP + 'viralist-salt-2024')
+      new TextEncoder().encode(clientIP + 'salt-key-2024')
     );
     const ipHashHex = Array.from(new Uint8Array(ipHash))
       .map(b => b.toString(16).padStart(2, '0'))
@@ -87,8 +87,6 @@ Deno.serve(async (req) => {
 
     // Create unique window key for deduplication
     const uniqWindow = `${ipHashHex}-${cookieFp}-${timeWindow}`;
-
-    console.log(`Tracking scan for QR ${qrCode.id}, business ${qrCode.business_id}`);
 
     // Try to insert scan event (will be ignored if duplicate due to unique constraint)
     const { error: scanError } = await supabase
@@ -110,12 +108,8 @@ Deno.serve(async (req) => {
     // Set/update cookie (30 minutes expiry)
     const expires = new Date(Date.now() + 30 * 60 * 1000).toUTCString();
     
-    // Redirect to business preview page (as requested)
-    const redirectUrl = `https://viralist.live/business/${qrCode.business_id}/preview`;
-    console.log(`Redirecting to: ${redirectUrl}`);
-    
     // Create redirect response with cookie
-    const response = Response.redirect(redirectUrl, 302);
+    const response = Response.redirect(qrCode.target_url, 302);
     response.headers.set('Set-Cookie', `qr_fp=${cookieFp}; Expires=${expires}; Path=/; SameSite=Lax`);
     
     return response;

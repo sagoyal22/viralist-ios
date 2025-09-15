@@ -21,6 +21,11 @@ const BusinessPreview = () => {
   const [showLogoModal, setShowLogoModal] = useState(false);
 
   useEffect(() => {
+    if (!user) {
+      navigate(`/auth?next=/businesses/${businessId}/preview`);
+      return;
+    }
+
     const fetchBusinessAndTasks = async () => {
       if (!businessId) return;
 
@@ -29,16 +34,10 @@ const BusinessPreview = () => {
         .from('businesses')
         .select('*')
         .eq('id', businessId)
-        .maybeSingle();
+        .single();
 
       if (businessError) {
         console.error('Error fetching business:', businessError);
-        toast.error('Business not found');
-        navigate('/businesses');
-        return;
-      }
-
-      if (!businessData) {
         toast.error('Business not found');
         navigate('/businesses');
         return;
@@ -49,8 +48,9 @@ const BusinessPreview = () => {
       setCanEditLogo(canEdit);
 
       if (!canEdit) {
-        // For QR scans, allow public viewing without edit permissions
-        console.log('Public view of business preview');
+        toast.error('Access denied');
+        navigate('/businesses');
+        return;
       }
 
       // Fetch active tasks for this business
@@ -66,7 +66,7 @@ const BusinessPreview = () => {
     };
 
     fetchBusinessAndTasks();
-  }, [businessId, navigate]);
+  }, [businessId, user, navigate]);
 
   const handleLogoUpdate = (newLogoUrl: string) => {
     setBusiness(prev => ({ ...prev, logo_url: newLogoUrl }));

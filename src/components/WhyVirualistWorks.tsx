@@ -19,6 +19,12 @@ const WhyVirualistWorks = () => {
         "• Get free stuff from your favorite places\n• Earn exclusive discounts and perks\n• Support local businesses while having fun",
       gradient: "from-orange-400 via-pink-500 to-purple-500",
     },
+    {
+      title: "Help local businesses grow",
+      subtitle:
+        "Try new places, share your experience, and help your community thrive.",
+      gradient: "from-purple-500 via-pink-400 to-pink-300",
+    },
   ];
 
   useEffect(() => {
@@ -45,7 +51,9 @@ const WhyVirualistWorks = () => {
       setScrollProgress(progress);
 
       // Determine which card is active based on scroll
-      if (progress >= 0.5) {
+      if (progress >= 0.66) {
+        setActiveCardIndex(2);
+      } else if (progress >= 0.33) {
         setActiveCardIndex(1);
       } else {
         setActiveCardIndex(0);
