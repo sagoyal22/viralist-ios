@@ -84,10 +84,10 @@ const WhyVirualistWorks = () => {
   };
 
   return (
-    <div id="why-viralist-works" ref={sectionRef} className="relative" style={{ height: "200vh" }}>
+    <div id="why-viralist-works" ref={sectionRef} className="relative" style={{ height: "120vh" }}>
       <section className="w-full h-screen sticky top-0 overflow-hidden bg-white">
-        <div className="max-w-6xl mx-auto h-full flex flex-col justify-center">
-          <div className="text-center mb-6 relative z-30">
+        <div className="max-w-6xl mx-auto h-full flex flex-col justify-center px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-4 relative z-30">
             <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight">
               Why Viralist Works for{" "}
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
@@ -96,7 +96,7 @@ const WhyVirualistWorks = () => {
             </h2>
           </div>
 
-          <div className="relative w-full h-[500px] flex items-center justify-center px-4">
+          <div className="relative w-full h-[400px] flex items-center justify-center">
             {cards.map((card, index) => {
               const { scale, translateY, opacity } = getCardTransform(index);
 
@@ -118,7 +118,7 @@ const WhyVirualistWorks = () => {
                   }}
                 >
                   <div
-                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-8 md:p-12 lg:p-16 w-full max-w-4xl h-full mx-auto flex flex-col justify-center`}
+                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl shadow-xl p-6 md:p-8 lg:p-12 w-full max-w-3xl h-full mx-auto flex flex-col justify-center`}
                   >
                     <div className="relative z-10 w-full">
                       <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-6">
