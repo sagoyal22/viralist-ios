@@ -137,26 +137,15 @@ const BusinessAnalytics = () => {
             };
           }
           
-          // Merge QR analytics data from new function
-          if (qrAnalyticsData.data && !qrAnalyticsData.error) {
-            const qrData = qrAnalyticsData.data as any;
-            typedData.qr_scans_30_days = qrData.scans_30_days || generateFallbackQRData();
-            typedData.growth_metrics = {
-              ...typedData.growth_metrics,
-              qr_scans: {
-                current: qrData.scans_7_days || 0,
-                previous: 0, // We don't have previous period data in this function
-                growth: 0
-              }
-            };
-          }
+          // Keep server-computed analytics as-is (uses qr_scans_daily and correct month-over-month)
+          // Note: We intentionally avoid overriding with get_business_qr_analytics to ensure counts
+          // continue working when QR scans are tracked on the landing page.
           
           setAnalytics(typedData);
           
           // Calculate totals using new QR analytics
-          const qrData = qrAnalyticsData.data as any;
-          const totalQRScans = qrData?.total_scans || 0;
-          const totalTasksCompleted = typedData.tasks_completed_30_days?.reduce((sum: number, day: any) => sum + day.count, 0) || 0;
+          const totalQRScans = (typedData.qr_scans_30_days || []).reduce((sum: number, day: any) => sum + (day.scans || 0), 0);
+          const totalTasksCompleted = (typedData.tasks_completed_30_days || []).reduce((sum: number, day: any) => sum + (day.count || 0), 0);
 
           // Time window: last 30 days
           const sinceDate = new Date();
@@ -270,7 +259,7 @@ const BusinessAnalytics = () => {
       ['Total QR Scans (30 days)', totalStats.totalQRScans],
       ['Total Tasks Completed (30 days)', totalStats.totalTasksCompleted],
       ['Total Products Distributed', totalStats.totalProductsDistributed],
-      ['Average Follower Growth', totalStats.avgFollowerGrowth],
+      
       ['Current Month QR Scans', analytics.growth_metrics?.qr_scans?.current || 0],
       ['Current Month Tasks', analytics.growth_metrics?.tasks_completed?.current || 0],
       ['QR Scans Growth %', analytics.growth_metrics?.qr_scans?.growth || 0],
