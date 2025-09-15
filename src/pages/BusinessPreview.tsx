@@ -164,7 +164,7 @@ const BusinessPreview = () => {
               </div>
               <div className="flex space-x-2">
                 <Button
-                  onClick={() => window.open(`https://viralist.live/qr/${business.id}`, '_blank')}
+                  onClick={() => window.open(`https://viralist.live/business/${business.id}/preview`, '_blank')}
                   variant="outline"
                   className="flex-1"
                 >
