@@ -132,25 +132,25 @@ const PricingContact = () => {
   };
 
   return (
-    <section id="contact" className="py-32 px-4 sm:px-6 lg:px-9 bg-white">
-      <div className="max-w-7xl mx-auto">
+    <section id="contact" className="py-16 sm:py-24 lg:py-32 bg-white">
+      <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
         {/* Get Started Card */}
-        <div className="mb-24">
-          <div className="bg-white rounded-2xl p-12 lg:p-16 shadow-2xl border border-gray-200 mx-auto hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
-              <div className="flex-1">
-                <h3 className="text-4xl lg:text-5xl xl:text-6xl font-bricolage font-bold text-gray-900 mb-6 leading-tight">
+        <div className="mb-16 sm:mb-24">
+          <div className="bg-white rounded-2xl p-8 sm:p-12 lg:p-16 shadow-2xl border border-gray-200 mx-auto hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
+            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6 lg:gap-8">
+              <div className="flex-1 text-center lg:text-left">
+                <h3 className="font-bricolage font-bold text-gray-900 mb-4 sm:mb-6 leading-tight tracking-tight [text-wrap:balance] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
                   Want to Get Started?
                 </h3>
-                <p className="text-gray-600 text-lg lg:text-xl leading-relaxed">
+                <p className="text-gray-600 text-base sm:text-lg lg:text-xl leading-relaxed">
                   Join Viralist today and start connecting with influencers and businesses instantly.
                 </p>
               </div>
               
-              <div className="flex-shrink-0 text-center lg:text-right">
+              <div className="flex-shrink-0 text-center">
                 <Button 
                   asChild
-                  className="bg-gradient-to-r from-pink-500 via-orange-500 to-purple-500 hover:from-pink-600 hover:via-orange-600 hover:to-purple-600 text-white px-12 py-6 rounded-full font-bold text-xl transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl"
+                  className="bg-gradient-to-r from-pink-500 via-orange-500 to-purple-500 hover:from-pink-600 hover:via-orange-600 hover:to-purple-600 text-white px-8 sm:px-12 py-4 sm:py-6 rounded-full font-bold text-lg sm:text-xl transition-all duration-300 hover:scale-105 shadow-lg hover:shadow-xl w-full sm:w-auto"
                   aria-label="Get started with Viralist"
                 >
                   <Link to="/auth">Get Started</Link>
@@ -161,27 +161,27 @@ const PricingContact = () => {
         </div>
 
         {/* Contact Section */}
-        <div className="mb-16">
-          <h2 className="text-5xl lg:text-6xl xl:text-7xl font-bricolage font-bold text-gray-900 mb-20">
+        <div className="mb-8 sm:mb-16 text-center lg:text-left">
+          <h2 className="font-bricolage font-bold text-gray-900 mb-12 sm:mb-20 tracking-tight [text-wrap:balance] text-2xl sm:text-3xl md:text-4xl lg:text-5xl xl:text-6xl">
             Ready for launch?
           </h2>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-12">
+        <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
           {/* Contact Form */}
-          <div className="bg-white rounded-2xl p-10 lg:p-12 shadow-2xl border border-gray-200 hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
-            <div className="mb-10">
-              <h3 className="text-2xl lg:text-3xl font-bricolage font-medium text-gray-900 mb-3">Feel free to contact us!</h3>
-              <p className="text-gray-600 text-lg lg:text-xl">We'll answer all your questions :)</p>
+          <div className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 xl:p-12 shadow-2xl border border-gray-200 hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
+            <div className="mb-6 sm:mb-8 lg:mb-10">
+              <h3 className="font-bricolage font-medium text-gray-900 mb-2 sm:mb-3 text-xl sm:text-2xl lg:text-3xl">Feel free to contact us!</h3>
+              <p className="text-gray-600 text-base sm:text-lg lg:text-xl">We'll answer all your questions :)</p>
             </div>
             
-            <form onSubmit={handleSubmit} className="space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-6 sm:space-y-8">
               <div>
                 <Input 
                   placeholder="Your name" 
                   value={formData.name}
                   onChange={(e) => handleInputChange('name', e.target.value)}
-                  className={`h-14 lg:h-16 border-0 border-b-2 ${errors.name ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400`}
+                  className={`w-full rounded-xl border border-gray-200 p-3 sm:p-4 text-base sm:text-lg placeholder:text-gray-400 ${errors.name ? 'border-red-500' : 'focus:border-purple-500'} focus:ring-0`}
                 />
                 {errors.name && <p className="text-red-500 text-sm mt-1">{errors.name}</p>}
               </div>
@@ -192,7 +192,7 @@ const PricingContact = () => {
                   placeholder="Your Email" 
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
-                  className={`h-14 lg:h-16 border-0 border-b-2 ${errors.email ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400`}
+                  className={`w-full rounded-xl border border-gray-200 p-3 sm:p-4 text-base sm:text-lg placeholder:text-gray-400 ${errors.email ? 'border-red-500' : 'focus:border-purple-500'} focus:ring-0`}
                 />
                 {errors.email && <p className="text-red-500 text-sm mt-1">{errors.email}</p>}
               </div>
@@ -202,7 +202,7 @@ const PricingContact = () => {
                   placeholder="Your brand name" 
                   value={formData.brand_name}
                   onChange={(e) => handleInputChange('brand_name', e.target.value)}
-                  className={`h-14 lg:h-16 border-0 border-b-2 ${errors.brand_name ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 text-lg placeholder:text-gray-400`}
+                  className={`w-full rounded-xl border border-gray-200 p-3 sm:p-4 text-base sm:text-lg placeholder:text-gray-400 ${errors.brand_name ? 'border-red-500' : 'focus:border-purple-500'} focus:ring-0`}
                 />
                 {errors.brand_name && <p className="text-red-500 text-sm mt-1">{errors.brand_name}</p>}
               </div>
@@ -212,7 +212,7 @@ const PricingContact = () => {
                   placeholder="Tell us about your brand or product" 
                   value={formData.message}
                   onChange={(e) => handleInputChange('message', e.target.value)}
-                  className={`min-h-[100px] lg:min-h-[120px] border-0 border-b-2 ${errors.message ? 'border-red-500' : 'border-gray-300'} rounded-none focus:border-gray-500 focus:ring-0 bg-transparent px-0 resize-none text-lg placeholder:text-gray-400`}
+                  className={`w-full rounded-xl border border-gray-200 p-3 sm:p-4 min-h-[100px] sm:min-h-[120px] resize-none text-base sm:text-lg placeholder:text-gray-400 ${errors.message ? 'border-red-500' : 'focus:border-purple-500'} focus:ring-0`}
                 />
                 {errors.message && <p className="text-red-500 text-sm mt-1">{errors.message}</p>}
               </div>
@@ -229,7 +229,7 @@ const PricingContact = () => {
               <Button 
                 type="submit"
                 disabled={isSubmitting}
-                className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-10 py-4 rounded-full font-medium mt-10 text-lg"
+                className="w-full sm:w-auto bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-8 sm:px-10 py-3 sm:py-4 rounded-full font-medium text-base sm:text-lg"
               >
                 {isSubmitting ? "Sending..." : "Send"}
               </Button>
@@ -237,20 +237,20 @@ const PricingContact = () => {
           </div>
 
           {/* Contact Info */}
-          <div className="bg-white rounded-2xl p-10 lg:p-12 shadow-2xl border border-gray-200 hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
-            <div className="mb-12">
-              <h3 className="text-2xl lg:text-3xl font-bricolage font-medium text-gray-900 mb-3">Don't want to wait?</h3>
-              <p className="text-gray-600 text-lg lg:text-xl">Write to us directly!</p>
+          <div className="bg-white rounded-2xl p-6 sm:p-8 lg:p-10 xl:p-12 shadow-2xl border border-gray-200 hover:shadow-3xl transition-all duration-500 transform hover:scale-105">
+            <div className="mb-8 sm:mb-12">
+              <h3 className="font-bricolage font-medium text-gray-900 mb-2 sm:mb-3 text-xl sm:text-2xl lg:text-3xl">Don't want to wait?</h3>
+              <p className="text-gray-600 text-base sm:text-lg lg:text-xl">Write to us directly!</p>
             </div>
 
             {/* Email Contact */}
-            <div className="mb-12">
-              <div className="bg-gray-100 rounded-xl p-6 lg:p-8 text-center">
+            <div className="mb-8 sm:mb-12">
+              <div className="bg-gray-100 rounded-xl p-4 sm:p-6 lg:p-8 text-center">
                 <div className="flex items-center justify-center space-x-3">
-                  <Mail className="w-5 h-5 lg:w-6 lg:h-6 text-gray-600" />
+                  <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" />
                   <a 
                     href="mailto:viralist.llc@gmail.com" 
-                    className="text-gray-900 font-medium text-lg lg:text-xl hover:text-purple-600 transition-colors"
+                    className="text-gray-900 font-medium text-base sm:text-lg lg:text-xl hover:text-purple-600 transition-colors break-all"
                     aria-label="Email Viralist"
                   >
                     viralist.llc@gmail.com
@@ -264,7 +264,7 @@ const PricingContact = () => {
               <div className="flex justify-center">
                 <Button 
                   variant="outline" 
-                  className="bg-gray-100 rounded-xl p-6 lg:p-8 text-center w-full border-gray-300 hover:border-gray-400 bg-white hover:bg-gray-50 transition-all duration-200"
+                  className="bg-gray-100 rounded-xl p-4 sm:p-6 lg:p-8 text-center w-full border-gray-300 hover:border-gray-400 bg-white hover:bg-gray-50 transition-all duration-200"
                   asChild
                 >
                   <a 
@@ -274,8 +274,8 @@ const PricingContact = () => {
                     aria-label="Follow Viralist on Instagram"
                     className="flex items-center justify-center space-x-3"
                   >
-                    <Instagram className="w-5 h-5 lg:w-6 lg:h-6 text-gray-600" />
-                    <span className="text-gray-900 font-medium text-lg lg:text-xl">Instagram</span>
+                    <Instagram className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" />
+                    <span className="text-gray-900 font-medium text-base sm:text-lg lg:text-xl">Instagram</span>
                   </a>
                 </Button>
               </div>
