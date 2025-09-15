@@ -105,6 +105,12 @@ Deno.serve(async (req) => {
       console.log(`QR scan tracked for business ${qrCode.business_id}`);
     }
 
+    // Update daily analytics counter as well (server-side)
+    const { error: dailyError } = await supabase.rpc('increment_qr_scan', { target_business_id: qrCode.business_id });
+    if (dailyError) {
+      console.log(`Daily counter RPC error: ${dailyError.message}`);
+    }
+
     // Set/update cookie (30 minutes expiry)
     const expires = new Date(Date.now() + 30 * 60 * 1000).toUTCString();
     

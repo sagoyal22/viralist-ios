@@ -31,7 +31,7 @@ const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
           return;
         }
 
-        const qrUrl = `https://viralist.live/q/${tokenData}`;
+        const qrUrl = `https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/qr-redirect/${tokenData}`;
         setQrCodeUrl(qrUrl);
         
         // Generate regular QR code
@@ -97,12 +97,12 @@ const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
             <QrCode className="w-24 h-24 text-gray-400" />
           )}
         </div>
-        <p className="text-sm text-gray-500 mb-4">Links to: {qrCodeUrl || `https://viralist.live/qr/${businessId}`}</p>
+        <p className="text-sm text-gray-500 mb-4">Links to: {`https://viralist.live/qr/${businessId}`}</p>
         
         <div className="space-y-3">
           <Button 
             className="w-full rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white" 
-            onClick={() => window.open(qrCodeUrl || `https://viralist.live/qr/${businessId}`, '_blank')}
+            onClick={() => window.open(`https://viralist.live/qr/${businessId}`, '_blank')}
           >
             View Public Page
           </Button>
