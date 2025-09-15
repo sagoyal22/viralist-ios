@@ -551,6 +551,86 @@ export type Database = {
           },
         ]
       }
+      qr_codes: {
+        Row: {
+          business_id: string
+          campaign_id: string | null
+          created_at: string
+          id: string
+          target_url: string
+          token: string
+        }
+        Insert: {
+          business_id: string
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          target_url: string
+          token: string
+        }
+        Update: {
+          business_id?: string
+          campaign_id?: string | null
+          created_at?: string
+          id?: string
+          target_url?: string
+          token?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_codes_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "qr_codes_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      qr_scan_events: {
+        Row: {
+          cookie_fp: string | null
+          id: number
+          ip_hash: string | null
+          occurred_at: string
+          qr_code_id: string
+          ua: string | null
+          uniq_window: string
+        }
+        Insert: {
+          cookie_fp?: string | null
+          id?: number
+          ip_hash?: string | null
+          occurred_at?: string
+          qr_code_id: string
+          ua?: string | null
+          uniq_window: string
+        }
+        Update: {
+          cookie_fp?: string | null
+          id?: number
+          ip_hash?: string | null
+          occurred_at?: string
+          qr_code_id?: string
+          ua?: string | null
+          uniq_window?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_scan_events_qr_code_id_fkey"
+            columns: ["qr_code_id"]
+            isOneToOne: false
+            referencedRelation: "qr_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       qr_scans: {
         Row: {
           business_id: string
@@ -988,6 +1068,21 @@ export type Database = {
           },
         ]
       }
+      qr_scans_per_code: {
+        Row: {
+          qr_code_id: string | null
+          scans: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "qr_scan_events_qr_code_id_fkey"
+            columns: ["qr_code_id"]
+            isOneToOne: false
+            referencedRelation: "qr_codes"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       admin_update_influencer_verification: {
@@ -1004,6 +1099,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      create_business_qr_code: {
+        Args: { p_business_id: string }
+        Returns: string
+      }
       ensure_influencer_profile: {
         Args: { user_id: string }
         Returns: Json
@@ -1016,12 +1115,20 @@ export type Database = {
         Args: { admin_email: string }
         Returns: Json
       }
+      generate_qr_token: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       generate_viral_username: {
         Args: Record<PropertyKey, never>
         Returns: string
       }
       get_business_analytics: {
         Args: { target_business_id: string }
+        Returns: Json
+      }
+      get_business_qr_analytics: {
+        Args: { p_business_id: string }
         Returns: Json
       }
       get_user_email: {

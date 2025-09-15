@@ -75,14 +75,16 @@ const BusinessAnalytics = () => {
         if (businessError) throw businessError;
         setBusiness(businessData);
 
-        // Call the analytics function
-        const { data: analyticsData, error: analyticsError } = await supabase
-          .rpc('get_business_analytics', { target_business_id: businessId });
+        // Call the analytics function and QR analytics
+        const [analyticsData, qrAnalyticsData] = await Promise.all([
+          supabase.rpc('get_business_analytics', { target_business_id: businessId }),
+          supabase.rpc('get_business_qr_analytics', { p_business_id: businessId })
+        ]);
 
-        console.log('Analytics call result:', { analyticsData, analyticsError });
+        console.log('Analytics call result:', { analyticsData: analyticsData.data, analyticsError: analyticsData.error, qrAnalyticsData: qrAnalyticsData.data, qrAnalyticsError: qrAnalyticsData.error });
 
-        if (analyticsError) {
-          console.error('Analytics error:', analyticsError);
+        if (analyticsData.error) {
+          console.error('Analytics error:', analyticsData.error);
           // Create fallback data
           const fallbackData: AnalyticsData = {
             qr_scans_30_days: generateFallbackQRData(),
@@ -98,7 +100,7 @@ const BusinessAnalytics = () => {
           setAnalytics(fallbackData);
         } else {
           // Safely parse the analytics data - use unknown first, then check properties
-          const unknownData = analyticsData as unknown;
+          const unknownData = analyticsData.data as unknown;
           let typedData: AnalyticsData;
           
           if (unknownData && typeof unknownData === 'object' && unknownData !== null) {
@@ -135,10 +137,25 @@ const BusinessAnalytics = () => {
             };
           }
           
+          // Merge QR analytics data from new function
+          if (qrAnalyticsData.data && !qrAnalyticsData.error) {
+            const qrData = qrAnalyticsData.data as any;
+            typedData.qr_scans_30_days = qrData.scans_30_days || generateFallbackQRData();
+            typedData.growth_metrics = {
+              ...typedData.growth_metrics,
+              qr_scans: {
+                current: qrData.scans_7_days || 0,
+                previous: 0, // We don't have previous period data in this function
+                growth: 0
+              }
+            };
+          }
+          
           setAnalytics(typedData);
           
-          // Calculate totals from analytics
-          const totalQRScans = typedData.qr_scans_30_days?.reduce((sum: number, day: any) => sum + day.scans, 0) || 0;
+          // Calculate totals using new QR analytics
+          const qrData = qrAnalyticsData.data as any;
+          const totalQRScans = qrData?.total_scans || 0;
           const totalTasksCompleted = typedData.tasks_completed_30_days?.reduce((sum: number, day: any) => sum + day.count, 0) || 0;
 
           // Time window: last 30 days

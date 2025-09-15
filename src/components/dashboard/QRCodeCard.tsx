@@ -5,6 +5,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { QrCode, Download, Maximize2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { supabase } from '@/integrations/supabase/client';
 
 interface QRCodeCardProps {
   businessId: string;
@@ -12,33 +13,46 @@ interface QRCodeCardProps {
 }
 
 const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
-  const qrCodeUrl = `https://viralist.live/qr/${businessId}`;
+  const [qrCodeUrl, setQrCodeUrl] = useState<string>('');
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
   const [highResQrCode, setHighResQrCode] = useState<string>('');
   const [isFullscreenOpen, setIsFullscreenOpen] = useState(false);
 
   useEffect(() => {
-    const generateQRCodes = async () => {
+    const generateQRCode = async () => {
       try {
-        // Regular display QR code
-        const qrDataUrl = await QRCode.toDataURL(qrCodeUrl, {
+        // Create or get QR token for business
+        const { data: tokenData, error } = await supabase.rpc('create_business_qr_code', {
+          p_business_id: businessId
+        });
+
+        if (error) {
+          console.error('Error creating QR token:', error);
+          return;
+        }
+
+        const qrUrl = `https://viralist.live/q/${tokenData}`;
+        setQrCodeUrl(qrUrl);
+        
+        // Generate regular QR code
+        const qrDataUrl = await QRCode.toDataURL(qrUrl, {
           width: 192,
           margin: 2,
           color: {
             dark: '#000000',
-            light: '#FFFFFF'
-          }
+            light: '#FFFFFF',
+          },
         });
         setQrCodeDataUrl(qrDataUrl);
-
-        // High resolution QR code for download
-        const highResQrDataUrl = await QRCode.toDataURL(qrCodeUrl, {
+        
+        // Generate high-res QR code for download
+        const highResQrDataUrl = await QRCode.toDataURL(qrUrl, {
           width: 512,
           margin: 2,
           color: {
             dark: '#000000',
-            light: '#FFFFFF'
-          }
+            light: '#FFFFFF',
+          },
         });
         setHighResQrCode(highResQrDataUrl);
       } catch (error) {
@@ -46,8 +60,8 @@ const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
       }
     };
 
-    generateQRCodes();
-  }, [qrCodeUrl]);
+    generateQRCode();
+  }, [businessId]);
 
   const handleDownload = () => {
     if (!highResQrCode) return;
@@ -83,12 +97,12 @@ const QRCodeCard = ({ businessId, businessName }: QRCodeCardProps) => {
             <QrCode className="w-24 h-24 text-gray-400" />
           )}
         </div>
-        <p className="text-sm text-gray-500 mb-4">Links to: {qrCodeUrl}</p>
+        <p className="text-sm text-gray-500 mb-4">Links to: {qrCodeUrl || `https://viralist.live/qr/${businessId}`}</p>
         
         <div className="space-y-3">
           <Button 
             className="w-full rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white" 
-            onClick={() => window.open(qrCodeUrl, '_blank')}
+            onClick={() => window.open(qrCodeUrl || `https://viralist.live/qr/${businessId}`, '_blank')}
           >
             View Public Page
           </Button>

@@ -12,6 +12,7 @@ import UnifiedSignup from "./pages/UnifiedSignup";
 import Onboarding from "./pages/Onboarding";
 import Verification from "./pages/Verification";
 import QRLanding from "./pages/QRLanding";
+import QRRedirect from "./pages/QRRedirect";
 import Businesses from "./pages/Businesses";
 import BusinessTasks from "./pages/BusinessTasks";
 import RewardScreen from "./pages/RewardScreen";
@@ -71,6 +72,7 @@ const App = () => (
             <Route path="/businesses" element={<Businesses />} />
             <Route path="/tasks/:taskId/submit" element={<TaskSubmission />} />
             <Route path="/qr/:businessId" element={<QRLanding />} />
+            <Route path="/q/:token" element={<QRRedirect />} />
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
             <Route path="/business-signup" element={<BusinessSignup />} />
             <Route path="/business/onboarding" element={<BusinessSignup />} />
