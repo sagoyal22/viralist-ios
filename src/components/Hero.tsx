@@ -14,7 +14,7 @@ const Hero = () => {
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading */}
         <h1 className="font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-6 tracking-tight [text-wrap:balance] text-4xl sm:text-6xl md:text-7xl lg:text-8xl">
-          We Turn <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Local Love</span> Into <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Influence</span>, Be the voice of your favorite spots and get <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">rewarded</span>
+          Be the voice of your favorite spots and get <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">rewarded</span>
         </h1>
         
         {/* Platform tags */}
