@@ -1104,8 +1104,12 @@ export type Database = {
         Returns: string
       }
       ensure_influencer_profile: {
-        Args: { user_id: string }
+        Args: { p_user_id: string }
         Returns: Json
+      }
+      expire_old_vouchers: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       generate_admin_verification_code: {
         Args: { admin_email: string }
@@ -1194,7 +1198,7 @@ export type Database = {
       platform_type: "instagram" | "tiktok" | "youtube" | "twitter" | "facebook"
       post_status: "healthy" | "tag_missing" | "deleted" | "expired"
       submission_status: "pending" | "approved" | "rejected"
-      task_status: "live" | "paused" | "completed" | "deleted"
+      task_status: "live" | "paused" | "completed" | "deleted" | "full"
       verification_status: "pending" | "approved" | "rejected"
     }
     CompositeTypes: {
@@ -1338,7 +1342,7 @@ export const Constants = {
       platform_type: ["instagram", "tiktok", "youtube", "twitter", "facebook"],
       post_status: ["healthy", "tag_missing", "deleted", "expired"],
       submission_status: ["pending", "approved", "rejected"],
-      task_status: ["live", "paused", "completed", "deleted"],
+      task_status: ["live", "paused", "completed", "deleted", "full"],
       verification_status: ["pending", "approved", "rejected"],
     },
   },

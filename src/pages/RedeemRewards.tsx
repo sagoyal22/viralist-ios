@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Gift, CheckCircle, XCircle, AlertCircle } from 'lucide-react';
+import { CheckCircle, XCircle, AlertCircle, Gift, Clock, User } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import BusinessHeader from '@/components/BusinessHeader';
 
@@ -108,10 +108,14 @@ const RedeemRewards = () => {
         setCode('');
         setStaff('');
         fetchRecentRedemptions(); // Refresh the list
-        toast({
-          title: "Voucher Redeemed",
-          description: result.message,
-        });
+        
+        // Show success animation
+        setTimeout(() => {
+          toast({
+            title: "Voucher Redeemed Successfully! 🎉",
+            description: result.message,
+          });
+        }, 500);
       } else {
         toast({
           title: "Redemption Failed",
@@ -138,27 +142,62 @@ const RedeemRewards = () => {
   const getOutcomeIcon = (outcome: string) => {
     switch (outcome) {
       case 'success':
-        return <CheckCircle className="w-4 h-4 text-green-600" />;
+        return <CheckCircle className="w-5 h-5 text-green-600" />;
       case 'already_redeemed':
       case 'void':
-        return <XCircle className="w-4 h-4 text-red-600" />;
+      case 'wrong_business':
+        return <XCircle className="w-5 h-5 text-red-600" />;
+      case 'expired':
+        return <Clock className="w-5 h-5 text-yellow-600" />;
       default:
-        return <AlertCircle className="w-4 h-4 text-yellow-600" />;
+        return <AlertCircle className="w-5 h-5 text-gray-600" />;
     }
   };
 
   const getOutcomeBadge = (outcome: string) => {
     switch (outcome) {
       case 'success':
-        return <Badge className="bg-green-100 text-green-700 hover:bg-green-100">Success</Badge>;
+        return (
+          <Badge className="bg-green-100 text-green-700 hover:bg-green-100 px-3 py-1">
+            <CheckCircle className="w-3 h-3 mr-1" />
+            Success
+          </Badge>
+        );
       case 'already_redeemed':
-        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Already Used</Badge>;
+        return (
+          <Badge className="bg-red-100 text-red-700 hover:bg-red-100 px-3 py-1">
+            <XCircle className="w-3 h-3 mr-1" />
+            Already Used
+          </Badge>
+        );
       case 'wrong_business':
-        return <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100">Wrong Business</Badge>;
+        return (
+          <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100 px-3 py-1">
+            <AlertCircle className="w-3 h-3 mr-1" />
+            Wrong Business
+          </Badge>
+        );
       case 'void':
-        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100">Voided</Badge>;
+        return (
+          <Badge className="bg-red-100 text-red-700 hover:bg-red-100 px-3 py-1">
+            <XCircle className="w-3 h-3 mr-1" />
+            Voided
+          </Badge>
+        );
+      case 'expired':
+        return (
+          <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100 px-3 py-1">
+            <Clock className="w-3 h-3 mr-1" />
+            Expired
+          </Badge>
+        );
       case 'invalid':
-        return <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100">Invalid</Badge>;
+        return (
+          <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100 px-3 py-1">
+            <AlertCircle className="w-3 h-3 mr-1" />
+            Invalid
+          </Badge>
+        );
       default:
         return <Badge variant="secondary">{outcome}</Badge>;
     }
@@ -166,11 +205,11 @@ const RedeemRewards = () => {
 
   if (!business) {
     return (
-      <div className="min-h-screen bg-white">
+      <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
         <div className="max-w-[800px] mx-auto px-6 py-10">
           <div className="animate-pulse">
-            <div className="h-8 bg-gray-200 rounded w-1/3 mb-4"></div>
-            <div className="h-4 bg-gray-200 rounded w-1/2"></div>
+            <div className="h-8 bg-white/50 rounded-2xl w-1/3 mb-4"></div>
+            <div className="h-4 bg-white/50 rounded-xl w-1/2"></div>
           </div>
         </div>
       </div>
@@ -178,80 +217,101 @@ const RedeemRewards = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
       <div className="max-w-[800px] mx-auto px-6 py-10">
         <BusinessHeader 
           business={business} 
           onBack={() => navigate(`/business/${businessId}/dashboard`)} 
         />
         
-        <Card className="rounded-2xl border border-black/10 bg-white shadow-md">
-          <CardHeader>
+        {/* Main Redemption Card */}
+        <Card className="rounded-2xl border border-white/20 bg-white/80 backdrop-blur-sm shadow-lg animate-fade-in">
+          <CardHeader className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 text-white rounded-t-2xl">
             <div className="flex items-center gap-3">
-              <Gift className="w-6 h-6 text-primary" />
+              <Gift className="w-6 h-6" />
               <div>
-                <CardTitle className="text-black font-bold">Redeem Rewards</CardTitle>
-                <p className="text-muted-foreground text-sm mt-1">
+                <CardTitle className="text-white font-bold text-xl">Redeem Rewards</CardTitle>
+                <p className="text-purple-100 text-sm mt-1">
                   Enter a voucher code to validate and record redemption.
                 </p>
               </div>
             </div>
           </CardHeader>
-          <CardContent className="space-y-6">
+          <CardContent className="space-y-6 p-6">
             <form onSubmit={handleRedeem} className="space-y-4">
               <div className="space-y-2">
-                <Label htmlFor="code">Voucher Code</Label>
+                <Label htmlFor="code" className="text-gray-700 font-medium">Voucher Code</Label>
                 <Input
                   id="code"
                   type="text"
                   placeholder="VRL-XXXXXX"
                   value={code}
                   onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s+/g, ''))}
-                  className="font-mono"
+                  className="font-mono text-lg h-12 border-2 border-purple-200 focus:border-purple-500 rounded-xl"
                   maxLength={20}
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="staff">Staff Name/Initials (Optional)</Label>
+                <Label htmlFor="staff" className="text-gray-700 font-medium">Staff Name/Initials (Optional)</Label>
                 <Input
                   id="staff"
                   type="text"
                   placeholder="Enter your name or initials"
                   value={staff}
                   onChange={(e) => setStaff(e.target.value)}
+                  className="h-12 border-2 border-purple-200 focus:border-purple-500 rounded-xl"
                 />
               </div>
 
               <Button
                 type="submit"
                 disabled={loading || !code.trim()}
-                className="w-full rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white px-8 py-4 transition-all hover:scale-105 hover:shadow-lg"
+                className="w-full h-14 rounded-2xl font-bold text-lg bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 hover:from-purple-600 hover:via-pink-600 hover:to-orange-600 text-white transition-all hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
               >
-                {loading ? 'Processing...' : 'Redeem'}
+                {loading ? (
+                  <div className="flex items-center gap-2">
+                    <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent"></div>
+                    Processing...
+                  </div>
+                ) : (
+                  'Redeem Voucher'
+                )}
               </Button>
             </form>
 
+            {/* Result Display */}
             {result && (
               <div 
-                className={`p-4 rounded-lg border ${
+                className={`p-4 rounded-2xl border-2 ${
                   result.success 
                     ? 'bg-green-50 border-green-200 text-green-800' 
                     : 'bg-red-50 border-red-200 text-red-800'
-                }`}
+                } animate-scale-in`}
                 role="alert"
                 aria-live="polite"
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   {result.success ? (
-                    <CheckCircle className="w-5 h-5" />
+                    <div className="flex items-center gap-2">
+                      <CheckCircle className="w-6 h-6 text-green-600" />
+                      <div>
+                        <span className="font-bold text-lg">Success! 🎉</span>
+                        <p className="text-sm mt-1">{result.message}</p>
+                      </div>
+                    </div>
                   ) : (
-                    <XCircle className="w-5 h-5" />
+                    <div className="flex items-center gap-2">
+                      <XCircle className="w-6 h-6 text-red-600" />
+                      <div>
+                        <span className="font-bold text-lg">Failed</span>
+                        <p className="text-sm mt-1">{result.message}</p>
+                      </div>
+                    </div>
                   )}
-                  <span className="font-medium">{result.message}</span>
                 </div>
                 {result.redeemed_at && (
-                  <p className="text-sm mt-1 opacity-80">
+                  <p className="text-sm mt-2 opacity-80">
                     Redeemed at: {new Date(result.redeemed_at).toLocaleString()}
                   </p>
                 )}
@@ -260,26 +320,31 @@ const RedeemRewards = () => {
           </CardContent>
         </Card>
 
+        {/* Recent Redemptions */}
         {recentRedemptions.length > 0 && (
-          <Card className="rounded-2xl border border-black/10 bg-white shadow-md mt-8">
+          <Card className="rounded-2xl border border-white/20 bg-white/80 backdrop-blur-sm shadow-lg mt-8">
             <CardHeader>
-              <CardTitle className="text-black font-bold">Recent Redemptions</CardTitle>
+              <CardTitle className="text-gray-800 font-bold flex items-center gap-2">
+                <Clock className="w-5 h-5" />
+                Recent Redemptions
+              </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
                 {recentRedemptions.map((redemption) => (
                   <div
                     key={redemption.id}
-                    className="flex items-center justify-between p-3 bg-gray-50 rounded-lg"
+                    className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 hover:shadow-md transition-shadow"
                   >
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-4">
                       {getOutcomeIcon(redemption.outcome)}
                       <div>
-                        <div className="font-mono text-sm font-medium">
+                        <div className="font-mono text-sm font-bold text-gray-800">
                           {redemption.code}
                         </div>
                         {redemption.redeemed_by && (
-                          <div className="text-xs text-muted-foreground">
+                          <div className="flex items-center text-xs text-gray-600 mt-1">
+                            <User className="w-3 h-3 mr-1" />
                             by {redemption.redeemed_by}
                           </div>
                         )}
@@ -287,7 +352,7 @@ const RedeemRewards = () => {
                     </div>
                     <div className="flex items-center gap-3">
                       {getOutcomeBadge(redemption.outcome)}
-                      <div className="text-xs text-muted-foreground">
+                      <div className="text-xs text-gray-500">
                         {new Date(redemption.created_at).toLocaleString()}
                       </div>
                     </div>

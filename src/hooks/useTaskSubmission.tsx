@@ -41,7 +41,7 @@ export const useTaskSubmission = (tasks: any[]) => {
       try {
         console.log('Ensuring influencer profile exists...');
         const { data: profileData, error: profileError } = await supabase
-          .rpc('ensure_influencer_profile', { user_id: user.id });
+          .rpc('ensure_influencer_profile', { p_user_id: user.id });
 
         if (profileError) {
           console.log('Profile creation warning:', profileError);
