@@ -963,7 +963,9 @@ export type Database = {
       vouchers: {
         Row: {
           approved_at: string
+          business_city_snapshot: string | null
           business_id: string
+          business_name_snapshot: string | null
           code: string
           created_at: string
           id: string
@@ -972,11 +974,14 @@ export type Database = {
           redeemed_by: string | null
           status: string
           task_id: string
+          task_title_snapshot: string | null
           updated_at: string
         }
         Insert: {
           approved_at?: string
+          business_city_snapshot?: string | null
           business_id: string
+          business_name_snapshot?: string | null
           code: string
           created_at?: string
           id?: string
@@ -985,11 +990,14 @@ export type Database = {
           redeemed_by?: string | null
           status?: string
           task_id: string
+          task_title_snapshot?: string | null
           updated_at?: string
         }
         Update: {
           approved_at?: string
+          business_city_snapshot?: string | null
           business_id?: string
+          business_name_snapshot?: string | null
           code?: string
           created_at?: string
           id?: string
@@ -998,6 +1006,7 @@ export type Database = {
           redeemed_by?: string | null
           status?: string
           task_id?: string
+          task_title_snapshot?: string | null
           updated_at?: string
         }
         Relationships: []
@@ -1106,10 +1115,6 @@ export type Database = {
       ensure_influencer_profile: {
         Args: { p_user_id: string }
         Returns: Json
-      }
-      expire_old_vouchers: {
-        Args: Record<PropertyKey, never>
-        Returns: number
       }
       generate_admin_verification_code: {
         Args: { admin_email: string }
