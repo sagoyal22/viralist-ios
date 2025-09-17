@@ -59,7 +59,7 @@ const InfluencerSignupForm = () => {
     try {
       // First ensure basic profile exists
       const { data: basicProfile, error: basicError } = await supabase
-        .rpc('ensure_influencer_profile', { user_id: user!.id });
+        .rpc('ensure_influencer_profile', { p_user_id: user!.id });
 
       if (basicError) {
         console.log('Basic profile creation error:', basicError);

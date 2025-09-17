@@ -98,7 +98,7 @@ const AdminSubmissions = () => {
             console.log('No influencer found in map, trying ensure_influencer_profile for:', submission.influencer_id);
             try {
               const { data: profileData, error: profileError } = await supabase
-                .rpc('ensure_influencer_profile', { user_id: submission.influencer_id });
+                .rpc('ensure_influencer_profile', { p_user_id: submission.influencer_id });
 
               if (!profileError && profileData) {
                 console.log('Auto-created or found influencer profile:', profileData);
