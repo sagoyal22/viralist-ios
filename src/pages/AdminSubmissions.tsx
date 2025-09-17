@@ -368,7 +368,7 @@ const AdminSubmissions = () => {
                           {new Date(submission.submitted_at).toLocaleDateString()}
                         </div>
                       </div>
-                      <CardDescription>
+                      <div className="text-sm text-muted-foreground">
                         <div className="space-y-1">
                           <div>
                             <strong>Influencer:</strong> {submission.influencers?.full_name || 'Unknown User'}
@@ -385,16 +385,16 @@ const AdminSubmissions = () => {
                             <strong>Business:</strong> {submission.tasks?.businesses?.business_name || 'Unknown Business'}
                           </div>
                           <div>
-                            <strong>Platform:</strong> {submission.tasks?.platform}
+                            <strong>Platform:</strong> {submission.tasks?.platform || '—'}
                           </div>
-          <div>
-            <strong>Reward:</strong> <span aria-label={getRewardAriaLabel(submission.tasks)}>{formatRewardDisplay(submission.tasks)}</span>
-          </div>
+                          <div>
+                            <strong>Reward:</strong> <span aria-label={getRewardAriaLabel(submission.tasks)}>{formatRewardDisplay(submission.tasks)}</span>
+                          </div>
                           <div className="text-xs text-gray-400 mt-2">
                             User ID: {submission.influencer_id}
                           </div>
                         </div>
-                      </CardDescription>
+                      </div>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-4">
