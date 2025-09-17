@@ -14,6 +14,7 @@ interface Task {
   platform: string;
   quantity: number;
   is_repeatable: boolean;
+  current_submissions?: number;
 }
 
 interface TaskCardProps {
@@ -64,7 +65,12 @@ const TaskCard = ({ task, onStartTask, isSelected, children }: TaskCardProps) =>
           <div className="flex items-center space-x-4 text-sm text-gray-600">
             <div className="flex items-center space-x-1">
               <Users className="w-4 h-4" />
-              <span>Limit: {task.quantity}</span>
+              <span>
+                {task.current_submissions !== undefined 
+                  ? `Claimed ${task.current_submissions}/${task.quantity}`
+                  : `Limit: ${task.quantity}`
+                }
+              </span>
             </div>
             {task.is_repeatable && (
               <Badge variant="secondary">Repeatable</Badge>
