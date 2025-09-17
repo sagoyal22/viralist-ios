@@ -216,7 +216,7 @@ const Profile = () => {
   };
 
   const pendingSubmissions = submissions.filter(s => s.status === 'pending' && s.tasks !== null);
-  const approvedSubmissions = submissions.filter(s => s.status === 'approved' && isToday(s.submitted_at) && s.tasks !== null);
+  const approvedSubmissions = submissions.filter(s => s.status === 'approved' && s.tasks !== null);
 
   return (
     <div className="min-h-screen bg-white">

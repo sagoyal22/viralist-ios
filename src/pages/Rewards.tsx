@@ -30,7 +30,7 @@ interface RewardSubmission {
     title: string;
     reward: number;
     reward_description: string;
-    business: {
+    businesses: {
       id: string;
       business_name: string;
       location: string;
@@ -85,7 +85,7 @@ const Rewards = () => {
               title,
               reward,
               reward_description,
-              business:businesses (
+              businesses!business_id (
                 id,
                 business_name,
                 location,
@@ -206,10 +206,10 @@ const Rewards = () => {
                     <div className="flex items-start justify-between">
                       <div className="flex items-center space-x-4">
                         {/* Business Logo */}
-                        {submission.task.business.logo_url ? (
+                        {submission.task.businesses.logo_url ? (
                           <img 
-                            src={submission.task.business.logo_url} 
-                            alt={`${submission.task.business.business_name} logo`}
+                            src={submission.task.businesses.logo_url} 
+                            alt={`${submission.task.businesses.business_name} logo`}
                             className="w-16 h-16 rounded-2xl object-cover border border-black/10"
                           />
                         ) : (
@@ -221,11 +221,11 @@ const Rewards = () => {
                         {/* Business Info */}
                         <div>
                           <h3 className="text-lg font-bricolage font-semibold text-black">
-                            {submission.task.business.business_name}
+                            {submission.task.businesses.business_name}
                           </h3>
                           <div className="flex items-center text-[#111318] mt-1">
                             <MapPin className="w-4 h-4 mr-1" />
-                            <span className="text-sm">{submission.task.business.location}</span>
+                            <span className="text-sm">{submission.task.businesses.location}</span>
                           </div>
                         </div>
                       </div>
