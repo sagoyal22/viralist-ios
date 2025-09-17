@@ -8,15 +8,52 @@ interface TaskSubmissionFormProps {
   onSubmit: (proofUrl: string) => void;
   onCancel: () => void;
   isSubmitting: boolean;
+  taskPlatform: string;
 }
 
-const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting }: TaskSubmissionFormProps) => {
+const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting, taskPlatform }: TaskSubmissionFormProps) => {
   const [proofUrl, setProofUrl] = useState('');
+  const [urlError, setUrlError] = useState('');
+
+  const validatePlatformUrl = (url: string) => {
+    const trimmedUrl = url.trim().toLowerCase();
+    const platform = taskPlatform.toLowerCase();
+    
+    if (platform === 'instagram' && !trimmedUrl.includes('instagram.com/')) {
+      return 'Please provide an Instagram.com link for this Instagram task.';
+    }
+    
+    if (platform === 'tiktok' && !trimmedUrl.includes('tiktok.com/')) {
+      return 'Please provide a TikTok.com link for this TikTok task.';
+    }
+    
+    return '';
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!proofUrl.trim()) return;
+    
+    const validationError = validatePlatformUrl(proofUrl);
+    if (validationError) {
+      setUrlError(validationError);
+      return;
+    }
+    
+    setUrlError('');
     onSubmit(proofUrl);
+  };
+
+  const handleUrlChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const value = e.target.value;
+    setProofUrl(value);
+    
+    if (value.trim()) {
+      const validationError = validatePlatformUrl(value);
+      setUrlError(validationError);
+    } else {
+      setUrlError('');
+    }
   };
 
   return (
@@ -30,20 +67,26 @@ const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting }: TaskSubmission
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="proof-url">Post URL or Screenshot Link</Label>
+          <Label htmlFor="proof-url">
+            Post URL - Must be from {taskPlatform === 'instagram' ? 'Instagram.com' : 'TikTok.com'}
+          </Label>
           <Input
             id="proof-url"
             type="url"
-            placeholder="https://instagram.com/p/..."
+            placeholder={taskPlatform === 'instagram' ? 'https://instagram.com/p/...' : 'https://tiktok.com/@username/video/...'}
             value={proofUrl}
-            onChange={(e) => setProofUrl(e.target.value)}
+            onChange={handleUrlChange}
             required
+            className={urlError ? 'border-red-500' : ''}
           />
+          {urlError && (
+            <p className="text-sm text-red-600 mt-1">{urlError}</p>
+          )}
         </div>
         <div className="flex space-x-2">
           <Button
             type="submit"
-            disabled={isSubmitting || !proofUrl.trim()}
+            disabled={isSubmitting || !proofUrl.trim() || !!urlError}
             className="bg-primary hover:bg-primary/90 text-white font-medium px-6 py-2 transition-colors"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Task'}

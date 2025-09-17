@@ -43,7 +43,7 @@ const BusinessTasks = () => {
         .from('tasks')
         .select('*')
         .eq('business_id', businessId)
-        .eq('status', 'live');
+        .in('status', ['live']); // Only show 'live' tasks, not 'full' ones
 
       setBusiness(businessData);
       setTasks(tasksData || []);

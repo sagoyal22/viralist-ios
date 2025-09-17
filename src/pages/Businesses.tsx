@@ -30,10 +30,10 @@ const Businesses = () => {
         .from('businesses')
         .select(`
           *,
-          tasks!inner(id, title, status, reward, description, reward_description)
+          tasks!inner(id, title, status, reward, description, reward_description, platform)
         `)
         .eq('is_active', true)
-        .eq('tasks.status', 'live');
+        .eq('tasks.status', 'live'); // Only show businesses with 'live' tasks, not 'full' ones
 
       if (data) {
         setBusinesses(data);
