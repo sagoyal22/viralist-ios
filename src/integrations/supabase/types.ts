@@ -1104,7 +1104,7 @@ export type Database = {
         Returns: string
       }
       ensure_influencer_profile: {
-        Args: { user_id: string }
+        Args: { p_user_id: string }
         Returns: Json
       }
       generate_admin_verification_code: {
