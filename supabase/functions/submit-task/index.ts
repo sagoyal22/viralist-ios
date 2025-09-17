@@ -63,24 +63,27 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // Platform URL validation
-    const trimmedUrl = proof_url.trim().toLowerCase();
-    const platform = task.platform.toLowerCase();
-    
-    if (platform === 'instagram' && !trimmedUrl.includes('instagram.com/')) {
-      return new Response(JSON.stringify({ 
+    // Platform URL validation (strict: must start with the correct domain)
+    const trimmedUrl = proof_url.trim();
+    const platform = String(task.platform).toLowerCase();
+
+    const instagramPattern = /^https?:\/\/(www\.)?instagram\.com\//i;
+    const tiktokPattern = /^https?:\/\/(www\.)?tiktok\.com\//i;
+
+    if (platform === 'instagram' && !instagramPattern.test(trimmedUrl)) {
+      return new Response(JSON.stringify({
         code: 'INVALID_PLATFORM_URL',
-        error: 'Instagram tasks require Instagram.com links' 
+        error: 'Instagram tasks require links starting with https://instagram.com/ or https://www.instagram.com/'
       }), {
         status: 400,
         headers: { 'Content-Type': 'application/json', ...corsHeaders },
       });
     }
-    
-    if (platform === 'tiktok' && !trimmedUrl.includes('tiktok.com/')) {
-      return new Response(JSON.stringify({ 
+
+    if (platform === 'tiktok' && !tiktokPattern.test(trimmedUrl)) {
+      return new Response(JSON.stringify({
         code: 'INVALID_PLATFORM_URL',
-        error: 'TikTok tasks require TikTok.com links' 
+        error: 'TikTok tasks require links starting with https://tiktok.com/ or https://www.tiktok.com/'
       }), {
         status: 400,
         headers: { 'Content-Type': 'application/json', ...corsHeaders },

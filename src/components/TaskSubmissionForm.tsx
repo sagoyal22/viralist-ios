@@ -16,15 +16,17 @@ const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting, taskPlatform }: 
   const [urlError, setUrlError] = useState('');
 
   const validatePlatformUrl = (url: string) => {
-    const trimmedUrl = url.trim().toLowerCase();
+    const trimmed = url.trim();
     const platform = taskPlatform.toLowerCase();
-    
-    if (platform === 'instagram' && !trimmedUrl.includes('instagram.com/')) {
-      return 'Please provide an Instagram.com link for this Instagram task.';
+    const instagramPattern = /^https?:\/\/(www\.)?instagram\.com\//i;
+    const tiktokPattern = /^https?:\/\/(www\.)?tiktok\.com\//i;
+
+    if (platform === 'instagram' && !instagramPattern.test(trimmed)) {
+      return 'Link must start with Instagram.com (https://instagram.com/... or https://www.instagram.com/...).';
     }
     
-    if (platform === 'tiktok' && !trimmedUrl.includes('tiktok.com/')) {
-      return 'Please provide a TikTok.com link for this TikTok task.';
+    if (platform === 'tiktok' && !tiktokPattern.test(trimmed)) {
+      return 'Link must start with TikTok.com (https://tiktok.com/... or https://www.tiktok.com/...).';
     }
     
     return '';
