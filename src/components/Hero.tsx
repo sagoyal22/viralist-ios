@@ -10,16 +10,19 @@ import youtubeIcon from '@/assets/youtube-icon.png';
 
 const Hero = () => {
   return (
-    <section className="md:min-h-[70vh] min-h-[45vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 pb-8 sm:pb-10 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
+    <section className="md:min-h-[70vh] min-h-[45vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-6 pb-4 md:pt-10 md:pb-14 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading */}
-        <h1 className="font-bricolage font-semibold text-[#2a2a2a] tracking-tight [text-wrap:balance] leading-tight text-4xl sm:text-6xl md:text-7xl lg:text-8xl max-w-[18ch] sm:max-w-none mx-auto mb-5">
-          Be the voice of your favorite spots and get
-          <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent"> rewarded</span>
+        <h1 className="font-bricolage font-semibold text-[#2a2a2a] tracking-tight [text-wrap:balance] leading-tight text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-5">
+          <span>Be the voice of </span>
+          <span className="whitespace-nowrap">your favorite spots</span>
+          <span className="block sm:inline"> and get
+            <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent"> rewarded</span>
+          </span>
         </h1>
         
         {/* Platform tags */}
-        <div className="flex flex-wrap justify-center items-center gap-3 mb-5 text-gray-600 bg-white/90 backdrop-blur-sm px-4 py-4 rounded-full shadow-lg border border-white/20 max-w-fit mx-auto">
+        <div className="flex flex-wrap justify-center items-center gap-3 mb-4 text-gray-600 bg-white/90 backdrop-blur-sm px-4 py-4 rounded-full shadow-lg border border-white/20 max-w-fit mx-auto">
           <span className="text-base sm:text-lg font-medium">for:</span>
           <div className="flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white shadow-md">
             <img src={instagramIcon} alt="Instagram" className="w-4 h-4" />
@@ -41,7 +44,7 @@ const Hero = () => {
         </div>
         
         {/* CTA Button */}
-        <div className="mb-0">
+        <div className="mb-2">
           <Button 
             asChild
             size="lg"
