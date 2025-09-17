@@ -13,7 +13,7 @@ const Hero = () => {
     <section className="min-h-[70vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading */}
-        <h1 className="font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-6 tracking-tight [text-wrap:balance] text-4xl sm:text-6xl md:text-7xl lg:text-8xl">
+        <h1 className="font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-6 tracking-tight [text-wrap:balance] text-3xl sm:text-6xl md:text-7xl lg:text-8xl">
           Be the voice of <br className="sm:hidden" />your favorite spots <br className="sm:hidden" />and get <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">rewarded</span>
         </h1>
         
@@ -40,7 +40,7 @@ const Hero = () => {
         </div>
         
         {/* CTA Button */}
-        <div className="mb-4">
+        <div className="-mb-8">
           <Button 
             asChild
             size="lg"
