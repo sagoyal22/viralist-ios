@@ -422,40 +422,42 @@ const BusinessAnalytics = () => {
               <p className="text-sm text-gray-500 break-words">Daily QR code scans for the past 30 days</p>
             </div>
             <div className="h-[220px]">
-              <ResponsiveContainer width="100%" height={220}>
-                <LineChart data={analytics?.qr_scans_30_days || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis 
-                    dataKey="date" 
-                    tickFormatter={(date) => format(new Date(date), 'MM/dd')}
-                    tick={{ fill: '#6B7280', fontSize: 12 }}
-                  />
-                  <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
-                  <ChartTooltip 
-                    content={<ChartTooltipContent />}
-                    contentStyle={{
-                      backgroundColor: 'white',
-                      border: '1px solid rgba(0,0,0,0.1)',
-                      borderRadius: '8px',
-                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                    }}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="scans" 
-                    stroke="url(#gradient1)"
-                    strokeWidth={3}
-                    dot={{ fill: "#7A5AF8", strokeWidth: 2, r: 4 }}
-                  />
-                  <defs>
-                    <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#C96CF6" />
-                      <stop offset="50%" stopColor="#7A5AF8" />
-                      <stop offset="100%" stopColor="#F97316" />
-                    </linearGradient>
-                  </defs>
-                 </LineChart>
-               </ResponsiveContainer>
+              <ChartContainer config={chartConfig}>
+                <ResponsiveContainer width="100%" height={220}>
+                  <LineChart data={analytics?.qr_scans_30_days || []}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                    <XAxis 
+                      dataKey="date" 
+                      tickFormatter={(date) => format(new Date(date), 'MM/dd')}
+                      tick={{ fill: '#6B7280', fontSize: 12 }}
+                    />
+                    <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
+                    <ChartTooltip 
+                      content={<ChartTooltipContent />}
+                      contentStyle={{
+                        backgroundColor: 'white',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        borderRadius: '8px',
+                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                      }}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="scans" 
+                      stroke="url(#gradient1)"
+                      strokeWidth={3}
+                      dot={{ fill: "#7A5AF8", strokeWidth: 2, r: 4 }}
+                    />
+                    <defs>
+                      <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#C96CF6" />
+                        <stop offset="50%" stopColor="#7A5AF8" />
+                        <stop offset="100%" stopColor="#F97316" />
+                      </linearGradient>
+                    </defs>
+                   </LineChart>
+                </ResponsiveContainer>
+              </ChartContainer>
             </div>
             <div className="sr-only" aria-label={`${totalStats.totalQRScans} QR scans in last 30 days`}>
               Analytics chart showing QR scan activity over time
@@ -469,30 +471,32 @@ const BusinessAnalytics = () => {
               <p className="text-sm text-gray-500 break-words">Daily task completions for the past 30 days</p>
             </div>
             <div className="h-[220px]">
-              <ResponsiveContainer width="100%" height={220}>
-                <BarChart data={analytics?.tasks_completed_30_days || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis 
-                    dataKey="date" 
-                    tickFormatter={(date) => format(new Date(date), 'MM/dd')}
-                    tick={{ fill: '#6B7280', fontSize: 12 }}
-                  />
-                  <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
-                  <Tooltip content={<ChartTooltipContent />} />
-                  <Bar 
-                    dataKey="count" 
-                    fill="url(#gradient2)"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <defs>
-                    <linearGradient id="gradient2" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#C96CF6" />
-                      <stop offset="50%" stopColor="#7A5AF8" />
-                      <stop offset="100%" stopColor="#F97316" />
-                    </linearGradient>
-                  </defs>
-                </BarChart>
-              </ResponsiveContainer>
+              <ChartContainer config={chartConfig}>
+                <ResponsiveContainer width="100%" height={220}>
+                  <BarChart data={analytics?.tasks_completed_30_days || []}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                    <XAxis 
+                      dataKey="date" 
+                      tickFormatter={(date) => format(new Date(date), 'MM/dd')}
+                      tick={{ fill: '#6B7280', fontSize: 12 }}
+                    />
+                    <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
+                    <ChartTooltip content={<ChartTooltipContent />} />
+                    <Bar 
+                      dataKey="count" 
+                      fill="url(#gradient2)"
+                      radius={[4, 4, 0, 0]}
+                    />
+                    <defs>
+                      <linearGradient id="gradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#C96CF6" />
+                        <stop offset="50%" stopColor="#7A5AF8" />
+                        <stop offset="100%" stopColor="#F97316" />
+                      </linearGradient>
+                    </defs>
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
             </div>
           </div>
 
