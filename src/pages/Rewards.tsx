@@ -26,15 +26,18 @@ import { format } from 'date-fns';
 interface Voucher {
   id: string;
   code: string;
-  status: 'active' | 'redeemed' | 'expired';
+  status: 'active' | 'redeemed';
   approved_at: string;
   redeemed_at?: string;
-  task: {
+  business_name_snapshot?: string;
+  business_city_snapshot?: string;
+  task_title_snapshot?: string;
+  task?: {
     id: string;
     title: string;
     reward: number;
     reward_description: string;
-    business: {
+    business?: {
       id: string;
       business_name: string;
       location: string;
@@ -65,10 +68,7 @@ const Rewards = () => {
     try {
       setLoading(true);
       
-      // First expire any old vouchers
-      await supabase.rpc('expire_old_vouchers');
-      
-      // Fetch all vouchers for this influencer
+      // Fetch all vouchers for this influencer with snapshots
       const { data: voucherData, error: voucherError } = await supabase
         .from('vouchers')
         .select(`
@@ -77,6 +77,9 @@ const Rewards = () => {
           status,
           approved_at,
           redeemed_at,
+          business_name_snapshot,
+          business_city_snapshot,
+          task_title_snapshot,
           task_id,
           business_id
         `)
@@ -85,25 +88,31 @@ const Rewards = () => {
 
       if (voucherError) throw voucherError;
 
-      // For each voucher, fetch the related task and business data
+      // For each voucher, try to fetch additional task data if snapshots are missing
       const vouchersWithDetails = await Promise.all(
         (voucherData || []).map(async (voucher) => {
-          const { data: taskData } = await supabase
-            .from('tasks')
-            .select(`
-              id,
-              title,
-              reward,
-              reward_description,
-              business:businesses (
+          let taskData = null;
+          
+          // Only fetch task data if we don't have snapshots or need additional info
+          if (!voucher.business_name_snapshot || !voucher.task_title_snapshot) {
+            const { data } = await supabase
+              .from('tasks')
+              .select(`
                 id,
-                business_name,
-                location,
-                logo_url
-              )
-            `)
-            .eq('id', voucher.task_id)
-            .maybeSingle();
+                title,
+                reward,
+                reward_description,
+                business:businesses (
+                  id,
+                  business_name,
+                  location,
+                  logo_url
+                )
+              `)
+              .eq('id', voucher.task_id)
+              .maybeSingle();
+            taskData = data;
+          }
 
           return {
             ...voucher,
@@ -117,7 +126,7 @@ const Rewards = () => {
       console.error('Error fetching vouchers:', error);
       toast({
         title: "Error",
-        description: "Failed to load your rewards",
+        description: "Could not load rewards",
         variant: "destructive"
       });
     } finally {
@@ -151,13 +160,6 @@ const Rewards = () => {
           <Badge className="bg-blue-100 text-blue-800 hover:bg-blue-100 px-3 py-1">
             <CheckCircle className="w-3 h-3 mr-1" />
             Redeemed
-          </Badge>
-        );
-      case 'expired':
-        return (
-          <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100 px-3 py-1">
-            <Clock className="w-3 h-3 mr-1" />
-            Expired
           </Badge>
         );
       default:
@@ -197,12 +199,12 @@ const Rewards = () => {
               {/* Business Info */}
               <div>
                 <h3 className="text-lg font-bricolage font-semibold text-black">
-                  {voucher.task?.business?.business_name || 'Unknown Business'}
+                  {voucher.business_name_snapshot || voucher.task?.business?.business_name || 'Unknown Business'}
                 </h3>
-                {voucher.task?.business?.location && (
+                {(voucher.business_city_snapshot || voucher.task?.business?.location) && (
                   <div className="flex items-center text-[#111318] mt-1">
                     <MapPin className="w-4 h-4 mr-1" />
-                    <span className="text-sm">{voucher.task.business.location}</span>
+                    <span className="text-sm">{voucher.business_city_snapshot || voucher.task?.business?.location}</span>
                   </div>
                 )}
               </div>
@@ -217,7 +219,7 @@ const Rewards = () => {
           {/* Task Details */}
           <div className="mb-4">
             <h4 className="text-lg font-bricolage font-semibold text-black mb-2">
-              {voucher.task?.title || 'Unknown Task'}
+              {voucher.task_title_snapshot || voucher.task?.title || 'Unknown Task'}
             </h4>
             <div className="flex items-center justify-between text-sm text-[#111318]">
               <div className="flex items-center">
@@ -264,14 +266,8 @@ const Rewards = () => {
               </p>
               <div className="flex items-center justify-center text-xs text-purple-600">
                 <Sparkles className="w-3 h-3 mr-1" />
-                Expires 30 days after issue
+                Ready to redeem anytime
               </div>
-            </div>
-          )}
-
-          {voucher.status === 'expired' && (
-            <div className="text-center text-gray-500">
-              <p className="text-sm">This voucher has expired</p>
             </div>
           )}
 
@@ -302,13 +298,6 @@ const Rewards = () => {
         title: "No Redeemed Vouchers Yet",
         description: "Your redeemed vouchers will appear here once you start using them in stores.",
         buttonText: "View Active Vouchers",
-        buttonAction: () => setActiveTab('active')
-      },
-      expired: {
-        icon: <Clock className="w-16 h-16 mx-auto mb-4 text-gray-400" />,
-        title: "No Expired Vouchers",
-        description: "Expired vouchers will appear here. Remember to use your vouchers within 30 days!",
-        buttonText: "View Active Vouchers", 
         buttonAction: () => setActiveTab('active')
       }
     };
@@ -376,7 +365,7 @@ const Rewards = () => {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-3 mb-8 bg-white/50 backdrop-blur-sm rounded-2xl p-1">
+          <TabsList className="grid w-full grid-cols-2 mb-8 bg-white/50 backdrop-blur-sm rounded-2xl p-1">
             <TabsTrigger 
               value="active" 
               className="rounded-xl font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white"
@@ -388,12 +377,6 @@ const Rewards = () => {
               className="rounded-xl font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white"
             >
               Redeemed ({getVouchersByStatus('redeemed').length})
-            </TabsTrigger>
-            <TabsTrigger 
-              value="expired"
-              className="rounded-xl font-medium data-[state=active]:bg-gradient-to-r data-[state=active]:from-gray-400 data-[state=active]:to-gray-500 data-[state=active]:text-white"
-            >
-              Expired ({getVouchersByStatus('expired').length})
             </TabsTrigger>
           </TabsList>
 
@@ -417,15 +400,6 @@ const Rewards = () => {
             )}
           </TabsContent>
 
-          <TabsContent value="expired" className="space-y-6">
-            {getVouchersByStatus('expired').length === 0 ? (
-              renderEmptyState('expired')
-            ) : (
-              <div className="space-y-6">
-                {getVouchersByStatus('expired').map(renderVoucherCard)}
-              </div>
-            )}
-          </TabsContent>
         </Tabs>
       </div>
     </div>
