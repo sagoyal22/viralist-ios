@@ -54,7 +54,6 @@ const TasksList = ({
             onSubmit={(proofUrl) => onSubmitTask(task.id, proofUrl)}
             onCancel={onCancelTask}
             isSubmitting={submitting === task.id}
-            taskPlatform={task.platform}
           />
         </TaskCard>
       ))}

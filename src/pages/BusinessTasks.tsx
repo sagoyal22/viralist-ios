@@ -38,12 +38,12 @@ const BusinessTasks = () => {
         .eq('id', businessId)
         .single();
 
-      // Fetch tasks - exclude 'full' status tasks from influencer view
+      // Fetch tasks
       const { data: tasksData } = await supabase
         .from('tasks')
         .select('*')
         .eq('business_id', businessId)
-        .in('status', ['live']); // Only show 'live' tasks, not 'full' ones
+        .eq('status', 'live');
 
       setBusiness(businessData);
       setTasks(tasksData || []);

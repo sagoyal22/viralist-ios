@@ -98,7 +98,7 @@ const AdminSubmissions = () => {
             console.log('No influencer found in map, trying ensure_influencer_profile for:', submission.influencer_id);
             try {
               const { data: profileData, error: profileError } = await supabase
-                .rpc('ensure_influencer_profile', { p_user_id: submission.influencer_id });
+                .rpc('ensure_influencer_profile', { user_id: submission.influencer_id });
 
               if (!profileError && profileData) {
                 console.log('Auto-created or found influencer profile:', profileData);
@@ -368,7 +368,7 @@ const AdminSubmissions = () => {
                           {new Date(submission.submitted_at).toLocaleDateString()}
                         </div>
                       </div>
-                      <div className="text-sm text-muted-foreground">
+                      <CardDescription>
                         <div className="space-y-1">
                           <div>
                             <strong>Influencer:</strong> {submission.influencers?.full_name || 'Unknown User'}
@@ -385,16 +385,16 @@ const AdminSubmissions = () => {
                             <strong>Business:</strong> {submission.tasks?.businesses?.business_name || 'Unknown Business'}
                           </div>
                           <div>
-                            <strong>Platform:</strong> {submission.tasks?.platform || '—'}
+                            <strong>Platform:</strong> {submission.tasks?.platform}
                           </div>
-                          <div>
-                            <strong>Reward:</strong> <span aria-label={getRewardAriaLabel(submission.tasks)}>{formatRewardDisplay(submission.tasks)}</span>
-                          </div>
+          <div>
+            <strong>Reward:</strong> <span aria-label={getRewardAriaLabel(submission.tasks)}>{formatRewardDisplay(submission.tasks)}</span>
+          </div>
                           <div className="text-xs text-gray-400 mt-2">
                             User ID: {submission.influencer_id}
                           </div>
                         </div>
-                      </div>
+                      </CardDescription>
                     </CardHeader>
                     <CardContent>
                       <div className="space-y-4">

@@ -37,63 +37,79 @@ export const useTaskSubmission = (tasks: any[]) => {
       console.log('User ID:', user.id);
       console.log('Proof URL:', proofUrl.trim());
 
-      // Use the new edge function for submission with cap enforcement
-      const { data, error } = await supabase.functions.invoke('submit-task', {
-        body: {
-          task_id: taskId,
-          proof_url: proofUrl.trim()
-        }
-      });
+      // Auto-create influencer profile if it doesn't exist
+      try {
+        console.log('Ensuring influencer profile exists...');
+        const { data: profileData, error: profileError } = await supabase
+          .rpc('ensure_influencer_profile', { user_id: user.id });
 
-      if (error || !data.success) {
-        const errorCode = data?.code;
-        
-        if (errorCode === 'INVALID_PLATFORM_URL') {
-          toast({
-            title: "Invalid Platform URL",
-            description: data?.error || "Please provide a valid URL for the specified platform.",
-            variant: "destructive"
-          });
-          return;
+        if (profileError) {
+          console.log('Profile creation warning:', profileError);
+        } else {
+          console.log('Influencer profile ensured:', profileData);
         }
-        
-        if (errorCode === 'TASK_FULL') {
-          toast({
-            title: "Task is Full",
-            description: "This task has reached its maximum approved submissions and is no longer available.",
-            variant: "destructive"
-          });
-          // Remove the task from view by triggering a refresh
-          window.location.reload();
-          return;
-        }
-        
-        if (errorCode === 'DUPLICATE_SUBMISSION') {
-          toast({
-            title: "Already Submitted",
-            description: "You have already submitted this task.",
-            variant: "destructive"
-          });
-          return;
-        }
-        
-        throw new Error(data?.error || error?.message || 'Submission failed');
+      } catch (error) {
+        console.log('Error ensuring profile (continuing anyway):', error);
+      }
+
+      // Submit the task
+      const submissionData = {
+        task_id: taskId,
+        influencer_id: user.id,
+        proof_url: proofUrl.trim(),
+        status: 'pending' as const,
+        submitted_at: new Date().toISOString()
+      };
+
+      console.log('Hook inserting submission data:', submissionData);
+
+      const { data, error } = await supabase
+        .from('task_submissions')
+        .insert(submissionData)
+        .select()
+        .single();
+
+      if (error) {
+        console.error('Hook submission error:', error);
+        throw error;
       }
 
       console.log('Hook task submission successful:', data);
 
+      // Create post monitoring entry
+      const task = tasks.find(t => t.id === taskId);
+      if (task && data) {
+        try {
+          const monitoringData = {
+            submission_id: data.id,
+            post_url: proofUrl.trim(),
+            platform: task.platform,
+            status: 'healthy' as const,
+            expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
+          };
+
+          console.log('Hook creating post monitoring:', monitoringData);
+
+          const { error: monitoringError } = await supabase
+            .from('post_monitoring')
+            .insert(monitoringData);
+
+          if (monitoringError) {
+            console.log('Hook monitoring error:', monitoringError);
+          } else {
+            console.log('Hook post monitoring created successfully');
+          }
+        } catch (monitoringError) {
+          console.log('Hook error creating post monitoring:', monitoringError);
+        }
+      }
+
       toast({
         title: "Task Submitted!",
-        description: `Your submission is being reviewed. ${data.remaining > 0 ? `${data.remaining} spots remaining.` : 'Task is now full!'}`,
+        description: "Your submission is being reviewed. You'll be notified once approved.",
       });
 
       setSelectedTask(null);
-      
-      // Refresh tasks if this was the last spot
-      if (data.remaining === 0) {
-        setTimeout(() => window.location.reload(), 1000);
-      }
-      
     } catch (error: any) {
       console.error('Hook task submission failed:', error);
       toast({

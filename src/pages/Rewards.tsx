@@ -25,18 +25,18 @@ interface RewardSubmission {
   code?: string;
   status: string;
   reviewed_at: string;
-  task: ({
+  task: {
     id: string;
     title: string;
     reward: number;
     reward_description: string;
-    businesses: {
+    business: {
       id: string;
       business_name: string;
       location: string;
       logo_url: string;
     };
-  }) | null;
+  };
 }
 
 const Rewards = () => {
@@ -85,7 +85,7 @@ const Rewards = () => {
               title,
               reward,
               reward_description,
-              businesses!business_id (
+              business:businesses (
                 id,
                 business_name,
                 location,
@@ -93,40 +93,17 @@ const Rewards = () => {
               )
             `)
             .eq('id', voucher.task_id)
-            .maybeSingle();
+            .single();
 
-          let finalTask = taskData as any | null;
-
-          if (taskError) {
-            console.warn('Task details not accessible, falling back to business only:', taskError);
-          }
-
-          // If task is not visible due to RLS (e.g., status not live), fetch business info directly
-          if (!finalTask && voucher.business_id) {
-            const { data: businessData } = await supabase
-              .from('businesses')
-              .select('id, business_name, location, logo_url')
-              .eq('id', voucher.business_id)
-              .maybeSingle();
-
-            if (businessData) {
-              finalTask = {
-                id: voucher.task_id,
-                title: 'Approved Task',
-                reward: 0,
-                reward_description: '',
-                businesses: businessData
-              } as any;
-            }
-          }
+          if (taskError) throw taskError;
 
           return {
             id: voucher.id,
             code: voucher.code,
             status: 'approved',
             reviewed_at: voucher.approved_at,
-            task: finalTask
-          } as RewardSubmission;
+            task: taskData
+          };
         })
       );
 
@@ -229,10 +206,10 @@ const Rewards = () => {
                     <div className="flex items-start justify-between">
                       <div className="flex items-center space-x-4">
                         {/* Business Logo */}
-                        {submission.task?.businesses?.logo_url ? (
+                        {submission.task.business.logo_url ? (
                           <img 
-                            src={submission.task?.businesses?.logo_url || ''} 
-                            alt={`${submission.task?.businesses?.business_name || 'Business'} logo`}
+                            src={submission.task.business.logo_url} 
+                            alt={`${submission.task.business.business_name} logo`}
                             className="w-16 h-16 rounded-2xl object-cover border border-black/10"
                           />
                         ) : (
@@ -244,11 +221,11 @@ const Rewards = () => {
                         {/* Business Info */}
                         <div>
                           <h3 className="text-lg font-bricolage font-semibold text-black">
-                            {submission.task?.businesses?.business_name || 'Local Business'}
+                            {submission.task.business.business_name}
                           </h3>
                           <div className="flex items-center text-[#111318] mt-1">
                             <MapPin className="w-4 h-4 mr-1" />
-                            <span className="text-sm">{submission.task?.businesses?.location || 'In-store'}</span>
+                            <span className="text-sm">{submission.task.business.location}</span>
                           </div>
                         </div>
                       </div>
@@ -265,7 +242,7 @@ const Rewards = () => {
                     {/* Task Details */}
                     <div className="mb-4">
                       <h4 className="text-lg font-bricolage font-semibold text-black mb-2">
-                        {submission.task?.title || 'Approved Reward'}
+                        {submission.task.title}
                       </h4>
                       <div className="flex items-center justify-between text-sm text-[#111318]">
                         <div className="flex items-center">
@@ -288,7 +265,7 @@ const Rewards = () => {
                       <Button
                         onClick={() => toggleExpanded(submission.id)}
                         className="flex-1 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 hover:from-purple-600 hover:via-pink-600 hover:to-orange-600 text-white font-medium"
-                        aria-label={`Show Reward for ${submission.task?.title || 'Approved Reward'}`}
+                        aria-label={`Show Reward for ${submission.task.title}`}
                       >
                         <Eye className="w-4 h-4 mr-2" />
                         {isExpanded ? 'Hide' : 'Show'} Reward
@@ -297,7 +274,7 @@ const Rewards = () => {
                         variant="outline"
                         onClick={() => {/* TODO: Open submission detail modal */}}
                         className="border-black/20 hover:bg-gray-50"
-                        aria-label={`View details for ${submission.task?.title || 'Approved Reward'}`}
+                        aria-label={`View details for ${submission.task.title}`}
                       >
                         Details
                       </Button>

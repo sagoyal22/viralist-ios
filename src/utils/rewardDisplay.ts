@@ -6,12 +6,7 @@ export const formatRewardDisplay = (task: {
   reward_description?: string;
   reward_text?: string;
   reward_label?: string;
-} | null) => {
-  // Handle null case
-  if (!task) {
-    return "Reward: —";
-  }
-
+}) => {
   // Priority 1: Check for text-based reward descriptions
   const rewardText = task.reward_description || task.reward_text || task.reward_label;
   if (rewardText && rewardText.trim()) {
@@ -35,7 +30,7 @@ export const getRewardAriaLabel = (task: {
   reward_description?: string;
   reward_text?: string;
   reward_label?: string;
-} | null) => {
+}) => {
   const displayText = formatRewardDisplay(task);
   return `Reward: ${displayText}`;
 };

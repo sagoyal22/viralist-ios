@@ -312,30 +312,30 @@ const BusinessAnalytics = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white overflow-x-hidden">
-      <div className="max-w-[1200px] mx-auto px-4 py-6">
+    <div className="min-h-screen bg-white">
+      <div className="max-w-[1200px] mx-auto px-6 py-6">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-          <div className="flex flex-col sm:flex-row sm:items-center sm:space-x-4 gap-4">
+        <div className="flex items-center justify-between mb-6">
+          <div className="flex items-center space-x-4">
             <Button
               variant="outline"
               size="sm"
               onClick={() => navigate(`/business/${businessId}/dashboard`)}
-              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 w-fit"
+              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
             >
               <ArrowLeft className="w-4 h-4 mr-2" />
               Back to Dashboard
             </Button>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-bold text-black">Analytics</h1>
-              {business && <p className="text-gray-500 break-words">{business.business_name}</p>}
+              <h1 className="text-3xl font-bold text-black">Analytics</h1>
+              {business && <p className="text-gray-500">{business.business_name}</p>}
             </div>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex items-center space-x-2">
             <Button 
               onClick={() => navigate(`/qr/${businessId}`)} 
               variant="outline"
-              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 text-sm"
+              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
             >
               <Eye className="w-4 h-4 mr-2" />
               View Public Page
@@ -343,7 +343,7 @@ const BusinessAnalytics = () => {
             <Button 
               onClick={handleExportCSV} 
               variant="outline"
-              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 text-sm"
+              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
             >
               <Download className="w-4 h-4 mr-2" />
               Export CSV
@@ -352,8 +352,8 @@ const BusinessAnalytics = () => {
         </div>
 
         {/* KPI Tiles */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 mb-8">
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4">
+        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-gray-500">QR Scans (30d)</span>
               <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" aria-hidden="true">
@@ -377,7 +377,7 @@ const BusinessAnalytics = () => {
             )}
           </div>
 
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-gray-500">Tasks Completed</span>
               <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" aria-hidden="true">
@@ -401,7 +401,7 @@ const BusinessAnalytics = () => {
             )}
           </div>
 
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
             <div className="flex items-center justify-between mb-3">
               <span className="text-sm text-gray-500">Products Distributed</span>
               <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" aria-hidden="true">
@@ -414,49 +414,47 @@ const BusinessAnalytics = () => {
         </div>
 
         {/* Charts */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-8">
+        <div className="grid lg:grid-cols-2 gap-6 mb-8">
           {/* QR Scans Chart */}
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
             <div className="mb-4">
-              <h3 className="text-lg xl:text-xl font-bold text-black break-words">QR Scans Over Time</h3>
-              <p className="text-sm text-gray-500 break-words">Daily QR code scans for the past 30 days</p>
+              <h3 className="text-xl font-bold text-black">QR Scans Over Time</h3>
+              <p className="text-sm text-gray-500">Daily QR code scans for the past 30 days</p>
             </div>
-            <div className="h-[220px]">
-              <ChartContainer config={chartConfig}>
-                <ResponsiveContainer width="100%" height={220}>
-                  <LineChart data={analytics?.qr_scans_30_days || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                    <XAxis 
-                      dataKey="date" 
-                      tickFormatter={(date) => format(new Date(date), 'MM/dd')}
-                      tick={{ fill: '#6B7280', fontSize: 12 }}
-                    />
-                    <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
-                    <ChartTooltip 
-                      content={<ChartTooltipContent />}
-                      contentStyle={{
-                        backgroundColor: 'white',
-                        border: '1px solid rgba(0,0,0,0.1)',
-                        borderRadius: '8px',
-                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                      }}
-                    />
-                    <Line 
-                      type="monotone" 
-                      dataKey="scans" 
-                      stroke="url(#gradient1)"
-                      strokeWidth={3}
-                      dot={{ fill: "#7A5AF8", strokeWidth: 2, r: 4 }}
-                    />
-                    <defs>
-                      <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
-                        <stop offset="0%" stopColor="#C96CF6" />
-                        <stop offset="50%" stopColor="#7A5AF8" />
-                        <stop offset="100%" stopColor="#F97316" />
-                      </linearGradient>
-                    </defs>
-                   </LineChart>
-                </ResponsiveContainer>
+            <div className="h-64">
+              <ChartContainer config={chartConfig} className="h-full">
+                <LineChart data={analytics?.qr_scans_30_days || []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                  <XAxis 
+                    dataKey="date" 
+                    tickFormatter={(date) => format(new Date(date), 'MM/dd')}
+                    tick={{ fill: '#6B7280', fontSize: 12 }}
+                  />
+                  <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
+                  <ChartTooltip 
+                    content={<ChartTooltipContent />}
+                    contentStyle={{
+                      backgroundColor: 'white',
+                      border: '1px solid rgba(0,0,0,0.1)',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                    }}
+                  />
+                  <Line 
+                    type="monotone" 
+                    dataKey="scans" 
+                    stroke="url(#gradient1)"
+                    strokeWidth={3}
+                    dot={{ fill: "#7A5AF8", strokeWidth: 2, r: 4 }}
+                  />
+                  <defs>
+                    <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" stopColor="#C96CF6" />
+                      <stop offset="50%" stopColor="#7A5AF8" />
+                      <stop offset="100%" stopColor="#F97316" />
+                    </linearGradient>
+                  </defs>
+                </LineChart>
               </ChartContainer>
             </div>
             <div className="sr-only" aria-label={`${totalStats.totalQRScans} QR scans in last 30 days`}>
@@ -465,48 +463,57 @@ const BusinessAnalytics = () => {
           </div>
 
           {/* Tasks Completed Chart */}
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
             <div className="mb-4">
-              <h3 className="text-lg xl:text-xl font-bold text-black break-words">Tasks Completed Over Time</h3>
-              <p className="text-sm text-gray-500 break-words">Daily task completions for the past 30 days</p>
+              <h3 className="text-xl font-bold text-black">Tasks Completed Over Time</h3>
+              <p className="text-sm text-gray-500">Daily task completions for the past 30 days</p>
             </div>
-            <div className="h-[220px]">
-              <ChartContainer config={chartConfig}>
-                <ResponsiveContainer width="100%" height={220}>
-                  <BarChart data={analytics?.tasks_completed_30_days || []}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                    <XAxis 
-                      dataKey="date" 
-                      tickFormatter={(date) => format(new Date(date), 'MM/dd')}
-                      tick={{ fill: '#6B7280', fontSize: 12 }}
-                    />
-                    <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
-                    <ChartTooltip content={<ChartTooltipContent />} />
-                    <Bar 
-                      dataKey="count" 
-                      fill="url(#gradient2)"
-                      radius={[4, 4, 0, 0]}
-                    />
-                    <defs>
-                      <linearGradient id="gradient2" x1="0%" y1="0%" x2="0%" y2="100%">
-                        <stop offset="0%" stopColor="#C96CF6" />
-                        <stop offset="50%" stopColor="#7A5AF8" />
-                        <stop offset="100%" stopColor="#F97316" />
-                      </linearGradient>
-                    </defs>
-                  </BarChart>
-                </ResponsiveContainer>
+            <div className="h-64">
+              <ChartContainer config={chartConfig} className="h-full">
+                <BarChart data={analytics?.tasks_completed_30_days || []}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                  <XAxis 
+                    dataKey="date" 
+                    tickFormatter={(date) => format(new Date(date), 'MM/dd')}
+                    tick={{ fill: '#6B7280', fontSize: 12 }}
+                  />
+                  <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
+                  <ChartTooltip 
+                    content={<ChartTooltipContent />}
+                    contentStyle={{
+                      backgroundColor: 'white',
+                      border: '1px solid rgba(0,0,0,0.1)',
+                      borderRadius: '8px',
+                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                    }}
+                  />
+                  <Bar 
+                    dataKey="count" 
+                    fill="url(#gradient2)"
+                    radius={[4, 4, 0, 0]}
+                  />
+                  <defs>
+                    <linearGradient id="gradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                      <stop offset="0%" stopColor="#C96CF6" />
+                      <stop offset="50%" stopColor="#7A5AF8" />
+                      <stop offset="100%" stopColor="#F97316" />
+                    </linearGradient>
+                  </defs>
+                </BarChart>
               </ChartContainer>
+            </div>
+            <div className="sr-only" aria-label={`${totalStats.totalTasksCompleted} tasks completed in last 30 days`}>
+              Analytics chart showing task completion activity over time
             </div>
           </div>
 
           {/* Platform Performance Pie Chart */}
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
             <div className="mb-4">
-              <h3 className="text-lg xl:text-xl font-bold text-black break-words">Task Performance by Platform</h3>
-              <p className="text-sm text-gray-500 break-words">Distribution of tasks across platforms</p>
+              <h3 className="text-xl font-bold text-black">Task Performance by Platform</h3>
+              <p className="text-sm text-gray-500">Distribution of tasks across platforms</p>
             </div>
-            <div className="h-[220px]">
+            <div className="h-64">
               {platformDistribution && platformDistribution.length > 0 ? (
                 <ResponsiveContainer width="100%" height="100%">
                   <PieChart>
@@ -601,42 +608,42 @@ const BusinessAnalytics = () => {
         </div>
 
         {/* Top Influencers and Tasks */}
-        <div className="grid grid-cols-1 xl:grid-cols-2 gap-4 mb-8">
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4">
+        <div className="grid lg:grid-cols-2 gap-6 mb-8">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
             <div className="mb-4">
-              <h3 className="text-lg xl:text-xl font-bold text-black break-words">Top Influencers</h3>
-              <p className="text-sm text-gray-500 break-words">Highest performing influencers by task completion</p>
+              <h3 className="text-xl font-bold text-black">Top Influencers</h3>
+              <p className="text-sm text-gray-500">Highest performing influencers by task completion</p>
             </div>
             <div className="space-y-4">
               {analytics?.top_influencers && analytics.top_influencers.length > 0 ? (
                 analytics.top_influencers.map((influencer, index) => (
-                  <div key={index} className="min-w-0 w-full rounded-2xl border border-black/10 bg-white shadow-sm transition-all p-3">
+                  <div key={index} className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-2xl p-4">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3 min-w-0 flex-1">
+                      <div className="flex items-center space-x-3">
                         <div className="flex items-center space-x-2">
-                          <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-xs font-semibold flex-shrink-0">
+                          <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-xs font-semibold">
                             {index + 1}
                           </div>
-                          <Avatar className="w-8 h-8 flex-shrink-0">
+                          <Avatar className="w-8 h-8">
                             <AvatarImage src={influencer.profile_image_url} />
                             <AvatarFallback>{influencer.name?.charAt(0) || 'U'}</AvatarFallback>
                           </Avatar>
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-black truncate">{influencer.name || 'Unknown'}</p>
-                          <p className="text-sm text-gray-500 truncate">@{influencer.instagram_handle || 'unknown'}</p>
+                        <div>
+                          <p className="font-semibold text-black">{influencer.name || 'Unknown'}</p>
+                          <p className="text-sm text-gray-500">@{influencer.instagram_handle || 'unknown'}</p>
                         </div>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="font-semibold text-black text-sm">{influencer.task_count} tasks</p>
-                        <p className="text-xs text-gray-500">{(influencer.follower_count / 1000).toFixed(0)}K followers</p>
+                      <div className="text-right">
+                        <p className="font-semibold text-black">{influencer.task_count} tasks</p>
+                        <p className="text-sm text-gray-500">{(influencer.follower_count / 1000).toFixed(0)}K followers</p>
                       </div>
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="text-center py-8 text-gray-500">
-                  <p className="mb-2 break-words">No influencer data available yet</p>
+                  <p className="mb-2">No influencer data available yet</p>
                   <Button 
                     asChild 
                     className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-4 py-2 text-sm"
@@ -648,35 +655,35 @@ const BusinessAnalytics = () => {
             </div>
           </div>
 
-          <div className="min-w-0 w-full max-w-full overflow-hidden rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
             <div className="mb-4">
-              <h3 className="text-lg xl:text-xl font-bold text-black break-words">Top Performing Tasks</h3>
-              <p className="text-sm text-gray-500 break-words">Tasks with highest engagement and approval rates</p>
+              <h3 className="text-xl font-bold text-black">Top Performing Tasks</h3>
+              <p className="text-sm text-gray-500">Tasks with highest engagement and approval rates</p>
             </div>
             <div className="space-y-4">
               {analytics?.top_tasks && analytics.top_tasks.length > 0 ? (
                 analytics.top_tasks.map((task, index) => (
-                  <div key={index} className="min-w-0 w-full rounded-2xl border border-black/10 bg-white shadow-sm transition-all p-3">
+                  <div key={index} className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-2xl p-4">
                     <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3 min-w-0 flex-1">
-                        <div className="w-6 h-6 rounded-full border border-black/10 flex items-center justify-center text-xs font-semibold flex-shrink-0">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-6 h-6 rounded-full border border-black/10 flex items-center justify-center text-xs font-semibold">
                           {index + 1}
                         </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-black truncate">{task.title}</p>
+                        <div>
+                          <p className="font-semibold text-black">{task.title}</p>
                           <p className="text-sm text-gray-500 capitalize">{task.platform}</p>
                         </div>
                       </div>
-                      <div className="text-right flex-shrink-0">
-                        <p className="font-semibold text-black text-sm">{task.approval_rate}% approval</p>
-                        <p className="text-xs text-gray-500">{task.submission_count} submissions</p>
+                      <div className="text-right">
+                        <p className="font-semibold text-black">{task.approval_rate}% approval</p>
+                        <p className="text-sm text-gray-500">{task.submission_count} submissions</p>
                       </div>
                     </div>
                   </div>
                 ))
               ) : (
                 <div className="text-center py-8 text-gray-500">
-                  <p className="mb-2 break-words">No task data available yet</p>
+                  <p className="mb-2">No task data available yet</p>
                   <Button 
                     asChild 
                     className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-4 py-2 text-sm"
