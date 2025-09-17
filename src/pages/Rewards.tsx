@@ -12,14 +12,10 @@ import {
   CheckCircle, 
   MapPin, 
   Copy, 
-  Eye, 
   Store,
   Calendar,
   Gift,
-  User,
-  XCircle,
-  Clock,
-  Sparkles
+  User
 } from 'lucide-react';
 import { format } from 'date-fns';
 
@@ -32,12 +28,12 @@ interface Voucher {
   business_name_snapshot?: string;
   business_city_snapshot?: string;
   task_title_snapshot?: string;
-  task?: {
+  task: {
     id: string;
     title: string;
     reward: number;
     reward_description: string;
-    business?: {
+    business: {
       id: string;
       business_name: string;
       location: string;
@@ -52,7 +48,6 @@ const Rewards = () => {
   const { toast } = useToast();
   const [vouchers, setVouchers] = useState<Voucher[]>([]);
   const [loading, setLoading] = useState(true);
-  const [expandedCard, setExpandedCard] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('active');
 
   useEffect(() => {
@@ -68,7 +63,7 @@ const Rewards = () => {
     try {
       setLoading(true);
       
-      // Fetch all vouchers for this influencer with snapshots
+      // Fetch all vouchers for this influencer with snapshot data
       const { data: voucherData, error: voucherError } = await supabase
         .from('vouchers')
         .select(`
@@ -77,42 +72,36 @@ const Rewards = () => {
           status,
           approved_at,
           redeemed_at,
+          task_id,
+          business_id,
           business_name_snapshot,
           business_city_snapshot,
-          task_title_snapshot,
-          task_id,
-          business_id
+          task_title_snapshot
         `)
         .eq('influencer_id', user?.id)
         .order('approved_at', { ascending: false });
 
       if (voucherError) throw voucherError;
 
-      // For each voucher, try to fetch additional task data if snapshots are missing
+      // For each voucher, fetch the related task and business data (as fallback)
       const vouchersWithDetails = await Promise.all(
         (voucherData || []).map(async (voucher) => {
-          let taskData = null;
-          
-          // Only fetch task data if we don't have snapshots or need additional info
-          if (!voucher.business_name_snapshot || !voucher.task_title_snapshot) {
-            const { data } = await supabase
-              .from('tasks')
-              .select(`
+          const { data: taskData } = await supabase
+            .from('tasks')
+            .select(`
+              id,
+              title,
+              reward,
+              reward_description,
+              business:businesses (
                 id,
-                title,
-                reward,
-                reward_description,
-                business:businesses (
-                  id,
-                  business_name,
-                  location,
-                  logo_url
-                )
-              `)
-              .eq('id', voucher.task_id)
-              .maybeSingle();
-            taskData = data;
-          }
+                business_name,
+                location,
+                logo_url
+              )
+            `)
+            .eq('id', voucher.task_id)
+            .maybeSingle();
 
           return {
             ...voucher,
@@ -142,10 +131,6 @@ const Rewards = () => {
     });
   };
 
-  const toggleExpanded = (voucherId: string) => {
-    setExpandedCard(expandedCard === voucherId ? null : voucherId);
-  };
-
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'active':
@@ -172,8 +157,6 @@ const Rewards = () => {
   };
 
   const renderVoucherCard = (voucher: Voucher) => {
-    const isExpanded = expandedCard === voucher.id;
-    
     return (
       <Card 
         key={voucher.id} 
@@ -187,7 +170,7 @@ const Rewards = () => {
               {voucher.task?.business?.logo_url ? (
                 <img 
                   src={voucher.task.business.logo_url} 
-                  alt={`${voucher.task.business.business_name} logo`}
+                  alt={`${voucher.business_name_snapshot || voucher.task.business.business_name} logo`}
                   className="w-16 h-16 rounded-2xl object-cover border border-black/10"
                 />
               ) : (
@@ -264,10 +247,6 @@ const Rewards = () => {
               <p className="text-sm text-[#111318] mb-2">
                 Show this code at the business to redeem your reward
               </p>
-              <div className="flex items-center justify-center text-xs text-purple-600">
-                <Sparkles className="w-3 h-3 mr-1" />
-                Ready to redeem anytime
-              </div>
             </div>
           )}
 
@@ -399,7 +378,6 @@ const Rewards = () => {
               </div>
             )}
           </TabsContent>
-
         </Tabs>
       </div>
     </div>
