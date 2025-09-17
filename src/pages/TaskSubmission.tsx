@@ -22,10 +22,11 @@ const TaskSubmission = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [influencer, setInfluencer] = useState<any>(null);
-  const [formData, setFormData] = useState({
-    proofUrl: '',
-    message: ''
-  });
+const [formData, setFormData] = useState({
+  proofUrl: '',
+  message: ''
+});
+const [urlError, setUrlError] = useState('');
 
   useEffect(() => {
     const fetchTaskAndVerificationData = async () => {
@@ -106,111 +107,78 @@ const TaskSubmission = () => {
     fetchTaskAndVerificationData();
   }, [taskId, user, navigate, toast]);
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!formData.proofUrl.trim()) {
-      toast({
-        title: "Proof Required",
-        description: "Please provide a link to your social media post",
-        variant: "destructive"
-      });
+const handleSubmit = async (e: React.FormEvent) => {
+  e.preventDefault();
+  
+  if (!formData.proofUrl.trim()) {
+    toast({
+      title: "Proof Required",
+      description: "Please provide a link to your social media post",
+      variant: "destructive"
+    });
+    return;
+  }
+
+  if (!user) {
+    toast({
+      title: "Authentication Required",
+      description: "Please log in to submit tasks",
+      variant: "destructive"
+    });
+    return;
+  }
+
+  // Client-side platform check for immediate feedback
+  const platform = String(task?.platform || '').toLowerCase();
+  const trimmed = formData.proofUrl.trim();
+  const instagramPattern = /^https?:\/\/(www\.)?instagram\.com\//i;
+  const tiktokPattern = /^https?:\/\/(www\.)?tiktok\.com\//i;
+
+  if (platform === 'instagram' && !instagramPattern.test(trimmed)) {
+    setUrlError('Link must start with Instagram.com (https://instagram.com/... or https://www.instagram.com/...).');
+    toast({ title: 'Invalid Instagram URL', description: 'Please submit a valid Instagram link for this Instagram task.', variant: 'destructive' });
+    return;
+  }
+  if (platform === 'tiktok' && !tiktokPattern.test(trimmed)) {
+    setUrlError('Link must start with TikTok.com (https://tiktok.com/... or https://www.tiktok.com/...).');
+    toast({ title: 'Invalid TikTok URL', description: 'Please submit a valid TikTok link for this TikTok task.', variant: 'destructive' });
+    return;
+  }
+
+  setSubmitting(true);
+
+  try {
+    // Route all submissions through the secure edge function (server enforces the same checks)
+    const { data, error } = await supabase.functions.invoke('submit-task', {
+      body: { task_id: taskId, proof_url: trimmed }
+    });
+
+    if (error || !data?.success) {
+      const code = data?.code;
+      if (code === 'TASK_FULL') {
+        toast({ title: 'Task Full', description: 'This task has reached its maximum approved submissions.', variant: 'destructive' });
+      } else if (code === 'DUPLICATE_SUBMISSION') {
+        toast({ title: 'Already Submitted', description: 'You have already submitted this task.', variant: 'destructive' });
+      } else if (code === 'INVALID_PLATFORM_URL') {
+        toast({ title: 'Invalid Link', description: data?.error || 'Your link does not match the required platform.', variant: 'destructive' });
+      } else {
+        toast({ title: 'Submission Failed', description: data?.error || error?.message || 'Failed to submit task. Please try again.', variant: 'destructive' });
+      }
       return;
     }
 
-    if (!user) {
-      toast({
-        title: "Authentication Required",
-        description: "Please log in to submit tasks",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    setSubmitting(true);
-
-    try {
-      console.log('=== TASK SUBMISSION DEBUG ===');
-      console.log('Task ID:', taskId);
-      console.log('User ID:', user.id);
-      console.log('Proof URL:', formData.proofUrl);
-      console.log('User object:', user);
-
-      // CRITICAL: Insert into task_submissions table
-      const submissionData = {
-        task_id: taskId!,
-        influencer_id: user.id,
-        proof_url: formData.proofUrl.trim(),
-        tips_comments: formData.message.trim() || null,
-        status: 'pending' as const,
-        submitted_at: new Date().toISOString()
-      };
-
-      console.log('Inserting submission data:', submissionData);
-
-      const { data, error } = await supabase
-        .from('task_submissions')
-        .insert(submissionData)
-        .select()
-        .single();
-
-      if (error) {
-        console.error('Task submission error:', error);
-        console.error('Error details:', error.details);
-        console.error('Error hint:', error.hint);
-        console.error('Error message:', error.message);
-        throw error;
-      }
-
-      console.log('Task submission successful:', data);
-
-      // Create post monitoring entry
-      if (task && data) {
-        try {
-          const monitoringData = {
-            submission_id: data.id,
-            post_url: formData.proofUrl.trim(),
-            platform: task.platform,
-            status: 'healthy' as const,
-            expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
-          };
-
-          console.log('Creating post monitoring:', monitoringData);
-
-          const { error: monitoringError } = await supabase
-            .from('post_monitoring')
-            .insert(monitoringData);
-
-          if (monitoringError) {
-            console.log('Post monitoring creation failed:', monitoringError);
-            // Don't fail the submission if monitoring fails
-          } else {
-            console.log('Post monitoring created successfully');
-          }
-        } catch (monitoringError) {
-          console.log('Error creating post monitoring:', monitoringError);
-          // Don't fail the submission if monitoring fails
-        }
-      }
-
-      toast({
-        title: "Task Submitted Successfully!",
-        description: "Your submission is being reviewed. You'll be notified once approved.",
-      });
-
-      setSubmitted(true);
-
-    } catch (error: any) {
-      console.error('Task submission failed:', error);
-      toast({
-        title: "Submission Failed",
-        description: error.message || "Failed to submit task. Please try again.",
-        variant: "destructive"
-      });
-    } finally {
-      setSubmitting(false);
-    }
-  };
+    toast({
+      title: 'Task Submitted Successfully!',
+      description: 'Your submission is being reviewed. You\'ll be notified once approved.'
+    });
+    setSubmitted(true);
+  } catch (err: any) {
+    console.error('Task submission failed:', err);
+    toast({ title: 'Submission Failed', description: err.message || 'Failed to submit task. Please try again.', variant: 'destructive' });
+  } finally {
+    setSubmitting(false);
+  }
+};
 
   if (loading) {
     return (
@@ -353,18 +321,35 @@ const TaskSubmission = () => {
               <input
                 id="proof-url"
                 type="url"
-                placeholder="https://instagram.com/p/your-post-id"
+                placeholder={String(task?.platform).toLowerCase() === 'tiktok' ? 'https://tiktok.com/@username/video/...' : 'https://instagram.com/p/...'}
                 value={formData.proofUrl}
-                onChange={(e) => setFormData({...formData, proofUrl: e.target.value})}
-                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black"
+                onChange={(e) => {
+                  const value = e.target.value;
+                  setFormData({ ...formData, proofUrl: value });
+                  const platform = String(task?.platform || '').toLowerCase();
+                  const instagramPattern = /^https?:\/\/(www\.)?instagram\.com\//i;
+                  const tiktokPattern = /^https?:\/\/(www\.)?tiktok\.com\//i;
+                  if (!value.trim()) {
+                    setUrlError('');
+                  } else if (platform === 'instagram' && !instagramPattern.test(value.trim())) {
+                    setUrlError('Link must start with Instagram.com (https://instagram.com/... or https://www.instagram.com/...).');
+                  } else if (platform === 'tiktok' && !tiktokPattern.test(value.trim())) {
+                    setUrlError('Link must start with TikTok.com (https://tiktok.com/... or https://www.tiktok.com/...).');
+                  } else {
+                    setUrlError('');
+                  }
+                }}
+                className={`rounded-lg border px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black ${urlError ? 'border-red-500' : 'border-black/10'}`}
                 required
                 aria-describedby="proof-url-help"
               />
               <p id="proof-url-help" className="text-sm text-black/60">
-                Paste the direct link to your Instagram post, TikTok video, or other social media content
+                {String(task?.platform).toLowerCase() === 'tiktok'
+                  ? 'Must be from TikTok.com (https://tiktok.com/... or https://www.tiktok.com/...)'
+                  : 'Must be from Instagram.com (https://instagram.com/... or https://www.instagram.com/...)'}
               </p>
-              {!formData.proofUrl.trim() && (
-                <p className="text-sm text-red-600" aria-live="assertive">This field is required</p>
+              {urlError && (
+                <p className="text-sm text-red-600" aria-live="assertive">{urlError}</p>
               )}
             </div>
 
@@ -399,7 +384,7 @@ const TaskSubmission = () => {
               </button>
               <button
                 type="submit"
-                disabled={submitting || !formData.proofUrl.trim()}
+                disabled={submitting || !formData.proofUrl.trim() || !!urlError}
                 className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-semibold px-6 py-3 rounded-full hover:-translate-y-0.5 transition-transform disabled:opacity-50 disabled:transform-none focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none"
               >
                 {submitting ? 'Submitting...' : 'Submit Task'}
