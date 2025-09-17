@@ -45,13 +45,12 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // Start a transaction-like process
-    // First, get the task and current submission count atomically
+    // Get the task and check if it's available
     const { data: task, error: taskError } = await supabaseClient
       .from('tasks')
-      .select('id, title, quantity, status')
+      .select('id, title, quantity, status, platform')
       .eq('id', task_id)
-      .eq('status', 'live')
+      .in('status', ['live'])
       .single();
 
     if (taskError || !task) {
@@ -64,11 +63,36 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // Count current submissions for this task
-    const { count: currentSubmissions, error: countError } = await supabaseClient
+    // Platform URL validation
+    const trimmedUrl = proof_url.trim().toLowerCase();
+    const platform = task.platform.toLowerCase();
+    
+    if (platform === 'instagram' && !trimmedUrl.includes('instagram.com/')) {
+      return new Response(JSON.stringify({ 
+        code: 'INVALID_PLATFORM_URL',
+        error: 'Instagram tasks require Instagram.com links' 
+      }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+    
+    if (platform === 'tiktok' && !trimmedUrl.includes('tiktok.com/')) {
+      return new Response(JSON.stringify({ 
+        code: 'INVALID_PLATFORM_URL',
+        error: 'TikTok tasks require TikTok.com links' 
+      }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+
+    // Count current APPROVED submissions for this task (only approved count toward the cap)
+    const { count: approvedSubmissions, error: countError } = await supabaseClient
       .from('task_submissions')
       .select('*', { count: 'exact', head: true })
-      .eq('task_id', task_id);
+      .eq('task_id', task_id)
+      .eq('status', 'approved');
 
     if (countError) {
       return new Response(JSON.stringify({ error: 'Failed to check submission count' }), {
@@ -77,8 +101,8 @@ const handler = async (req: Request): Promise<Response> => {
       });
     }
 
-    // Check if task is full
-    if (currentSubmissions >= task.quantity) {
+    // Check if task is full based on approved submissions
+    if (approvedSubmissions >= task.quantity) {
       // Update task status to FULL if it reaches the limit
       await supabaseClient
         .from('tasks')
@@ -87,7 +111,25 @@ const handler = async (req: Request): Promise<Response> => {
 
       return new Response(JSON.stringify({ 
         code: 'TASK_FULL',
-        error: 'This task has reached its maximum submissions' 
+        error: 'This task has reached its maximum approved submissions' 
+      }), {
+        status: 409,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+
+    // Check for duplicate submission by this user
+    const { data: existingSubmission } = await supabaseClient
+      .from('task_submissions')
+      .select('id')
+      .eq('task_id', task_id)
+      .eq('influencer_id', user.id)
+      .single();
+
+    if (existingSubmission) {
+      return new Response(JSON.stringify({ 
+        code: 'DUPLICATE_SUBMISSION',
+        error: 'You have already submitted this task' 
       }), {
         status: 409,
         headers: { 'Content-Type': 'application/json', ...corsHeaders },
@@ -115,17 +157,6 @@ const handler = async (req: Request): Promise<Response> => {
       .single();
 
     if (submissionError) {
-      // Check if it's a duplicate or capacity issue
-      if (submissionError.code === '23505') {
-        return new Response(JSON.stringify({ 
-          code: 'DUPLICATE_SUBMISSION',
-          error: 'You have already submitted this task' 
-        }), {
-          status: 409,
-          headers: { 'Content-Type': 'application/json', ...corsHeaders },
-        });
-      }
-      
       console.error('Submission error:', submissionError);
       return new Response(JSON.stringify({ error: 'Failed to submit task' }), {
         status: 500,
@@ -138,7 +169,7 @@ const handler = async (req: Request): Promise<Response> => {
       const monitoringData = {
         submission_id: submission.id,
         post_url: proof_url.trim(),
-        platform: task.title.toLowerCase().includes('tiktok') ? 'tiktok' : 'instagram',
+        platform: task.platform.toLowerCase(),
         status: 'healthy',
         expires_at: new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString()
       };
@@ -148,19 +179,10 @@ const handler = async (req: Request): Promise<Response> => {
         .insert(monitoringData);
     }
 
-    // Check if task is now full after this submission
-    const newCount = (currentSubmissions || 0) + 1;
-    if (newCount >= task.quantity) {
-      await supabaseClient
-        .from('tasks')
-        .update({ status: 'full' })
-        .eq('id', task_id);
-    }
-
     return new Response(JSON.stringify({ 
       success: true, 
       submission_id: submission.id,
-      remaining: task.quantity - newCount
+      remaining: task.quantity - (approvedSubmissions || 0)
     }), {
       status: 200,
       headers: { 'Content-Type': 'application/json', ...corsHeaders },

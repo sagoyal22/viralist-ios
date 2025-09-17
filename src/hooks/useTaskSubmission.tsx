@@ -48,10 +48,19 @@ export const useTaskSubmission = (tasks: any[]) => {
       if (error || !data.success) {
         const errorCode = data?.code;
         
+        if (errorCode === 'INVALID_PLATFORM_URL') {
+          toast({
+            title: "Invalid Platform URL",
+            description: data?.error || "Please provide a valid URL for the specified platform.",
+            variant: "destructive"
+          });
+          return;
+        }
+        
         if (errorCode === 'TASK_FULL') {
           toast({
             title: "Task is Full",
-            description: "This task has reached its maximum submissions and is no longer available.",
+            description: "This task has reached its maximum approved submissions and is no longer available.",
             variant: "destructive"
           });
           // Remove the task from view by triggering a refresh
