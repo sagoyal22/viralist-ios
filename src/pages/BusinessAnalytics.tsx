@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -312,41 +311,49 @@ const BusinessAnalytics = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      <div className="max-w-[1200px] mx-auto px-6 py-6">
+    <div className="min-h-screen bg-white overflow-x-hidden">
+      <div className="w-full max-w-screen-xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6">
         {/* Header */}
-        <div className="flex items-center justify-between mb-6">
-          <div className="flex items-center space-x-4">
+        <div className="mb-6 space-y-3 sm:space-y-4">
+          {/* Back button and title */}
+          <div className="flex items-start space-x-3 min-w-0">
             <Button
               variant="outline"
               size="sm"
               onClick={() => navigate(`/business/${businessId}/dashboard`)}
-              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
+              className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 shrink-0"
             >
-              <ArrowLeft className="w-4 h-4 mr-2" />
-              Back to Dashboard
+              <ArrowLeft className="w-4 h-4 mr-1" />
+              <span className="hidden sm:inline">Back to Dashboard</span>
+              <span className="sm:hidden">Back</span>
             </Button>
-            <div>
-              <h1 className="text-3xl font-bold text-black">Analytics</h1>
-              {business && <p className="text-gray-500">{business.business_name}</p>}
+            <div className="min-w-0 flex-1">
+              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient truncate">Analytics</h1>
+              {business && <p className="text-gray-500 text-sm truncate">{business.business_name}</p>}
             </div>
           </div>
-          <div className="flex items-center space-x-2">
+          
+          {/* Action buttons - Stack on mobile */}
+          <div className="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:space-x-2">
             <Button 
               onClick={() => navigate(`/qr/${businessId}`)} 
               variant="outline"
-              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
+              size="sm"
+              className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 w-full sm:w-auto"
             >
               <Eye className="w-4 h-4 mr-2" />
-              View Public Page
+              <span className="hidden sm:inline">View Public Page</span>
+              <span className="sm:hidden">View Page</span>
             </Button>
             <Button 
               onClick={handleExportCSV} 
               variant="outline"
-              className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
+              size="sm"
+              className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 w-full sm:w-auto"
             >
               <Download className="w-4 h-4 mr-2" />
-              Export CSV
+              <span className="hidden sm:inline">Export CSV</span>
+              <span className="sm:hidden">Export</span>
             </Button>
           </div>
         </div>
@@ -416,23 +423,35 @@ const BusinessAnalytics = () => {
         {/* Charts */}
         <div className="space-y-4 sm:space-y-6 mb-6 sm:mb-8">
           {/* QR Scans Chart */}
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
-            <div className="mb-4">
-              <h3 className="text-lg sm:text-xl font-bold text-black">QR Scans Over Time</h3>
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-3 sm:p-4 md:p-6 min-w-0">
+            <div className="mb-3 sm:mb-4">
+              <h3 className="text-base sm:text-lg md:text-xl font-bold text-black">QR Scans Over Time</h3>
               <p className="text-xs sm:text-sm text-gray-500">Daily QR code scans for the past 30 days</p>
             </div>
-            <div className="h-48 sm:h-64 w-full overflow-hidden">
+            <div className="h-40 sm:h-48 md:h-64 w-full">
               <ChartContainer config={chartConfig} className="h-full w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={analytics?.qr_scans_30_days || []} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
+                  <LineChart 
+                    data={analytics?.qr_scans_30_days || []} 
+                    margin={{ 
+                      top: 5, 
+                      right: 10, 
+                      left: 10, 
+                      bottom: 5 
+                    }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
                     <XAxis 
                       dataKey="date" 
                       tickFormatter={(date) => format(new Date(date), 'MM/dd')}
-                      tick={{ fill: '#6B7280', fontSize: 10 }}
+                      tick={{ fill: '#6B7280', fontSize: 9 }}
                       interval="preserveStartEnd"
+                      height={30}
                     />
-                    <YAxis tick={{ fill: '#6B7280', fontSize: 10 }} width={30} />
+                    <YAxis 
+                      tick={{ fill: '#6B7280', fontSize: 9 }} 
+                      width={25}
+                    />
                     <ChartTooltip 
                       content={<ChartTooltipContent />}
                       contentStyle={{
@@ -466,23 +485,35 @@ const BusinessAnalytics = () => {
           </div>
 
           {/* Tasks Completed Chart */}
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
-            <div className="mb-4">
-              <h3 className="text-lg sm:text-xl font-bold text-black">Tasks Completed Over Time</h3>
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-3 sm:p-4 md:p-6 min-w-0">
+            <div className="mb-3 sm:mb-4">
+              <h3 className="text-base sm:text-lg md:text-xl font-bold text-black">Tasks Completed Over Time</h3>
               <p className="text-xs sm:text-sm text-gray-500">Daily task completions for the past 30 days</p>
             </div>
-            <div className="h-48 sm:h-64 w-full overflow-hidden">
+            <div className="h-40 sm:h-48 md:h-64 w-full">
               <ChartContainer config={chartConfig} className="h-full w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={analytics?.tasks_completed_30_days || []} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
+                  <BarChart 
+                    data={analytics?.tasks_completed_30_days || []} 
+                    margin={{ 
+                      top: 5, 
+                      right: 10, 
+                      left: 10, 
+                      bottom: 5 
+                    }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
                     <XAxis 
                       dataKey="date" 
                       tickFormatter={(date) => format(new Date(date), 'MM/dd')}
-                      tick={{ fill: '#6B7280', fontSize: 10 }}
+                      tick={{ fill: '#6B7280', fontSize: 9 }}
                       interval="preserveStartEnd"
+                      height={30}
                     />
-                    <YAxis tick={{ fill: '#6B7280', fontSize: 10 }} width={30} />
+                    <YAxis 
+                      tick={{ fill: '#6B7280', fontSize: 9 }} 
+                      width={25}
+                    />
                     <ChartTooltip 
                       content={<ChartTooltipContent />}
                       contentStyle={{
@@ -514,14 +545,14 @@ const BusinessAnalytics = () => {
           </div>
 
           {/* Platform Performance & Growth Metrics Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Platform Performance Pie Chart */}
-            <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
-              <div className="mb-4">
-                <h3 className="text-lg sm:text-xl font-bold text-black">Task Performance by Platform</h3>
+            <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-3 sm:p-4 md:p-6 min-w-0">
+              <div className="mb-3 sm:mb-4">
+                <h3 className="text-base sm:text-lg md:text-xl font-bold text-black">Task Performance by Platform</h3>
                 <p className="text-xs sm:text-sm text-gray-500">Distribution of tasks across platforms</p>
               </div>
-              <div className="h-48 sm:h-64 w-full overflow-hidden">
+              <div className="h-40 sm:h-48 md:h-64 w-full overflow-hidden">
                 {platformDistribution && platformDistribution.length > 0 ? (
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
@@ -534,14 +565,8 @@ const BusinessAnalytics = () => {
                         cx="50%"
                         cy="50%"
                         labelLine={false}
-                        label={({ name, percent }) => {
-                          // Only show label on larger screens
-                          if (window.innerWidth < 640) {
-                            return `${(percent * 100).toFixed(0)}%`;
-                          }
-                          return `${name} ${(percent * 100).toFixed(0)}%`;
-                        }}
-                        outerRadius={window.innerWidth < 640 ? 60 : 80}
+                        label={false}
+                        outerRadius={50}
                         fill="#8884d8"
                         dataKey="value"
                       >
@@ -557,6 +582,10 @@ const BusinessAnalytics = () => {
                           boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
                           fontSize: '12px'
                         }}
+                      />
+                      <Legend 
+                        wrapperStyle={{ fontSize: '10px' }}
+                        iconSize={8}
                       />
                     </PieChart>
                   </ResponsiveContainer>
@@ -578,44 +607,72 @@ const BusinessAnalytics = () => {
             </div>
 
             {/* Growth Metrics */}
-            <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
-              <div className="mb-4">
-                <h3 className="text-lg sm:text-xl font-bold text-black">Monthly Growth Metrics</h3>
+            <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-3 sm:p-4 md:p-6 min-w-0">
+              <div className="mb-3 sm:mb-4">
+                <h3 className="text-base sm:text-lg md:text-xl font-bold text-black">Monthly Growth Metrics</h3>
                 <p className="text-xs sm:text-sm text-gray-500">Current vs previous month comparison</p>
               </div>
-              <div className="space-y-3 sm:space-y-4">
-                <div className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all p-3 sm:p-4 min-w-0">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-xs sm:text-sm text-gray-500">QR Scans</p>
-                      <p className="text-lg sm:text-xl font-semibold text-black truncate">{(analytics?.growth_metrics?.qr_scans?.current || 0).toLocaleString()}</p>
+              <div className="space-y-3">
+                <div className="rounded-xl border border-black/10 bg-gray-50 p-3 min-w-0">
+                  <div className="flex flex-col space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs sm:text-sm text-gray-600 font-medium">QR Scans</p>
+                      <div className="flex items-center space-x-1">
+                        {analytics?.growth_metrics?.qr_scans && analytics.growth_metrics.qr_scans.growth >= 0 ? (
+                          <ArrowUp className="w-3 h-3 text-green-600" />
+                        ) : (
+                          <ArrowDown className="w-3 h-3 text-red-600" />
+                        )}
+                        <span className="text-xs text-gray-500">
+                          {analytics?.growth_metrics?.qr_scans ? `${Math.abs(analytics.growth_metrics.qr_scans.growth).toFixed(1)}%` : '0%'}
+                        </span>
+                      </div>
                     </div>
-                    <div className="text-left sm:text-right">
-                      <p className="text-xs sm:text-sm text-gray-500">Previous: {(analytics?.growth_metrics?.qr_scans?.previous || 0).toLocaleString()}</p>
-                      {analytics?.growth_metrics?.qr_scans && (
-                        <div className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs">
-                          <ArrowUp className="w-3 h-3" />
-                          <span className="truncate">{Math.abs(analytics.growth_metrics.qr_scans.growth).toFixed(1)}%</span>
-                        </div>
-                      )}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-lg sm:text-xl font-bold text-black">
+                          {(analytics?.growth_metrics?.qr_scans?.current || 0).toLocaleString()}
+                        </p>
+                        <p className="text-xs text-gray-500">Current</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-medium text-gray-600">
+                          {(analytics?.growth_metrics?.qr_scans?.previous || 0).toLocaleString()}
+                        </p>
+                        <p className="text-xs text-gray-500">Previous</p>
+                      </div>
                     </div>
                   </div>
                 </div>
                 
-                <div className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all p-3 sm:p-4 min-w-0">
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                    <div className="min-w-0">
-                      <p className="text-xs sm:text-sm text-gray-500">Tasks Completed</p>
-                      <p className="text-lg sm:text-xl font-semibold text-black truncate">{(analytics?.growth_metrics?.tasks_completed?.current || 0).toLocaleString()}</p>
+                <div className="rounded-xl border border-black/10 bg-gray-50 p-3 min-w-0">
+                  <div className="flex flex-col space-y-2">
+                    <div className="flex items-center justify-between">
+                      <p className="text-xs sm:text-sm text-gray-600 font-medium">Tasks Completed</p>
+                      <div className="flex items-center space-x-1">
+                        {analytics?.growth_metrics?.tasks_completed && analytics.growth_metrics.tasks_completed.growth >= 0 ? (
+                          <ArrowUp className="w-3 h-3 text-green-600" />
+                        ) : (
+                          <ArrowDown className="w-3 h-3 text-red-600" />
+                        )}
+                        <span className="text-xs text-gray-500">
+                          {analytics?.growth_metrics?.tasks_completed ? `${Math.abs(analytics.growth_metrics.tasks_completed.growth).toFixed(1)}%` : '0%'}
+                        </span>
+                      </div>
                     </div>
-                    <div className="text-left sm:text-right">
-                      <p className="text-xs sm:text-sm text-gray-500">Previous: {(analytics?.growth_metrics?.tasks_completed?.previous || 0).toLocaleString()}</p>
-                      {analytics?.growth_metrics?.tasks_completed && (
-                        <div className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs">
-                          <ArrowUp className="w-3 h-3" />
-                          <span className="truncate">{Math.abs(analytics.growth_metrics.tasks_completed.growth).toFixed(1)}%</span>
-                        </div>
-                      )}
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <p className="text-lg sm:text-xl font-bold text-black">
+                          {(analytics?.growth_metrics?.tasks_completed?.current || 0).toLocaleString()}
+                        </p>
+                        <p className="text-xs text-gray-500">Current</p>
+                      </div>
+                      <div className="text-right">
+                        <p className="text-sm font-medium text-gray-600">
+                          {(analytics?.growth_metrics?.tasks_completed?.previous || 0).toLocaleString()}
+                        </p>
+                        <p className="text-xs text-gray-500">Previous</p>
+                      </div>
                     </div>
                   </div>
                 </div>
