@@ -352,15 +352,15 @@ const BusinessAnalytics = () => {
         </div>
 
         {/* KPI Tiles */}
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-5 mb-8">
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-5 min-w-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-gray-500">QR Scans (30d)</span>
-              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" aria-hidden="true">
-                <Eye className="w-4 h-4 text-gray-500" />
+              <span className="text-xs sm:text-sm text-gray-500 truncate">QR Scans (30d)</span>
+              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0" aria-hidden="true">
+                <Eye className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500" />
               </div>
             </div>
-            <div className="text-2xl font-semibold text-black mb-2">{totalStats.totalQRScans}</div>
+            <div className="text-xl sm:text-2xl font-semibold text-black mb-2 truncate">{totalStats.totalQRScans.toLocaleString()}</div>
             {analytics?.growth_metrics?.qr_scans && (
               <div className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
                 analytics.growth_metrics.qr_scans.growth >= 0 
@@ -372,19 +372,19 @@ const BusinessAnalytics = () => {
                 ) : (
                   <ArrowDown className="w-3 h-3" />
                 )}
-                {Math.abs(analytics.growth_metrics.qr_scans.growth).toFixed(1)}% from last month
+                <span className="truncate">{Math.abs(analytics.growth_metrics.qr_scans.growth).toFixed(1)}%</span>
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-5 min-w-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-gray-500">Tasks Completed</span>
-              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" aria-hidden="true">
-                <Target className="w-4 h-4 text-gray-500" />
+              <span className="text-xs sm:text-sm text-gray-500 truncate">Tasks Completed</span>
+              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0" aria-hidden="true">
+                <Target className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500" />
               </div>
             </div>
-            <div className="text-2xl font-semibold text-black mb-2">{totalStats.totalTasksCompleted}</div>
+            <div className="text-xl sm:text-2xl font-semibold text-black mb-2 truncate">{totalStats.totalTasksCompleted.toLocaleString()}</div>
             {analytics?.growth_metrics?.tasks_completed && (
               <div className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs ${
                 analytics.growth_metrics.tasks_completed.growth >= 0 
@@ -396,65 +396,68 @@ const BusinessAnalytics = () => {
                 ) : (
                   <ArrowDown className="w-3 h-3" />
                 )}
-                {Math.abs(analytics.growth_metrics.tasks_completed.growth).toFixed(1)}% from last month
+                <span className="truncate">{Math.abs(analytics.growth_metrics.tasks_completed.growth).toFixed(1)}%</span>
               </div>
             )}
           </div>
 
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-5">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-5 min-w-0 sm:col-span-2 lg:col-span-1">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-sm text-gray-500">Products Distributed</span>
-              <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center" aria-hidden="true">
-                <Gift className="w-4 h-4 text-gray-500" />
+              <span className="text-xs sm:text-sm text-gray-500 truncate">Products Distributed</span>
+              <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0" aria-hidden="true">
+                <Gift className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500" />
               </div>
             </div>
-            <div className="text-2xl font-semibold text-black mb-2">{totalStats.totalProductsDistributed}</div>
+            <div className="text-xl sm:text-2xl font-semibold text-black mb-2 truncate">{totalStats.totalProductsDistributed.toLocaleString()}</div>
             <span className="text-xs text-gray-500">Based on voucher redemptions</span>
           </div>
         </div>
 
         {/* Charts */}
-        <div className="grid lg:grid-cols-2 gap-6 mb-8">
+        <div className="space-y-4 sm:space-y-6 mb-6 sm:mb-8">
           {/* QR Scans Chart */}
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
             <div className="mb-4">
-              <h3 className="text-xl font-bold text-black">QR Scans Over Time</h3>
-              <p className="text-sm text-gray-500">Daily QR code scans for the past 30 days</p>
+              <h3 className="text-lg sm:text-xl font-bold text-black">QR Scans Over Time</h3>
+              <p className="text-xs sm:text-sm text-gray-500">Daily QR code scans for the past 30 days</p>
             </div>
-            <div className="h-64">
-              <ChartContainer config={chartConfig} className="h-full">
-                <LineChart data={analytics?.qr_scans_30_days || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis 
-                    dataKey="date" 
-                    tickFormatter={(date) => format(new Date(date), 'MM/dd')}
-                    tick={{ fill: '#6B7280', fontSize: 12 }}
-                  />
-                  <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
-                  <ChartTooltip 
-                    content={<ChartTooltipContent />}
-                    contentStyle={{
-                      backgroundColor: 'white',
-                      border: '1px solid rgba(0,0,0,0.1)',
-                      borderRadius: '8px',
-                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                    }}
-                  />
-                  <Line 
-                    type="monotone" 
-                    dataKey="scans" 
-                    stroke="url(#gradient1)"
-                    strokeWidth={3}
-                    dot={{ fill: "#7A5AF8", strokeWidth: 2, r: 4 }}
-                  />
-                  <defs>
-                    <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
-                      <stop offset="0%" stopColor="#C96CF6" />
-                      <stop offset="50%" stopColor="#7A5AF8" />
-                      <stop offset="100%" stopColor="#F97316" />
-                    </linearGradient>
-                  </defs>
-                </LineChart>
+            <div className="h-48 sm:h-64 w-full overflow-hidden">
+              <ChartContainer config={chartConfig} className="h-full w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <LineChart data={analytics?.qr_scans_30_days || []} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                    <XAxis 
+                      dataKey="date" 
+                      tickFormatter={(date) => format(new Date(date), 'MM/dd')}
+                      tick={{ fill: '#6B7280', fontSize: 10 }}
+                      interval="preserveStartEnd"
+                    />
+                    <YAxis tick={{ fill: '#6B7280', fontSize: 10 }} width={30} />
+                    <ChartTooltip 
+                      content={<ChartTooltipContent />}
+                      contentStyle={{
+                        backgroundColor: 'white',
+                        border: '1px solid rgba(0,0,0,0.1)',
+                        borderRadius: '8px',
+                        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
+                      }}
+                    />
+                    <Line 
+                      type="monotone" 
+                      dataKey="scans" 
+                      stroke="url(#gradient1)"
+                      strokeWidth={2}
+                      dot={{ fill: "#7A5AF8", strokeWidth: 1, r: 3 }}
+                    />
+                    <defs>
+                      <linearGradient id="gradient1" x1="0%" y1="0%" x2="100%" y2="0%">
+                        <stop offset="0%" stopColor="#C96CF6" />
+                        <stop offset="50%" stopColor="#7A5AF8" />
+                        <stop offset="100%" stopColor="#F97316" />
+                      </linearGradient>
+                    </defs>
+                  </LineChart>
+                </ResponsiveContainer>
               </ChartContainer>
             </div>
             <div className="sr-only" aria-label={`${totalStats.totalQRScans} QR scans in last 30 days`}>
@@ -463,79 +466,25 @@ const BusinessAnalytics = () => {
           </div>
 
           {/* Tasks Completed Chart */}
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
             <div className="mb-4">
-              <h3 className="text-xl font-bold text-black">Tasks Completed Over Time</h3>
-              <p className="text-sm text-gray-500">Daily task completions for the past 30 days</p>
+              <h3 className="text-lg sm:text-xl font-bold text-black">Tasks Completed Over Time</h3>
+              <p className="text-xs sm:text-sm text-gray-500">Daily task completions for the past 30 days</p>
             </div>
-            <div className="h-64">
-              <ChartContainer config={chartConfig} className="h-full">
-                <BarChart data={analytics?.tasks_completed_30_days || []}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
-                  <XAxis 
-                    dataKey="date" 
-                    tickFormatter={(date) => format(new Date(date), 'MM/dd')}
-                    tick={{ fill: '#6B7280', fontSize: 12 }}
-                  />
-                  <YAxis tick={{ fill: '#6B7280', fontSize: 12 }} />
-                  <ChartTooltip 
-                    content={<ChartTooltipContent />}
-                    contentStyle={{
-                      backgroundColor: 'white',
-                      border: '1px solid rgba(0,0,0,0.1)',
-                      borderRadius: '8px',
-                      boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
-                    }}
-                  />
-                  <Bar 
-                    dataKey="count" 
-                    fill="url(#gradient2)"
-                    radius={[4, 4, 0, 0]}
-                  />
-                  <defs>
-                    <linearGradient id="gradient2" x1="0%" y1="0%" x2="0%" y2="100%">
-                      <stop offset="0%" stopColor="#C96CF6" />
-                      <stop offset="50%" stopColor="#7A5AF8" />
-                      <stop offset="100%" stopColor="#F97316" />
-                    </linearGradient>
-                  </defs>
-                </BarChart>
-              </ChartContainer>
-            </div>
-            <div className="sr-only" aria-label={`${totalStats.totalTasksCompleted} tasks completed in last 30 days`}>
-              Analytics chart showing task completion activity over time
-            </div>
-          </div>
-
-          {/* Platform Performance Pie Chart */}
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
-            <div className="mb-4">
-              <h3 className="text-xl font-bold text-black">Task Performance by Platform</h3>
-              <p className="text-sm text-gray-500">Distribution of tasks across platforms</p>
-            </div>
-            <div className="h-64">
-              {platformDistribution && platformDistribution.length > 0 ? (
+            <div className="h-48 sm:h-64 w-full overflow-hidden">
+              <ChartContainer config={chartConfig} className="h-full w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <PieChart>
-                    <Pie
-                      data={platformDistribution.map(item => ({
-                        name: item.name,
-                        value: item.value,
-                        fill: item.name === 'Instagram' ? platformColors.instagram : item.name === 'TikTok' ? platformColors.tiktok : platformColors.other
-                      }))}
-                      cx="50%"
-                      cy="50%"
-                      labelLine={false}
-                      label={({ name, percent }) => `${name} ${(percent * 100).toFixed(0)}%`}
-                      outerRadius={80}
-                      fill="#8884d8"
-                      dataKey="value"
-                    >
-                      {platformDistribution.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={entry.name === 'Instagram' ? platformColors.instagram : entry.name === 'TikTok' ? platformColors.tiktok : platformColors.other} />
-                      ))}
-                    </Pie>
-                    <Tooltip 
+                  <BarChart data={analytics?.tasks_completed_30_days || []} margin={{ top: 5, right: 5, left: 5, bottom: 5 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#F1F5F9" />
+                    <XAxis 
+                      dataKey="date" 
+                      tickFormatter={(date) => format(new Date(date), 'MM/dd')}
+                      tick={{ fill: '#6B7280', fontSize: 10 }}
+                      interval="preserveStartEnd"
+                    />
+                    <YAxis tick={{ fill: '#6B7280', fontSize: 10 }} width={30} />
+                    <ChartTooltip 
+                      content={<ChartTooltipContent />}
                       contentStyle={{
                         backgroundColor: 'white',
                         border: '1px solid rgba(0,0,0,0.1)',
@@ -543,63 +492,131 @@ const BusinessAnalytics = () => {
                         boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)'
                       }}
                     />
-                  </PieChart>
+                    <Bar 
+                      dataKey="count" 
+                      fill="url(#gradient2)"
+                      radius={[2, 2, 0, 0]}
+                    />
+                    <defs>
+                      <linearGradient id="gradient2" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stopColor="#C96CF6" />
+                        <stop offset="50%" stopColor="#7A5AF8" />
+                        <stop offset="100%" stopColor="#F97316" />
+                      </linearGradient>
+                    </defs>
+                  </BarChart>
                 </ResponsiveContainer>
-              ) : (
-                <div className="h-full flex flex-col items-center justify-center text-gray-500">
-                  <div className="text-center">
-                    <p className="mb-2">No data yet for this period</p>
-                    <Button 
-                      asChild 
-                      className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-4 py-2 text-sm"
-                    >
-                      <a href={`/business/${businessId}/create-task`}>Create New Task</a>
-                    </Button>
-                  </div>
-                </div>
-              )}
+              </ChartContainer>
+            </div>
+            <div className="sr-only" aria-label={`${totalStats.totalTasksCompleted} tasks completed in last 30 days`}>
+              Analytics chart showing task completion activity over time
             </div>
           </div>
 
-          {/* Growth Metrics */}
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
-            <div className="mb-4">
-              <h3 className="text-xl font-bold text-black">Monthly Growth Metrics</h3>
-              <p className="text-sm text-gray-500">Current vs previous month comparison</p>
-            </div>
-            <div className="space-y-4">
-              <div className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-500">QR Scans</p>
-                    <p className="text-xl font-semibold text-black">{analytics?.growth_metrics?.qr_scans?.current || 0}</p>
+          {/* Platform Performance & Growth Metrics Grid */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            {/* Platform Performance Pie Chart */}
+            <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
+              <div className="mb-4">
+                <h3 className="text-lg sm:text-xl font-bold text-black">Task Performance by Platform</h3>
+                <p className="text-xs sm:text-sm text-gray-500">Distribution of tasks across platforms</p>
+              </div>
+              <div className="h-48 sm:h-64 w-full overflow-hidden">
+                {platformDistribution && platformDistribution.length > 0 ? (
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={platformDistribution.map(item => ({
+                          name: item.name,
+                          value: item.value,
+                          fill: item.name === 'Instagram' ? platformColors.instagram : item.name === 'TikTok' ? platformColors.tiktok : platformColors.other
+                        }))}
+                        cx="50%"
+                        cy="50%"
+                        labelLine={false}
+                        label={({ name, percent }) => {
+                          // Only show label on larger screens
+                          if (window.innerWidth < 640) {
+                            return `${(percent * 100).toFixed(0)}%`;
+                          }
+                          return `${name} ${(percent * 100).toFixed(0)}%`;
+                        }}
+                        outerRadius={window.innerWidth < 640 ? 60 : 80}
+                        fill="#8884d8"
+                        dataKey="value"
+                      >
+                        {platformDistribution.map((entry, index) => (
+                          <Cell key={`cell-${index}`} fill={entry.name === 'Instagram' ? platformColors.instagram : entry.name === 'TikTok' ? platformColors.tiktok : platformColors.other} />
+                        ))}
+                      </Pie>
+                      <Tooltip 
+                        contentStyle={{
+                          backgroundColor: 'white',
+                          border: '1px solid rgba(0,0,0,0.1)',
+                          borderRadius: '8px',
+                          boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+                          fontSize: '12px'
+                        }}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
+                ) : (
+                  <div className="h-full flex flex-col items-center justify-center text-gray-500">
+                    <div className="text-center">
+                      <p className="mb-2 text-sm">No data yet for this period</p>
+                      <Button 
+                        asChild 
+                        size="sm"
+                        className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-3 py-1 text-xs"
+                      >
+                        <a href={`/business/${businessId}/create-task`}>Create New Task</a>
+                      </Button>
+                    </div>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-500">Previous: {analytics?.growth_metrics?.qr_scans?.previous || 0}</p>
-                    {analytics?.growth_metrics?.qr_scans && (
-                      <div className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs">
-                        <ArrowUp className="w-3 h-3" />
-                        {Math.abs(analytics.growth_metrics.qr_scans.growth).toFixed(1)}% from last month
-                      </div>
-                    )}
+                )}
+              </div>
+            </div>
+
+            {/* Growth Metrics */}
+            <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
+              <div className="mb-4">
+                <h3 className="text-lg sm:text-xl font-bold text-black">Monthly Growth Metrics</h3>
+                <p className="text-xs sm:text-sm text-gray-500">Current vs previous month comparison</p>
+              </div>
+              <div className="space-y-3 sm:space-y-4">
+                <div className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all p-3 sm:p-4 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500">QR Scans</p>
+                      <p className="text-lg sm:text-xl font-semibold text-black truncate">{(analytics?.growth_metrics?.qr_scans?.current || 0).toLocaleString()}</p>
+                    </div>
+                    <div className="text-left sm:text-right">
+                      <p className="text-xs sm:text-sm text-gray-500">Previous: {(analytics?.growth_metrics?.qr_scans?.previous || 0).toLocaleString()}</p>
+                      {analytics?.growth_metrics?.qr_scans && (
+                        <div className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs">
+                          <ArrowUp className="w-3 h-3" />
+                          <span className="truncate">{Math.abs(analytics.growth_metrics.qr_scans.growth).toFixed(1)}%</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
-              
-              <div className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm text-gray-500">Tasks Completed</p>
-                    <p className="text-xl font-semibold text-black">{analytics?.growth_metrics?.tasks_completed?.current || 0}</p>
-                  </div>
-                  <div className="text-right">
-                    <p className="text-sm text-gray-500">Previous: {analytics?.growth_metrics?.tasks_completed?.previous || 0}</p>
-                    {analytics?.growth_metrics?.tasks_completed && (
-                      <div className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs">
-                        <ArrowUp className="w-3 h-3" />
-                        {Math.abs(analytics.growth_metrics.tasks_completed.growth).toFixed(1)}% from last month
-                      </div>
-                    )}
+                
+                <div className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all p-3 sm:p-4 min-w-0">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-xs sm:text-sm text-gray-500">Tasks Completed</p>
+                      <p className="text-lg sm:text-xl font-semibold text-black truncate">{(analytics?.growth_metrics?.tasks_completed?.current || 0).toLocaleString()}</p>
+                    </div>
+                    <div className="text-left sm:text-right">
+                      <p className="text-xs sm:text-sm text-gray-500">Previous: {(analytics?.growth_metrics?.tasks_completed?.previous || 0).toLocaleString()}</p>
+                      {analytics?.growth_metrics?.tasks_completed && (
+                        <div className="inline-flex items-center gap-1 rounded-full bg-green-50 text-green-700 px-2 py-0.5 text-xs">
+                          <ArrowUp className="w-3 h-3" />
+                          <span className="truncate">{Math.abs(analytics.growth_metrics.tasks_completed.growth).toFixed(1)}%</span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 </div>
               </div>
@@ -608,104 +625,108 @@ const BusinessAnalytics = () => {
         </div>
 
         {/* Top Influencers and Tasks */}
-        <div className="grid lg:grid-cols-2 gap-6 mb-8">
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
-            <div className="mb-4">
-              <h3 className="text-xl font-bold text-black">Top Influencers</h3>
-              <p className="text-sm text-gray-500">Highest performing influencers by task completion</p>
+        <div className="space-y-4 sm:space-y-6 mb-6 sm:mb-8">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+            <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
+              <div className="mb-4">
+                <h3 className="text-lg sm:text-xl font-bold text-black">Top Influencers</h3>
+                <p className="text-xs sm:text-sm text-gray-500">Highest performing influencers by task completion</p>
+              </div>
+              <div className="space-y-3 sm:space-y-4">
+                {analytics?.top_influencers && analytics.top_influencers.length > 0 ? (
+                  analytics.top_influencers.map((influencer, index) => (
+                    <div key={index} className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg p-3 sm:p-4 min-w-0">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
+                          <div className="flex items-center space-x-2 shrink-0">
+                            <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-gray-100 flex items-center justify-center text-xs font-semibold">
+                              {index + 1}
+                            </div>
+                            <Avatar className="w-6 h-6 sm:w-8 sm:h-8 shrink-0">
+                              <AvatarImage src={influencer.profile_image_url} />
+                              <AvatarFallback className="text-xs">{influencer.name?.charAt(0) || 'U'}</AvatarFallback>
+                            </Avatar>
+                          </div>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-black text-sm sm:text-base truncate">{influencer.name || 'Unknown'}</p>
+                            <p className="text-xs sm:text-sm text-gray-500 truncate">@{influencer.instagram_handle || 'unknown'}</p>
+                          </div>
+                        </div>
+                        <div className="text-right shrink-0">
+                          <p className="font-semibold text-black text-sm sm:text-base">{influencer.task_count}</p>
+                          <p className="text-xs sm:text-sm text-gray-500">{(influencer.follower_count / 1000).toFixed(0)}K</p>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-center py-6 sm:py-8 text-gray-500">
+                    <p className="mb-2 text-sm">No influencer data available yet</p>
+                    <Button 
+                      asChild 
+                      size="sm"
+                      className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-3 py-1 text-xs"
+                    >
+                      <a href={`/business/${businessId}/create-task`}>Create New Task</a>
+                    </Button>
+                  </div>
+                )}
+              </div>
             </div>
-            <div className="space-y-4">
-              {analytics?.top_influencers && analytics.top_influencers.length > 0 ? (
-                analytics.top_influencers.map((influencer, index) => (
-                  <div key={index} className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-2xl p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="flex items-center space-x-2">
-                          <div className="w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center text-xs font-semibold">
+
+            <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
+              <div className="mb-4">
+                <h3 className="text-lg sm:text-xl font-bold text-black">Top Performing Tasks</h3>
+                <p className="text-xs sm:text-sm text-gray-500">Tasks with highest engagement and approval rates</p>
+              </div>
+              <div className="space-y-3 sm:space-y-4">
+                {analytics?.top_tasks && analytics.top_tasks.length > 0 ? (
+                  analytics.top_tasks.map((task, index) => (
+                    <div key={index} className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-lg p-3 sm:p-4 min-w-0">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center space-x-2 sm:space-x-3 min-w-0 flex-1">
+                          <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full border border-black/10 flex items-center justify-center text-xs font-semibold shrink-0">
                             {index + 1}
                           </div>
-                          <Avatar className="w-8 h-8">
-                            <AvatarImage src={influencer.profile_image_url} />
-                            <AvatarFallback>{influencer.name?.charAt(0) || 'U'}</AvatarFallback>
-                          </Avatar>
+                          <div className="min-w-0 flex-1">
+                            <p className="font-semibold text-black text-sm sm:text-base truncate">{task.title}</p>
+                            <p className="text-xs sm:text-sm text-gray-500 capitalize">{task.platform}</p>
+                          </div>
                         </div>
-                        <div>
-                          <p className="font-semibold text-black">{influencer.name || 'Unknown'}</p>
-                          <p className="text-sm text-gray-500">@{influencer.instagram_handle || 'unknown'}</p>
+                        <div className="text-right shrink-0">
+                          <p className="font-semibold text-black text-sm sm:text-base">{task.approval_rate}%</p>
+                          <p className="text-xs sm:text-sm text-gray-500">{task.submission_count} sub.</p>
                         </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-black">{influencer.task_count} tasks</p>
-                        <p className="text-sm text-gray-500">{(influencer.follower_count / 1000).toFixed(0)}K followers</p>
                       </div>
                     </div>
+                  ))
+                ) : (
+                  <div className="text-center py-6 sm:py-8 text-gray-500">
+                    <p className="mb-2 text-sm">No task data available yet</p>
+                    <Button 
+                      asChild 
+                      size="sm"
+                      className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-3 py-1 text-xs"
+                    >
+                      <a href={`/business/${businessId}/create-task`}>Create New Task</a>
+                    </Button>
                   </div>
-                ))
-              ) : (
-                <div className="text-center py-8 text-gray-500">
-                  <p className="mb-2">No influencer data available yet</p>
-                  <Button 
-                    asChild 
-                    className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-4 py-2 text-sm"
-                  >
-                    <a href={`/business/${businessId}/create-task`}>Create New Task</a>
-                  </Button>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6">
-            <div className="mb-4">
-              <h3 className="text-xl font-bold text-black">Top Performing Tasks</h3>
-              <p className="text-sm text-gray-500">Tasks with highest engagement and approval rates</p>
-            </div>
-            <div className="space-y-4">
-              {analytics?.top_tasks && analytics.top_tasks.length > 0 ? (
-                analytics.top_tasks.map((task, index) => (
-                  <div key={index} className="rounded-2xl border border-black/10 bg-white shadow-sm transition-all hover:-translate-y-0.5 hover:shadow-2xl p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-6 h-6 rounded-full border border-black/10 flex items-center justify-center text-xs font-semibold">
-                          {index + 1}
-                        </div>
-                        <div>
-                          <p className="font-semibold text-black">{task.title}</p>
-                          <p className="text-sm text-gray-500 capitalize">{task.platform}</p>
-                        </div>
-                      </div>
-                      <div className="text-right">
-                        <p className="font-semibold text-black">{task.approval_rate}% approval</p>
-                        <p className="text-sm text-gray-500">{task.submission_count} submissions</p>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              ) : (
-                <div className="text-center py-8 text-gray-500">
-                  <p className="mb-2">No task data available yet</p>
-                  <Button 
-                    asChild 
-                    className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-4 py-2 text-sm"
-                  >
-                    <a href={`/business/${businessId}/create-task`}>Create New Task</a>
-                  </Button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           </div>
         </div>
 
         {/* Recent User-Generated Content */}
         {analytics?.recent_content && analytics.recent_content.length > 0 && (
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-6 mb-8">
+          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 mb-6 sm:mb-8 min-w-0">
             <div className="mb-4">
-              <h3 className="text-xl font-bold text-black">Recent User-Generated Content</h3>
-              <p className="text-sm text-gray-500">Latest approved content from influencers</p>
+              <h3 className="text-lg sm:text-xl font-bold text-black">Recent User-Generated Content</h3>
+              <p className="text-xs sm:text-sm text-gray-500">Latest approved content from influencers</p>
             </div>
-            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
               {analytics.recent_content.slice(0, 10).map((content, index) => (
-                <div key={index} className="space-y-2">
+                <div key={index} className="space-y-2 min-w-0">
                   {content.proof_url && (
                     <div className="aspect-square rounded-lg overflow-hidden bg-gray-100">
                       <img 
@@ -718,9 +739,9 @@ const BusinessAnalytics = () => {
                       />
                     </div>
                   )}
-                  <div className="text-xs space-y-1">
-                    <p className="font-medium truncate text-black">{content.task_title}</p>
-                    <p className="text-gray-500">@{content.instagram_handle}</p>
+                  <div className="text-xs space-y-1 min-w-0">
+                    <p className="font-medium truncate text-black" title={content.task_title}>{content.task_title}</p>
+                    <p className="text-gray-500 truncate" title={`@${content.instagram_handle}`}>@{content.instagram_handle}</p>
                     <p className="text-gray-500">
                       {format(new Date(content.submitted_at), 'MMM dd')}
                     </p>
