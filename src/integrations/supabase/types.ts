@@ -230,6 +230,42 @@ export type Database = {
           },
         ]
       }
+      business_suspension_audit: {
+        Row: {
+          action: string
+          admin_user_id: string
+          business_email_snapshot: string | null
+          business_id: string
+          business_name_snapshot: string | null
+          created_at: string
+          details: Json | null
+          id: string
+          reason: string | null
+        }
+        Insert: {
+          action: string
+          admin_user_id: string
+          business_email_snapshot?: string | null
+          business_id: string
+          business_name_snapshot?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          reason?: string | null
+        }
+        Update: {
+          action?: string
+          admin_user_id?: string
+          business_email_snapshot?: string | null
+          business_id?: string
+          business_name_snapshot?: string | null
+          created_at?: string
+          details?: Json | null
+          id?: string
+          reason?: string | null
+        }
+        Relationships: []
+      }
       businesses: {
         Row: {
           business_name: string
@@ -1112,6 +1148,10 @@ export type Database = {
         Args: { p_business_id: string }
         Returns: string
       }
+      delete_suspended_business: {
+        Args: { p_admin_user_id: string; p_business_id: string }
+        Returns: Json
+      }
       ensure_influencer_profile: {
         Args: { p_user_id: string }
         Returns: Json
@@ -1173,6 +1213,14 @@ export type Database = {
       }
       redeem_voucher: {
         Args: { p_business_id: string; p_code: string; p_redeemed_by?: string }
+        Returns: Json
+      }
+      suspend_business: {
+        Args: {
+          p_admin_user_id: string
+          p_business_id: string
+          p_reason: string
+        }
         Returns: Json
       }
       update_business_analytics_monthly: {
