@@ -1,0 +1,121 @@
+import { useEffect, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { CheckCircle, Loader2, XCircle } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+
+const AuthCallback = () => {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+  const [success, setSuccess] = useState(false);
+
+  useEffect(() => {
+    const handleAuthCallback = async () => {
+      try {
+        // Get the next parameter (where to redirect after successful auth)
+        const next = validateNextParam(searchParams.get('next')) || '/onboarding';
+        
+        // Exchange the auth code for a session
+        const { data, error } = await supabase.auth.exchangeCodeForSession(window.location.href);
+        
+        if (error) {
+          console.error('Auth callback error:', error);
+          setError('Invalid or expired verification link. Please try signing up again.');
+          setLoading(false);
+          return;
+        }
+
+        if (!data.user) {
+          setError('Authentication failed. Please try again.');
+          setLoading(false);
+          return;
+        }
+
+        console.log('Auth callback success for user:', data.user.id);
+        
+        // Set success state briefly before redirect
+        setSuccess(true);
+        setLoading(false);
+        
+        // Small delay for user to see success state, then redirect
+        setTimeout(() => {
+          navigate(next, { replace: true });
+        }, 1000);
+
+      } catch (err) {
+        console.error('Unexpected error in auth callback:', err);
+        setError('Something went wrong during authentication. Please try again.');
+        setLoading(false);
+      }
+    };
+
+    handleAuthCallback();
+  }, [navigate, searchParams]);
+
+  // Validate and sanitize the next parameter to prevent open redirects
+  const validateNextParam = (next: string | null): string | null => {
+    if (!next) return null;
+    
+    // Only allow internal paths starting with /
+    if (!next.startsWith('/')) return null;
+    
+    // Blocklist of disallowed paths
+    const disallowed = ['/auth/callback', '/auth/confirm'];
+    if (disallowed.some(path => next.startsWith(path))) return null;
+    
+    return next;
+  };
+
+  const handleResendVerification = () => {
+    navigate('/auth');
+  };
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
+        <Card className="w-full max-w-md text-center">
+          <CardHeader>
+            <CardTitle className="flex items-center justify-center gap-2 text-red-600">
+              <XCircle className="w-6 h-6" />
+              Authentication Error
+            </CardTitle>
+            <CardDescription className="text-sm">{error}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button onClick={handleResendVerification} className="w-full">
+              Go to Sign Up
+            </Button>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50 flex items-center justify-center p-4">
+      <Card className="w-full max-w-md text-center">
+        <CardHeader>
+          <CardTitle className="flex items-center justify-center gap-2">
+            {loading ? (
+              <Loader2 className="w-6 h-6 animate-spin text-purple-600" />
+            ) : success ? (
+              <CheckCircle className="w-6 h-6 text-green-600" />
+            ) : null}
+            {loading ? 'Verifying Account...' : 'Account Verified!'}
+          </CardTitle>
+          <CardDescription>
+            {loading 
+              ? 'Please wait while we verify your account...'
+              : 'Redirecting you to complete your profile...'
+            }
+          </CardDescription>
+        </CardHeader>
+      </Card>
+    </div>
+  );
+};
+
+export default AuthCallback;

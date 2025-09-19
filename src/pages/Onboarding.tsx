@@ -2,6 +2,7 @@
 import { useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { OnboardingHeader } from '@/components/onboarding/OnboardingHeader';
 import { OnboardingForm } from '@/components/onboarding/OnboardingForm';
@@ -11,9 +12,34 @@ const Onboarding = () => {
   const navigate = useNavigate();
 
   useEffect(() => {
-    if (!user) {
-      navigate('/auth');
-    }
+    const checkOnboardingStatus = async () => {
+      if (!user) {
+        navigate('/auth');
+        return;
+      }
+
+      // Check if user already has completed onboarding
+      try {
+        const { data: influencerData } = await supabase
+          .from('influencers')
+          .select('id, verification_status')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        // If influencer profile exists with data, redirect to appropriate page
+        if (influencerData) {
+          if (influencerData.verification_status === 'approved') {
+            navigate('/businesses', { replace: true });
+          } else {
+            navigate('/verification', { replace: true });
+          }
+        }
+      } catch (error) {
+        console.error('Error checking onboarding status:', error);
+      }
+    };
+
+    checkOnboardingStatus();
   }, [user, navigate]);
 
   if (!user) return null;

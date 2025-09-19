@@ -52,18 +52,23 @@ const AuthConfirm = () => {
           // Influencer flow
           const { data: influencerData } = await supabase
             .from('influencers')
-            .select('id')
+            .select('id, verification_status')
             .eq('user_id', user.id)
             .maybeSingle();
 
           if (influencerData) {
-            // Influencer profile exists, redirect to businesses
-            console.log('Influencer profile exists, redirecting to businesses');
-            navigate('/businesses');
+            // Influencer profile exists - check verification status
+            if (influencerData.verification_status === 'approved') {
+              console.log('Influencer is approved, redirecting to businesses');
+              navigate('/businesses');
+            } else {
+              console.log('Influencer pending verification, redirecting to verification page');
+              navigate('/verification');
+            }
           } else {
-            // No influencer profile, redirect to influencer signup
-            console.log('No influencer profile, redirecting to influencer signup');
-            navigate('/influencer-signup');
+            // No influencer profile, redirect to onboarding to create it
+            console.log('No influencer profile, redirecting to onboarding');
+            navigate('/onboarding');
           }
         }
 
