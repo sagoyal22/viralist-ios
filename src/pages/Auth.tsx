@@ -526,6 +526,9 @@ const Auth = () => {
                     ...signUpData,
                     email: e.target.value
                   })} required />
+                    <p className="text-xs text-muted-foreground">
+                      <strong>Using a .edu email?</strong> If you don't see your confirmation link within 2–3 minutes, check your Spam folder or use a personal email address.
+                    </p>
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Password</Label>
