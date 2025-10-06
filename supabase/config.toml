@@ -39,3 +39,6 @@ verify_jwt = false
 
 [functions.qr-redirect]
 verify_jwt = false
+
+[functions.manual-verify-user]
+verify_jwt = false

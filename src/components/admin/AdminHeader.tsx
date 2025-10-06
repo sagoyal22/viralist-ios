@@ -13,6 +13,7 @@ export const AdminHeader = () => {
     { path: '/admin/verification', label: 'Influencer Verification', icon: Users },
     { path: '/admin/submissions', label: 'Task Submissions', icon: FileText },
     { path: '/admin/businesses', label: 'Business Management', icon: Building },
+    { path: '/admin/manual-verify', label: 'Manual User Verify', icon: Users },
   ];
 
   return (
