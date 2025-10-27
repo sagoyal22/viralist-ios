@@ -66,6 +66,10 @@ const BusinessSignup = () => {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    
+    // Prevent duplicate submissions
+    if (loading) return;
+    
     setLoading(true);
     setError(null);
 
@@ -274,7 +278,7 @@ const BusinessSignup = () => {
             <Button 
               type="submit" 
               disabled={loading} 
-              className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-bold px-6 py-3 rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all"
+              className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-bold px-6 py-3 rounded-full shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
               aria-label="Complete business profile"
             >
               {loading ? 'Creating Profile...' : 'Complete Profile'}
