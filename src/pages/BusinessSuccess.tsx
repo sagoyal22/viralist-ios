@@ -16,21 +16,28 @@ const BusinessSuccess = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!user || !businessId) {
+    if (!user) {
       navigate('/auth');
       return;
     }
 
     const fetchBusiness = async () => {
-      const { data, error } = await supabase
+      let query = supabase
         .from('businesses')
         .select('*')
-        .eq('id', businessId)
-        .eq('user_id', user.id)
-        .single();
+        .eq('user_id', user.id);
+
+      // If businessId is provided in URL, use it, otherwise just get user's business
+      if (businessId) {
+        query = query.eq('id', businessId);
+      }
+
+      const { data, error } = await query.single();
 
       if (data) {
         setBusiness(data);
+      } else if (error) {
+        console.error('Error fetching business:', error);
       }
       setLoading(false);
     };

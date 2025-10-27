@@ -85,7 +85,7 @@ const UnifiedSignup = () => {
       if (accountType === 'business') {
         // Create business profile
         console.log('Creating business profile...');
-        const { error: businessError } = await supabase
+        const { data: businessData, error: businessError } = await supabase
           .from('businesses')
           .insert({
             user_id: newUser.id,
@@ -93,7 +93,9 @@ const UnifiedSignup = () => {
             industry: formData.industry as any,
             location: formData.location,
             description: formData.bio
-          });
+          })
+          .select()
+          .single();
 
         if (businessError) {
           console.error('Business creation error:', businessError);
@@ -103,9 +105,12 @@ const UnifiedSignup = () => {
         console.log('Business profile created successfully');
         toast({
           title: "Business Account Created",
-          description: "Please check your email to confirm your account!",
+          description: "Your business profile is being set up!",
         });
         
+        // Navigate to business success page
+        navigate(`/business/${businessData.id}/success`);
+        return;
       } else {
         // Create influencer profile
         console.log('Creating influencer profile...');
@@ -164,7 +169,10 @@ const UnifiedSignup = () => {
         });
       }
 
-      navigate('/auth');
+      // Only navigate to /auth for influencers
+      if (accountType === 'influencer') {
+        navigate('/auth');
+      }
 
     } catch (error: any) {
       console.error('Signup error:', error);

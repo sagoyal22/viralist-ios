@@ -103,8 +103,8 @@ const BusinessSignup = () => {
         description: "Your business profile has been created successfully!",
       });
 
-      // Redirect to business dashboard
-      navigate(`/business/${data.id}/dashboard`);
+      // Redirect to business verification/success page
+      navigate(`/business/${data.id}/success`);
     } catch (error: any) {
       console.error('Business signup error:', error);
       setError(error.message || 'Failed to create business profile');

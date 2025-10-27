@@ -40,9 +40,9 @@ const AuthConfirm = () => {
             .maybeSingle();
 
           if (businessData) {
-            // Business profile exists, redirect to dashboard
-            console.log('Business profile exists, redirecting to dashboard');
-            navigate(`/business/${businessData.id}/dashboard`);
+            // Business profile exists, redirect to success page
+            console.log('Business profile exists, redirecting to success page');
+            navigate(`/business/${businessData.id}/success`);
           } else {
             // No business profile, redirect to business signup
             console.log('No business profile, redirecting to business signup');
