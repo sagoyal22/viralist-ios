@@ -24,52 +24,54 @@ const AuthConfirm = () => {
           return;
         }
 
-        // Get role from URL params or fallback to localStorage
+        console.log('Auth confirmation - User ID:', user.id);
+
+        // First check if business profile exists
+        const { data: businessData } = await supabase
+          .from('businesses')
+          .select('id')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (businessData) {
+          // Business profile exists, redirect to success page
+          console.log('Business profile exists, redirecting to success page');
+          navigate(`/business/${businessData.id}/success`);
+          return;
+        }
+
+        // Then check if influencer profile exists
+        const { data: influencerData } = await supabase
+          .from('influencers')
+          .select('id, verification_status')
+          .eq('user_id', user.id)
+          .maybeSingle();
+
+        if (influencerData) {
+          // Influencer profile exists - check verification status
+          if (influencerData.verification_status === 'approved') {
+            console.log('Influencer is approved, redirecting to businesses');
+            navigate('/businesses');
+          } else {
+            console.log('Influencer pending verification, redirecting to verification page');
+            navigate('/verification');
+          }
+          return;
+        }
+
+        // No profile exists - check URL/localStorage for intended role
         const roleFromUrl = searchParams.get('role');
         const roleFromStorage = localStorage.getItem('signupUserType');
         const userRole = roleFromUrl || roleFromStorage || 'influencer';
 
-        console.log('Auth confirmation - Role:', userRole, 'User ID:', user.id);
+        console.log('No profile found, using role:', userRole);
 
         if (userRole === 'business') {
-          // Check if business profile exists
-          const { data: businessData } = await supabase
-            .from('businesses')
-            .select('id')
-            .eq('user_id', user.id)
-            .maybeSingle();
-
-          if (businessData) {
-            // Business profile exists, redirect to success page
-            console.log('Business profile exists, redirecting to success page');
-            navigate(`/business/${businessData.id}/success`);
-          } else {
-            // No business profile, redirect to business signup
-            console.log('No business profile, redirecting to business signup');
-            navigate('/business-signup');
-          }
+          // Redirect to business signup to create profile
+          navigate('/business-signup');
         } else {
-          // Influencer flow
-          const { data: influencerData } = await supabase
-            .from('influencers')
-            .select('id, verification_status')
-            .eq('user_id', user.id)
-            .maybeSingle();
-
-          if (influencerData) {
-            // Influencer profile exists - check verification status
-            if (influencerData.verification_status === 'approved') {
-              console.log('Influencer is approved, redirecting to businesses');
-              navigate('/businesses');
-            } else {
-              console.log('Influencer pending verification, redirecting to verification page');
-              navigate('/verification');
-            }
-          } else {
-            // No influencer profile, redirect to onboarding to create it
-            console.log('No influencer profile, redirecting to onboarding');
-            navigate('/onboarding');
-          }
+          // Redirect to influencer onboarding to create profile
+          navigate('/onboarding');
         }
 
         // Clean up localStorage
@@ -98,10 +100,10 @@ const AuthConfirm = () => {
           </CardHeader>
           <CardContent>
             <button
-              onClick={() => navigate('/auth')}
+              onClick={() => navigate('/signup')}
               className="w-full bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-lg px-4 py-2 hover:opacity-90 transition-opacity"
             >
-              Try Again
+              Back to Sign Up
             </button>
           </CardContent>
         </Card>

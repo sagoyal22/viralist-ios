@@ -15,9 +15,6 @@ const AuthCallback = () => {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
-        // Get the next parameter (where to redirect after successful auth)
-        const next = validateNextParam(searchParams.get('next')) || '/onboarding';
-        
         // Exchange the auth code for a session
         const { data, error } = await supabase.auth.exchangeCodeForSession(window.location.href);
         
@@ -40,9 +37,9 @@ const AuthCallback = () => {
         setSuccess(true);
         setLoading(false);
         
-        // Small delay for user to see success state, then redirect
+        // Redirect to /auth/confirm which will determine the correct path based on user type
         setTimeout(() => {
-          navigate(next, { replace: true });
+          navigate('/auth/confirm', { replace: true });
         }, 1000);
 
       } catch (err) {
@@ -70,7 +67,7 @@ const AuthCallback = () => {
   };
 
   const handleResendVerification = () => {
-    navigate('/auth');
+    navigate('/signup');
   };
 
   if (error) {
