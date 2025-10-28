@@ -302,8 +302,36 @@ const Auth = () => {
         setLoading(false);
         return;
       }
+      
+      // Check if this is a signup flow
+      const isSignup = localStorage.getItem('business_signup_pending') === '1';
+      
+      if (isSignup) {
+        // Complete the signup first
+        localStorage.removeItem('business_signup_pending');
+        const redirectUrl = `${window.location.origin}/auth/callback?type=business`;
+        
+        const { error: signUpError } = await supabase.auth.signUp({
+          email: signInData.email,
+          password: signInData.password,
+          options: {
+            emailRedirectTo: redirectUrl,
+            data: {
+              user_type: 'business'
+            }
+          }
+        });
+        
+        if (signUpError) {
+          setError(signUpError.message || 'Failed to create account');
+          setLoading(false);
+          return;
+        }
+      }
+      
       localStorage.removeItem('business_verification_in_progress');
-      // Sign in again now that code is verified
+      
+      // Sign in now that code is verified
       const { error: finalErr } = await signIn(signInData.email, signInData.password);
       if (finalErr) {
         setError(finalErr.message || 'Failed to complete login');
@@ -326,24 +354,19 @@ const Auth = () => {
 
     // Save user type and onboarding step to localStorage before signup
     localStorage.setItem('signupUserType', accountType);
-    localStorage.setItem('signupStep', 'step1'); // Store the current step
+    localStorage.setItem('signupStep', 'step1');
 
-    // Business accounts use custom verification flow
+    // Business accounts: Don't use Supabase signup - just send verification code
     if (accountType === 'business') {
       try {
-        const redirectUrl = `${window.location.origin}/auth/callback?type=business`;
-        
-        const { data, error: signUpError } = await supabase.auth.signUp({
+        // Check if email already exists
+        const { data: existingUser } = await supabase.auth.signInWithPassword({
           email: signUpData.email,
-          password: signUpData.password,
-          options: {
-            emailRedirectTo: redirectUrl,
-            data: {
-              user_type: 'business'
-            }
-          }
+          password: 'temporary-check'
         });
-        if (signUpError) throw signUpError;
+        
+        // If we get here without error, user might exist - but we'll proceed anyway
+        // The actual check will happen when they verify
         
         // Generate verification code
         const { data: verificationCode, error: codeError } = await supabase.rpc('generate_admin_verification_code', {
@@ -353,6 +376,8 @@ const Auth = () => {
           throw new Error('Failed to generate verification code. Please try again.');
         }
 
+        console.log('Generated verification code for business signup:', verificationCode);
+
         // Send verification email
         const { error: sendErr } = await supabase.functions.invoke('send-business-login-code', {
           body: { email: signUpData.email, verificationCode }
@@ -361,14 +386,20 @@ const Auth = () => {
           throw new Error(sendErr.message || 'Failed to send verification email. Please try again.');
         }
         
-        // Switch to sign-in tab and show verification form
-        setSignInData({ email: signUpData.email, password: signUpData.password });
-        setAwaitingBusinessVerification(true);
-        setSuccess('Verification code sent to your email. Please check your inbox.');
+        console.log('Verification email sent successfully');
         
-        // Trigger tab switch
-        const signInTab = document.querySelector('[value="signin"]') as HTMLElement;
-        signInTab?.click();
+        // Store signup data for later
+        setSignInData({ email: signUpData.email, password: signUpData.password });
+        localStorage.setItem('business_signup_pending', '1');
+        localStorage.setItem('business_verification_in_progress', '1');
+        setAwaitingBusinessVerification(true);
+        setSuccess('Verification code sent! Please check your email and enter the 6-digit code below.');
+        
+        // Switch to sign-in tab
+        setTimeout(() => {
+          const signInTab = document.querySelector('[value="signin"]') as HTMLElement;
+          signInTab?.click();
+        }, 100);
       } catch (err: any) {
         console.error('Business signup error:', err);
         setError(err.message || 'Failed to create account. Please try again.');
