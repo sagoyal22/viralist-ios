@@ -74,10 +74,17 @@ const Auth = () => {
       }
       // Business 2FA in-progress guard (only check in-progress, not the initial check flag)
       const businessInProgress = localStorage.getItem('business_verification_in_progress') === '1';
+      const pendingEmail = (localStorage.getItem('business_verification_email') || '').toLowerCase();
       if (businessInProgress) {
-        console.log('Business 2FA in progress, signing out');
-        await supabase.auth.signOut({ scope: 'local' });
-        return;
+        if (pendingEmail && pendingEmail === (user.email || '').toLowerCase()) {
+          console.log('Business 2FA in progress for this user, signing out to show code entry');
+          await supabase.auth.signOut({ scope: 'local' });
+          return;
+        } else {
+          console.log('Clearing stale business 2FA flags');
+          localStorage.removeItem('business_verification_in_progress');
+          localStorage.removeItem('business_verification_email');
+        }
       }
 
       try {
@@ -182,6 +189,9 @@ const Auth = () => {
       // Set flag before sign-in to prevent race condition
       localStorage.setItem('business_verification_check', '1');
       console.log('Starting regular login for:', signInData.email);
+      // Clear any stale business 2FA flags
+      localStorage.removeItem('business_verification_in_progress');
+      localStorage.removeItem('business_verification_email');
       
       // Verify password first
       const { error } = await supabase.auth.signInWithPassword({
@@ -216,6 +226,7 @@ const Auth = () => {
           // Start business 2FA flow
           console.log('Business account detected, starting 2FA');
           localStorage.setItem('business_verification_in_progress', '1');
+          localStorage.setItem('business_verification_email', signInData.email.trim().toLowerCase());
           localStorage.removeItem('business_verification_check');
           await supabase.auth.signOut({ scope: 'local' });
 
@@ -322,6 +333,7 @@ const Auth = () => {
       }
       
       localStorage.removeItem('business_verification_in_progress');
+      localStorage.removeItem('business_verification_email');
       
       // Sign in now that code is verified
       const { error: finalErr } = await signIn(signInData.email, signInData.password);
