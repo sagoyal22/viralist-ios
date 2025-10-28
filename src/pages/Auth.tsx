@@ -251,8 +251,8 @@ const Auth = () => {
         data: result,
         error: verifyError
       } = await supabase.rpc('verify_admin_code_enhanced', {
-        admin_email: signInData.email,
-        submitted_code: verificationCode
+        admin_email: signInData.email.trim().toLowerCase(),
+        submitted_code: verificationCode.replace(/\s|-/g, '')
       });
       if (verifyError) {
         throw verifyError;
@@ -292,8 +292,8 @@ const Auth = () => {
     setError('');
     try {
       const { data: result, error: verifyErr } = await supabase.rpc('verify_admin_code_enhanced', {
-        admin_email: signInData.email,
-        submitted_code: verificationCode
+        admin_email: signInData.email.trim().toLowerCase(),
+        submitted_code: verificationCode.replace(/\s|-/g, '')
       });
       if (verifyErr) throw verifyErr;
       const typed = result as { valid: boolean; error: string | null };
