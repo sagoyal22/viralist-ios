@@ -43,6 +43,14 @@ const Auth = () => {
     }
   }, [urlUserType]);
 
+  // Restore business verification state on mount
+  useEffect(() => {
+    const businessVerificationPending = localStorage.getItem('business_verification_in_progress') === '1';
+    if (businessVerificationPending) {
+      setAwaitingBusinessVerification(true);
+    }
+  }, []);
+
   // Handle redirect after login
   useEffect(() => {
     const checkUserAndRedirect = async () => {
