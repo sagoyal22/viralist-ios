@@ -232,7 +232,7 @@ const Auth = () => {
 
           // Generate verification code (reuse admin code generator)
           const { data: businessCode, error: codeErr } = await supabase.rpc('generate_admin_verification_code', {
-            admin_email: signInData.email
+            admin_email: signInData.email.trim().toLowerCase()
           });
           if (codeErr) {
             localStorage.removeItem('business_verification_in_progress');
@@ -321,7 +321,7 @@ const Auth = () => {
     setError('');
     try {
       const { data: result, error: verifyErr } = await supabase.rpc('verify_admin_code_enhanced', {
-        admin_email: signInData.email.trim().toLowerCase(),
+        admin_email: (localStorage.getItem('business_verification_email') || signInData.email).trim().toLowerCase(),
         submitted_code: verificationCode.replace(/\s|-/g, '')
       });
       if (verifyErr) throw verifyErr;
