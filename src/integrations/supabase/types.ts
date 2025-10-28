@@ -109,6 +109,7 @@ export type Database = {
           id: string
           updated_at: string
           used: boolean
+          used_at: string | null
           verification_code: string
         }
         Insert: {
@@ -118,6 +119,7 @@ export type Database = {
           id?: string
           updated_at?: string
           used?: boolean
+          used_at?: string | null
           verification_code: string
         }
         Update: {
@@ -127,6 +129,7 @@ export type Database = {
           id?: string
           updated_at?: string
           used?: boolean
+          used_at?: string | null
           verification_code?: string
         }
         Relationships: []
