@@ -672,7 +672,7 @@ export type Database = {
           business_id: string
           converted_to_signup: boolean | null
           id: string
-          ip_address: unknown | null
+          ip_address: unknown
           scanned_at: string | null
           scanned_by: string | null
           user_agent: string | null
@@ -681,7 +681,7 @@ export type Database = {
           business_id: string
           converted_to_signup?: boolean | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           scanned_at?: string | null
           scanned_by?: string | null
           user_agent?: string | null
@@ -690,7 +690,7 @@ export type Database = {
           business_id?: string
           converted_to_signup?: boolean | null
           id?: string
-          ip_address?: unknown | null
+          ip_address?: unknown
           scanned_at?: string | null
           scanned_by?: string | null
           user_agent?: string | null
@@ -1140,10 +1140,7 @@ export type Database = {
         }
         Returns: boolean
       }
-      cleanup_expired_admin_codes: {
-        Args: Record<PropertyKey, never>
-        Returns: number
-      }
+      cleanup_expired_admin_codes: { Args: never; Returns: number }
       create_business_qr_code: {
         Args: { p_business_id: string }
         Returns: string
@@ -1152,10 +1149,7 @@ export type Database = {
         Args: { p_admin_user_id: string; p_business_id: string }
         Returns: Json
       }
-      ensure_influencer_profile: {
-        Args: { p_user_id: string }
-        Returns: Json
-      }
+      ensure_influencer_profile: { Args: { p_user_id: string }; Returns: Json }
       generate_admin_verification_code: {
         Args: { admin_email: string }
         Returns: string
@@ -1164,14 +1158,8 @@ export type Database = {
         Args: { admin_email: string }
         Returns: Json
       }
-      generate_qr_token: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
-      generate_viral_username: {
-        Args: Record<PropertyKey, never>
-        Returns: string
-      }
+      generate_qr_token: { Args: never; Returns: string }
+      generate_viral_username: { Args: never; Returns: string }
       get_business_analytics: {
         Args: { target_business_id: string }
         Returns: Json
@@ -1180,26 +1168,14 @@ export type Database = {
         Args: { p_business_id: string }
         Returns: Json
       }
-      get_user_email: {
-        Args: { user_id: string }
-        Returns: string
-      }
-      get_user_email_safe: {
-        Args: { user_id: string }
-        Returns: string
-      }
+      get_user_email: { Args: { user_id: string }; Returns: string }
+      get_user_email_safe: { Args: { user_id: string }; Returns: string }
       increment_qr_scan: {
         Args: { target_business_id: string }
         Returns: undefined
       }
-      is_admin_email: {
-        Args: { email_address: string }
-        Returns: boolean
-      }
-      is_user_admin: {
-        Args: { user_id: string }
-        Returns: boolean
-      }
+      is_admin_email: { Args: { email_address: string }; Returns: boolean }
+      is_user_admin: { Args: { user_id: string }; Returns: boolean }
       queue_admin_notification: {
         Args: {
           p_action: string
@@ -1223,10 +1199,7 @@ export type Database = {
         }
         Returns: Json
       }
-      update_business_analytics_monthly: {
-        Args: Record<PropertyKey, never>
-        Returns: undefined
-      }
+      update_business_analytics_monthly: { Args: never; Returns: undefined }
       verify_admin_code: {
         Args: { admin_email: string; submitted_code: string }
         Returns: boolean
