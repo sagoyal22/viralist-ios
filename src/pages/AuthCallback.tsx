@@ -21,7 +21,21 @@ const AuthCallback = () => {
         // Exchange the auth code for a session
         const { data, error } = await supabase.auth.exchangeCodeForSession(window.location.href);
         
+        // If Supabase says the link is invalid/expired, it's often because it was already used.
+        // In that case, if we already have a valid session, continue as success.
         if (error) {
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData.session?.user) {
+            console.warn('Link invalid but session exists; continuing.');
+            setSuccess(true);
+            setLoading(false);
+            setTimeout(() => {
+              if (userType === 'business') navigate('/business-signup', { replace: true });
+              else navigate('/influencer-signup', { replace: true });
+            }, 400);
+            return;
+          }
+
           console.error('Auth callback error:', error);
           setError('Invalid or expired verification link. Please try signing up again.');
           setLoading(false);
@@ -29,6 +43,18 @@ const AuthCallback = () => {
         }
 
         if (!data.user) {
+          // Same recovery: if user already has a session, continue
+          const { data: sessionData } = await supabase.auth.getSession();
+          if (sessionData.session?.user) {
+            setSuccess(true);
+            setLoading(false);
+            setTimeout(() => {
+              if (userType === 'business') navigate('/business-signup', { replace: true });
+              else navigate('/influencer-signup', { replace: true });
+            }, 400);
+            return;
+          }
+
           setError('Authentication failed. Please try again.');
           setLoading(false);
           return;
@@ -47,7 +73,7 @@ const AuthCallback = () => {
           } else {
             navigate('/influencer-signup', { replace: true });
           }
-        }, 1000);
+        }, 400);
 
       } catch (err) {
         console.error('Unexpected error in auth callback:', err);
@@ -74,7 +100,9 @@ const AuthCallback = () => {
   };
 
   const handleResendVerification = () => {
-    navigate('/signup');
+    const userType = searchParams.get('type') || 'influencer';
+    if (userType === 'business') navigate('/business-signup');
+    else navigate('/influencer-signup');
   };
 
   if (error) {
