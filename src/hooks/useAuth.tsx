@@ -41,10 +41,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, []);
 
   const signUp = async (email: string, password: string) => {
-    // Get user type from localStorage to include in redirect
+    // Get user type from localStorage to determine redirect
     const signupIntent = localStorage.getItem('signupUserType') || 'influencer';
-    // Redirect to auth/confirm which will handle routing based on user type
-    const redirectUrl = `https://viralist.live/auth/confirm?role=${signupIntent}`;
+    // Redirect directly to the appropriate signup page
+    const redirectUrl = signupIntent === 'business' 
+      ? `https://viralist.live/business-signup`
+      : `https://viralist.live/influencer-signup`;
     
     const { data, error } = await supabase.auth.signUp({
       email,

@@ -70,8 +70,8 @@ const AuthConfirm = () => {
           // Redirect to business signup to create profile
           navigate('/business-signup');
         } else {
-          // Redirect to influencer onboarding to create profile
-          navigate('/onboarding');
+          // Redirect to influencer signup to create profile
+          navigate('/influencer-signup');
         }
 
         // Clean up localStorage

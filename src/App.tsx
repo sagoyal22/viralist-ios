@@ -10,7 +10,7 @@ import AuthConfirm from "./pages/AuthConfirm";
 import AuthCallback from "./pages/AuthCallback";
 import Signup from "./pages/Signup";
 import UnifiedSignup from "./pages/UnifiedSignup";
-import Onboarding from "./pages/Onboarding";
+
 import Verification from "./pages/Verification";
 import QRLanding from "./pages/QRLanding";
 import QRRedirect from "./pages/QRRedirect";
@@ -64,7 +64,7 @@ const App = () => (
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/unified-signup" element={<UnifiedSignup />} />
-            <Route path="/onboarding" element={<Onboarding />} />
+            
             <Route path="/verification" element={<Verification />} />
             <Route path="/profile" element={<Profile />} />
             <Route path="/business-profile" element={<BusinessProfile />} />
