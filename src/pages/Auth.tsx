@@ -62,9 +62,10 @@ const Auth = () => {
         }
         return;
       }
-      // Business 2FA in progress guard
+      // Business 2FA check/in-progress guards
+      const businessCheck = localStorage.getItem('business_verification_check') === '1';
       const businessInProgress = localStorage.getItem('business_verification_in_progress') === '1';
-      if (businessInProgress) {
+      if (businessCheck || businessInProgress) {
         await supabase.auth.signOut({ scope: 'local' });
         return;
       }
@@ -171,12 +172,16 @@ const Auth = () => {
         setError(error.message || 'Failed to send verification code');
       }
     } else {
+      // Set flag before sign-in to prevent race condition
+      localStorage.setItem('business_verification_check', '1');
+      
       // Verify password first
       const { error } = await supabase.auth.signInWithPassword({
         email: signInData.email,
         password: signInData.password
       });
       if (error) {
+        localStorage.removeItem('business_verification_check');
         setError(error.message);
         setLoading(false);
         return;
@@ -196,6 +201,7 @@ const Auth = () => {
         if (businessData) {
           // Start business 2FA flow
           localStorage.setItem('business_verification_in_progress', '1');
+          localStorage.removeItem('business_verification_check');
           await supabase.auth.signOut({ scope: 'local' });
 
           // Generate verification code (reuse admin code generator)
@@ -203,6 +209,7 @@ const Auth = () => {
             admin_email: signInData.email
           });
           if (codeErr) {
+            localStorage.removeItem('business_verification_in_progress');
             setError('Failed to generate verification code. Please try again.');
             setLoading(false);
             return;
@@ -218,6 +225,7 @@ const Auth = () => {
             body: JSON.stringify({ email: signInData.email, verificationCode: businessCode })
           });
           if (!resp.ok) {
+            localStorage.removeItem('business_verification_in_progress');
             setError('Failed to send verification email. Please try again.');
             setLoading(false);
             return;
@@ -227,10 +235,14 @@ const Auth = () => {
           setSuccess('We sent a verification code to your email.');
           setLoading(false);
           return;
+        } else {
+          // Not a business, clear the check flag
+          localStorage.removeItem('business_verification_check');
         }
       }
 
       // Regular user (influencer) login completes here; redirect will occur via auth listener
+      localStorage.removeItem('business_verification_check');
       setLoading(false);
     }
     setLoading(false);
