@@ -156,20 +156,12 @@ const Auth = () => {
           return;
         }
 
-        // Send verification email
-        const response = await fetch('https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/send-admin-verification-email', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': `Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1Z3VkeHBtbXlxanlhcnhodGRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTEyMzY1MzgsImV4cCI6MjA2NjgxMjUzOH0.kWp2LjCg21SmB6qdtA4WM6rm6H047hEhgxJLnmQIeu8`
-          },
-          body: JSON.stringify({
-            email: signInData.email,
-            verificationCode: verificationCode
-          })
+        // Send verification email via Supabase invoke for reliable CORS/logging
+        const { error: sendErr } = await supabase.functions.invoke('send-admin-verification-email', {
+          body: { email: signInData.email, verificationCode }
         });
-        if (!response.ok) {
-          throw new Error('Failed to send verification email');
+        if (sendErr) {
+          throw new Error(sendErr.message || 'Failed to send verification email');
         }
         setAwaitingVerification(true);
         setSuccess('Verification code sent to your email. Please check your inbox.');
@@ -222,18 +214,13 @@ const Auth = () => {
             return;
           }
 
-          // Send verification email via dedicated function
-          const resp = await fetch('https://uugudxpmmyqjyarxhtds.supabase.co/functions/v1/send-business-login-code', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV1Z3VkeHBtbXlxanlhcnhodGRzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTEyMzY1MzgsImV4cCI6MjA2NjgxMjUzOH0.kWp2LjCg21SmB6qdtA4WM6rm6H047hEhgxJLnmQIeu8'}`
-            },
-            body: JSON.stringify({ email: signInData.email, verificationCode: businessCode })
+          // Send verification email via Supabase invoke (more reliable than fetch)
+          const { error: sendErr } = await supabase.functions.invoke('send-business-login-code', {
+            body: { email: signInData.email, verificationCode: businessCode }
           });
-          if (!resp.ok) {
+          if (sendErr) {
             localStorage.removeItem('business_verification_in_progress');
-            setError('Failed to send verification email. Please try again.');
+            setError(sendErr.message || 'Failed to send verification email. Please try again.');
             setLoading(false);
             return;
           }

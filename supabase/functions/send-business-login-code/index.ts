@@ -23,7 +23,15 @@ const handler = async (req: Request): Promise<Response> => {
   try {
     const { email, verificationCode }: BusinessVerificationRequest = await req.json();
 
-    const emailResponse = await resend.emails.send({
+    // Basic validation
+    if (!email || !verificationCode) {
+      return new Response(JSON.stringify({ error: 'Missing email or verification code' }), {
+        status: 400,
+        headers: { 'Content-Type': 'application/json', ...corsHeaders },
+      });
+    }
+
+    const sendResult = await resend.emails.send({
       from: "Viralist Security <security@viralist.live>",
       to: [email],
       subject: "Your Viralist Login Verification Code",
@@ -60,7 +68,16 @@ const handler = async (req: Request): Promise<Response> => {
       `,
     });
 
-    console.log("Business login verification email sent:", emailResponse);
+    const resendError = (sendResult as any)?.error;
+    if (resendError) {
+      console.error("Resend error in send-business-login-code:", resendError);
+      return new Response(
+        JSON.stringify({ success: false, error: resendError.message || 'Email send failed' }),
+        { status: 500, headers: { "Content-Type": "application/json", ...corsHeaders } }
+      );
+    }
+
+    console.log("Business login verification email sent:", sendResult);
 
     return new Response(JSON.stringify({ success: true }), {
       status: 200,
