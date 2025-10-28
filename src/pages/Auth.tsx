@@ -62,10 +62,9 @@ const Auth = () => {
         }
         return;
       }
-      // Business 2FA check/in-progress guards
-      const businessCheck = localStorage.getItem('business_verification_check') === '1';
+      // Business 2FA in-progress guard (only check in-progress, not the initial check flag)
       const businessInProgress = localStorage.getItem('business_verification_in_progress') === '1';
-      if (businessCheck || businessInProgress) {
+      if (businessInProgress) {
         await supabase.auth.signOut({ scope: 'local' });
         return;
       }
