@@ -44,10 +44,26 @@ const BusinessSignup = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!user) {
-      navigate('/auth?type=business');
-      return;
-    }
+    const checkExistingProfile = async () => {
+      if (!user) {
+        navigate('/auth?type=business');
+        return;
+      }
+
+      // Check if business profile already exists
+      const { data: businessData } = await supabase
+        .from('businesses')
+        .select('id')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (businessData) {
+        // Business profile exists, redirect to success page
+        navigate(`/business/${businessData.id}/success`);
+      }
+    };
+
+    checkExistingProfile();
   }, [user, navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {

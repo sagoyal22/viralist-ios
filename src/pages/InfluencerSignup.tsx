@@ -27,10 +27,30 @@ const InfluencerSignup = () => {
   });
 
   useEffect(() => {
-    if (!user) {
-      navigate('/auth?type=influencer');
-      return;
-    }
+    const checkExistingProfile = async () => {
+      if (!user) {
+        navigate('/auth?type=influencer');
+        return;
+      }
+
+      // Check if influencer profile already exists
+      const { data: influencerData } = await supabase
+        .from('influencers')
+        .select('id, verification_status')
+        .eq('user_id', user.id)
+        .maybeSingle();
+
+      if (influencerData) {
+        // Influencer profile exists - check verification status
+        if (influencerData.verification_status === 'approved') {
+          navigate('/businesses');
+        } else {
+          navigate('/verification');
+        }
+      }
+    };
+
+    checkExistingProfile();
   }, [user, navigate]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
