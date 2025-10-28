@@ -15,6 +15,9 @@ const AuthCallback = () => {
   useEffect(() => {
     const handleAuthCallback = async () => {
       try {
+        // Get user type from URL parameter
+        const userType = searchParams.get('type') || 'influencer';
+        
         // Exchange the auth code for a session
         const { data, error } = await supabase.auth.exchangeCodeForSession(window.location.href);
         
@@ -31,15 +34,19 @@ const AuthCallback = () => {
           return;
         }
 
-        console.log('Auth callback success for user:', data.user.id);
+        console.log('Auth callback success for user:', data.user.id, 'type:', userType);
         
         // Set success state briefly before redirect
         setSuccess(true);
         setLoading(false);
         
-        // Redirect to /auth/confirm which will determine the correct path based on user type
+        // Redirect directly to the appropriate signup page based on user type
         setTimeout(() => {
-          navigate('/auth/confirm', { replace: true });
+          if (userType === 'business') {
+            navigate('/business-signup', { replace: true });
+          } else {
+            navigate('/influencer-signup', { replace: true });
+          }
         }, 1000);
 
       } catch (err) {

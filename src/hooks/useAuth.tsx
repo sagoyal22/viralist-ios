@@ -44,8 +44,8 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Store user type for routing after callback
     const signupIntent = localStorage.getItem('signupUserType') || 'influencer';
     
-    // Redirect to auth callback which will exchange code and route to appropriate page
-    const redirectUrl = `${window.location.origin}/auth/callback`;
+    // Include user type in redirect URL so email link knows where to send user
+    const redirectUrl = `${window.location.origin}/auth/callback?type=${signupIntent}`;
     
     const { data, error } = await supabase.auth.signUp({
       email,
