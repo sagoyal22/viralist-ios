@@ -56,6 +56,8 @@ const Auth = () => {
     const checkUserAndRedirect = async () => {
       if (!user) return;
 
+      console.log('Auth redirect check - User:', user.email, 'User ID:', user.id);
+
       // Check for admin credentials with OTP requirement
       if (user.email === 'viralist.llc@gmail.com') {
         const otpVerified = localStorage.getItem('admin_otp_verified') === '1';
@@ -73,6 +75,7 @@ const Auth = () => {
       // Business 2FA in-progress guard (only check in-progress, not the initial check flag)
       const businessInProgress = localStorage.getItem('business_verification_in_progress') === '1';
       if (businessInProgress) {
+        console.log('Business 2FA in progress, signing out');
         await supabase.auth.signOut({ scope: 'local' });
         return;
       }
@@ -82,7 +85,9 @@ const Auth = () => {
         const {
           data: businessData
         } = await supabase.from('businesses').select('id').eq('user_id', user.id).maybeSingle();
+        console.log('Business check:', businessData);
         if (businessData) {
+          console.log('Redirecting to business dashboard:', businessData.id);
           navigate(`/business/${businessData.id}/dashboard`);
           return;
         }
@@ -91,13 +96,16 @@ const Auth = () => {
         const {
           data: influencerData
         } = await supabase.from('influencers').select('id').eq('user_id', user.id).maybeSingle();
+        console.log('Influencer check:', influencerData);
         if (influencerData) {
+          console.log('Redirecting to businesses page');
           navigate('/businesses');
           return;
         }
 
         // If neither business nor influencer exists, redirect to appropriate signup
         const savedUserType = localStorage.getItem('signupUserType');
+        console.log('No profile found, saved user type:', savedUserType);
         if (savedUserType === 'business') {
           localStorage.removeItem('signupUserType');
           navigate('/business-signup');
@@ -173,6 +181,7 @@ const Auth = () => {
     } else {
       // Set flag before sign-in to prevent race condition
       localStorage.setItem('business_verification_check', '1');
+      console.log('Starting regular login for:', signInData.email);
       
       // Verify password first
       const { error } = await supabase.auth.signInWithPassword({
@@ -180,15 +189,19 @@ const Auth = () => {
         password: signInData.password
       });
       if (error) {
+        console.error('Login error:', error);
         localStorage.removeItem('business_verification_check');
         setError(error.message);
         setLoading(false);
         return;
       }
 
+      console.log('Password verification successful');
+
       // Determine if this user is a business
       const { data: userData } = await supabase.auth.getUser();
       const currentUserId = userData.user?.id;
+      console.log('Current user ID:', currentUserId);
 
       if (currentUserId) {
         const { data: businessData } = await supabase
@@ -197,8 +210,11 @@ const Auth = () => {
           .eq('user_id', currentUserId)
           .maybeSingle();
 
+        console.log('Business data check:', businessData);
+
         if (businessData) {
           // Start business 2FA flow
+          console.log('Business account detected, starting 2FA');
           localStorage.setItem('business_verification_in_progress', '1');
           localStorage.removeItem('business_verification_check');
           await supabase.auth.signOut({ scope: 'local' });
@@ -231,11 +247,13 @@ const Auth = () => {
           return;
         } else {
           // Not a business, clear the check flag
+          console.log('Not a business account, login complete');
           localStorage.removeItem('business_verification_check');
         }
       }
 
       // Regular user (influencer) login completes here; redirect will occur via auth listener
+      console.log('Regular login complete, waiting for redirect');
       localStorage.removeItem('business_verification_check');
       setLoading(false);
     }
