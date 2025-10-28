@@ -229,6 +229,8 @@ const Auth = () => {
           console.log('Business account detected, starting 2FA');
           localStorage.setItem('business_verification_in_progress', '1');
           localStorage.setItem('business_verification_email', signInData.email.trim().toLowerCase());
+          // Persist password temporarily for post-OTP login (session-only)
+          sessionStorage.setItem('business_pending_password', signInData.password);
           localStorage.removeItem('business_verification_check');
           await supabase.auth.signOut({ scope: 'local' });
 
@@ -353,7 +355,15 @@ const Auth = () => {
       localStorage.removeItem('business_verification_email');
       
       // Sign in now that code is verified
-      const { error: finalErr } = await signIn(emailToUse, signInData.password);
+      const pendingPassword = sessionStorage.getItem('business_pending_password') || signInData.password;
+      if (!pendingPassword) {
+        setError('Session expired. Please sign in again.');
+        setLoading(false);
+        return;
+      }
+      sessionStorage.removeItem('business_pending_password');
+      
+      const { error: finalErr } = await signIn(emailToUse, pendingPassword);
       if (finalErr) {
         setError(finalErr.message || 'Failed to complete login');
         setLoading(false);
