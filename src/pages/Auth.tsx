@@ -303,32 +303,6 @@ const Auth = () => {
         return;
       }
       
-      // Check if this is a signup flow
-      const isSignup = localStorage.getItem('business_signup_pending') === '1';
-      
-      if (isSignup) {
-        // Complete the signup first
-        localStorage.removeItem('business_signup_pending');
-        const redirectUrl = `${window.location.origin}/auth/callback?type=business`;
-        
-        const { error: signUpError } = await supabase.auth.signUp({
-          email: signInData.email,
-          password: signInData.password,
-          options: {
-            emailRedirectTo: redirectUrl,
-            data: {
-              user_type: 'business'
-            }
-          }
-        });
-        
-        if (signUpError) {
-          setError(signUpError.message || 'Failed to create account');
-          setLoading(false);
-          return;
-        }
-      }
-      
       localStorage.removeItem('business_verification_in_progress');
       
       // Sign in now that code is verified
@@ -356,67 +330,15 @@ const Auth = () => {
     localStorage.setItem('signupUserType', accountType);
     localStorage.setItem('signupStep', 'step1');
 
-    // Business accounts: Don't use Supabase signup - just send verification code
-    if (accountType === 'business') {
-      try {
-        // Check if email already exists
-        const { data: existingUser } = await supabase.auth.signInWithPassword({
-          email: signUpData.email,
-          password: 'temporary-check'
-        });
-        
-        // If we get here without error, user might exist - but we'll proceed anyway
-        // The actual check will happen when they verify
-        
-        // Generate verification code
-        const { data: verificationCode, error: codeError } = await supabase.rpc('generate_admin_verification_code', {
-          admin_email: signUpData.email
-        });
-        if (codeError) {
-          throw new Error('Failed to generate verification code. Please try again.');
-        }
-
-        console.log('Generated verification code for business signup:', verificationCode);
-
-        // Send verification email
-        const { error: sendErr } = await supabase.functions.invoke('send-business-login-code', {
-          body: { email: signUpData.email, verificationCode }
-        });
-        if (sendErr) {
-          throw new Error(sendErr.message || 'Failed to send verification email. Please try again.');
-        }
-        
-        console.log('Verification email sent successfully');
-        
-        // Store signup data for later
-        setSignInData({ email: signUpData.email, password: signUpData.password });
-        localStorage.setItem('business_signup_pending', '1');
-        localStorage.setItem('business_verification_in_progress', '1');
-        setAwaitingBusinessVerification(true);
-        setSuccess('Verification code sent! Please check your email and enter the 6-digit code below.');
-        
-        // Switch to sign-in tab
-        setTimeout(() => {
-          const signInTab = document.querySelector('[value="signin"]') as HTMLElement;
-          signInTab?.click();
-        }, 100);
-      } catch (err: any) {
-        console.error('Business signup error:', err);
-        setError(err.message || 'Failed to create account. Please try again.');
-        localStorage.removeItem('signupUserType');
-        localStorage.removeItem('signupStep');
-      }
+    // Both business and influencer accounts use the same Supabase confirmation email flow
+    const { error } = await signUp(signUpData.email, signUpData.password);
+    if (error) {
+      setError(error.message);
+      localStorage.removeItem('signupUserType');
+      localStorage.removeItem('signupStep');
     } else {
-      // Influencer accounts use regular Supabase confirmation email
-      const { error } = await signUp(signUpData.email, signUpData.password);
-      if (error) {
-        setError(error.message);
-        localStorage.removeItem('signupUserType');
-        localStorage.removeItem('signupStep');
-      } else {
-        setError('');
-        alert('Please check your email to confirm your account!');
-      }
+      setError('');
+      alert('Please check your email to confirm your account!');
     }
     setLoading(false);
   };
