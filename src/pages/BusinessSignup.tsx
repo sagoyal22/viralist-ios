@@ -44,9 +44,11 @@ const BusinessSignup = () => {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    let isMounted = true;
+
     const checkExistingProfile = async () => {
       if (!user) {
-        navigate('/auth?type=business');
+        if (isMounted) navigate('/auth?type=business');
         return;
       }
 
@@ -57,14 +59,18 @@ const BusinessSignup = () => {
         .eq('user_id', user.id)
         .maybeSingle();
 
-      if (businessData) {
+      if (businessData && isMounted) {
         // Business profile exists, redirect to success page
         navigate(`/business/${businessData.id}/success`);
       }
     };
 
     checkExistingProfile();
-  }, [user, navigate]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;

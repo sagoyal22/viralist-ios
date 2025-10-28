@@ -27,9 +27,11 @@ const InfluencerSignup = () => {
   });
 
   useEffect(() => {
+    let isMounted = true;
+
     const checkExistingProfile = async () => {
       if (!user) {
-        navigate('/auth?type=influencer');
+        if (isMounted) navigate('/auth?type=influencer');
         return;
       }
 
@@ -40,7 +42,7 @@ const InfluencerSignup = () => {
         .eq('user_id', user.id)
         .maybeSingle();
 
-      if (influencerData) {
+      if (influencerData && isMounted) {
         // Influencer profile exists - check verification status
         if (influencerData.verification_status === 'approved') {
           navigate('/businesses');
@@ -51,7 +53,11 @@ const InfluencerSignup = () => {
     };
 
     checkExistingProfile();
-  }, [user, navigate]);
+
+    return () => {
+      isMounted = false;
+    };
+  }, [user]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
