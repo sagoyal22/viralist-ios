@@ -328,16 +328,64 @@ const Auth = () => {
     localStorage.setItem('signupUserType', accountType);
     localStorage.setItem('signupStep', 'step1'); // Store the current step
 
-    const {
-      error
-    } = await signUp(signUpData.email, signUpData.password);
-    if (error) {
-      setError(error.message);
-      localStorage.removeItem('signupUserType'); // Clean up on error
-      localStorage.removeItem('signupStep'); // Clean up on error
+    // Business accounts use custom verification flow
+    if (accountType === 'business') {
+      try {
+        const redirectUrl = `${window.location.origin}/auth/callback?type=business`;
+        
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: signUpData.email,
+          password: signUpData.password,
+          options: {
+            emailRedirectTo: redirectUrl,
+            data: {
+              user_type: 'business'
+            }
+          }
+        });
+        if (signUpError) throw signUpError;
+        
+        // Generate verification code
+        const { data: verificationCode, error: codeError } = await supabase.rpc('generate_admin_verification_code', {
+          admin_email: signUpData.email
+        });
+        if (codeError) {
+          throw new Error('Failed to generate verification code. Please try again.');
+        }
+
+        // Send verification email
+        const { error: sendErr } = await supabase.functions.invoke('send-business-login-code', {
+          body: { email: signUpData.email, verificationCode }
+        });
+        if (sendErr) {
+          throw new Error(sendErr.message || 'Failed to send verification email. Please try again.');
+        }
+        
+        // Switch to sign-in tab and show verification form
+        setSignInData({ email: signUpData.email, password: signUpData.password });
+        setAwaitingBusinessVerification(true);
+        setSuccess('Verification code sent to your email. Please check your inbox.');
+        
+        // Trigger tab switch
+        const signInTab = document.querySelector('[value="signin"]') as HTMLElement;
+        signInTab?.click();
+      } catch (err: any) {
+        console.error('Business signup error:', err);
+        setError(err.message || 'Failed to create account. Please try again.');
+        localStorage.removeItem('signupUserType');
+        localStorage.removeItem('signupStep');
+      }
     } else {
-      setError('');
-      alert('Please check your email to confirm your account!');
+      // Influencer accounts use regular Supabase confirmation email
+      const { error } = await signUp(signUpData.email, signUpData.password);
+      if (error) {
+        setError(error.message);
+        localStorage.removeItem('signupUserType');
+        localStorage.removeItem('signupStep');
+      } else {
+        setError('');
+        alert('Please check your email to confirm your account!');
+      }
     }
     setLoading(false);
   };
