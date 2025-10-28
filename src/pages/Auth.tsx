@@ -46,8 +46,10 @@ const Auth = () => {
   // Restore business verification state on mount
   useEffect(() => {
     const businessVerificationPending = localStorage.getItem('business_verification_in_progress') === '1';
-    if (businessVerificationPending) {
+    const storedEmail = localStorage.getItem('business_verification_email');
+    if (businessVerificationPending && storedEmail) {
       setAwaitingBusinessVerification(true);
+      setSignInData(prev => ({ ...prev, email: storedEmail }));
     }
   }, []);
 
@@ -320,11 +322,26 @@ const Auth = () => {
     setLoading(true);
     setError('');
     try {
+      const storedEmail = localStorage.getItem('business_verification_email');
+      const emailToUse = storedEmail || signInData.email;
+      
+      if (!emailToUse) {
+        setError('Session expired. Please sign in again.');
+        setAwaitingBusinessVerification(false);
+        setLoading(false);
+        return;
+      }
+      
+      console.log('Verifying business code for email:', emailToUse);
+      
       const { data: result, error: verifyErr } = await supabase.rpc('verify_admin_code_enhanced', {
-        admin_email: (localStorage.getItem('business_verification_email') || signInData.email).trim().toLowerCase(),
+        admin_email: emailToUse.trim().toLowerCase(),
         submitted_code: verificationCode.replace(/\s|-/g, '')
       });
-      if (verifyErr) throw verifyErr;
+      if (verifyErr) {
+        console.error('Verification RPC error:', verifyErr);
+        throw verifyErr;
+      }
       const typed = result as { valid: boolean; error: string | null };
       if (!typed.valid) {
         setError(typed.error || 'Invalid verification code');
@@ -336,7 +353,7 @@ const Auth = () => {
       localStorage.removeItem('business_verification_email');
       
       // Sign in now that code is verified
-      const { error: finalErr } = await signIn(signInData.email, signInData.password);
+      const { error: finalErr } = await signIn(emailToUse, signInData.password);
       if (finalErr) {
         setError(finalErr.message || 'Failed to complete login');
         setLoading(false);
@@ -346,7 +363,7 @@ const Auth = () => {
       setAwaitingBusinessVerification(false);
     } catch (err: any) {
       console.error('Business verification failed:', err);
-      setError('Verification failed. Please try again.');
+      setError(err.message || 'Verification failed. Please try again.');
     }
     setLoading(false);
   };
