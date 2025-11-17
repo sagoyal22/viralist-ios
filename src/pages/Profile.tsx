@@ -215,8 +215,8 @@ const Profile = () => {
     }
   };
 
-  const pendingSubmissions = submissions.filter(s => s.status === 'pending' && s.tasks !== null);
-  const approvedSubmissions = submissions.filter(s => s.status === 'approved' && s.tasks !== null);
+  const pendingSubmissions = submissions.filter(s => s.status === 'pending');
+  const approvedSubmissions = submissions.filter(s => s.status === 'approved');
 
   return (
     <div className="min-h-screen bg-white">
@@ -412,11 +412,6 @@ const Profile = () => {
                   ) : (
                     <div className="grid gap-4">
                       {pendingSubmissions.map((submission) => {
-                        // Skip submissions with null tasks (deleted tasks)
-                        if (!submission.tasks) {
-                          return null;
-                        }
-                        
                         return (
                           <Card 
                             key={submission.id} 
@@ -426,8 +421,8 @@ const Profile = () => {
                             <CardContent className="p-6">
                               <div className="flex items-start justify-between mb-4">
                                 <div className="flex-1">
-                                  <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
-                                  <p className="text-xs text-gray-600">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
+                                  <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks?.title ?? 'Task'}</h4>
+                                  <p className="text-xs text-gray-600">{submission.tasks?.businesses?.business_name || 'Unknown Business'}</p>
                                   <p className="text-xs text-gray-600 mt-1">Submitted: {new Date(submission.submitted_at).toLocaleDateString()}</p>
                                 </div>
                                 <div className="flex flex-col items-end space-y-2">
@@ -437,9 +432,9 @@ const Profile = () => {
                                   </Badge>
                                   <span 
                                     className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
-                                    aria-label={getRewardAriaLabel(submission.tasks)}
+                                    aria-label={submission.tasks ? getRewardAriaLabel(submission.tasks) : 'Reward'}
                                   >
-                                    {formatRewardDisplay(submission.tasks)}
+                                    {submission.tasks ? formatRewardDisplay(submission.tasks) : 'Reward'}
                                   </span>
                                 </div>
                               </div>
@@ -467,17 +462,12 @@ const Profile = () => {
                       <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
                         <CheckCircle className="w-10 h-10 text-green-400" />
                       </div>
-                      <p className="text-lg font-medium font-sans text-black">No tasks approved today</p>
+                      <p className="text-lg font-medium font-sans text-black">No approved tasks yet</p>
                       <p className="text-sm mt-2 font-sans text-black">Approved tasks will appear here!</p>
                     </div>
                   ) : (
                     <div className="grid gap-4">
                       {approvedSubmissions.map((submission) => {
-                        // Skip submissions with null tasks (deleted tasks)
-                        if (!submission.tasks) {
-                          return null;
-                        }
-                        
                         return (
                           <Card 
                             key={submission.id} 
@@ -487,8 +477,8 @@ const Profile = () => {
                             <CardContent className="p-6">
                               <div className="flex items-start justify-between mb-4">
                                 <div className="flex-1">
-                                  <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
-                                  <p className="text-xs text-gray-600">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
+                                  <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks?.title ?? 'Task'}</h4>
+                                  <p className="text-xs text-gray-600">{submission.tasks?.businesses?.business_name || 'Unknown Business'}</p>
                                   <p className="text-xs text-gray-600 mt-1">Completed: {new Date(submission.submitted_at).toLocaleDateString()}</p>
                                 </div>
                                 <div className="flex flex-col items-end space-y-2">
@@ -498,9 +488,9 @@ const Profile = () => {
                                   </Badge>
                                   <span 
                                     className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
-                                    aria-label={getRewardAriaLabel(submission.tasks)}
+                                    aria-label={submission.tasks ? getRewardAriaLabel(submission.tasks) : 'Reward'}
                                   >
-                                    {formatRewardDisplay(submission.tasks)}
+                                    {submission.tasks ? formatRewardDisplay(submission.tasks) : 'Reward'}
                                   </span>
                                 </div>
                               </div>
