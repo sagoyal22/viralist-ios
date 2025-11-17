@@ -459,7 +459,7 @@ const Profile = () => {
                     <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400 flex items-center justify-center">
                       <Info className="w-4 h-4 text-white" />
                     </div>
-                    <p className="text-blue-800 text-sm font-medium font-sans">Only tasks approved today are shown here</p>
+                    <p className="text-blue-800 text-sm font-medium font-sans">All your approved tasks are shown here. Check the Rewards tab to view and use your vouchers!</p>
                   </div>
                   
                   {approvedSubmissions.length === 0 ? (
