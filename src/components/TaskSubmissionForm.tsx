@@ -8,15 +8,61 @@ interface TaskSubmissionFormProps {
   onSubmit: (proofUrl: string) => void;
   onCancel: () => void;
   isSubmitting: boolean;
+  platform: string;
 }
 
-const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting }: TaskSubmissionFormProps) => {
+const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting, platform }: TaskSubmissionFormProps) => {
   const [proofUrl, setProofUrl] = useState('');
+  const [error, setError] = useState('');
+
+  const validatePlatformUrl = (url: string, platform: string): boolean => {
+    const urlLower = url.toLowerCase();
+    
+    switch (platform.toLowerCase()) {
+      case 'instagram':
+        return urlLower.includes('instagram.com');
+      case 'tiktok':
+        return urlLower.includes('tiktok.com') || urlLower.includes('vm.tiktok.com');
+      case 'youtube':
+        return urlLower.includes('youtube.com') || urlLower.includes('youtu.be');
+      case 'twitter':
+        return urlLower.includes('twitter.com') || urlLower.includes('x.com');
+      case 'facebook':
+        return urlLower.includes('facebook.com') || urlLower.includes('fb.com');
+      default:
+        return true;
+    }
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    setError('');
+    
     if (!proofUrl.trim()) return;
+    
+    if (!validatePlatformUrl(proofUrl, platform)) {
+      setError(`Please provide a valid ${platform} link. The URL must be from ${platform}.`);
+      return;
+    }
+    
     onSubmit(proofUrl);
+  };
+
+  const getPlatformPlaceholder = () => {
+    switch (platform.toLowerCase()) {
+      case 'instagram':
+        return 'https://instagram.com/p/...';
+      case 'tiktok':
+        return 'https://tiktok.com/@username/video/...';
+      case 'youtube':
+        return 'https://youtube.com/watch?v=...';
+      case 'twitter':
+        return 'https://twitter.com/username/status/...';
+      case 'facebook':
+        return 'https://facebook.com/...';
+      default:
+        return 'Enter your post URL';
+    }
   };
 
   return (
@@ -30,15 +76,26 @@ const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting }: TaskSubmission
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">
-          <Label htmlFor="proof-url">Post URL or Screenshot Link</Label>
+          <Label htmlFor="proof-url">
+            {platform} Post URL <span className="text-red-500">*</span>
+          </Label>
           <Input
             id="proof-url"
             type="url"
-            placeholder="https://instagram.com/p/..."
+            placeholder={getPlatformPlaceholder()}
             value={proofUrl}
-            onChange={(e) => setProofUrl(e.target.value)}
+            onChange={(e) => {
+              setProofUrl(e.target.value);
+              setError('');
+            }}
             required
           />
+          {error && (
+            <p className="text-sm text-red-600 mt-1">{error}</p>
+          )}
+          <p className="text-xs text-gray-500">
+            Make sure to provide a link from {platform}
+          </p>
         </div>
         <div className="flex space-x-2">
           <Button
