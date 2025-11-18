@@ -24,7 +24,7 @@ const Hero = () => {
       </div>
       
       {/* Gradient overlay for better contrast and smooth transition */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/80 z-0"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/40 z-0"></div>
       
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading with animations */}
