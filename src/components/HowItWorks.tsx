@@ -36,10 +36,10 @@ const HowItWorks = () => {
     <section id="how-it-works" className="py-16 sm:py-24 bg-white relative overflow-hidden">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative text-center">
         <div className="text-center mb-8 sm:mb-12">
-          <h2 className="font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-4 sm:mb-6 tracking-tight [text-wrap:balance] text-2xl sm:text-3xl md:text-4xl lg:text-5xl opacity-0 translate-y-8 animate-fade-in" style={{ animationDelay: '0ms', animationFillMode: 'forwards' }}>
+          <h2 className="font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-4 sm:mb-6 tracking-tight [text-wrap:balance] text-2xl sm:text-3xl md:text-4xl lg:text-5xl">
             How It <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Works</span>
           </h2>
-          <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto opacity-0 translate-y-8 animate-fade-in" style={{ animationDelay: '150ms', animationFillMode: 'forwards' }}>
+          <p className="text-base sm:text-lg text-gray-600 max-w-2xl mx-auto">
             Turn your social media into rewards in 3 simple steps!
           </p>
         </div>
@@ -71,8 +71,8 @@ const HowItWorks = () => {
           {steps.map((step, index) => (
             <div 
               key={index} 
-              className={`relative group cursor-pointer transition-all duration-700 opacity-0 translate-y-8 animate-fade-in hover:-translate-y-2 hover:scale-105`}
-              style={{ animationDelay: `${index * 200}ms`, animationFillMode: 'forwards' }}
+              className={`relative group cursor-pointer transition-all duration-500 hover:-translate-y-2 hover:scale-105`}
+              style={{ animationDelay: step.delay }}
             >
               {/* Card */}
               <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-purple-100/50 relative overflow-hidden group-hover:border-purple-200">
