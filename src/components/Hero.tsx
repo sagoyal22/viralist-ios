@@ -46,7 +46,7 @@ const Hero = () => {
       
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading with animations */}
-        <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-sm">
+        <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)]">
           <span className="inline-block">Be the voice of </span>
           <span className="inline-block whitespace-nowrap">your favorite spots</span>
           <span className="block sm:inline"> and get
@@ -88,7 +88,7 @@ const Hero = () => {
               <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
             </Link>
           </Button>
-          <p className="mt-4 text-gray-600 text-sm font-medium">No credit card required • Free to join</p>
+          <p className="mt-4 text-gray-700 text-sm font-semibold drop-shadow-[0_1px_3px_rgba(255,255,255,0.8)]">No credit card required • Free to join</p>
         </div>
       </div>
     </section>
