@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2, Shield } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 const Auth = () => {
   const {
     user,
@@ -18,6 +19,7 @@ const Auth = () => {
   } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -400,7 +402,13 @@ const Auth = () => {
       localStorage.removeItem('signupStep');
     } else {
       setError('');
-      setSuccess('Please check your email to confirm your account! The link will expire in 1 hour.');
+      const successMessage = 'Please check your email to confirm your account! The link will expire in 1 hour.';
+      setSuccess(successMessage);
+      toast({
+        title: "Check your email!",
+        description: successMessage,
+        duration: 6000,
+      });
     }
     setLoading(false);
   };
@@ -607,9 +615,14 @@ const Auth = () => {
                   })} required />
                   </div>
 
-                  {error && <Alert variant="destructive">
+                  {(error || success) && <>
+                    {error && <Alert variant="destructive">
                       <AlertDescription>{error}</AlertDescription>
                     </Alert>}
+                    {success && <Alert className="border-green-200 bg-green-50">
+                      <AlertDescription className="text-green-800">{success}</AlertDescription>
+                    </Alert>}
+                  </>}
                   <Button type="submit" size="lg" className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading}>
                     {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
                   </Button>
