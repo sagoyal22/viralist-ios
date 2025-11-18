@@ -24,11 +24,11 @@ const Hero = () => {
   return (
     <section className="md:min-h-[75vh] min-h-[50vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 pb-6 md:pt-14 md:pb-16 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
       {/* Gradient overlay for better text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 z-0"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-white/40 to-white/70 z-0"></div>
       
       {/* UW Campus Background */}
       <div 
-        className="absolute inset-0 flex items-start justify-center z-0 opacity-90 pt-24 md:pt-32"
+        className="absolute inset-0 flex items-start justify-center z-0 opacity-75 pt-24 md:pt-32"
         style={{
           transform: `translateY(${scrollY * 0.5}px)`,
           transition: 'transform 0.1s ease-out'
