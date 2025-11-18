@@ -23,6 +23,9 @@ const Hero = () => {
         />
       </div>
       
+      {/* Gradient overlay for better contrast */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/30 z-0"></div>
+      
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading with animations */}
         <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-sm">
