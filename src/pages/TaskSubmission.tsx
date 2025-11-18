@@ -106,25 +106,6 @@ const TaskSubmission = () => {
     fetchTaskAndVerificationData();
   }, [taskId, user, navigate, toast]);
 
-  const validatePlatformUrl = (url: string, platform: string): boolean => {
-    const urlLower = url.toLowerCase();
-    
-    switch (platform.toLowerCase()) {
-      case 'instagram':
-        return urlLower.includes('instagram.com');
-      case 'tiktok':
-        return urlLower.includes('tiktok.com') || urlLower.includes('vm.tiktok.com');
-      case 'youtube':
-        return urlLower.includes('youtube.com') || urlLower.includes('youtu.be');
-      case 'twitter':
-        return urlLower.includes('twitter.com') || urlLower.includes('x.com');
-      case 'facebook':
-        return urlLower.includes('facebook.com') || urlLower.includes('fb.com');
-      default:
-        return true;
-    }
-  };
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -132,16 +113,6 @@ const TaskSubmission = () => {
       toast({
         title: "Proof Required",
         description: "Please provide a link to your social media post",
-        variant: "destructive"
-      });
-      return;
-    }
-
-    // Validate platform URL
-    if (task && !validatePlatformUrl(formData.proofUrl, task.platform)) {
-      toast({
-        title: "Invalid Platform",
-        description: `Please provide a valid ${task.platform} link. The URL must be from ${task.platform}.`,
         variant: "destructive"
       });
       return;
@@ -377,28 +348,24 @@ const TaskSubmission = () => {
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
               <label htmlFor="proof-url" className="text-sm font-semibold text-black">
-                {task?.platform ? `${task.platform.charAt(0).toUpperCase() + task.platform.slice(1)} Post Link` : 'Social Media Post Link'} <span className="text-red-500">*</span>
+                Social Media Post Link *
               </label>
               <input
                 id="proof-url"
                 type="url"
-                placeholder={
-                  task?.platform === 'instagram' ? 'https://instagram.com/p/your-post-id' :
-                  task?.platform === 'tiktok' ? 'https://tiktok.com/@username/video/...' :
-                  task?.platform === 'youtube' ? 'https://youtube.com/watch?v=...' :
-                  task?.platform === 'twitter' ? 'https://twitter.com/username/status/...' :
-                  task?.platform === 'facebook' ? 'https://facebook.com/...' :
-                  'https://...'
-                }
+                placeholder="https://instagram.com/p/your-post-id"
                 value={formData.proofUrl}
                 onChange={(e) => setFormData({...formData, proofUrl: e.target.value})}
                 className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black"
                 required
                 aria-describedby="proof-url-help"
               />
-              <p id="proof-url-help" className="text-xs text-black/60">
-                {task?.platform ? `Make sure to provide a link from ${task.platform}` : 'Provide the direct link to your social media post'}
+              <p id="proof-url-help" className="text-sm text-black/60">
+                Paste the direct link to your Instagram post, TikTok video, or other social media content
               </p>
+              {!formData.proofUrl.trim() && (
+                <p className="text-sm text-red-600" aria-live="assertive">This field is required</p>
+              )}
             </div>
 
             <div className="space-y-2">
