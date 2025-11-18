@@ -28,7 +28,7 @@ const Hero = () => {
       
       {/* Capitol Building Background */}
       <div 
-        className="absolute inset-0 flex items-start justify-center z-0 opacity-70 pt-24 md:pt-32"
+        className="absolute inset-0 flex items-start justify-center z-0 opacity-90 pt-24 md:pt-32"
         style={{
           transform: `translateY(${scrollY * 0.5}px)`,
           transition: 'transform 0.1s ease-out'
