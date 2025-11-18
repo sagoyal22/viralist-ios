@@ -7,7 +7,7 @@ import instagramIcon from '@/assets/instagram-icon.png';
 import tiktokIcon from '@/assets/tiktok-icon.png';
 import snapchatIcon from '@/assets/snapchat-icon.png';
 import youtubeIcon from '@/assets/youtube-icon.png';
-import uwCampusBg from '@/assets/uw-campus-aerial.jpg';
+import heroInfluencer from '@/assets/hero-influencer.png';
 
 const Hero = () => {
   const [scrollY, setScrollY] = useState(0);
@@ -22,29 +22,24 @@ const Hero = () => {
   }, []);
 
   return (
-    <section className="md:min-h-[75vh] min-h-[50vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 pb-6 md:pt-14 md:pb-16 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
-      {/* Gradient overlay for better text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/60 via-white/40 to-white/70 z-0"></div>
-      
-      {/* UW Campus Background */}
+    <section className="md:min-h-[75vh] min-h-[50vh] flex items-center justify-center bg-gradient-to-br from-purple-50 via-white to-pink-50 pt-8 pb-6 md:pt-14 md:pb-16 relative overflow-hidden">
+      {/* Influencer Image - Left Side with Parallax */}
       <div 
-        className="absolute inset-0 flex items-start justify-center z-0 opacity-75 pt-24 md:pt-32"
+        className="absolute left-0 top-0 bottom-0 w-1/2 md:w-2/5 flex items-center justify-start z-0"
         style={{
-          transform: `translateY(${scrollY * 0.5}px)`,
+          transform: `translateY(${scrollY * 0.3}px)`,
           transition: 'transform 0.1s ease-out'
         }}
       >
         <img 
-          src={uwCampusBg} 
+          src={heroInfluencer} 
           alt="" 
-          className="w-full h-[100%] object-cover"
+          className="w-full h-auto object-contain max-h-[90vh]"
         />
       </div>
       
-      {/* Gradient overlay for better contrast and smooth transition */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/100 z-0"></div>
-      
-      <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
+      <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 w-full relative z-10 flex items-center">
+        <div className="w-full md:w-1/2 md:ml-auto text-center md:text-left">
         {/* Main heading with animations */}
         <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-sm">
           <span className="inline-block">Be the voice of </span>
@@ -89,6 +84,7 @@ const Hero = () => {
             </Link>
           </Button>
           <p className="mt-4 text-gray-600 text-sm font-medium">No credit card required • Free to join</p>
+        </div>
         </div>
       </div>
     </section>
