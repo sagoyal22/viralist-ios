@@ -7,7 +7,7 @@ import instagramIcon from '@/assets/instagram-icon.png';
 import tiktokIcon from '@/assets/tiktok-icon.png';
 import snapchatIcon from '@/assets/snapchat-icon.png';
 import youtubeIcon from '@/assets/youtube-icon.png';
-import capitolBg from '@/assets/capitol-bg.png';
+import uwCampusBg from '@/assets/uw-campus-aerial.jpg';
 
 const Hero = () => {
   const [scrollY, setScrollY] = useState(0);
@@ -26,7 +26,7 @@ const Hero = () => {
       {/* Gradient overlay for better text readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 z-0"></div>
       
-      {/* Capitol Building Background */}
+      {/* UW Campus Background */}
       <div 
         className="absolute inset-0 flex items-start justify-center z-0 opacity-90 pt-24 md:pt-32"
         style={{
@@ -35,7 +35,7 @@ const Hero = () => {
         }}
       >
         <img 
-          src={capitolBg} 
+          src={uwCampusBg} 
           alt="" 
           className="w-full h-[100%] object-cover"
         />
