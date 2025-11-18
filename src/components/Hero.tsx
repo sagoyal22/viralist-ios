@@ -15,11 +15,11 @@ const Hero = () => {
       <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 z-0"></div>
       
       {/* Capitol Building Background */}
-      <div className="absolute inset-0 flex items-center justify-center z-0 opacity-10">
+      <div className="absolute inset-0 flex items-center justify-center z-0 opacity-30">
         <img 
           src={capitolBg} 
           alt="" 
-          className="h-full w-auto object-contain mix-blend-multiply"
+          className="h-[120%] w-auto object-contain"
         />
       </div>
       
