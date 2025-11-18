@@ -37,7 +37,7 @@ const Hero = () => {
         <img 
           src={capitolBg} 
           alt="" 
-          className="w-full h-auto max-h-full object-contain"
+          className="w-full h-full object-cover object-center"
         />
       </div>
       
