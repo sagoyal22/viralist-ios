@@ -46,7 +46,7 @@ const Hero = () => {
       
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading with animations */}
-        <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] bg-white/30 backdrop-blur-sm rounded-3xl py-4 px-6">
+        <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] bg-white/30 backdrop-blur-sm rounded-3xl py-4 pl-6 pr-2 max-w-4xl">
           <span className="inline-block">Be the voice of </span>
           <span className="inline-block whitespace-nowrap">your favorite spots</span>
           <span className="block sm:inline"> and get
