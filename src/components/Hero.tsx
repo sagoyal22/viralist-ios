@@ -22,7 +22,7 @@ const Hero = () => {
   }, []);
 
   return (
-    <section className="md:min-h-[75vh] min-h-[50vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 pb-6 md:pt-14 md:pb-16 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
+    <section className="md:min-h-[85vh] min-h-[60vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 pb-6 md:pt-14 md:pb-16 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
       {/* Gradient overlay for better text readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 z-0"></div>
       
@@ -42,7 +42,7 @@ const Hero = () => {
       </div>
       
       {/* Gradient overlay for better contrast and smooth transition */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-white/100 z-0"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-70% to-white/100 z-0"></div>
       
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading with animations */}
