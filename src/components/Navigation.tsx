@@ -47,17 +47,17 @@ const Navigation = () => {
   };
 
   return (
-    <nav className="bg-white/95 backdrop-blur-sm shadow-sm sticky top-0 z-50">
+    <nav className="bg-white/98 backdrop-blur-lg shadow-md sticky top-0 z-50 border-b border-gray-100">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-14 sm:h-16">
+        <div className="flex justify-between items-center h-16 sm:h-18">
           <div className="flex items-center">
-            <Link to="/" className="flex items-center space-x-2 sm:space-x-3">
+            <Link to="/" className="flex items-center space-x-2 sm:space-x-3 group">
               <img 
                 src="/lovable-uploads/62e67f88-de3b-4384-bcb6-6ce68bf91e91.png" 
                 alt="Viralist Logo" 
-                className="h-8 w-8 sm:h-10 sm:w-10 max-w-full h-auto object-contain"
+                className="h-9 w-9 sm:h-11 sm:w-11 max-w-full h-auto object-contain transition-transform duration-300 group-hover:scale-110"
               />
-              <span className="text-lg sm:text-2xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">
+              <span className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent group-hover:from-purple-700 group-hover:via-pink-600 group-hover:to-orange-600 transition-all duration-300">
                 Viralist
               </span>
             </Link>
@@ -67,16 +67,17 @@ const Navigation = () => {
             <div className="ml-4 flex items-center space-x-3 lg:space-x-4">
               <Link 
                 to="/help"
-                className="text-gray-700 hover:bg-gradient-to-r hover:from-purple-500 hover:to-pink-500 hover:bg-clip-text hover:text-transparent font-medium transition-all duration-300 text-sm lg:text-base"
+                className="text-gray-700 hover:text-transparent hover:bg-gradient-to-r hover:from-purple-600 hover:to-pink-500 hover:bg-clip-text font-semibold transition-all duration-300 text-sm lg:text-base relative group"
               >
-                Help
+                <span>Help</span>
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-purple-600 to-pink-500 group-hover:w-full transition-all duration-300"></span>
               </Link>
               {user ? (
                 <div className="flex items-center space-x-2 lg:space-x-4">
                   <Button 
                     onClick={handleGetStarted}
                     size="sm"
-                    className="bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-4 lg:px-8 py-2 lg:py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full text-sm lg:text-base"
+                    className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-5 lg:px-9 py-2.5 lg:py-4 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 rounded-full text-sm lg:text-base"
                   >
                     Dashboard
                   </Button>
@@ -84,7 +85,7 @@ const Navigation = () => {
                     onClick={handleSignOut}
                     size="sm"
                     disabled={isSigningOut}
-                    className="border-2 border-purple-200 bg-white hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 hover:border-purple-300 text-gray-700 font-medium px-4 lg:px-8 py-2 lg:py-4 transition-all duration-300 rounded-full text-sm lg:text-base"
+                    className="border-2 border-purple-300 bg-white hover:bg-gradient-to-r hover:from-purple-100 hover:to-pink-100 hover:border-purple-400 text-gray-800 font-semibold px-5 lg:px-9 py-2.5 lg:py-4 transition-all duration-300 hover:scale-105 rounded-full text-sm lg:text-base"
                   >
                     {isSigningOut ? 'Signing Out...' : 'Sign Out'}
                   </Button>
@@ -94,7 +95,7 @@ const Navigation = () => {
                   <Button 
                     asChild
                     size="sm"
-                    className="border-2 border-purple-200 bg-white hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 hover:border-purple-300 text-gray-700 font-medium px-3 lg:px-8 py-2 lg:py-4 transition-all duration-300 rounded-full text-sm lg:text-base"
+                    className="border-2 border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-400 text-gray-800 font-semibold px-4 lg:px-8 py-2.5 lg:py-4 transition-all duration-300 hover:scale-105 rounded-full text-sm lg:text-base"
                   >
                     <Link 
                       to="/auth" 
@@ -106,7 +107,7 @@ const Navigation = () => {
                   <Button 
                     asChild
                     size="sm"
-                    className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-3 lg:px-8 py-2 lg:py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full text-sm lg:text-base"
+                    className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-4 lg:px-8 py-2.5 lg:py-4 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 rounded-full text-sm lg:text-base"
                   >
                     <Link 
                       to="/auth?type=influencer" 
@@ -118,7 +119,7 @@ const Navigation = () => {
                   <Button 
                     asChild
                     size="sm"
-                    className="bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-medium px-3 lg:px-8 py-2 lg:py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full text-sm lg:text-base"
+                    className="bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 hover:from-pink-600 hover:via-purple-600 hover:to-blue-600 text-white font-bold px-4 lg:px-8 py-2.5 lg:py-4 transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-105 rounded-full text-sm lg:text-base"
                   >
                     <Link 
                       to="/auth?type=business" 

@@ -6,54 +6,58 @@ import instagramIcon from '@/assets/instagram-icon.png';
 import tiktokIcon from '@/assets/tiktok-icon.png';
 import snapchatIcon from '@/assets/snapchat-icon.png';
 import youtubeIcon from '@/assets/youtube-icon.png';
-// Using the uploaded image from public folder
 
 const Hero = () => {
   return (
-    <section className="md:min-h-[70vh] min-h-[45vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-6 pb-4 md:pt-10 md:pb-14 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
+    <section className="md:min-h-[75vh] min-h-[50vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 pb-6 md:pt-14 md:pb-16 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
+      {/* Gradient overlay for better text readability */}
+      <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 z-0"></div>
+      
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
-        {/* Main heading */}
-        <h1 className="font-bricolage font-semibold text-[#2a2a2a] tracking-tight [text-wrap:balance] leading-tight text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-5">
-          <span>Be the voice of </span>
-          <span className="whitespace-nowrap">your favorite spots</span>
+        {/* Main heading with animations */}
+        <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-sm">
+          <span className="inline-block">Be the voice of </span>
+          <span className="inline-block whitespace-nowrap">your favorite spots</span>
           <span className="block sm:inline"> and get
-            <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent"> rewarded</span>
+            <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold animate-scaleIn"> rewarded</span>
           </span>
         </h1>
         
-        {/* Platform tags */}
-        <div className="flex flex-wrap justify-center items-center gap-3 mb-4 text-gray-600 bg-white/90 backdrop-blur-sm px-4 py-4 rounded-full shadow-lg border border-white/20 max-w-fit mx-auto">
-          <span className="text-base sm:text-lg font-medium">for:</span>
-          <div className="flex items-center gap-2 px-3 py-1 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white shadow-md">
-            <img src={instagramIcon} alt="Instagram" className="w-4 h-4" />
-            <span className="text-white font-medium text-sm sm:text-base">Instagram</span>
+        {/* Platform tags with enhanced styling */}
+        <div className="flex flex-wrap justify-center items-center gap-3 mb-6 text-gray-700 bg-white/95 backdrop-blur-md px-5 py-5 rounded-2xl shadow-2xl border border-white/40 max-w-fit mx-auto hover-lift">
+          <span className="text-base sm:text-lg font-semibold text-gray-800">for:</span>
+          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+            <img src={instagramIcon} alt="Instagram" className="w-5 h-5" />
+            <span className="text-white font-semibold text-sm sm:text-base">Instagram</span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1 bg-black rounded-full text-white shadow-md">
-            <img src={tiktokIcon} alt="TikTok" className="w-4 h-4" />
-            <span className="text-white font-medium text-sm sm:text-base">TikTok</span>
+          <div className="flex items-center gap-2 px-4 py-2 bg-black rounded-full text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+            <img src={tiktokIcon} alt="TikTok" className="w-5 h-5" />
+            <span className="text-white font-semibold text-sm sm:text-base">TikTok</span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1 bg-yellow-400 rounded-full text-black shadow-md border-2 border-yellow-500">
-            <img src={snapchatIcon} alt="Snapchat" className="w-4 h-4" />
-            <span className="text-black font-medium text-sm sm:text-base">Snapchat</span>
+          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full text-black shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+            <img src={snapchatIcon} alt="Snapchat" className="w-5 h-5" />
+            <span className="text-black font-semibold text-sm sm:text-base">Snapchat</span>
           </div>
-          <div className="flex items-center gap-2 px-3 py-1 bg-red-500 rounded-full text-white shadow-md">
-            <img src={youtubeIcon} alt="YouTube" className="w-4 h-4" />
-            <span className="text-white font-medium text-sm sm:text-base">YouTube Shorts</span>
+          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 rounded-full text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
+            <img src={youtubeIcon} alt="YouTube" className="w-5 h-5" />
+            <span className="text-white font-semibold text-sm sm:text-base">YouTube Shorts</span>
           </div>
-          <span className="text-gray-500 font-medium text-sm sm:text-base">etc.</span>
+          <span className="text-gray-600 font-semibold text-sm sm:text-base">etc.</span>
         </div>
         
-        {/* CTA Button */}
-        <div className="mb-2">
+        {/* CTA Button with enhanced effects */}
+        <div className="mb-2 animate-fadeInUp" style={{ animationDelay: '0.2s' }}>
           <Button 
             asChild
             size="lg"
-            className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-8 py-3 text-lg sm:text-xl rounded-full transition-all duration-300 shadow-lg hover:shadow-xl w-full sm:w-auto"
+            className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-10 py-4 text-lg sm:text-xl rounded-full transition-all duration-500 shadow-2xl hover:shadow-3xl hover:scale-105 w-full sm:w-auto glow-effect group overflow-hidden"
           >
-            <Link to="/auth?type=influencer" className="inline-flex justify-center items-center">
-              Get started now
+            <Link to="/auth?type=influencer" className="inline-flex justify-center items-center gap-2 relative z-10">
+              <span>Get started now</span>
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
             </Link>
           </Button>
+          <p className="mt-4 text-gray-600 text-sm font-medium">No credit card required • Free to join</p>
         </div>
       </div>
     </section>
