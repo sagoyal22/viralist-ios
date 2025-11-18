@@ -6,12 +6,22 @@ import instagramIcon from '@/assets/instagram-icon.png';
 import tiktokIcon from '@/assets/tiktok-icon.png';
 import snapchatIcon from '@/assets/snapchat-icon.png';
 import youtubeIcon from '@/assets/youtube-icon.png';
+import capitolBg from '@/assets/capitol-bg.png';
 
 const Hero = () => {
   return (
     <section className="md:min-h-[75vh] min-h-[50vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 pb-6 md:pt-14 md:pb-16 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
       {/* Gradient overlay for better text readability */}
       <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 z-0"></div>
+      
+      {/* Capitol Building Background */}
+      <div className="absolute inset-0 flex items-center justify-center z-0 opacity-10">
+        <img 
+          src={capitolBg} 
+          alt="" 
+          className="h-full w-auto object-contain mix-blend-multiply"
+        />
+      </div>
       
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading with animations */}
