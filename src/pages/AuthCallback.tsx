@@ -37,7 +37,7 @@ const AuthCallback = () => {
           }
 
           console.error('Auth callback error:', error);
-          setError('Invalid or expired verification link. Please try signing up again.');
+          setError('This verification link has expired or was already used. If you already have an account, please sign in instead. Otherwise, request a new verification email.');
           setLoading(false);
           return;
         }
@@ -101,8 +101,7 @@ const AuthCallback = () => {
 
   const handleResendVerification = () => {
     const userType = searchParams.get('type') || 'influencer';
-    if (userType === 'business') navigate('/business-signup');
-    else navigate('/influencer-signup');
+    navigate('/auth', { replace: true });
   };
 
   if (error) {

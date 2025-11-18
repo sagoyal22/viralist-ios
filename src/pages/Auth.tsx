@@ -390,12 +390,17 @@ const Auth = () => {
     // Both business and influencer accounts use the same Supabase confirmation email flow
     const { error } = await signUp(signUpData.email, signUpData.password);
     if (error) {
-      setError(error.message);
+      // Handle "User already registered" error with helpful message
+      if (error.message?.includes('already registered') || error.message?.includes('already been registered')) {
+        setError('This email is already registered. Please sign in instead or use "Forgot Password" if needed.');
+      } else {
+        setError(error.message);
+      }
       localStorage.removeItem('signupUserType');
       localStorage.removeItem('signupStep');
     } else {
       setError('');
-      alert('Please check your email to confirm your account!');
+      setSuccess('Please check your email to confirm your account! The link will expire in 1 hour.');
     }
     setLoading(false);
   };
