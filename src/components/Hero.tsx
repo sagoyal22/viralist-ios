@@ -46,7 +46,7 @@ const Hero = () => {
       
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading with animations */}
-        <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)]">
+        <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] bg-white/30 backdrop-blur-sm rounded-3xl py-4 px-6">
           <span className="inline-block">Be the voice of </span>
           <span className="inline-block whitespace-nowrap">your favorite spots</span>
           <span className="block sm:inline"> and get
@@ -77,8 +77,8 @@ const Hero = () => {
         </div>
         
         {/* CTA Button with enhanced effects */}
-        <div className="mb-2 animate-fadeInUp" style={{ animationDelay: '0.2s' }}>
-          <Button 
+        <div className="mb-2 animate-fadeInUp bg-white/20 backdrop-blur-sm rounded-3xl py-6 px-6 inline-block" style={{ animationDelay: '0.2s' }}>
+          <Button
             asChild
             size="lg"
             className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-10 py-4 text-lg sm:text-xl rounded-full transition-all duration-500 shadow-2xl hover:shadow-3xl hover:scale-105 w-full sm:w-auto glow-effect group overflow-hidden"
