@@ -20,7 +20,7 @@ const Footer = () => {
             </p>
             <div className="flex space-x-4">
               <a 
-                href="https://www.instagram.com/viralist.live?igsh=bTVuZDdwYXJuZW1p&utm_source=qr" 
+                href="https://www.instagram.com/viralist.live/?utm_source=ig_web_button_share_sheet" 
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Follow Viralist on Instagram"
