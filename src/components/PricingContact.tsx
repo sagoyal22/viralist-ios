@@ -268,7 +268,7 @@ const PricingContact = () => {
                   asChild
                 >
                   <a 
-                    href="https://www.instagram.com/viraalist?igsh=ZnVpa3Y1dXBmNnpq" 
+                    href="https://www.instagram.com/viralist.live/?utm_source=ig_web_button_share_sheet" 
                     target="_blank" 
                     rel="noopener noreferrer"
                     aria-label="Follow Viralist on Instagram"
