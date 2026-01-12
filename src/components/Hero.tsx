@@ -1,6 +1,5 @@
-
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import instagramIcon from '@/assets/instagram-icon.png';
@@ -11,8 +10,10 @@ import capitolBg from '@/assets/capitol-bg.png';
 
 const Hero = () => {
   const [scrollY, setScrollY] = useState(0);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
+    setIsLoaded(true);
     const handleScroll = () => {
       setScrollY(window.scrollY);
     };
@@ -21,16 +22,28 @@ const Hero = () => {
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  const platforms = [
+    { name: 'Instagram', icon: instagramIcon, gradient: 'from-purple-500 to-pink-500' },
+    { name: 'TikTok', icon: tiktokIcon, gradient: 'from-gray-900 to-gray-800' },
+    { name: 'Snapchat', icon: snapchatIcon, gradient: 'from-yellow-400 to-yellow-500', textDark: true },
+    { name: 'YouTube Shorts', icon: youtubeIcon, gradient: 'from-red-500 to-red-600' },
+  ];
+
   return (
     <section className="md:min-h-[85vh] min-h-[60vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-8 pb-6 md:pt-14 md:pb-16 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
-      {/* Gradient overlay for better text readability */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 z-0"></div>
+      {/* Animated gradient orbs */}
+      <div className="absolute top-20 left-10 w-72 h-72 bg-purple-400/20 rounded-full blur-3xl animate-blob" />
+      <div className="absolute bottom-20 right-10 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl animate-blob delay-300" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-orange-300/10 rounded-full blur-3xl animate-blob delay-500" />
       
-      {/* Capitol Building Background */}
+      {/* Gradient overlay for better text readability */}
+      <div className="absolute inset-0 bg-gradient-to-b from-white/50 via-white/30 to-white/70 z-0" />
+      
+      {/* Capitol Building Background with enhanced parallax */}
       <div 
         className="absolute inset-0 flex items-start justify-center z-0 opacity-90 pt-24 md:pt-32"
         style={{
-          transform: `translateY(${scrollY * 0.5}px)`,
+          transform: `translateY(${scrollY * 0.4}px) scale(${1 + scrollY * 0.0002})`,
           transition: 'transform 0.1s ease-out'
         }}
       >
@@ -42,53 +55,75 @@ const Hero = () => {
       </div>
       
       {/* Gradient overlay for better contrast and smooth transition */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-70% to-white/100 z-0"></div>
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-70% to-white/100 z-0" />
       
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
-        {/* Main heading with animations */}
-        <h1 className="font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 animate-fadeInUp drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)]">
+        {/* Floating sparkle decorations */}
+        <div className="absolute -top-10 left-1/4 animate-float-slow delay-100">
+          <Sparkles className="w-6 h-6 text-purple-400/60" />
+        </div>
+        <div className="absolute -top-5 right-1/4 animate-float-slow delay-300">
+          <Sparkles className="w-4 h-4 text-pink-400/60" />
+        </div>
+        
+        {/* Main heading with staggered animations */}
+        <h1 
+          className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           <span className="inline-block">Be the voice of </span>
           <span className="inline-block whitespace-nowrap">your favorite spots</span>
           <span className="block sm:inline"> and get
-            <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold animate-scaleIn"> rewarded</span>
+            <span className="relative inline-block ml-2">
+              <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold animate-gradient bg-[length:200%_200%]"> rewarded</span>
+              <span className="absolute -bottom-1 left-0 w-full h-1 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 rounded-full animate-pulse" />
+            </span>
           </span>
         </h1>
         
-        {/* Platform tags with enhanced styling */}
-        <div className="flex flex-wrap justify-center items-center gap-3 mb-6 text-gray-700 bg-white/95 backdrop-blur-md px-5 py-5 rounded-2xl shadow-2xl border border-white/40 max-w-fit mx-auto hover-lift">
+        {/* Platform tags with enhanced glass effect and staggered entrance */}
+        <div 
+          className={`flex flex-wrap justify-center items-center gap-3 mb-6 glass px-5 py-5 rounded-2xl shadow-2xl max-w-fit mx-auto hover-glow transition-all duration-700 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           <span className="text-base sm:text-lg font-semibold text-gray-800">for:</span>
-          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-purple-500 to-pink-500 rounded-full text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
-            <img src={instagramIcon} alt="Instagram" className="w-5 h-5" />
-            <span className="text-white font-semibold text-sm sm:text-base">Instagram</span>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-black rounded-full text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
-            <img src={tiktokIcon} alt="TikTok" className="w-5 h-5" />
-            <span className="text-white font-semibold text-sm sm:text-base">TikTok</span>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-yellow-400 to-yellow-500 rounded-full text-black shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
-            <img src={snapchatIcon} alt="Snapchat" className="w-5 h-5" />
-            <span className="text-black font-semibold text-sm sm:text-base">Snapchat</span>
-          </div>
-          <div className="flex items-center gap-2 px-4 py-2 bg-gradient-to-r from-red-500 to-red-600 rounded-full text-white shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105">
-            <img src={youtubeIcon} alt="YouTube" className="w-5 h-5" />
-            <span className="text-white font-semibold text-sm sm:text-base">YouTube Shorts</span>
-          </div>
+          {platforms.map((platform, index) => (
+            <div 
+              key={platform.name}
+              className={`flex items-center gap-2 px-4 py-2 bg-gradient-to-r ${platform.gradient} rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 hover:-translate-y-1 cursor-pointer group`}
+              style={{ animationDelay: `${index * 100}ms` }}
+            >
+              <img 
+                src={platform.icon} 
+                alt={platform.name} 
+                className="w-5 h-5 group-hover:animate-wiggle" 
+              />
+              <span className={`${platform.textDark ? 'text-black' : 'text-white'} font-semibold text-sm sm:text-base`}>
+                {platform.name}
+              </span>
+            </div>
+          ))}
           <span className="text-gray-600 font-semibold text-sm sm:text-base">etc.</span>
         </div>
         
         {/* CTA Button with enhanced effects */}
-        <div className="mb-2 animate-fadeInUp" style={{ animationDelay: '0.2s' }}>
+        <div 
+          className={`mb-2 transition-all duration-700 delay-400 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
           <Button
             asChild
             size="lg"
-            className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-10 py-4 text-lg sm:text-xl rounded-full transition-all duration-500 shadow-2xl hover:shadow-3xl hover:scale-105 w-full sm:w-auto glow-effect group overflow-hidden"
+            className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-10 py-4 text-lg sm:text-xl rounded-full transition-all duration-500 shadow-2xl hover:shadow-3xl hover:scale-105 w-full sm:w-auto animate-pulse-glow group overflow-hidden"
           >
             <Link to="/auth?type=influencer" className="inline-flex justify-center items-center gap-2 relative z-10">
-              <span>Get started now</span>
-              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform duration-300" />
+              {/* Shimmer effect */}
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+              <span className="relative">Get started now</span>
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform duration-300" />
             </Link>
           </Button>
-          <p className="mt-4 text-gray-700 text-sm font-semibold drop-shadow-[0_1px_3px_rgba(255,255,255,0.8)]">No credit card required • Free to join</p>
+          <p className="mt-4 text-gray-700 text-sm font-semibold drop-shadow-[0_1px_3px_rgba(255,255,255,0.8)] flex items-center justify-center gap-2">
+            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            No credit card required • Free to join
+          </p>
         </div>
       </div>
     </section>
