@@ -105,19 +105,19 @@ const WhyVirualistWorks = () => {
         </div>
         
         <div className="max-w-6xl mx-auto h-full flex flex-col justify-center px-4 sm:px-6 lg:px-8 relative">
-          <div className="text-center mb-4 relative z-30">
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight">
+          <div className="text-center mb-2 sm:mb-4 relative z-30">
+            <h2 className="text-2xl sm:text-4xl md:text-5xl lg:text-6xl font-bricolage font-semibold leading-tight px-2">
               Why Viralist Works for{" "}
               <span className="relative inline-block">
                 <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent animate-gradient bg-[length:200%_200%]">
                   Everyone
                 </span>
-                <span className="absolute -bottom-2 left-0 w-full h-1 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-full opacity-50" />
+                <span className="absolute -bottom-1 sm:-bottom-2 left-0 w-full h-0.5 sm:h-1 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-full opacity-50" />
               </span>
             </h2>
           </div>
 
-          <div className="relative w-full h-[500px] flex items-center justify-center px-4">
+          <div className="relative w-full h-[400px] sm:h-[500px] flex items-center justify-center px-2 sm:px-4">
             {cards.map((card, index) => {
               const { scale, translateY, opacity, blur } = getCardTransform(index);
 
@@ -139,38 +139,38 @@ const WhyVirualistWorks = () => {
                   }}
                 >
                   <div
-                    className={`relative bg-gradient-to-br ${card.gradient} rounded-3xl shadow-2xl p-6 md:p-8 lg:p-12 w-full max-w-3xl h-full mx-auto flex flex-col justify-center overflow-hidden`}
+                    className={`relative bg-gradient-to-br ${card.gradient} rounded-2xl sm:rounded-3xl shadow-2xl p-4 sm:p-6 md:p-8 lg:p-12 w-full max-w-3xl h-full mx-auto flex flex-col justify-center overflow-hidden`}
                   >
                     {/* Decorative circles */}
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
-                    <div className="absolute bottom-0 left-0 w-48 h-48 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
+                    <div className="absolute top-0 right-0 w-32 sm:w-64 h-32 sm:h-64 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/2" />
+                    <div className="absolute bottom-0 left-0 w-24 sm:w-48 h-24 sm:h-48 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/2" />
                     
-                    {/* Sparkle decorations */}
-                    <div className="absolute top-8 right-8 animate-pulse">
+                    {/* Sparkle decorations - hidden on mobile */}
+                    <div className="hidden sm:block absolute top-8 right-8 animate-pulse">
                       <Sparkles className="w-6 h-6 text-white/40" />
                     </div>
-                    <div className="absolute bottom-8 left-8 animate-pulse delay-300">
+                    <div className="hidden sm:block absolute bottom-8 left-8 animate-pulse delay-300">
                       <Sparkles className="w-4 h-4 text-white/40" />
                     </div>
                     
                     <div className="relative z-10 w-full">
-                      <h3 className="text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-3">
+                      <h3 className="text-xl sm:text-2xl md:text-3xl lg:text-4xl font-bold text-white mb-2 sm:mb-3">
                         {card.title}
                       </h3>
-                      <p className="text-lg md:text-xl text-white/80 mb-8">
+                      <p className="text-sm sm:text-lg md:text-xl text-white/80 mb-4 sm:mb-8">
                         {card.subtitle}
                       </p>
                       
-                      <div className="space-y-4">
+                      <div className="space-y-2 sm:space-y-4">
                         {card.features.map((feature, featureIndex) => (
                           <div 
                             key={featureIndex}
-                            className="flex items-center gap-4 bg-white/10 backdrop-blur-sm rounded-2xl p-4 transition-all duration-300 hover:bg-white/20 hover:scale-[1.02]"
+                            className="flex items-center gap-3 sm:gap-4 bg-white/10 backdrop-blur-sm rounded-xl sm:rounded-2xl p-3 sm:p-4 transition-all duration-300 active:bg-white/20 sm:hover:bg-white/20 sm:hover:scale-[1.02]"
                           >
-                            <div className={`w-12 h-12 ${card.iconBg} rounded-xl flex items-center justify-center`}>
-                              <feature.icon className="w-6 h-6 text-white" />
+                            <div className={`w-10 h-10 sm:w-12 sm:h-12 ${card.iconBg} rounded-lg sm:rounded-xl flex items-center justify-center flex-shrink-0`}>
+                              <feature.icon className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
                             </div>
-                            <span className="text-lg md:text-xl text-white font-medium">
+                            <span className="text-sm sm:text-lg md:text-xl text-white font-medium">
                               {feature.text}
                             </span>
                           </div>
