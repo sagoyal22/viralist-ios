@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { ArrowRight, Sparkles } from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import instagramIcon from '@/assets/instagram-icon.png';
@@ -58,14 +58,6 @@ const Hero = () => {
       <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-70% to-white/100 z-0" />
       
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
-        {/* Floating sparkle decorations */}
-        <div className="absolute -top-10 left-1/4 animate-float-slow delay-100">
-          <Sparkles className="w-6 h-6 text-purple-400/60" />
-        </div>
-        <div className="absolute -top-5 right-1/4 animate-float-slow delay-300">
-          <Sparkles className="w-4 h-4 text-pink-400/60" />
-        </div>
-        
         {/* Main heading with staggered animations */}
         <h1 
           className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
