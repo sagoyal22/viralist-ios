@@ -1,3 +1,4 @@
+import { useCallback } from 'react';
 import Navigation from '@/components/Navigation';
 import Hero from '@/components/Hero';
 import WhyVirualistWorks from '@/components/WhyVirualistWorks';
@@ -6,6 +7,7 @@ import FeaturesWall from '@/components/FeaturesWall';
 import PricingContact from '@/components/PricingContact';
 import HowItWorks from '@/components/HowItWorks';
 import Footer from '@/components/Footer';
+import PullToRefresh from '@/components/PullToRefresh';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 
 const Index = () => {
@@ -15,42 +17,50 @@ const Index = () => {
   const featuresSection = useScrollAnimation({ threshold: 0.15 });
   const pricingSection = useScrollAnimation({ threshold: 0.15 });
 
+  const handleRefresh = useCallback(async () => {
+    // Simulate a refresh - you can add actual data fetching here
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    window.location.reload();
+  }, []);
+
   return (
-    <div className="min-h-screen overflow-x-hidden">
-      <Navigation />
-      <Hero />
-      <div 
-        ref={whySection.ref} 
-        className={`transition-all duration-700 ${whySection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-      >
-        <WhyVirualistWorks />
+    <PullToRefresh onRefresh={handleRefresh}>
+      <div className="min-h-screen overflow-x-hidden scroll-smooth">
+        <Navigation />
+        <Hero />
+        <div 
+          ref={whySection.ref} 
+          className={`transition-all duration-700 ${whySection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
+          <WhyVirualistWorks />
+        </div>
+        <div 
+          ref={howSection.ref} 
+          className={`transition-all duration-700 ${howSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
+          <HowItWorks />
+        </div>
+        <div 
+          ref={insightsSection.ref} 
+          className={`transition-all duration-700 ${insightsSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
+          <BusinessInsights />
+        </div>
+        <div 
+          ref={featuresSection.ref} 
+          className={`transition-all duration-700 ${featuresSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
+          <FeaturesWall />
+        </div>
+        <div 
+          ref={pricingSection.ref} 
+          className={`transition-all duration-700 ${pricingSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+        >
+          <PricingContact />
+        </div>
+        <Footer />
       </div>
-      <div 
-        ref={howSection.ref} 
-        className={`transition-all duration-700 ${howSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-      >
-        <HowItWorks />
-      </div>
-      <div 
-        ref={insightsSection.ref} 
-        className={`transition-all duration-700 ${insightsSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-      >
-        <BusinessInsights />
-      </div>
-      <div 
-        ref={featuresSection.ref} 
-        className={`transition-all duration-700 ${featuresSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-      >
-        <FeaturesWall />
-      </div>
-      <div 
-        ref={pricingSection.ref} 
-        className={`transition-all duration-700 ${pricingSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-      >
-        <PricingContact />
-      </div>
-      <Footer />
-    </div>
+    </PullToRefresh>
   );
 };
 
