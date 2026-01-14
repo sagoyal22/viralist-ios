@@ -1,4 +1,4 @@
-import { Mail, Instagram } from "lucide-react";
+import { Mail, Instagram, Phone, User } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -243,9 +243,9 @@ const PricingContact = () => {
               <p className="text-gray-600 text-base sm:text-lg lg:text-xl">Write to us directly!</p>
             </div>
 
-            {/* Email Contact */}
-            <div className="mb-8 sm:mb-12">
-              <div className="bg-gray-100 rounded-xl p-4 sm:p-6 lg:p-8 text-center">
+            {/* General Email Contact */}
+            <div className="mb-6 sm:mb-8">
+              <div className="bg-gray-100 rounded-xl p-4 sm:p-6 text-center">
                 <div className="flex items-center justify-center space-x-3">
                   <Mail className="w-5 h-5 sm:w-6 sm:h-6 text-gray-600" />
                   <a 
@@ -254,6 +254,59 @@ const PricingContact = () => {
                     aria-label="Email Viralist"
                   >
                     viralist.llc@gmail.com
+                  </a>
+                </div>
+              </div>
+            </div>
+
+            {/* Personal Contacts */}
+            <div className="mb-6 sm:mb-8 space-y-4">
+              <h4 className="text-gray-700 font-medium text-sm sm:text-base text-center mb-3">Our Team</h4>
+              
+              {/* Sundarram */}
+              <div className="bg-gray-50 rounded-xl p-4 sm:p-5 border border-gray-200">
+                <div className="flex items-center gap-3 mb-2">
+                  <User className="w-4 h-4 sm:w-5 sm:h-5 text-purple-500" />
+                  <span className="text-gray-900 font-semibold text-base sm:text-lg">Sundarram</span>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ml-7 sm:ml-8">
+                  <a 
+                    href="mailto:sdatla@wisc.edu" 
+                    className="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors text-sm sm:text-base"
+                  >
+                    <Mail className="w-4 h-4 text-gray-500" />
+                    sdatla@wisc.edu
+                  </a>
+                  <a 
+                    href="tel:+12242797270" 
+                    className="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors text-sm sm:text-base"
+                  >
+                    <Phone className="w-4 h-4 text-gray-500" />
+                    224-279-7270
+                  </a>
+                </div>
+              </div>
+
+              {/* Saniya */}
+              <div className="bg-gray-50 rounded-xl p-4 sm:p-5 border border-gray-200">
+                <div className="flex items-center gap-3 mb-2">
+                  <User className="w-4 h-4 sm:w-5 sm:h-5 text-pink-500" />
+                  <span className="text-gray-900 font-semibold text-base sm:text-lg">Saniya</span>
+                </div>
+                <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4 ml-7 sm:ml-8">
+                  <a 
+                    href="mailto:sagoyal@wisc.edu" 
+                    className="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors text-sm sm:text-base"
+                  >
+                    <Mail className="w-4 h-4 text-gray-500" />
+                    sagoyal@wisc.edu
+                  </a>
+                  <a 
+                    href="tel:+19296769417" 
+                    className="flex items-center gap-2 text-gray-700 hover:text-purple-600 transition-colors text-sm sm:text-base"
+                  >
+                    <Phone className="w-4 h-4 text-gray-500" />
+                    929-676-9417
                   </a>
                 </div>
               </div>
