@@ -18,15 +18,40 @@ const AuthCallback = () => {
         // Get user type from URL parameter
         const userType = searchParams.get('type') || 'influencer';
         
-        // Exchange the auth code for a session
-        const { data, error } = await supabase.auth.exchangeCodeForSession(window.location.href);
+        // First check if we already have a valid session (link already used)
+        const { data: existingSession } = await supabase.auth.getSession();
+        if (existingSession.session?.user) {
+          console.log('Session already exists, redirecting...');
+          setSuccess(true);
+          setLoading(false);
+          setTimeout(() => {
+            if (userType === 'business') navigate('/business-signup', { replace: true });
+            else navigate('/influencer-signup', { replace: true });
+          }, 400);
+          return;
+        }
+
+        // Check for hash-based auth (Supabase sends tokens in hash for email confirmation)
+        const hashParams = new URLSearchParams(window.location.hash.substring(1));
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
         
-        // If Supabase says the link is invalid/expired, it's often because it was already used.
-        // In that case, if we already have a valid session, continue as success.
-        if (error) {
-          const { data: sessionData } = await supabase.auth.getSession();
-          if (sessionData.session?.user) {
-            console.warn('Link invalid but session exists; continuing.');
+        if (accessToken && refreshToken) {
+          // Set the session from hash params
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken,
+          });
+          
+          if (error) {
+            console.error('Error setting session from hash:', error);
+            setError('Authentication failed. The link may have expired. Please request a new verification email.');
+            setLoading(false);
+            return;
+          }
+          
+          if (data.user) {
+            console.log('Auth callback success (hash) for user:', data.user.id, 'type:', userType);
             setSuccess(true);
             setLoading(false);
             setTimeout(() => {
@@ -35,17 +60,34 @@ const AuthCallback = () => {
             }, 400);
             return;
           }
-
-          console.error('Auth callback error:', error);
-          setError('This verification link has expired or was already used. If you already have an account, please sign in instead. Otherwise, request a new verification email.');
-          setLoading(false);
-          return;
         }
 
-        if (!data.user) {
-          // Same recovery: if user already has a session, continue
-          const { data: sessionData } = await supabase.auth.getSession();
-          if (sessionData.session?.user) {
+        // Try PKCE code exchange as fallback
+        const code = searchParams.get('code');
+        if (code) {
+          const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+          
+          if (error) {
+            console.error('Auth callback error:', error);
+            // Check again for session in case of race condition
+            const { data: sessionData } = await supabase.auth.getSession();
+            if (sessionData.session?.user) {
+              console.warn('Link invalid but session exists; continuing.');
+              setSuccess(true);
+              setLoading(false);
+              setTimeout(() => {
+                if (userType === 'business') navigate('/business-signup', { replace: true });
+                else navigate('/influencer-signup', { replace: true });
+              }, 400);
+              return;
+            }
+            setError('This verification link has expired or was already used. Please sign in or request a new verification email.');
+            setLoading(false);
+            return;
+          }
+
+          if (data.user) {
+            console.log('Auth callback success (PKCE) for user:', data.user.id, 'type:', userType);
             setSuccess(true);
             setLoading(false);
             setTimeout(() => {
@@ -54,26 +96,11 @@ const AuthCallback = () => {
             }, 400);
             return;
           }
-
-          setError('Authentication failed. Please try again.');
-          setLoading(false);
-          return;
         }
 
-        console.log('Auth callback success for user:', data.user.id, 'type:', userType);
-        
-        // Set success state briefly before redirect
-        setSuccess(true);
+        // No valid auth method found
+        setError('No authentication data found. Please try signing up again.');
         setLoading(false);
-        
-        // Redirect directly to the appropriate signup page based on user type
-        setTimeout(() => {
-          if (userType === 'business') {
-            navigate('/business-signup', { replace: true });
-          } else {
-            navigate('/influencer-signup', { replace: true });
-          }
-        }, 400);
 
       } catch (err) {
         console.error('Unexpected error in auth callback:', err);
