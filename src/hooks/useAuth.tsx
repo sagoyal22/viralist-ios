@@ -44,8 +44,16 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // Store user type for routing after callback
     const signupIntent = localStorage.getItem('signupUserType') || 'influencer';
     
+    // Use the published domain for production, otherwise current origin for preview
+    const isProduction = window.location.hostname === 'viralist.lovable.app';
+    const baseUrl = isProduction 
+      ? 'https://viralist.lovable.app'
+      : window.location.origin;
+    
     // Include user type in redirect URL so email link knows where to send user
-    const redirectUrl = `${window.location.origin}/auth/callback?type=${signupIntent}`;
+    const redirectUrl = `${baseUrl}/auth/callback?type=${signupIntent}`;
+    
+    console.log('Signup redirect URL:', redirectUrl);
     
     const { data, error } = await supabase.auth.signUp({
       email,
