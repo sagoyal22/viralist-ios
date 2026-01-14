@@ -60,50 +60,50 @@ const Hero = () => {
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-4 relative z-10">
         {/* Main heading with staggered animations */}
         <h1 
-          className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.1] text-4xl sm:text-6xl md:text-7xl lg:text-8xl mx-auto mb-6 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight [text-wrap:balance] leading-[1.15] text-[1.75rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mx-auto mb-4 sm:mb-6 px-2 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
         >
           <span className="inline-block">Be the voice of </span>
-          <span className="inline-block whitespace-nowrap">your favorite spots</span>
+          <span className="inline-block">your favorite spots</span>
           <span className="block sm:inline"> and get
-            <span className="relative inline-block ml-2">
+            <span className="relative inline-block ml-1 sm:ml-2">
               <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold animate-gradient bg-[length:200%_200%]"> rewarded</span>
-              <span className="absolute -bottom-1 left-0 w-full h-1 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 rounded-full animate-pulse" />
+              <span className="absolute -bottom-0.5 sm:-bottom-1 left-0 w-full h-0.5 sm:h-1 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 rounded-full animate-pulse" />
             </span>
           </span>
         </h1>
         
         {/* Platform tags with enhanced glass effect and staggered entrance */}
         <div 
-          className={`flex flex-wrap justify-center items-center gap-3 mb-6 glass px-5 py-5 rounded-2xl shadow-2xl max-w-fit mx-auto hover-glow transition-all duration-700 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          className={`flex flex-wrap justify-center items-center gap-2 sm:gap-3 mb-4 sm:mb-6 glass px-3 py-3 sm:px-5 sm:py-5 rounded-xl sm:rounded-2xl shadow-2xl max-w-fit mx-auto hover-glow transition-all duration-700 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
         >
-          <span className="text-base sm:text-lg font-semibold text-gray-800">for:</span>
+          <span className="text-sm sm:text-lg font-semibold text-gray-800">for:</span>
           {platforms.map((platform, index) => (
             <div 
               key={platform.name}
-              className={`flex items-center gap-2 px-4 py-2 bg-gradient-to-r ${platform.gradient} rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 hover:-translate-y-1 cursor-pointer group`}
+              className={`flex items-center gap-1.5 sm:gap-2 px-2.5 py-1.5 sm:px-4 sm:py-2 bg-gradient-to-r ${platform.gradient} rounded-full shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 sm:hover:scale-110 sm:hover:-translate-y-1 cursor-pointer group`}
               style={{ animationDelay: `${index * 100}ms` }}
             >
               <img 
                 src={platform.icon} 
                 alt={platform.name} 
-                className="w-5 h-5 group-hover:animate-wiggle" 
+                className="w-4 h-4 sm:w-5 sm:h-5 group-hover:animate-wiggle" 
               />
-              <span className={`${platform.textDark ? 'text-black' : 'text-white'} font-semibold text-sm sm:text-base`}>
+              <span className={`${platform.textDark ? 'text-black' : 'text-white'} font-semibold text-xs sm:text-base`}>
                 {platform.name}
               </span>
             </div>
           ))}
-          <span className="text-gray-600 font-semibold text-sm sm:text-base">etc.</span>
+          <span className="text-gray-600 font-semibold text-xs sm:text-base">etc.</span>
         </div>
         
         {/* CTA Button with enhanced effects */}
         <div 
-          className={`mb-2 transition-all duration-700 delay-400 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          className={`mb-2 px-4 sm:px-0 transition-all duration-700 delay-400 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
         >
           <Button
             asChild
             size="lg"
-            className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-10 py-4 text-lg sm:text-xl rounded-full transition-all duration-500 shadow-2xl hover:shadow-3xl hover:scale-105 w-full sm:w-auto animate-pulse-glow group overflow-hidden"
+            className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-6 sm:px-10 py-3 sm:py-4 text-base sm:text-xl rounded-full transition-all duration-500 shadow-2xl hover:shadow-3xl active:scale-95 sm:hover:scale-105 w-full sm:w-auto animate-pulse-glow group overflow-hidden min-h-[48px]"
           >
             <Link to="/auth?type=influencer" className="inline-flex justify-center items-center gap-2 relative z-10">
               {/* Shimmer effect */}
@@ -112,7 +112,7 @@ const Hero = () => {
               <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform duration-300" />
             </Link>
           </Button>
-          <p className="mt-4 text-gray-700 text-sm font-semibold drop-shadow-[0_1px_3px_rgba(255,255,255,0.8)] flex items-center justify-center gap-2">
+          <p className="mt-3 sm:mt-4 text-gray-700 text-xs sm:text-sm font-semibold drop-shadow-[0_1px_3px_rgba(255,255,255,0.8)] flex items-center justify-center gap-2">
             <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
             No credit card required • Free to join
           </p>

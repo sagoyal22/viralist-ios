@@ -136,22 +136,22 @@ const Navigation = () => {
           <div className="md:hidden">
             <button
               onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-600 hover:text-gray-900 transition-colors p-2"
+              className="text-gray-600 hover:text-gray-900 transition-colors p-3 -mr-2 min-w-[44px] min-h-[44px] flex items-center justify-center"
               aria-label="Toggle mobile menu"
             >
               <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={isMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
               </svg>
             </button>
           </div>
         </div>
 
         {isMenuOpen && (
-          <div className="md:hidden fixed inset-0 top-14 sm:top-16 bg-white z-50 overflow-y-auto">
-            <div className="px-4 pt-4 pb-6 space-y-4 bg-white border-t">
+          <div className="md:hidden fixed inset-0 top-16 bg-white z-50 overflow-y-auto animate-fade-in">
+            <div className="px-4 pt-6 pb-8 space-y-4 bg-white border-t safe-area-inset-bottom">
               <Link 
                 to="/help"
-                className="block px-3 py-3 text-gray-700 hover:bg-gradient-to-r hover:from-purple-500 hover:to-pink-500 hover:bg-clip-text hover:text-transparent font-medium transition-all duration-300 text-lg"
+                className="block px-4 py-4 text-gray-700 hover:bg-gray-50 active:bg-gray-100 font-medium transition-all duration-300 text-lg rounded-xl min-h-[48px] flex items-center"
                 onClick={() => setIsMenuOpen(false)}
               >
                 Help
@@ -165,7 +165,7 @@ const Navigation = () => {
                         setIsMenuOpen(false);
                       }}
                       size="lg"
-                      className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full text-lg"
+                      className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-5 transition-all duration-300 shadow-lg active:scale-[0.98] rounded-full text-lg min-h-[56px]"
                     >
                       Dashboard
                     </Button>
@@ -175,7 +175,7 @@ const Navigation = () => {
                         setIsMenuOpen(false);
                       }}
                       size="lg"
-                      className="w-full border-2 border-purple-200 bg-white hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 hover:border-purple-300 text-gray-700 font-medium px-8 py-4 transition-all duration-300 rounded-full text-lg"
+                      className="w-full border-2 border-purple-200 bg-white active:bg-purple-50 text-gray-700 font-medium px-8 py-5 transition-all duration-300 rounded-full text-lg min-h-[56px]"
                       disabled={isSigningOut}
                     >
                       {isSigningOut ? 'Signing Out...' : 'Sign Out'}
@@ -186,7 +186,7 @@ const Navigation = () => {
                     <Button 
                       asChild
                       size="lg"
-                      className="w-full border-2 border-purple-200 bg-white hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 hover:border-purple-300 text-gray-700 font-medium px-8 py-4 transition-all duration-300 rounded-full text-lg"
+                      className="w-full border-2 border-purple-200 bg-white active:bg-purple-50 text-gray-700 font-medium px-8 py-5 transition-all duration-300 rounded-full text-lg min-h-[56px]"
                     >
                       <Link 
                         to="/auth" 
@@ -199,7 +199,7 @@ const Navigation = () => {
                     <Button 
                       asChild
                       size="lg"
-                      className="w-full bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full text-lg"
+                      className="w-full bg-gradient-to-r from-purple-500 to-orange-500 text-white font-medium px-8 py-5 transition-all duration-300 shadow-lg active:scale-[0.98] rounded-full text-lg min-h-[56px]"
                     >
                       <Link 
                         to="/auth?type=influencer" 
@@ -212,7 +212,7 @@ const Navigation = () => {
                     <Button 
                       asChild
                       size="lg"
-                      className="w-full bg-gradient-to-r from-pink-500 to-purple-500 hover:from-pink-600 hover:to-purple-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full text-lg"
+                      className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white font-medium px-8 py-5 transition-all duration-300 shadow-lg active:scale-[0.98] rounded-full text-lg min-h-[56px]"
                     >
                       <Link 
                         to="/auth?type=business" 
