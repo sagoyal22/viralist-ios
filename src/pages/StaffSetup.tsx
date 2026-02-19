@@ -66,54 +66,28 @@ const StaffSetup = () => {
 
     setSubmitting(true);
     try {
-      // Create the auth account
-      const { data: signUpData, error: signUpErr } = await supabase.auth.signUp({
-        email: staffRecord.email,
-        password,
-        options: {
-          data: { user_type: 'staff', staff_token: token },
+      // Use edge function to create account (auto-confirmed, no verification email)
+      const { data: fnData, error: fnError } = await supabase.functions.invoke('create-staff-account', {
+        body: {
+          email: staffRecord.email,
+          password,
+          inviteToken: token,
         },
       });
 
-      if (signUpErr) {
-        // If user already exists, try to sign in
-        if (signUpErr.message.includes('already registered')) {
-          const { error: signInErr } = await supabase.auth.signInWithPassword({
-            email: staffRecord.email,
-            password,
-          });
-          if (signInErr) throw signInErr;
-        } else {
-          throw signUpErr;
-        }
-      }
+      if (fnError) throw new Error(fnError.message || 'Failed to create account');
+      if (!fnData?.success) throw new Error(fnData?.error || 'Failed to create account');
 
-      // Get the user id from either signup or current session
-      const { data: { user } } = await supabase.auth.getUser();
-      
-      if (!user) {
-        // If email confirmation is required, show message
-        toast({
-          title: "Check Your Email",
-          description: "Please confirm your email address, then sign in at viralist.live/auth",
-        });
-        navigate('/auth');
-        return;
-      }
+      // Now sign in directly (account is already confirmed)
+      const { error: signInErr } = await supabase.auth.signInWithPassword({
+        email: staffRecord.email,
+        password,
+      });
 
-      // Activate the staff record using security definer function
-      const { data: activationResult, error: activationErr } = await supabase
-        .rpc('activate_staff_account', { 
-          p_invite_token: token!, 
-          p_user_id: user.id 
-        });
-
-      if (activationErr) throw activationErr;
-      const result = activationResult as any;
-      if (!result?.success) throw new Error(result?.error || 'Failed to activate staff account');
+      if (signInErr) throw signInErr;
 
       toast({ title: "Account Created!", description: `Welcome to ${businessName}` });
-      navigate(`/staff/redeem`);
+      navigate('/staff/redeem');
     } catch (error: any) {
       console.error('Setup error:', error);
       toast({ title: "Error", description: error.message || "Failed to create account.", variant: "destructive" });
