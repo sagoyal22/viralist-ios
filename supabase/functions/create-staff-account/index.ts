@@ -7,11 +7,8 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const supabase = createClient(
-  Deno.env.get('SUPABASE_URL') ?? '',
-  Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '',
-  { auth: { autoRefreshToken: false, persistSession: false } }
-);
+const SUPABASE_URL = Deno.env.get('SUPABASE_URL') ?? '';
+const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
 
 const handler = async (req: Request): Promise<Response> => {
   if (req.method === "OPTIONS") {
@@ -27,6 +24,10 @@ const handler = async (req: Request): Promise<Response> => {
         headers: { "Content-Type": "application/json", ...corsHeaders },
       });
     }
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+      auth: { autoRefreshToken: false, persistSession: false },
+    });
 
     // Verify the invite token is valid
     const { data: staffRecord, error: staffErr } = await supabase
@@ -62,9 +63,16 @@ const handler = async (req: Request): Promise<Response> => {
     });
 
     if (createErr) {
-      // If user already exists, try to find them
+      // If user already exists, try to find them and update password
       if (createErr.message.includes('already been registered') || createErr.message.includes('already exists')) {
         const { data: { users }, error: listErr } = await supabase.auth.admin.listUsers();
+        if (listErr) {
+          console.error('List users error:', listErr);
+          return new Response(JSON.stringify({ error: "Failed to look up existing user" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json", ...corsHeaders },
+          });
+        }
         const existingUser = users?.find(u => u.email?.toLowerCase() === email.toLowerCase());
         
         if (!existingUser) {
@@ -74,8 +82,15 @@ const handler = async (req: Request): Promise<Response> => {
           });
         }
         
-        // Update their password
-        await supabase.auth.admin.updateUser(existingUser.id, { password });
+        // Update their password using admin API
+        const { error: updateErr } = await supabase.auth.admin.updateUserById(existingUser.id, { password });
+        if (updateErr) {
+          console.error('Update user error:', updateErr);
+          return new Response(JSON.stringify({ error: "Failed to update password" }), {
+            status: 500,
+            headers: { "Content-Type": "application/json", ...corsHeaders },
+          });
+        }
         userId = existingUser.id;
       } else {
         console.error('Create user error:', createErr);
