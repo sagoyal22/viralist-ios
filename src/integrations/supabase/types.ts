@@ -1190,6 +1190,10 @@ export type Database = {
       }
     }
     Functions: {
+      activate_staff_account: {
+        Args: { p_invite_token: string; p_user_id: string }
+        Returns: Json
+      }
       admin_update_influencer_verification: {
         Args: {
           follows_viralist_val?: boolean

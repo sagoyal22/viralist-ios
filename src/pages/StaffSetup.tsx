@@ -101,19 +101,16 @@ const StaffSetup = () => {
         return;
       }
 
-      // Activate the staff record with the user's auth id
-      const { error: updateErr } = await supabase
-        .from('business_staff')
-        .update({ 
-          user_id: user.id, 
-          status: 'active', 
-          activated_at: new Date().toISOString(),
-          invite_token: null,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', staffRecord.id);
+      // Activate the staff record using security definer function
+      const { data: activationResult, error: activationErr } = await supabase
+        .rpc('activate_staff_account', { 
+          p_invite_token: token!, 
+          p_user_id: user.id 
+        });
 
-      if (updateErr) throw updateErr;
+      if (activationErr) throw activationErr;
+      const result = activationResult as any;
+      if (!result?.success) throw new Error(result?.error || 'Failed to activate staff account');
 
       toast({ title: "Account Created!", description: `Welcome to ${businessName}` });
       navigate(`/staff/redeem`);
