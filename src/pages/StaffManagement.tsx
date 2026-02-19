@@ -72,22 +72,54 @@ const StaffManagement = () => {
 
     setAdding(true);
     try {
-      // Insert staff record
-      const { data: newStaff, error } = await supabase
+      // Check if this email was previously removed for this business
+      const { data: existing } = await supabase
         .from('business_staff')
-        .insert({ business_id: businessId!, name: parsed.data.name, email: parsed.data.email })
-        .select()
-        .single();
+        .select('*')
+        .eq('business_id', businessId!)
+        .eq('email', parsed.data.email)
+        .eq('status', 'removed')
+        .maybeSingle();
 
-      if (error) {
-        if (error.message.includes('duplicate')) {
-          toast({ title: "Already Added", description: "This email is already on your staff list.", variant: "destructive" });
-        } else if (error.message.includes('Maximum')) {
-          toast({ title: "Staff Limit Reached", description: "You can have up to 10 staff members.", variant: "destructive" });
-        } else {
-          throw error;
+      let newStaff: any;
+
+      if (existing) {
+        // Re-invite the previously removed staff member with a new token
+        const token = crypto.randomUUID().replace(/-/g, '') + crypto.randomUUID().replace(/-/g, '');
+        const { data: updated, error } = await supabase
+          .from('business_staff')
+          .update({
+            name: parsed.data.name,
+            status: 'invited',
+            invite_token: token,
+            user_id: null,
+            activated_at: null,
+            updated_at: new Date().toISOString(),
+          })
+          .eq('id', existing.id)
+          .select()
+          .single();
+        if (error) throw error;
+        newStaff = updated;
+      } else {
+        // Insert new staff record
+        const { data: inserted, error } = await supabase
+          .from('business_staff')
+          .insert({ business_id: businessId!, name: parsed.data.name, email: parsed.data.email })
+          .select()
+          .single();
+
+        if (error) {
+          if (error.message.includes('duplicate')) {
+            toast({ title: "Already Added", description: "This email is already on your staff list.", variant: "destructive" });
+          } else if (error.message.includes('Maximum')) {
+            toast({ title: "Staff Limit Reached", description: "You can have up to 10 staff members.", variant: "destructive" });
+          } else {
+            throw error;
+          }
+          return;
         }
-        return;
+        newStaff = inserted;
       }
 
       // Send invite email
