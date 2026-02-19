@@ -103,6 +103,19 @@ const Auth = () => {
           return;
         }
 
+        // Check if user is staff
+        const { data: staffData } = await supabase
+          .from('business_staff')
+          .select('id')
+          .eq('user_id', user.id)
+          .eq('status', 'active')
+          .maybeSingle();
+        if (staffData) {
+          console.log('Staff account detected, redirecting to staff redeem');
+          navigate('/staff/redeem');
+          return;
+        }
+
         // Check if user is an influencer
         const {
           data: influencerData
