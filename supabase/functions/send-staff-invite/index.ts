@@ -40,7 +40,7 @@ const handler = async (req: Request): Promise<Response> => {
       .single();
 
     const businessName = business?.business_name || 'a business';
-    const setupUrl = `https://viralist.lovable.app/staff/setup?token=${inviteToken}`;
+    const setupUrl = `https://id-preview--4c80b14f-2ef6-4c2a-9c22-fae4ca76799f.lovable.app/staff/setup?token=${inviteToken}`;
 
     const emailResponse = await resend.emails.send({
       from: FROM_EMAIL,
