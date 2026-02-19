@@ -233,6 +233,63 @@ export type Database = {
           },
         ]
       }
+      business_staff: {
+        Row: {
+          activated_at: string | null
+          business_id: string
+          created_at: string
+          email: string
+          id: string
+          invite_token: string | null
+          invited_at: string
+          name: string
+          status: string
+          updated_at: string
+          user_id: string | null
+        }
+        Insert: {
+          activated_at?: string | null
+          business_id: string
+          created_at?: string
+          email: string
+          id?: string
+          invite_token?: string | null
+          invited_at?: string
+          name: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Update: {
+          activated_at?: string | null
+          business_id?: string
+          created_at?: string
+          email?: string
+          id?: string
+          invite_token?: string | null
+          invited_at?: string
+          name?: string
+          status?: string
+          updated_at?: string
+          user_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_staff_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "business_directory"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "business_staff_business_id_fkey"
+            columns: ["business_id"]
+            isOneToOne: false
+            referencedRelation: "businesses"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       business_suspension_audit: {
         Row: {
           action: string
@@ -1171,6 +1228,7 @@ export type Database = {
         Args: { p_business_id: string }
         Returns: Json
       }
+      get_staff_business_id: { Args: { p_user_id: string }; Returns: string }
       get_user_email: { Args: { user_id: string }; Returns: string }
       get_user_email_safe: { Args: { user_id: string }; Returns: string }
       increment_qr_scan: {
@@ -1178,6 +1236,10 @@ export type Database = {
         Returns: undefined
       }
       is_admin_email: { Args: { email_address: string }; Returns: boolean }
+      is_business_staff: {
+        Args: { p_business_id: string; p_user_id: string }
+        Returns: boolean
+      }
       is_user_admin: { Args: { user_id: string }; Returns: boolean }
       queue_admin_notification: {
         Args: {

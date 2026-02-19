@@ -1,0 +1,236 @@
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/integrations/supabase/client';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { useToast } from '@/hooks/use-toast';
+import { Gift, CheckCircle, XCircle, AlertCircle, Clock, User, LogOut } from 'lucide-react';
+
+interface RedemptionRecord {
+  id: string;
+  code: string;
+  outcome: string;
+  redeemed_by: string | null;
+  created_at: string;
+}
+
+const StaffRedeem = () => {
+  const { user } = useAuth();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+
+  const [staffRecord, setStaffRecord] = useState<any>(null);
+  const [businessName, setBusinessName] = useState('');
+  const [businessId, setBusinessId] = useState('');
+  const [staffName, setStaffName] = useState('');
+  const [code, setCode] = useState('');
+  const [loading, setLoading] = useState(true);
+  const [redeeming, setRedeeming] = useState(false);
+  const [result, setResult] = useState<any>(null);
+  const [recentRedemptions, setRecentRedemptions] = useState<RedemptionRecord[]>([]);
+
+  useEffect(() => {
+    if (!user) { navigate('/auth'); return; }
+    fetchStaffData();
+  }, [user]);
+
+  const fetchStaffData = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('business_staff')
+        .select('*, businesses(id, business_name, logo_url)')
+        .eq('user_id', user!.id)
+        .eq('status', 'active')
+        .single();
+
+      if (error || !data) {
+        toast({ title: "Access Denied", description: "You don't have staff access.", variant: "destructive" });
+        navigate('/auth');
+        return;
+      }
+
+      setStaffRecord(data);
+      setStaffName(data.name);
+      const biz = (data as any).businesses;
+      setBusinessName(biz?.business_name || 'Unknown');
+      setBusinessId(biz?.id || data.business_id);
+      fetchRedemptions(biz?.id || data.business_id);
+    } catch (err) {
+      console.error('Error:', err);
+      navigate('/auth');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchRedemptions = async (bizId: string) => {
+    const { data } = await supabase
+      .from('voucher_redemptions')
+      .select('*')
+      .eq('business_id', bizId)
+      .order('created_at', { ascending: false })
+      .limit(20);
+    setRecentRedemptions((data as RedemptionRecord[]) || []);
+  };
+
+  const handleRedeem = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!code.trim()) return;
+
+    setRedeeming(true);
+    setResult(null);
+
+    try {
+      const response = await supabase.functions.invoke('redeem-voucher', {
+        body: {
+          businessId,
+          code: code.trim().toUpperCase(),
+          staff: staffName || null,
+        },
+      });
+
+      if (response.error) throw response.error;
+      const res = response.data;
+      setResult(res);
+
+      if (res.success) {
+        setCode('');
+        fetchRedemptions(businessId);
+        toast({ title: "Voucher Redeemed! 🎉", description: res.message });
+      } else {
+        toast({ title: "Redemption Failed", description: res.message, variant: "destructive" });
+      }
+    } catch (error: any) {
+      console.error('Redeem error:', error);
+      setResult({ success: false, message: 'An error occurred.' });
+      toast({ title: "Error", description: "An error occurred.", variant: "destructive" });
+    } finally {
+      setRedeeming(false);
+    }
+  };
+
+  const handleSignOut = async () => {
+    await supabase.auth.signOut();
+    navigate('/auth');
+  };
+
+  const getOutcomeBadge = (outcome: string) => {
+    switch (outcome) {
+      case 'success':
+        return <Badge className="bg-green-100 text-green-700 hover:bg-green-100"><CheckCircle className="w-3 h-3 mr-1" />Success</Badge>;
+      case 'already_redeemed':
+        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100"><XCircle className="w-3 h-3 mr-1" />Already Used</Badge>;
+      case 'wrong_business':
+        return <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100"><AlertCircle className="w-3 h-3 mr-1" />Wrong Business</Badge>;
+      case 'invalid':
+        return <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100"><AlertCircle className="w-3 h-3 mr-1" />Invalid</Badge>;
+      default:
+        return <Badge variant="secondary">{outcome}</Badge>;
+    }
+  };
+
+  if (loading) {
+    return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-2 border-pink-500 border-t-transparent" /></div>;
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
+      <div className="max-w-[800px] mx-auto px-6 py-10">
+        {/* Header */}
+        <div className="flex items-center justify-between mb-8">
+          <div>
+            <h1 className="text-2xl font-bold text-gray-800">{businessName}</h1>
+            <p className="text-gray-500">Staff: {staffName}</p>
+          </div>
+          <Button variant="outline" onClick={handleSignOut} className="rounded-full">
+            <LogOut className="w-4 h-4 mr-2" />Sign Out
+          </Button>
+        </div>
+
+        {/* Redemption Card */}
+        <Card className="rounded-2xl border border-white/20 bg-white/80 backdrop-blur-sm shadow-lg">
+          <CardHeader className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 text-white rounded-t-2xl">
+            <div className="flex items-center gap-3">
+              <Gift className="w-6 h-6" />
+              <div>
+                <CardTitle className="text-white font-bold text-xl">Redeem Rewards</CardTitle>
+                <p className="text-purple-100 text-sm mt-1">Enter a voucher code to validate and record redemption.</p>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-6 p-6">
+            <form onSubmit={handleRedeem} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="code" className="text-gray-700 font-medium">Voucher Code</Label>
+                <Input
+                  id="code"
+                  placeholder="VRL-XXXXXX"
+                  value={code}
+                  onChange={(e) => setCode(e.target.value.toUpperCase().replace(/\s+/g, ''))}
+                  className="font-mono text-lg h-12 border-2 border-purple-200 focus:border-purple-500 rounded-xl"
+                  maxLength={20}
+                />
+              </div>
+              <Button
+                type="submit"
+                disabled={redeeming || !code.trim()}
+                className="w-full h-14 rounded-2xl font-bold text-lg bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 hover:opacity-90 text-white transition-all hover:scale-105 hover:shadow-lg disabled:opacity-50 disabled:hover:scale-100"
+              >
+                {redeeming ? 'Processing...' : 'Redeem Voucher'}
+              </Button>
+            </form>
+
+            {result && (
+              <div className={`p-4 rounded-2xl border-2 ${result.success ? 'bg-green-50 border-green-200 text-green-800' : 'bg-red-50 border-red-200 text-red-800'}`}>
+                <div className="flex items-center gap-2">
+                  {result.success ? <CheckCircle className="w-6 h-6 text-green-600" /> : <XCircle className="w-6 h-6 text-red-600" />}
+                  <div>
+                    <span className="font-bold text-lg">{result.success ? 'Success! 🎉' : 'Failed'}</span>
+                    <p className="text-sm mt-1">{result.message}</p>
+                  </div>
+                </div>
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Recent Redemptions */}
+        {recentRedemptions.length > 0 && (
+          <Card className="rounded-2xl border border-white/20 bg-white/80 backdrop-blur-sm shadow-lg mt-8">
+            <CardHeader>
+              <CardTitle className="text-gray-800 font-bold flex items-center gap-2">
+                <Clock className="w-5 h-5" />Recent Redemptions
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-3">
+                {recentRedemptions.map((r) => (
+                  <div key={r.id} className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-200">
+                    <div>
+                      <span className="font-mono text-sm font-bold text-gray-800">{r.code}</span>
+                      {r.redeemed_by && (
+                        <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+                          <User className="w-3 h-3" />by {r.redeemed_by}
+                        </p>
+                      )}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      {getOutcomeBadge(r.outcome)}
+                      <span className="text-xs text-gray-500">{new Date(r.created_at).toLocaleString()}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default StaffRedeem;
