@@ -42,3 +42,6 @@ verify_jwt = false
 
 [functions.manual-verify-user]
 verify_jwt = false
+
+[functions.send-staff-invite]
+verify_jwt = false

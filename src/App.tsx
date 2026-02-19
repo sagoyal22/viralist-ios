@@ -45,6 +45,9 @@ import TaskDetails from "./pages/TaskDetails";
 import EditTask from "./pages/EditTask";
 import RedeemRewards from "./pages/RedeemRewards";
 import AdminManualVerify from "./pages/AdminManualVerify";
+import StaffManagement from "./pages/StaffManagement";
+import StaffSetup from "./pages/StaffSetup";
+import StaffRedeem from "./pages/StaffRedeem";
 
 const queryClient = new QueryClient();
 
@@ -96,6 +99,9 @@ const App = () => (
             <Route path="/admin/submissions" element={<AdminSubmissions />} />
             <Route path="/admin/businesses" element={<AdminBusinesses />} />
             <Route path="/admin/manual-verify" element={<AdminManualVerify />} />
+            <Route path="/business/:businessId/staff" element={<StaffManagement />} />
+            <Route path="/staff/setup" element={<StaffSetup />} />
+            <Route path="/staff/redeem" element={<StaffRedeem />} />
             <Route path="/help" element={<Help />} />
             <Route path="/contact" element={<Contact />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
