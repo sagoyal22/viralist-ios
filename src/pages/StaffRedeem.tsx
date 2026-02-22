@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
-import { Gift, CheckCircle, XCircle, AlertCircle, Clock, User, LogOut } from 'lucide-react';
+import { Gift, CheckCircle, XCircle, AlertCircle, Clock, User, LogOut, Search } from 'lucide-react';
 
 interface RedemptionRecord {
   id: string;
@@ -16,6 +16,8 @@ interface RedemptionRecord {
   outcome: string;
   redeemed_by: string | null;
   created_at: string;
+  task_title: string | null;
+  reward_description: string | null;
 }
 
 const StaffRedeem = () => {
@@ -32,6 +34,7 @@ const StaffRedeem = () => {
   const [redeeming, setRedeeming] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [recentRedemptions, setRecentRedemptions] = useState<RedemptionRecord[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (!user) { navigate('/auth'); return; }
@@ -70,11 +73,21 @@ const StaffRedeem = () => {
   const fetchRedemptions = async (bizId: string) => {
     const { data } = await supabase
       .from('voucher_redemptions')
-      .select('*')
+      .select('*, vouchers(task_title_snapshot, tasks(reward_description))')
       .eq('business_id', bizId)
       .order('created_at', { ascending: false })
-      .limit(20);
-    setRecentRedemptions((data as RedemptionRecord[]) || []);
+      .limit(50);
+
+    const mapped: RedemptionRecord[] = (data || []).map((r: any) => ({
+      id: r.id,
+      code: r.code,
+      outcome: r.outcome,
+      redeemed_by: r.redeemed_by,
+      created_at: r.created_at,
+      task_title: r.vouchers?.task_title_snapshot || null,
+      reward_description: r.vouchers?.tasks?.reward_description || null,
+    }));
+    setRecentRedemptions(mapped);
   };
 
   const handleRedeem = async (e: React.FormEvent) => {
@@ -132,6 +145,18 @@ const StaffRedeem = () => {
         return <Badge variant="secondary">{outcome}</Badge>;
     }
   };
+
+  const filteredRedemptions = recentRedemptions.filter((r) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      r.code.toLowerCase().includes(q) ||
+      (r.redeemed_by && r.redeemed_by.toLowerCase().includes(q)) ||
+      (r.task_title && r.task_title.toLowerCase().includes(q)) ||
+      (r.reward_description && r.reward_description.toLowerCase().includes(q)) ||
+      r.outcome.toLowerCase().includes(q)
+    );
+  });
 
   if (loading) {
     return <div className="min-h-screen flex items-center justify-center"><div className="animate-spin rounded-full h-8 w-8 border-2 border-pink-500 border-t-transparent" /></div>;
@@ -205,25 +230,44 @@ const StaffRedeem = () => {
               <CardTitle className="text-gray-800 font-bold flex items-center gap-2">
                 <Clock className="w-5 h-5" />Recent Redemptions
               </CardTitle>
+              <div className="relative mt-3">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Input
+                  placeholder="Search by code, task, reward, or staff..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 rounded-xl border-gray-200"
+                />
+              </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {recentRedemptions.map((r) => (
-                  <div key={r.id} className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-200">
-                    <div>
-                      <span className="font-mono text-sm font-bold text-gray-800">{r.code}</span>
-                      {r.redeemed_by && (
-                        <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
-                          <User className="w-3 h-3" />by {r.redeemed_by}
-                        </p>
-                      )}
+                {filteredRedemptions.length === 0 ? (
+                  <p className="text-center text-gray-500 py-4">No redemptions match your search.</p>
+                ) : (
+                  filteredRedemptions.map((r) => (
+                    <div key={r.id} className="flex items-center justify-between p-4 bg-white rounded-xl border border-gray-200">
+                      <div>
+                        <span className="font-mono text-sm font-bold text-gray-800">{r.code}</span>
+                        {r.task_title && (
+                          <p className="text-xs text-gray-600 mt-1 font-medium">{r.task_title}</p>
+                        )}
+                        {r.reward_description && (
+                          <p className="text-xs text-purple-600 mt-0.5">🎁 {r.reward_description}</p>
+                        )}
+                        {r.redeemed_by && (
+                          <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
+                            <User className="w-3 h-3" />by {r.redeemed_by}
+                          </p>
+                        )}
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        {getOutcomeBadge(r.outcome)}
+                        <span className="text-xs text-gray-500">{new Date(r.created_at).toLocaleString()}</span>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      {getOutcomeBadge(r.outcome)}
-                      <span className="text-xs text-gray-500">{new Date(r.created_at).toLocaleString()}</span>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>

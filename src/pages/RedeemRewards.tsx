@@ -7,7 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { CheckCircle, XCircle, AlertCircle, Gift, Clock, User } from 'lucide-react';
+import { CheckCircle, XCircle, AlertCircle, Gift, Clock, User, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import BusinessHeader from '@/components/BusinessHeader';
 
@@ -17,6 +17,8 @@ interface RedemptionRecord {
   outcome: string;
   redeemed_by: string | null;
   created_at: string;
+  task_title: string | null;
+  reward_description: string | null;
 }
 
 const RedeemRewards = () => {
@@ -31,6 +33,7 @@ const RedeemRewards = () => {
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<any>(null);
   const [recentRedemptions, setRecentRedemptions] = useState<RedemptionRecord[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
 
   useEffect(() => {
     if (!user) {
@@ -63,13 +66,23 @@ const RedeemRewards = () => {
     try {
       const { data, error } = await supabase
         .from('voucher_redemptions')
-        .select('*')
+        .select('*, vouchers(task_title_snapshot, tasks(reward_description))')
         .eq('business_id', businessId)
         .order('created_at', { ascending: false })
-        .limit(20);
+        .limit(50);
 
       if (error) throw error;
-      setRecentRedemptions(data || []);
+
+      const mapped: RedemptionRecord[] = (data || []).map((r: any) => ({
+        id: r.id,
+        code: r.code,
+        outcome: r.outcome,
+        redeemed_by: r.redeemed_by,
+        created_at: r.created_at,
+        task_title: r.vouchers?.task_title_snapshot || null,
+        reward_description: r.vouchers?.tasks?.reward_description || null,
+      }));
+      setRecentRedemptions(mapped);
     } catch (error) {
       console.error('Error fetching redemptions:', error);
     }
@@ -107,9 +120,8 @@ const RedeemRewards = () => {
       if (result.success) {
         setCode('');
         setStaff('');
-        fetchRecentRedemptions(); // Refresh the list
+        fetchRecentRedemptions();
         
-        // Show success animation
         setTimeout(() => {
           toast({
             title: "Voucher Redeemed Successfully! 🎉",
@@ -157,51 +169,33 @@ const RedeemRewards = () => {
   const getOutcomeBadge = (outcome: string) => {
     switch (outcome) {
       case 'success':
-        return (
-          <Badge className="bg-green-100 text-green-700 hover:bg-green-100 px-3 py-1">
-            <CheckCircle className="w-3 h-3 mr-1" />
-            Success
-          </Badge>
-        );
+        return <Badge className="bg-green-100 text-green-700 hover:bg-green-100 px-3 py-1"><CheckCircle className="w-3 h-3 mr-1" />Success</Badge>;
       case 'already_redeemed':
-        return (
-          <Badge className="bg-red-100 text-red-700 hover:bg-red-100 px-3 py-1">
-            <XCircle className="w-3 h-3 mr-1" />
-            Already Used
-          </Badge>
-        );
+        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100 px-3 py-1"><XCircle className="w-3 h-3 mr-1" />Already Used</Badge>;
       case 'wrong_business':
-        return (
-          <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100 px-3 py-1">
-            <AlertCircle className="w-3 h-3 mr-1" />
-            Wrong Business
-          </Badge>
-        );
+        return <Badge className="bg-yellow-100 text-yellow-700 hover:bg-yellow-100 px-3 py-1"><AlertCircle className="w-3 h-3 mr-1" />Wrong Business</Badge>;
       case 'void':
-        return (
-          <Badge className="bg-red-100 text-red-700 hover:bg-red-100 px-3 py-1">
-            <XCircle className="w-3 h-3 mr-1" />
-            Voided
-          </Badge>
-        );
+        return <Badge className="bg-red-100 text-red-700 hover:bg-red-100 px-3 py-1"><XCircle className="w-3 h-3 mr-1" />Voided</Badge>;
       case 'expired':
-        return (
-          <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100 px-3 py-1">
-            <Clock className="w-3 h-3 mr-1" />
-            Expired
-          </Badge>
-        );
+        return <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100 px-3 py-1"><Clock className="w-3 h-3 mr-1" />Expired</Badge>;
       case 'invalid':
-        return (
-          <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100 px-3 py-1">
-            <AlertCircle className="w-3 h-3 mr-1" />
-            Invalid
-          </Badge>
-        );
+        return <Badge className="bg-gray-100 text-gray-700 hover:bg-gray-100 px-3 py-1"><AlertCircle className="w-3 h-3 mr-1" />Invalid</Badge>;
       default:
         return <Badge variant="secondary">{outcome}</Badge>;
     }
   };
+
+  const filteredRedemptions = recentRedemptions.filter((r) => {
+    if (!searchQuery.trim()) return true;
+    const q = searchQuery.toLowerCase();
+    return (
+      r.code.toLowerCase().includes(q) ||
+      (r.redeemed_by && r.redeemed_by.toLowerCase().includes(q)) ||
+      (r.task_title && r.task_title.toLowerCase().includes(q)) ||
+      (r.reward_description && r.reward_description.toLowerCase().includes(q)) ||
+      r.outcome.toLowerCase().includes(q)
+    );
+  });
 
   if (!business) {
     return (
@@ -328,36 +322,55 @@ const RedeemRewards = () => {
                 <Clock className="w-5 h-5" />
                 Recent Redemptions
               </CardTitle>
+              <div className="relative mt-3">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                <Input
+                  placeholder="Search by code, task, reward, or staff..."
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="pl-10 rounded-xl border-gray-200"
+                />
+              </div>
             </CardHeader>
             <CardContent>
               <div className="space-y-3">
-                {recentRedemptions.map((redemption) => (
-                  <div
-                    key={redemption.id}
-                    className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 hover:shadow-md transition-shadow"
-                  >
-                    <div className="flex items-center gap-4">
-                      {getOutcomeIcon(redemption.outcome)}
-                      <div>
-                        <div className="font-mono text-sm font-bold text-gray-800">
-                          {redemption.code}
-                        </div>
-                        {redemption.redeemed_by && (
-                          <div className="flex items-center text-xs text-gray-600 mt-1">
-                            <User className="w-3 h-3 mr-1" />
-                            by {redemption.redeemed_by}
+                {filteredRedemptions.length === 0 ? (
+                  <p className="text-center text-gray-500 py-4">No redemptions match your search.</p>
+                ) : (
+                  filteredRedemptions.map((redemption) => (
+                    <div
+                      key={redemption.id}
+                      className="flex items-center justify-between p-4 bg-gradient-to-r from-gray-50 to-white rounded-xl border border-gray-200 hover:shadow-md transition-shadow"
+                    >
+                      <div className="flex items-center gap-4">
+                        {getOutcomeIcon(redemption.outcome)}
+                        <div>
+                          <div className="font-mono text-sm font-bold text-gray-800">
+                            {redemption.code}
                           </div>
-                        )}
+                          {redemption.task_title && (
+                            <p className="text-xs text-gray-600 mt-1 font-medium">{redemption.task_title}</p>
+                          )}
+                          {redemption.reward_description && (
+                            <p className="text-xs text-purple-600 mt-0.5">🎁 {redemption.reward_description}</p>
+                          )}
+                          {redemption.redeemed_by && (
+                            <div className="flex items-center text-xs text-gray-500 mt-1">
+                              <User className="w-3 h-3 mr-1" />
+                              by {redemption.redeemed_by}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <div className="flex flex-col items-end gap-1">
+                        {getOutcomeBadge(redemption.outcome)}
+                        <div className="text-xs text-gray-500">
+                          {new Date(redemption.created_at).toLocaleString()}
+                        </div>
                       </div>
                     </div>
-                    <div className="flex items-center gap-3">
-                      {getOutcomeBadge(redemption.outcome)}
-                      <div className="text-xs text-gray-500">
-                        {new Date(redemption.created_at).toLocaleString()}
-                      </div>
-                    </div>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </CardContent>
           </Card>
