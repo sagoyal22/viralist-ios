@@ -47,8 +47,17 @@ const BusinessTasks = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white p-4">
-      <div className="max-w-4xl mx-auto pt-8">
+    <div className="min-h-screen relative overflow-hidden">
+      {/* Gradient background */}
+      <div className="fixed inset-0 -z-10" style={{
+        background: 'linear-gradient(135deg, #F6A5C0 0%, #F8B38D 40%, #F8B38D 60%, #C6A4E9 100%)',
+      }} />
+      {/* Grain texture overlay */}
+      <div className="fixed inset-0 -z-10 opacity-[0.03]" style={{
+        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
+      }} />
+
+      <div className="max-w-[640px] mx-auto px-4 pt-8 pb-12">
         {business && (
           <BusinessHeader 
             business={business} 
