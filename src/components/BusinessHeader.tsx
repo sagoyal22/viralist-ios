@@ -33,7 +33,7 @@ const BusinessHeader = ({ business, onBack }: BusinessHeaderProps) => {
           />
         )}
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-gradient">{business.business_name}</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{business.business_name}</h1>
           <p className="text-sm text-muted-foreground">{business.location}</p>
         </div>
       </div>
