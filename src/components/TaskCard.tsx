@@ -38,9 +38,8 @@ const TaskCard = ({ task }: TaskCardProps) => {
   return (
     <Card className="overflow-hidden border border-border/50 shadow-sm">
       <CardHeader className="pb-3 px-4 sm:px-6">
-        <CardTitle className="flex items-center gap-2 text-base sm:text-lg leading-snug">
-          {getPlatformIcon(task.platform)}
-          <span>{task.title}</span>
+        <CardTitle className="text-base sm:text-lg leading-snug">
+          {task.title}
         </CardTitle>
         <CardDescription className="mt-1.5 text-sm leading-relaxed">
           {task.description}
