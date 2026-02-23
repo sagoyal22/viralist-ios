@@ -125,7 +125,7 @@ const PricingContact = () => {
   };
 
   return (
-    <section id="contact" className="py-10 md:py-32 bg-white">
+    <section id="contact" className="py-8 md:py-32 bg-white">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
         {/* Get Started Card - hidden on mobile (CTA is sticky instead) */}
         <div className="hidden md:block mb-16 sm:mb-24">
@@ -162,13 +162,13 @@ const PricingContact = () => {
 
         <div className="grid lg:grid-cols-2 gap-5 md:gap-12">
           {/* Contact Form */}
-          <div className="bg-white rounded-xl md:rounded-2xl p-5 md:p-12 shadow-lg md:shadow-2xl border border-gray-200 md:hover:shadow-3xl transition-all duration-500 md:transform md:hover:scale-105">
+          <div className="bg-white rounded-xl md:rounded-2xl p-4 md:p-12 shadow-md md:shadow-2xl border border-gray-200 md:hover:shadow-3xl transition-all duration-500 md:transform md:hover:scale-105">
             <div className="mb-4 md:mb-10">
               <h3 className="font-bricolage font-medium text-gray-900 mb-1 md:mb-3 text-lg md:text-3xl">Feel free to contact us!</h3>
               <p className="text-gray-600 text-sm md:text-xl">We'll answer all your questions :)</p>
             </div>
             
-            <form onSubmit={handleSubmit} className="space-y-4 md:space-y-8">
+            <form onSubmit={handleSubmit} className="space-y-3 md:space-y-8">
               <div>
                 <Input 
                   placeholder="Your name" 
@@ -205,7 +205,7 @@ const PricingContact = () => {
                   placeholder="Tell us about your brand or product" 
                   value={formData.message}
                   onChange={(e) => handleInputChange('message', e.target.value)}
-                  className={`w-full rounded-xl border border-gray-200 p-3 md:p-4 min-h-[80px] md:min-h-[120px] resize-none text-sm md:text-lg placeholder:text-gray-400 ${errors.message ? 'border-red-500' : 'focus:border-purple-500'} focus:ring-0`}
+                  className={`w-full rounded-xl border border-gray-200 p-3 md:p-4 min-h-[60px] md:min-h-[120px] resize-none text-sm md:text-lg placeholder:text-gray-400 ${errors.message ? 'border-red-500' : 'focus:border-purple-500'} focus:ring-0`}
                 />
                 {errors.message && <p className="text-red-500 text-xs md:text-sm mt-1">{errors.message}</p>}
               </div>
@@ -221,7 +221,7 @@ const PricingContact = () => {
               <Button 
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full sm:w-auto bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-8 md:px-10 py-2.5 md:py-4 rounded-full font-medium text-sm md:text-lg"
+                className="w-full md:w-auto bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white px-8 md:px-10 py-2 md:py-4 rounded-full font-medium text-sm md:text-lg"
               >
                 {isSubmitting ? "Sending..." : "Send"}
               </Button>
@@ -229,7 +229,7 @@ const PricingContact = () => {
           </div>
 
           {/* Contact Info */}
-          <div className="bg-white rounded-xl md:rounded-2xl p-5 md:p-12 shadow-lg md:shadow-2xl border border-gray-200 md:hover:shadow-3xl transition-all duration-500 md:transform md:hover:scale-105">
+          <div className="bg-white rounded-xl md:rounded-2xl p-4 md:p-12 shadow-md md:shadow-2xl border border-gray-200 md:hover:shadow-3xl transition-all duration-500 md:transform md:hover:scale-105">
             <div className="mb-5 md:mb-12">
               <h3 className="font-bricolage font-medium text-gray-900 mb-1 md:mb-3 text-lg md:text-3xl">Don't want to wait?</h3>
               <p className="text-gray-600 text-sm md:text-xl">Write to us directly!</p>
@@ -237,18 +237,14 @@ const PricingContact = () => {
 
             {/* General Email Contact */}
             <div className="mb-4 md:mb-8">
-              <div className="bg-gray-100 rounded-xl p-3 md:p-6 text-center">
-                <div className="flex items-center justify-center space-x-2 md:space-x-3">
-                  <Mail className="w-4 h-4 md:w-6 md:h-6 text-gray-600" />
-                  <a 
-                    href="mailto:viralist.llc@gmail.com" 
-                    className="text-gray-900 font-medium text-sm md:text-xl hover:text-purple-600 transition-colors break-all"
-                    aria-label="Email Viralist"
-                  >
-                    viralist.llc@gmail.com
-                  </a>
-                </div>
-              </div>
+              <a 
+                href="mailto:viralist.llc@gmail.com" 
+                className="bg-gray-100 rounded-xl p-3.5 md:p-6 flex items-center justify-center space-x-2 md:space-x-3 min-h-[48px] hover:bg-gray-200 transition-colors"
+                aria-label="Email Viralist"
+              >
+                <Mail className="w-4 h-4 md:w-6 md:h-6 text-gray-600" />
+                <span className="text-gray-900 font-medium text-sm md:text-xl">viralist.llc@gmail.com</span>
+              </a>
             </div>
 
             {/* Personal Contacts */}
@@ -265,12 +261,12 @@ const PricingContact = () => {
                     <span className="text-gray-900 font-semibold text-sm md:text-lg">{person.name}</span>
                   </div>
                   <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 md:gap-4 ml-5 md:ml-8">
-                    <a href={`mailto:${person.email}`} className="flex items-center gap-1.5 md:gap-2 text-gray-700 hover:text-purple-600 transition-colors text-xs md:text-base">
-                      <Mail className="w-3 h-3 md:w-4 md:h-4 text-gray-500" />
+                    <a href={`mailto:${person.email}`} className="flex items-center gap-1.5 md:gap-2 text-gray-700 hover:text-purple-600 transition-colors text-xs md:text-base min-h-[36px] md:min-h-0">
+                      <Mail className="w-3.5 h-3.5 md:w-4 md:h-4 text-gray-500" />
                       {person.email}
                     </a>
-                    <a href={`tel:+1${person.phone.replace(/-/g, '')}`} className="flex items-center gap-1.5 md:gap-2 text-gray-700 hover:text-purple-600 transition-colors text-xs md:text-base">
-                      <Phone className="w-3 h-3 md:w-4 md:h-4 text-gray-500" />
+                    <a href={`tel:+1${person.phone.replace(/-/g, '')}`} className="flex items-center gap-1.5 md:gap-2 text-gray-700 hover:text-purple-600 transition-colors text-xs md:text-base min-h-[36px] md:min-h-0">
+                      <Phone className="w-3.5 h-3.5 md:w-4 md:h-4 text-gray-500" />
                       {person.phone}
                     </a>
                   </div>
@@ -283,7 +279,7 @@ const PricingContact = () => {
               <div className="flex justify-center">
                 <Button 
                   variant="outline" 
-                  className="bg-gray-100 rounded-xl p-3 md:p-8 text-center w-full border-gray-300 hover:border-gray-400 bg-white hover:bg-gray-50 transition-all duration-200"
+                  className="bg-gray-100 rounded-xl p-3 md:p-8 text-center w-full border-gray-300 hover:border-gray-400 bg-white hover:bg-gray-50 transition-all duration-200 min-h-[44px] md:min-h-0"
                   asChild
                 >
                   <a 
