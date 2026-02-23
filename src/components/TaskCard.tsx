@@ -26,23 +26,23 @@ const TaskCard = ({ task }: TaskCardProps) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <Card className="overflow-hidden border border-amber-100 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in rounded-2xl bg-[hsl(40,50%,97%)]">
+    <Card className="overflow-hidden border-0 shadow-lg hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in rounded-2xl bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 text-white">
       <CardHeader className="pb-3 px-4 sm:px-6">
-        <CardTitle className="text-base sm:text-lg leading-snug">
+        <CardTitle className="text-base sm:text-lg leading-snug text-white">
           {task.title}
         </CardTitle>
-        <CardDescription className="mt-1.5 text-sm leading-relaxed">
+        <CardDescription className="mt-1.5 text-sm leading-relaxed text-white/80">
           {expanded ? (
             <>
               {task.description}{' '}
-              <button onClick={() => setExpanded(false)} className="text-primary font-medium hover:underline">
+              <button onClick={() => setExpanded(false)} className="text-white font-medium hover:underline">
                 show less
               </button>
             </>
           ) : task.description.length > 60 ? (
             <>
               {task.description.slice(0, 60)}...{' '}
-              <button onClick={() => setExpanded(true)} className="text-primary font-medium hover:underline">
+              <button onClick={() => setExpanded(true)} className="text-white font-medium hover:underline">
                 more
               </button>
             </>
@@ -51,25 +51,25 @@ const TaskCard = ({ task }: TaskCardProps) => {
           )}
         </CardDescription>
         <div className="flex flex-wrap items-center gap-2 mt-3">
-          <Badge className="bg-green-100 text-green-800 text-xs px-2.5 py-0.5 font-medium">
+          <Badge className="bg-white/20 text-white border-white/30 text-xs px-2.5 py-0.5 font-medium">
             {task.reward_description}
           </Badge>
-          <Badge className="capitalize text-xs">{task.platform}</Badge>
+          <Badge className="capitalize text-xs bg-white/20 text-white border-white/30">{task.platform}</Badge>
           {task.is_repeatable && (
-            <Badge variant="secondary" className="text-xs">Repeatable</Badge>
+            <Badge className="text-xs bg-white/20 text-white border-white/30">Repeatable</Badge>
           )}
         </div>
       </CardHeader>
       
       <CardContent className="px-4 sm:px-6 pb-4">
-        <div className="flex items-center text-xs text-muted-foreground mb-3">
+        <div className="flex items-center text-xs text-white/70 mb-3">
           <Users className="w-3.5 h-3.5 mr-1.5" />
           <span>Limit: {task.quantity}</span>
         </div>
 
         <Button
           onClick={() => navigate(`/tasks/${task.id}/submit`)}
-          className="w-full bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium rounded-full text-sm py-2.5"
+          className="w-full bg-white text-purple-600 hover:bg-white/90 font-medium rounded-full text-sm py-2.5"
         >
           Apply Now
         </Button>
