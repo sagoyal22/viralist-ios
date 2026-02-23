@@ -445,7 +445,7 @@ const Profile = () => {
                       <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60">Complete a task to see it here!</p>
                     </div>
                   ) : (
-                    <div className="grid gap-3 sm:gap-4">
+                    <div className="grid gap-2.5 sm:gap-4">
                       {pendingSubmissions.map((submission) => {
                         if (!submission.tasks) {
                           return null;
@@ -454,31 +454,59 @@ const Profile = () => {
                         return (
                           <Card 
                             key={submission.id} 
-                            className="rounded-2xl shadow-sm border border-black/5 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] border-l-4 border-l-yellow-400"
+                            className="rounded-2xl shadow-sm border border-black/5 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] max-md:rounded-xl max-md:border-l-0 max-md:border-t-2 max-md:border-t-yellow-400 md:border-l-4 md:border-l-yellow-400"
                             onClick={() => handleSubmissionClick(submission)}
                           >
-                            <CardContent className="p-3 sm:p-6">
-                              <div className="flex items-start justify-between mb-3 sm:mb-4">
-                                <div className="flex-1">
-                                  <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
-                                  <p className="text-xs text-gray-600">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
-                                  <p className="text-xs text-gray-600 mt-1">Submitted: {new Date(submission.submitted_at).toLocaleDateString()}</p>
+                            <CardContent className="p-4 sm:p-6">
+                              {/* Mobile compact layout */}
+                              <div className="md:hidden">
+                                <h4 className="text-[13px] font-semibold text-black line-clamp-2 leading-snug mb-1.5">{submission.tasks.title}</h4>
+                                <div className="flex items-center justify-between mb-2">
+                                  <p className="text-[11px] text-gray-600 truncate max-w-[55%]">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
+                                  <p className="text-[10px] text-gray-400">{new Date(submission.submitted_at).toLocaleDateString()}</p>
                                 </div>
-                                <div className="flex flex-col items-end space-y-1.5 sm:space-y-2">
-                                  <Badge className="bg-yellow-100 text-yellow-800 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-medium flex items-center space-x-1 text-[11px] sm:text-xs">
-                                    <Clock className="w-3 h-3" />
+                                <div className="flex items-center gap-1.5 mb-3">
+                                  <Badge className="bg-yellow-100 text-yellow-800 px-2 py-0.5 rounded-full font-medium flex items-center space-x-1 text-[10px]">
+                                    <Clock className="w-2.5 h-2.5" />
                                     <span>Pending</span>
                                   </Badge>
                                   <span 
-                                    className="inline-flex items-center rounded-full bg-gray-100 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium text-gray-700 transition hover:bg-gray-200"
+                                    className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-700 truncate max-w-[160px]"
                                     aria-label={getRewardAriaLabel(submission.tasks)}
                                   >
                                     {formatRewardDisplay(submission.tasks)}
                                   </span>
                                 </div>
+                                <div className="flex justify-end">
+                                  <span className="text-[12px] font-medium text-violet-600 min-h-[44px] flex items-center">
+                                    View details →
+                                  </span>
+                                </div>
                               </div>
-                              <div className="h-8 md:h-9 rounded-full text-xs md:text-sm bg-gradient-to-r from-violet-500 to-orange-400 text-white flex items-center justify-center transition hover:opacity-90 hover:scale-[1.01] cursor-pointer">
-                                Click to view details
+                              {/* Desktop layout */}
+                              <div className="hidden md:block">
+                                <div className="flex items-start justify-between mb-4">
+                                  <div className="flex-1">
+                                    <h4 className="text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
+                                    <p className="text-xs text-gray-600">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
+                                    <p className="text-xs text-gray-600 mt-1">Submitted: {new Date(submission.submitted_at).toLocaleDateString()}</p>
+                                  </div>
+                                  <div className="flex flex-col items-end space-y-2">
+                                    <Badge className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-medium flex items-center space-x-1 text-xs">
+                                      <Clock className="w-3 h-3" />
+                                      <span>Pending</span>
+                                    </Badge>
+                                    <span 
+                                      className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
+                                      aria-label={getRewardAriaLabel(submission.tasks)}
+                                    >
+                                      {formatRewardDisplay(submission.tasks)}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="h-9 rounded-full text-sm bg-gradient-to-r from-violet-500 to-orange-400 text-white flex items-center justify-center transition hover:opacity-90 hover:scale-[1.01] cursor-pointer">
+                                  Click to view details
+                                </div>
                               </div>
                             </CardContent>
                           </Card>
@@ -505,7 +533,7 @@ const Profile = () => {
                       <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60">Approved tasks will appear here!</p>
                     </div>
                   ) : (
-                    <div className="grid gap-3 sm:gap-4">
+                    <div className="grid gap-2.5 sm:gap-4">
                       {approvedSubmissions.map((submission) => {
                         if (!submission.tasks) {
                           return null;
@@ -514,52 +542,79 @@ const Profile = () => {
                         return (
                           <Card 
                             key={submission.id} 
-                            className="rounded-2xl shadow-sm border border-black/5 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] border-l-4 border-l-green-400"
+                            className="rounded-2xl shadow-sm border border-black/5 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] max-md:rounded-xl max-md:border-l-0 max-md:border-t-2 max-md:border-t-green-400 md:border-l-4 md:border-l-green-400"
                             onClick={() => handleSubmissionClick(submission)}
                           >
-                            <CardContent className="p-3 sm:p-6">
-                              <div className="flex items-start justify-between mb-3 sm:mb-4">
-                                <div className="flex-1">
-                                  <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
-                                  <p className="text-xs text-gray-600">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
-                                  <p className="text-xs text-gray-600 mt-1">Completed: {new Date(submission.submitted_at).toLocaleDateString()}</p>
+                            <CardContent className="p-4 sm:p-6">
+                              {/* Mobile compact layout */}
+                              <div className="md:hidden">
+                                <h4 className="text-[13px] font-semibold text-black line-clamp-2 leading-snug mb-1.5">{submission.tasks.title}</h4>
+                                <div className="flex items-center justify-between mb-2">
+                                  <p className="text-[11px] text-gray-600 truncate max-w-[55%]">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
+                                  <p className="text-[10px] text-gray-400">{new Date(submission.submitted_at).toLocaleDateString()}</p>
                                 </div>
-                                <div className="flex flex-col items-end space-y-1.5 sm:space-y-2">
-                                  <Badge className="bg-green-100 text-green-800 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-medium flex items-center space-x-1 text-[11px] sm:text-xs">
-                                    <CheckCircle className="w-3 h-3" />
+                                <div className="flex items-center gap-1.5 mb-3">
+                                  <Badge className="bg-green-100 text-green-800 px-2 py-0.5 rounded-full font-medium flex items-center space-x-1 text-[10px]">
+                                    <CheckCircle className="w-2.5 h-2.5" />
                                     <span>Approved</span>
                                   </Badge>
                                   <span 
-                                    className="inline-flex items-center rounded-full bg-gray-100 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium text-gray-700 transition hover:bg-gray-200"
+                                    className="inline-flex items-center rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-medium text-gray-700 truncate max-w-[160px]"
                                     aria-label={getRewardAriaLabel(submission.tasks)}
                                   >
                                     {formatRewardDisplay(submission.tasks)}
                                   </span>
                                 </div>
-                              </div>
-                              <div className="flex gap-2 sm:gap-3">
-                                <div className="flex-1 h-8 md:h-9 rounded-full text-xs md:text-sm bg-gradient-to-r from-violet-500 to-orange-400 text-white flex items-center justify-center transition hover:opacity-90 hover:scale-[1.01] cursor-pointer">
-                                  View details
+                                <div className="flex justify-end">
+                                  <span className="text-[12px] font-medium text-violet-600 min-h-[44px] flex items-center">
+                                    View details →
+                                  </span>
                                 </div>
-                                {submission.proof_url && (
-                                  <Button
-                                    variant="outline"
-                                    size="sm"
-                                    asChild
-                                    className="rounded-full border border-black/10 bg-white px-2.5 sm:px-3 py-1.5 text-xs font-medium text-black hover:bg-gray-100 hover:border-black/20 focus-visible:ring-2 focus-visible:ring-black/20"
-                                    onClick={(e) => e.stopPropagation()}
-                                  >
-                                    <a
-                                      href={submission.proof_url}
-                                      target="_blank"
-                                      rel="noopener noreferrer"
+                              </div>
+                              {/* Desktop layout */}
+                              <div className="hidden md:block">
+                                <div className="flex items-start justify-between mb-4">
+                                  <div className="flex-1">
+                                    <h4 className="text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
+                                    <p className="text-xs text-gray-600">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
+                                    <p className="text-xs text-gray-600 mt-1">Completed: {new Date(submission.submitted_at).toLocaleDateString()}</p>
+                                  </div>
+                                  <div className="flex flex-col items-end space-y-2">
+                                    <Badge className="bg-green-100 text-green-800 px-3 py-1 rounded-full font-medium flex items-center space-x-1 text-xs">
+                                      <CheckCircle className="w-3 h-3" />
+                                      <span>Approved</span>
+                                    </Badge>
+                                    <span 
+                                      className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
+                                      aria-label={getRewardAriaLabel(submission.tasks)}
                                     >
-                                      <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
-                                      <span className="hidden sm:inline">View Post</span>
-                                      <span className="sm:hidden">Post</span>
-                                    </a>
-                                  </Button>
-                                )}
+                                      {formatRewardDisplay(submission.tasks)}
+                                    </span>
+                                  </div>
+                                </div>
+                                <div className="flex gap-3">
+                                  <div className="flex-1 h-9 rounded-full text-sm bg-gradient-to-r from-violet-500 to-orange-400 text-white flex items-center justify-center transition hover:opacity-90 hover:scale-[1.01] cursor-pointer">
+                                    View details
+                                  </div>
+                                  {submission.proof_url && (
+                                    <Button
+                                      variant="outline"
+                                      size="sm"
+                                      asChild
+                                      className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-gray-100 hover:border-black/20 focus-visible:ring-2 focus-visible:ring-black/20"
+                                      onClick={(e) => e.stopPropagation()}
+                                    >
+                                      <a
+                                        href={submission.proof_url}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                      >
+                                        <ExternalLink className="w-4 h-4 mr-2" />
+                                        View Post
+                                      </a>
+                                    </Button>
+                                  )}
+                                </div>
                               </div>
                             </CardContent>
                           </Card>
