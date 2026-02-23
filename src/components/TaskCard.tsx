@@ -1,10 +1,10 @@
 
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Instagram, Music, Users } from 'lucide-react';
+import { Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { formatRewardDisplay } from '@/utils/rewardDisplay';
 
 interface Task {
   id: string;
@@ -23,17 +23,7 @@ interface TaskCardProps {
 
 const TaskCard = ({ task }: TaskCardProps) => {
   const navigate = useNavigate();
-
-  const getPlatformIcon = (platform: string) => {
-    switch (platform) {
-      case 'instagram':
-        return <Instagram className="w-5 h-5" />;
-      case 'tiktok':
-        return <Music className="w-5 h-5" />;
-      default:
-        return null;
-    }
-  };
+  const [expanded, setExpanded] = useState(false);
 
   return (
     <Card className="overflow-hidden border border-border/50 shadow-sm">
@@ -42,7 +32,23 @@ const TaskCard = ({ task }: TaskCardProps) => {
           {task.title}
         </CardTitle>
         <CardDescription className="mt-1.5 text-sm leading-relaxed">
-          {task.description}
+          {expanded ? (
+            <>
+              {task.description}{' '}
+              <button onClick={() => setExpanded(false)} className="text-primary font-medium hover:underline">
+                show less
+              </button>
+            </>
+          ) : task.description.length > 100 ? (
+            <>
+              {task.description.slice(0, 100)}...{' '}
+              <button onClick={() => setExpanded(true)} className="text-primary font-medium hover:underline">
+                more
+              </button>
+            </>
+          ) : (
+            task.description
+          )}
         </CardDescription>
         <div className="flex flex-wrap items-center gap-2 mt-3">
           <Badge className="bg-green-100 text-green-800 text-xs px-2.5 py-0.5 font-medium">
