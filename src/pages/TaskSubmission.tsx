@@ -1,14 +1,9 @@
+
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { ArrowLeft, Upload, DollarSign, Clock, CheckCircle } from 'lucide-react';
+import { ArrowLeft, Clock, ChevronDown, ChevronUp, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 
 const TaskSubmission = () => {
@@ -22,6 +17,7 @@ const TaskSubmission = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [influencer, setInfluencer] = useState<any>(null);
+  const [detailsExpanded, setDetailsExpanded] = useState(false);
   const [formData, setFormData] = useState({
     proofUrl: '',
     message: ''
@@ -32,7 +28,6 @@ const TaskSubmission = () => {
       if (!taskId || !user) return;
 
       try {
-        // First check influencer verification status
         const { data: influencerData, error: influencerError } = await supabase
           .from('influencers')
           .select('*')
@@ -52,7 +47,6 @@ const TaskSubmission = () => {
 
         setInfluencer(influencerData);
 
-        // Check if user is verified
         const isVerified = influencerData.is_verified || influencerData.verification_status === 'approved';
         
         if (!isVerified) {
@@ -66,7 +60,6 @@ const TaskSubmission = () => {
           return;
         }
 
-        // If verified, proceed to fetch task data
         const { data: taskData, error: taskError } = await supabase
           .from('tasks')
           .select(`
@@ -136,7 +129,6 @@ const TaskSubmission = () => {
       console.log('Proof URL:', formData.proofUrl);
       console.log('User object:', user);
 
-      // CRITICAL: Insert into task_submissions table
       const submissionData = {
         task_id: taskId!,
         influencer_id: user.id,
@@ -164,7 +156,6 @@ const TaskSubmission = () => {
 
       console.log('Task submission successful:', data);
 
-      // Create post monitoring entry
       if (task && data) {
         try {
           const monitoringData = {
@@ -183,13 +174,11 @@ const TaskSubmission = () => {
 
           if (monitoringError) {
             console.log('Post monitoring creation failed:', monitoringError);
-            // Don't fail the submission if monitoring fails
           } else {
             console.log('Post monitoring created successfully');
           }
         } catch (monitoringError) {
           console.log('Error creating post monitoring:', monitoringError);
-          // Don't fail the submission if monitoring fails
         }
       }
 
@@ -262,25 +251,27 @@ const TaskSubmission = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-[720px] mx-auto px-3 sm:px-6 py-4 sm:py-10">
+      {/* Main scrollable content — on mobile, pad bottom for sticky bar */}
+      <div className="max-w-[720px] mx-auto px-3 sm:px-6 py-3 sm:py-10 pb-[140px] md:pb-10">
         {/* Header */}
-        <div className="text-center mb-4 sm:mb-8">
+        <div className="text-center mb-3 sm:mb-8">
           <button
             onClick={() => navigate('/businesses')}
-            className="inline-flex items-center mb-2 text-black/60 hover:text-black transition-colors focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none rounded-lg p-1.5"
+            className="inline-flex items-center mb-1.5 sm:mb-2 text-black/60 hover:text-black transition-colors focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none rounded-lg p-1.5"
           >
             <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5" aria-hidden="true" />
             <span className="text-sm">Back</span>
           </button>
-          <h1 className="text-lg sm:text-2xl font-bold text-black mb-0.5 sm:mb-2">Submit Task</h1>
+          <h1 className="text-base sm:text-2xl font-bold text-black mb-0.5">Submit Task</h1>
           <p className="text-xs sm:text-sm text-black/60">Provide your post link and any notes.</p>
         </div>
 
-        {/* Business + Task Summary Card */}
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-3 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-3 sm:mb-6">
-          {/* Business Info */}
-          <div className="flex items-center space-x-3 mb-4 sm:mb-6">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-black/5 rounded-lg flex items-center justify-center shrink-0">
+        {/* ── Task Details Card ── */}
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-4 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-3 sm:mb-6">
+
+          {/* Always-visible summary row */}
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 sm:w-12 sm:h-12 bg-black/5 rounded-lg flex items-center justify-center shrink-0">
               {business?.logo_url ? (
                 <img 
                   src={business.logo_url} 
@@ -288,66 +279,90 @@ const TaskSubmission = () => {
                   className="w-full h-full object-cover rounded-lg"
                 />
               ) : (
-                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 rounded text-white flex items-center justify-center text-sm font-bold">
+                <div className="w-7 h-7 sm:w-8 sm:h-8 bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 rounded text-white flex items-center justify-center text-xs sm:text-sm font-bold">
                   {business?.business_name?.charAt(0)}
                 </div>
               )}
             </div>
-            <div>
-              <h2 className="text-lg sm:text-2xl font-bold text-black">{business?.business_name}</h2>
-              <p className="text-sm text-black/60">{business?.location}</p>
+            <div className="flex-1 min-w-0">
+              <h2 className="text-sm sm:text-2xl font-bold text-black truncate">{business?.business_name}</h2>
+              {/* Mobile: 1-line task preview */}
+              <p className="text-xs text-black/50 truncate md:hidden">{task?.title}</p>
+              {/* Desktop: location */}
+              <p className="text-sm text-black/60 hidden md:block">{business?.location}</p>
             </div>
-          </div>
-          
-          {/* Task Title */}
-          <h3 className="text-base sm:text-xl font-bold text-black mb-3 sm:mb-4">{task?.title}</h3>
-          
-          {/* Platform and Category Tags */}
-          <div className="flex flex-wrap gap-2 mb-4">
-            <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black capitalize">
-              {task?.platform}
-            </span>
-            <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">
-              {task?.reward_description}
-            </span>
-            {task?.is_repeatable && (
-              <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">
-                ✓ Repeatable
+            {/* Mobile pills inline */}
+            <div className="flex items-center gap-1.5 md:hidden shrink-0">
+              <span className="rounded-full bg-black/5 text-[10px] px-2 py-0.5 text-black capitalize">{task?.platform}</span>
+              <span className="inline-flex items-center gap-0.5 rounded-full bg-black/5 text-[10px] px-2 py-0.5 text-black">
+                <Users className="w-2.5 h-2.5" />{task?.quantity}
               </span>
-            )}
-          </div>
-          
-          {/* 3-column meta */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
-            <div>
-              <p className="text-sm font-semibold text-black">Platform:</p>
-              <p className="text-sm text-black/60 capitalize">{task?.platform}</p>
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-black">Reward:</p>
-              <p className="text-sm text-black/60">{task?.reward_description}</p>
-            </div>
-            <div>
-              <p className="text-sm font-semibold text-black">Max Participants:</p>
-              <p className="text-sm text-black/60">{task?.quantity}</p>
             </div>
           </div>
-          
-          {/* Task Description */}
-          <div>
-            <p className="text-sm font-semibold text-black mb-2">Task Description</p>
-            <p className="text-sm text-black/60 leading-relaxed">{task?.description}</p>
+
+          {/* Mobile: reward pill + toggle */}
+          <div className="flex items-center justify-between mt-2.5 md:hidden">
+            <span className="rounded-full bg-gradient-to-r from-purple-500/10 to-orange-500/10 border border-purple-200 text-[11px] font-medium px-2.5 py-0.5 text-purple-700">
+              🎁 {task?.reward_description}
+            </span>
+            <button
+              onClick={() => setDetailsExpanded(!detailsExpanded)}
+              className="inline-flex items-center text-xs text-black/50 hover:text-black/80 transition-colors"
+            >
+              {detailsExpanded ? 'Hide' : 'View Details'}
+              {detailsExpanded ? <ChevronUp className="w-3.5 h-3.5 ml-0.5" /> : <ChevronDown className="w-3.5 h-3.5 ml-0.5" />}
+            </button>
+          </div>
+
+          {/* Mobile: collapsible details */}
+          <div className={`overflow-hidden transition-all duration-200 md:!max-h-none md:!opacity-100 md:!mt-6 ${detailsExpanded ? 'max-h-[600px] opacity-100 mt-3' : 'max-h-0 opacity-0 mt-0'}`}>
+            {/* Desktop-only: full title */}
+            <h3 className="text-xl font-bold text-black mb-4 hidden md:block">{task?.title}</h3>
+
+            {/* Desktop-only tags */}
+            <div className="hidden md:flex flex-wrap gap-2 mb-4">
+              <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black capitalize">{task?.platform}</span>
+              <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">{task?.reward_description}</span>
+              {task?.is_repeatable && (
+                <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">✓ Repeatable</span>
+              )}
+            </div>
+
+            {/* Desktop-only: 3-column meta */}
+            <div className="hidden md:grid grid-cols-3 gap-4 mb-6">
+              <div>
+                <p className="text-sm font-semibold text-black">Platform:</p>
+                <p className="text-sm text-black/60 capitalize">{task?.platform}</p>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-black">Reward:</p>
+                <p className="text-sm text-black/60">{task?.reward_description}</p>
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-black">Max Participants:</p>
+                <p className="text-sm text-black/60">{task?.quantity}</p>
+              </div>
+            </div>
+
+            {/* Mobile: compact title + description */}
+            <h3 className="text-sm font-bold text-black mb-1.5 md:hidden">{task?.title}</h3>
+
+            {/* Task Description — shared, but tighter on mobile */}
+            <div>
+              <p className="text-xs md:text-sm font-semibold text-black mb-1 md:mb-2">Task Description</p>
+              <p className="text-xs md:text-sm text-black/60 leading-snug md:leading-relaxed">{task?.description}</p>
+            </div>
           </div>
         </div>
 
-        {/* Submission Form Card */}
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-3 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
-          <h2 className="text-base sm:text-2xl font-bold text-black mb-0.5 sm:mb-2">Submit Your Work</h2>
-          <p className="text-xs sm:text-sm text-black/60 mb-3 sm:mb-6">Provide proof of your completed task.</p>
+        {/* ── Submission Form Card ── */}
+        <div className="rounded-2xl border border-black/10 bg-black/[0.02] md:bg-white shadow-md p-4 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+          <h2 className="text-sm sm:text-2xl font-bold text-black mb-0.5">Submit Your Work</h2>
+          <p className="text-[11px] sm:text-sm text-black/60 mb-3 sm:mb-6">Provide proof of your completed task.</p>
           
-          <form onSubmit={handleSubmit} className="space-y-5">
-            <div className="space-y-2">
-              <label htmlFor="proof-url" className="text-sm font-semibold text-black">
+          <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-5">
+            <div className="space-y-1 sm:space-y-2">
+              <label htmlFor="proof-url" className="text-xs sm:text-sm font-semibold text-black">
                 Social Media Post Link *
               </label>
               <input
@@ -356,20 +371,20 @@ const TaskSubmission = () => {
                 placeholder="https://instagram.com/p/your-post-id"
                 value={formData.proofUrl}
                 onChange={(e) => setFormData({...formData, proofUrl: e.target.value})}
-                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black"
+                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black text-sm"
                 required
                 aria-describedby="proof-url-help"
               />
-              <p id="proof-url-help" className="text-sm text-black/60">
-                Paste the direct link to your Instagram post, TikTok video, or other social media content
+              <p id="proof-url-help" className="text-[11px] sm:text-sm text-black/60">
+                Paste the direct link to your post, TikTok video, or other content
               </p>
               {!formData.proofUrl.trim() && (
-                <p className="text-sm text-red-600" aria-live="assertive">This field is required</p>
+                <p className="text-[11px] sm:text-sm text-red-600" aria-live="assertive">Required</p>
               )}
             </div>
 
-            <div className="space-y-2">
-              <label htmlFor="message" className="text-sm font-semibold text-black">
+            <div className="space-y-1 sm:space-y-2">
+              <label htmlFor="message" className="text-xs sm:text-sm font-semibold text-black">
                 Additional Message (Optional)
               </label>
               <textarea
@@ -377,18 +392,19 @@ const TaskSubmission = () => {
                 placeholder="Any additional notes about your submission..."
                 value={formData.message}
                 onChange={(e) => setFormData({...formData, message: e.target.value})}
-                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black min-h-[80px]"
+                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black min-h-[60px] sm:min-h-[80px] text-sm max-h-[100px] sm:max-h-none resize-y"
                 rows={3}
               />
             </div>
 
-            <div className="rounded-xl border border-black/10 bg-black/5 p-3 sm:p-4 text-xs sm:text-sm">
+            <div className="rounded-xl border border-black/10 bg-black/5 p-3 text-[11px] sm:text-sm">
               <p className="text-black">
-                <span className="font-semibold">Important:</span> Make sure your post includes all required hashtags and mentions specified in the task description. Tag @viraalist on Instagram and TikTok. Our team reviews submissions within 24–48 hours.
+                <span className="font-semibold">Important:</span> Include all required hashtags and mentions. Tag @viraalist on Instagram and TikTok. Reviews take 24–48 hours.
               </p>
             </div>
 
-            <div className="flex flex-col sm:flex-row gap-4">
+            {/* Desktop-only buttons (mobile uses sticky bar) */}
+            <div className="hidden md:flex flex-row gap-4">
               <button
                 type="button"
                 onClick={() => navigate('/businesses')}
@@ -407,6 +423,25 @@ const TaskSubmission = () => {
             </div>
           </form>
         </div>
+      </div>
+
+      {/* ── Mobile Sticky Bottom Bar ── */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-black/10 p-3 flex flex-col items-center gap-1.5 md:hidden z-50 safe-area-inset-bottom">
+        <button
+          type="button"
+          onClick={() => navigate('/businesses')}
+          className="text-xs text-black/50 hover:text-black/80 transition-colors"
+          disabled={submitting}
+        >
+          Cancel
+        </button>
+        <button
+          onClick={handleSubmit}
+          disabled={submitting || !formData.proofUrl.trim()}
+          className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-semibold px-6 py-3 rounded-full hover:-translate-y-0.5 transition-transform disabled:opacity-50 disabled:transform-none focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none text-sm"
+        >
+          {submitting ? 'Submitting...' : 'Submit Task'}
+        </button>
       </div>
     </div>
   );
