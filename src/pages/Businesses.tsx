@@ -9,10 +9,13 @@ import { Button } from '@/components/ui/button';
 import { MapPin, ChevronDown, Building2, User, Search, Loader2 } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { formatRewardDisplay } from '@/utils/rewardDisplay';
+import { useIsMobile } from '@/hooks/use-mobile';
+import MobileBusinessCard from '@/components/MobileBusinessCard';
 
 const Businesses = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const isMobile = useIsMobile();
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -117,6 +120,70 @@ const Businesses = () => {
     );
   }
 
+  // ─── MOBILE LAYOUT ───
+  if (isMobile) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-purple-50/60 via-white to-pink-50/40">
+        {/* Sticky Search Header */}
+        <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-purple-100/50 px-4 pt-4 pb-3 safe-area-inset-top">
+          <div className="flex items-center justify-between mb-3">
+            <h1 className="text-xl font-bricolage font-bold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent">
+              Businesses
+            </h1>
+            <div className="flex items-center gap-2">
+              <Button
+                onClick={handleProfileClick}
+                size="sm"
+                variant="ghost"
+                className="h-8 w-8 p-0 rounded-full"
+                aria-label="Profile"
+              >
+                <User className="w-4 h-4 text-gray-600" />
+              </Button>
+            </div>
+          </div>
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+            <Input
+              placeholder="Search by name or location..."
+              className="pl-9 pr-3 py-2 text-sm font-bricolage border-purple-100 bg-purple-50/30 focus:ring-2 focus:ring-purple-300 focus:border-purple-300 rounded-xl h-9"
+              onChange={(e) => handleSearch(e.target.value)}
+            />
+          </div>
+        </div>
+
+        {/* Business List */}
+        <div className="px-4 py-4 space-y-3">
+          {filteredBusinesses.length > 0 ? (
+            filteredBusinesses.map((business) => (
+              <MobileBusinessCard key={business.id} business={business} />
+            ))
+          ) : businesses.length > 0 ? (
+            <div className="text-center py-12">
+              <Search className="w-10 h-10 text-purple-300 mx-auto mb-3" />
+              <p className="text-sm font-medium text-gray-600 mb-1">No businesses found</p>
+              <p className="text-xs text-gray-400 mb-4">Try a different search term</p>
+              <Button
+                onClick={handleClearFilters}
+                size="sm"
+                className="bg-gradient-to-r from-purple-500 to-orange-500 text-white text-xs rounded-full px-5"
+              >
+                Clear Search
+              </Button>
+            </div>
+          ) : (
+            <div className="text-center py-12">
+              <Building2 className="w-10 h-10 text-purple-300 mx-auto mb-3" />
+              <p className="text-sm font-medium text-gray-600">No active businesses yet</p>
+              <p className="text-xs text-gray-400">Check back soon!</p>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // ─── DESKTOP LAYOUT ───
   return (
     <div className="min-h-screen bg-background px-3 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto pt-6 sm:pt-12">
@@ -164,7 +231,7 @@ const Businesses = () => {
           </div>
         </div>
 
-        {/* Businesses Grid - New Image-First Layout */}
+        {/* Businesses Grid */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
           {filteredBusinesses.map((business) => (
             <Card 
@@ -172,7 +239,7 @@ const Businesses = () => {
               className="group overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 flex flex-col max-w-[380px] mx-auto w-full"
             >
               {/* Header Image */}
-              <div className="w-full h-32 sm:h-36 lg:h-44 overflow-hidden bg-white relative">
+              <div className="w-full h-36 lg:h-44 overflow-hidden bg-white relative">
                 {business.logo_url ? (
                   <img 
                     src={business.logo_url} 
@@ -189,7 +256,6 @@ const Businesses = () => {
               </div>
               
               <CardContent className="p-4 flex flex-col flex-1">
-                {/* Business Metadata - Below Image */}
                 <div className="mb-3">
                   <h3 className="font-bricolage font-bold text-xl text-[#2a2a2a] mb-2 leading-tight">{business.business_name}</h3>
                 </div>
@@ -209,7 +275,6 @@ const Businesses = () => {
                   <p className="text-gray-600 text-sm mb-4 line-clamp-2 font-bricolage leading-relaxed">{business.description}</p>
                 )}
                 
-                {/* Active Tasks Button - Pinned to Bottom */}
                 <div className="mt-auto">
                   <Button 
                     onClick={() => toggleTaskExpansion(business.id)}
@@ -231,7 +296,6 @@ const Businesses = () => {
                     <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${expandedCard === business.id ? 'rotate-180' : ''}`} />
                   </Button>
                   
-                  {/* Task Dropdown - Expanded State */}
                   {expandedCard === business.id && (
                     <div 
                       id={`tasks-${business.id}`}
@@ -241,7 +305,7 @@ const Businesses = () => {
                     >
                       <div className="border-t border-gray-200 mb-3"></div>
                       {business.tasks && business.tasks.length > 0 ? (
-                        business.tasks.map((task: any, index: number) => {
+                        business.tasks.map((task: any) => {
                           const taskIsFull = isTaskFull(task);
                           const taskIsClosed = isTaskClosed(task);
                           const isDisabled = taskIsFull || taskIsClosed;
@@ -258,14 +322,10 @@ const Businesses = () => {
                                   {formatRewardDisplay(task)}
                                 </Badge>
                                 {taskIsFull && (
-                                  <Badge variant="secondary" className="text-xs">
-                                    Full
-                                  </Badge>
+                                  <Badge variant="secondary" className="text-xs">Full</Badge>
                                 )}
                                 {taskIsClosed && (
-                                  <Badge variant="destructive" className="text-xs">
-                                    Closed
-                                  </Badge>
+                                  <Badge variant="destructive" className="text-xs">Closed</Badge>
                                 )}
                               </div>
                               <Button
@@ -292,7 +352,7 @@ const Businesses = () => {
           ))}
         </div>
 
-        {/* Empty State - Scaled Down */}
+        {/* Empty States */}
         {filteredBusinesses.length === 0 && businesses.length > 0 && (
           <div className="text-center py-16">
             <div className="max-w-md mx-auto">
