@@ -75,7 +75,7 @@ const FeaturesWall = () => {
   ];
 
   return (
-    <section ref={sectionRef} id="why-us" className="py-8 md:py-20 bg-gradient-to-b from-white via-gray-50/30 to-white relative overflow-hidden">
+    <section ref={sectionRef} id="why-us" className="pt-10 pb-8 md:py-20 bg-gradient-to-b from-white via-gray-50/30 to-white relative overflow-hidden">
       {/* Background decorations - lighter on mobile */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 right-0 w-48 md:w-96 h-48 md:h-96 bg-purple-100/15 md:bg-purple-100/30 rounded-full blur-3xl" />
@@ -131,14 +131,14 @@ const FeaturesWall = () => {
 
           {/* Turnkey Content */}
           <article 
-            className={`glass rounded-xl md:rounded-3xl p-3.5 md:p-6 shadow-md md:shadow-xl hover:shadow-2xl transition-all duration-500 md:hover:-translate-y-2 md:hover:scale-[1.02] border border-white/50 group col-span-2 md:col-span-1 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+            className={`glass rounded-xl md:rounded-3xl p-3.5 md:p-6 shadow-md md:shadow-xl hover:shadow-2xl transition-all duration-500 md:hover:-translate-y-2 md:hover:scale-[1.02] border border-white/50 group col-span-2 md:col-span-1 mb-2 md:mb-0 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
             style={{ transitionDelay: `${features[2].delay}ms` }}
           >
             <div className="flex md:flex-col items-center md:items-stretch gap-3 md:gap-0">
               <img 
                 src="/lovable-uploads/d5c23b78-b19f-4c8b-a56e-06f0a1887d84.png" 
                 alt="3D holographic gift box" 
-                className="w-16 h-16 md:w-40 md:h-40 md:mx-auto md:mb-6 max-w-full object-contain animate-float group-hover:scale-110 transition-transform duration-500" 
+                className="w-16 h-16 md:w-40 md:h-40 md:mx-auto md:mb-6 max-w-full object-contain max-md:animate-none md:animate-float group-hover:scale-110 transition-transform duration-500" 
               />
               <div className="md:text-center">
                 <h3 className="text-sm md:text-2xl font-bold text-gray-900 mb-1 md:mb-3">Fully automated</h3>

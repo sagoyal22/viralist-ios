@@ -25,7 +25,7 @@ const BusinessInsights = () => {
   ];
 
   return (
-    <section id="business-insights" className="py-8 md:py-20 bg-white">
+    <section id="business-insights" className="py-8 pb-12 md:py-20 bg-white">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-5 md:gap-12 items-center">
           {/* Left side - Testimonial Text */}
