@@ -7,7 +7,7 @@ import tiktokIcon from '@/assets/tiktok-icon.png';
 import snapchatIcon from '@/assets/snapchat-icon.png';
 import youtubeIcon from '@/assets/youtube-icon.png';
 import capitolBg from '@/assets/capitol-bg.png';
-import heroMobileComposite from '@/assets/hero-mobile-composite.png';
+import heroStudents from '@/assets/hero-students.jpg';
 
 const Hero = () => {
   const [scrollY, setScrollY] = useState(0);
@@ -37,7 +37,7 @@ const Hero = () => {
         {/* Students photo as background */}
         <div className="absolute inset-0 z-0">
           <img 
-            src={heroMobileComposite} 
+            src={heroStudents} 
             alt="" 
             className="w-full h-full object-cover object-top"
           />
