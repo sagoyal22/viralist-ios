@@ -7,6 +7,7 @@ import tiktokIcon from '@/assets/tiktok-icon.png';
 import snapchatIcon from '@/assets/snapchat-icon.png';
 import youtubeIcon from '@/assets/youtube-icon.png';
 import capitolBg from '@/assets/capitol-bg.png';
+import heroStudents from '@/assets/hero-students.jpg';
 
 const Hero = () => {
   const [scrollY, setScrollY] = useState(0);
@@ -30,15 +31,22 @@ const Hero = () => {
   ];
 
   return (
-    <section className="md:min-h-[85vh] min-h-[45vh] flex flex-col items-center justify-center bg-cover bg-center bg-no-repeat pt-3 pb-3 md:pt-14 md:pb-16 relative overflow-hidden" style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}>
-      {/* Animated gradient orbs - much subtler on mobile */}
-      <div className="absolute top-20 left-10 w-32 md:w-72 h-32 md:h-72 bg-purple-400/[0.04] md:bg-purple-400/20 rounded-full blur-3xl animate-blob" />
-      <div className="absolute bottom-20 right-10 w-40 md:w-96 h-40 md:h-96 bg-pink-400/[0.04] md:bg-pink-400/20 rounded-full blur-3xl animate-blob delay-300" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[200px] md:w-[600px] h-[200px] md:h-[600px] bg-orange-300/[0.03] md:bg-orange-300/10 rounded-full blur-3xl animate-blob delay-500" />
-      
-      {/* Gradient overlay for better text readability - lighter on mobile */}
-      <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 md:from-white/50 md:via-white/30 md:to-white/70 z-0" />
-      
+    <section className="relative min-h-[100vh] md:min-h-[85vh] flex flex-col items-center justify-start md:justify-center overflow-hidden">
+      {/* Hero background image - students photo on mobile, capitol on desktop */}
+      <div className="absolute inset-0 z-0">
+        {/* Mobile: students image */}
+        <img 
+          src={heroStudents} 
+          alt="" 
+          className="md:hidden w-full h-full object-cover object-top"
+        />
+        {/* Desktop: original background */}
+        <div 
+          className="hidden md:block w-full h-full bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: 'url(/lovable-uploads/7f21f036-68c6-450f-b9c2-d71a0ea45a4e.png)' }}
+        />
+      </div>
+
       {/* Capitol Building Background - desktop only */}
       <div 
         className="absolute inset-0 hidden md:flex items-start justify-center z-0 opacity-90 pt-24 md:pt-32"
@@ -53,12 +61,23 @@ const Hero = () => {
           className="w-full h-full object-cover object-center"
         />
       </div>
+
+      {/* Gradient overlays */}
+      {/* Mobile: light overlay at top fading to transparent, so image shows at bottom */}
+      <div className="absolute inset-0 z-[1] md:hidden bg-gradient-to-b from-white via-white/80 via-40% to-transparent" />
       
-      {/* Gradient overlay for better contrast and smooth transition */}
-      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-70% to-white/100 z-0" />
+      {/* Desktop overlays */}
+      <div className="absolute inset-0 hidden md:block bg-gradient-to-b from-white/50 via-white/30 to-white/70 z-[1]" />
       
-      <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-2 md:mt-4 relative z-10">
-        {/* Main heading with 2-line clamp on mobile */}
+      {/* Animated gradient orbs - desktop only */}
+      <div className="absolute top-20 left-10 w-32 md:w-72 h-32 md:h-72 bg-purple-400/[0.04] md:bg-purple-400/20 rounded-full blur-3xl animate-blob hidden md:block" />
+      <div className="absolute bottom-20 right-10 w-40 md:w-96 h-40 md:h-96 bg-pink-400/[0.04] md:bg-pink-400/20 rounded-full blur-3xl animate-blob delay-300 hidden md:block" />
+      
+      {/* Bottom fade to white - both viewports */}
+      <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent via-70% to-white/100 z-[2]" />
+      
+      <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-8 md:mt-4 relative z-10 pt-4 md:pt-0">
+        {/* Main heading */}
         <h1 
           className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight leading-[1.15] text-[1.75rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mx-auto mb-3 sm:mb-6 px-2 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
         >
