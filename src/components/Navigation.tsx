@@ -56,9 +56,6 @@ const Navigation = () => {
                 alt="Viralist Logo" 
                 className="h-9 w-9 sm:h-11 sm:w-11 max-w-full h-auto object-contain transition-transform duration-300 group-hover:scale-110"
               />
-              <span className="text-xl sm:text-2xl font-extrabold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent group-hover:from-purple-700 group-hover:via-pink-600 group-hover:to-orange-600 transition-all duration-300">
-                Viralist
-              </span>
             </Link>
           </div>
 
