@@ -108,20 +108,20 @@ const HowItWorks = () => {
                   className={`snap-center flex-shrink-0 w-full px-6 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
                   style={{ transitionDelay: `${step.delay + 200}ms` }}
                 >
-                  <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 relative overflow-hidden">
+                  <div className={`bg-white rounded-xl p-4 shadow-sm relative overflow-hidden ring-2 ring-offset-0 ${step.color === 'from-purple-500 to-purple-700' ? 'ring-purple-400' : step.color === 'from-pink-500 to-pink-700' ? 'ring-pink-400' : 'ring-orange-400'}`}>
                     {/* Gradient accent strip */}
                     <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${step.color}`} />
                     
                     <div className="flex items-center gap-3 mb-2 mt-0.5">
-                      <div className={`w-9 h-9 bg-gradient-to-br ${step.color} rounded-lg flex items-center justify-center flex-shrink-0`}>
-                        <step.icon className="w-4.5 h-4.5 text-white" />
+                      <div className={`w-10 h-10 bg-gradient-to-br ${step.color} rounded-xl flex items-center justify-center flex-shrink-0 shadow-md`}>
+                        <step.icon className="w-5 h-5 text-white" />
                       </div>
-                      <h3 className="text-sm font-bold text-foreground">
+                      <h3 className="text-base font-bold text-foreground">
                         {step.title}
                       </h3>
                     </div>
 
-                    <p className="text-xs text-muted-foreground leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed text-center mt-1">
                       {step.description}
                     </p>
                   </div>
