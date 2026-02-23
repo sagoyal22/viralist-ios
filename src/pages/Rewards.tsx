@@ -163,31 +163,31 @@ const Rewards = () => {
         className="rounded-2xl border border-black/6 shadow-sm overflow-hidden hover:shadow-md transition-shadow animate-fade-in"
       >
         {/* Card Header */}
-        <CardHeader className="bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 border-b border-black/6 pb-4">
-          <div className="flex items-start justify-between">
-            <div className="flex items-center space-x-4">
+        <CardHeader className="bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 border-b border-black/6 p-3 sm:pb-4 sm:p-6">
+          <div className="flex items-start justify-between gap-2">
+            <div className="flex items-center space-x-3">
               {/* Business Logo */}
               {voucher.task?.business?.logo_url ? (
                 <img 
                   src={voucher.task.business.logo_url} 
                   alt={`${voucher.business_name_snapshot || voucher.task.business.business_name} logo`}
-                  className="w-16 h-16 rounded-2xl object-cover border border-black/10"
+                  className="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl object-cover border border-black/10 flex-shrink-0"
                 />
               ) : (
-                <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center">
-                  <Store className="w-8 h-8 text-purple-600" />
+                <div className="w-10 h-10 sm:w-16 sm:h-16 rounded-xl sm:rounded-2xl bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center flex-shrink-0">
+                  <Store className="w-5 h-5 sm:w-8 sm:h-8 text-purple-600" />
                 </div>
               )}
               
               {/* Business Info */}
-              <div>
-                <h3 className="text-lg font-bricolage font-semibold text-black">
+              <div className="min-w-0">
+                <h3 className="text-sm sm:text-lg font-bricolage font-semibold text-black truncate">
                   {voucher.business_name_snapshot || voucher.task?.business?.business_name || 'Unknown Business'}
                 </h3>
                 {(voucher.business_city_snapshot || voucher.task?.business?.location) && (
-                  <div className="flex items-center text-[#111318] mt-1">
-                    <MapPin className="w-4 h-4 mr-1" />
-                    <span className="text-sm">{voucher.business_city_snapshot || voucher.task?.business?.location}</span>
+                  <div className="flex items-center text-[#111318] mt-0.5">
+                    <MapPin className="w-3 h-3 sm:w-4 sm:h-4 mr-1 flex-shrink-0" />
+                    <span className="text-xs sm:text-sm truncate">{voucher.business_city_snapshot || voucher.task?.business?.location}</span>
                   </div>
                 )}
               </div>
@@ -198,21 +198,21 @@ const Rewards = () => {
           </div>
         </CardHeader>
 
-        <CardContent className="p-6">
+        <CardContent className="p-3 sm:p-6">
           {/* Task Details */}
-          <div className="mb-4">
-            <h4 className="text-lg font-bricolage font-semibold text-black mb-2">
+          <div className="mb-3 sm:mb-4">
+            <h4 className="text-sm sm:text-lg font-bricolage font-semibold text-black mb-1 sm:mb-2">
               {voucher.task_title_snapshot || voucher.task?.title || 'Unknown Task'}
             </h4>
-            <div className="flex items-center justify-between text-sm text-[#111318]">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 text-xs sm:text-sm text-[#111318]">
               <div className="flex items-center">
-                <Gift className="w-4 h-4 mr-1" />
+                <Gift className="w-3.5 h-3.5 mr-1" />
                 <span className="font-medium">
                   Reward: {voucher.task ? formatRewardDisplay(voucher.task) : 'Unknown'}
                 </span>
               </div>
               <div className="flex items-center">
-                <Calendar className="w-4 h-4 mr-1" />
+                <Calendar className="w-3.5 h-3.5 mr-1" />
                 <span>
                   {voucher.status === 'redeemed' && voucher.redeemed_at 
                     ? `Redeemed ${format(new Date(voucher.redeemed_at), 'MMM d, yyyy')}`
@@ -224,9 +224,9 @@ const Rewards = () => {
           </div>
 
           {/* Voucher Code Display */}
-          <div className="bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 rounded-xl p-4 mb-4">
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-medium text-[#111318]">VOUCHER CODE</span>
+          <div className="bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 rounded-xl p-3 sm:p-4 mb-3 sm:mb-4">
+            <div className="flex items-center justify-between mb-1.5">
+              <span className="text-[10px] sm:text-xs font-medium text-[#111318]">VOUCHER CODE</span>
               <Button
                 size="sm"
                 variant="ghost"
@@ -237,7 +237,7 @@ const Rewards = () => {
                 Copy
               </Button>
             </div>
-            <div className="text-2xl font-mono font-bold text-center py-2 bg-white rounded-lg">
+            <div className="text-lg sm:text-2xl font-mono font-bold text-center py-1.5 sm:py-2 bg-white rounded-lg">
               {voucher.code}
             </div>
           </div>
@@ -319,27 +319,26 @@ const Rewards = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
-      <div className="container mx-auto px-4 py-8 max-w-4xl">
+      <div className="container mx-auto px-3 sm:px-4 py-6 sm:py-8 max-w-4xl">
         {/* Header */}
-        <div className="text-center mb-8 relative">
-          <div className="absolute top-0 right-0">
+        <div className="mb-6 sm:mb-8">
+          <div className="flex items-center justify-between mb-2">
+            <h1 className="text-2xl sm:text-4xl font-bricolage font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent">
+              My Rewards
+            </h1>
             <Button
               onClick={() => navigate('/profile')}
               variant="outline"
-              className="border-purple-200 hover:bg-white/50 text-purple-700"
+              size="sm"
+              className="border-purple-200 hover:bg-white/50 text-purple-700 text-xs sm:text-sm"
             >
-              <User className="w-4 h-4 mr-2" />
+              <User className="w-3.5 h-3.5 mr-1" />
               Profile
             </Button>
           </div>
-          <div className="animate-fade-in">
-            <h1 className="text-4xl font-bricolage font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent mb-2">
-              My Rewards
-            </h1>
-            <p className="text-lg text-purple-700 font-medium">
-              Your voucher codes are ready to use in-store!
-            </p>
-          </div>
+          <p className="text-sm sm:text-lg text-purple-700 font-medium">
+            Your voucher codes are ready to use in-store!
+          </p>
         </div>
 
         {/* Tabs */}

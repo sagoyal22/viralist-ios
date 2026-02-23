@@ -134,13 +134,13 @@ const InfluencerBusinesses = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-pink-50 via-white to-purple-50">
-      <div className="max-w-6xl mx-auto px-4 py-8">
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-8">
         {/* Header */}
-        <div className="flex justify-between items-center mb-8">
+        <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3 mb-6 sm:mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-gradient mb-2">Local Businesses</h1>
-            <p className="text-gray-600">
-              Discover businesses and earn rewards for your content
+            <h1 className="text-2xl sm:text-3xl font-bold text-gradient mb-1 sm:mb-2">Local Businesses</h1>
+            <p className="text-sm text-gray-600">
+              Discover businesses and earn rewards
               {influencer?.viral_username && (
                 <span className="ml-2 text-pink-600 font-medium">
                   @{influencer.viral_username}
@@ -148,28 +148,31 @@ const InfluencerBusinesses = () => {
               )}
             </p>
           </div>
-          <div className="flex space-x-2">
+          <div className="flex items-center space-x-2">
             {influencer?.verification_status !== 'approved' && (
               <Button
                 variant="outline"
+                size="sm"
                 onClick={() => navigate('/pending-verification')}
               >
-                Check Verification
+                Verify
               </Button>
             )}
             <Button
               variant="ghost"
+              size="sm"
               onClick={handleProfileClick}
             >
               Profile
             </Button>
             <Button
               variant="outline"
+              size="sm"
               onClick={handleSignOut}
-              className="flex items-center space-x-2"
+              className="flex items-center space-x-1"
             >
-              <LogOut className="w-4 h-4" />
-              <span>Sign Out</span>
+              <LogOut className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Sign Out</span>
             </Button>
           </div>
         </div>
@@ -209,7 +212,7 @@ const InfluencerBusinesses = () => {
         )}
 
         {/* Business Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {filteredBusinesses.map((business) => (
             <BusinessCard
               key={business.id}
