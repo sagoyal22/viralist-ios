@@ -277,10 +277,10 @@ const TaskSubmission = () => {
         </div>
 
         {/* Business + Task Summary Card */}
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-3 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-3 sm:mb-6">
+        <div className="rounded-2xl border-0 bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 shadow-lg p-3 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-3 sm:mb-6 text-white">
           {/* Business Info */}
           <div className="flex items-center space-x-3 mb-4 sm:mb-6">
-            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-black/5 rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-white/20 rounded-lg flex items-center justify-center shrink-0">
               {business?.logo_url ? (
                 <img 
                   src={business.logo_url} 
@@ -288,30 +288,30 @@ const TaskSubmission = () => {
                   className="w-full h-full object-cover rounded-lg"
                 />
               ) : (
-                <div className="w-8 h-8 bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 rounded text-white flex items-center justify-center text-sm font-bold">
+                <div className="w-8 h-8 bg-white/30 rounded text-white flex items-center justify-center text-sm font-bold">
                   {business?.business_name?.charAt(0)}
                 </div>
               )}
             </div>
             <div>
-              <h2 className="text-lg sm:text-2xl font-bold text-black">{business?.business_name}</h2>
-              <p className="text-sm text-black/60">{business?.location}</p>
+              <h2 className="text-lg sm:text-2xl font-bold text-white">{business?.business_name}</h2>
+              <p className="text-sm text-white/70">{business?.location}</p>
             </div>
           </div>
           
           {/* Task Title */}
-          <h3 className="text-base sm:text-xl font-bold text-black mb-3 sm:mb-4">{task?.title}</h3>
+          <h3 className="text-base sm:text-xl font-bold text-white mb-3 sm:mb-4">{task?.title}</h3>
           
           {/* Platform and Category Tags */}
           <div className="flex flex-wrap gap-2 mb-4">
-            <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black capitalize">
+            <span className="rounded-full bg-white/20 border border-white/30 text-xs px-2.5 py-1 text-white capitalize">
               {task?.platform}
             </span>
-            <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">
+            <span className="rounded-full bg-white/20 border border-white/30 text-xs px-2.5 py-1 text-white">
               {task?.reward_description}
             </span>
             {task?.is_repeatable && (
-              <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">
+              <span className="rounded-full bg-white/20 border border-white/30 text-xs px-2.5 py-1 text-white">
                 ✓ Repeatable
               </span>
             )}
@@ -320,23 +320,23 @@ const TaskSubmission = () => {
           {/* 3-column meta */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
             <div>
-              <p className="text-sm font-semibold text-black">Platform:</p>
-              <p className="text-sm text-black/60 capitalize">{task?.platform}</p>
+              <p className="text-sm font-semibold text-white">Platform:</p>
+              <p className="text-sm text-white/70 capitalize">{task?.platform}</p>
             </div>
             <div>
-              <p className="text-sm font-semibold text-black">Reward:</p>
-              <p className="text-sm text-black/60">{task?.reward_description}</p>
+              <p className="text-sm font-semibold text-white">Reward:</p>
+              <p className="text-sm text-white/70">{task?.reward_description}</p>
             </div>
             <div>
-              <p className="text-sm font-semibold text-black">Max Participants:</p>
-              <p className="text-sm text-black/60">{task?.quantity}</p>
+              <p className="text-sm font-semibold text-white">Max Participants:</p>
+              <p className="text-sm text-white/70">{task?.quantity}</p>
             </div>
           </div>
           
           {/* Task Description */}
           <div>
-            <p className="text-sm font-semibold text-black mb-2">Task Description</p>
-            <p className="text-sm text-black/60 leading-relaxed">{task?.description}</p>
+            <p className="text-sm font-semibold text-white mb-2">Task Description</p>
+            <p className="text-sm text-white/70 leading-relaxed">{task?.description}</p>
           </div>
         </div>
 
