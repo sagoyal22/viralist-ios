@@ -8,8 +8,9 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, Legend } from 'recharts';
-import { ArrowLeft, Download, TrendingUp, Users, Eye, Target, Gift, Star, TrendingDown, ArrowUp, ArrowDown } from 'lucide-react';
+import { ArrowLeft, Download, TrendingUp, Users, Eye, Target, Gift, Star, TrendingDown, ArrowUp, ArrowDown, ExternalLink, Search } from 'lucide-react';
 import { format, subDays, eachDayOfInterval } from 'date-fns';
+import { Input } from '@/components/ui/input';
 
 interface AnalyticsData {
   qr_scans_30_days: Array<{ date: string; scans: number }>;
@@ -39,6 +40,62 @@ interface AnalyticsData {
     tasks_completed: { current: number; previous: number; growth: number };
   };
 }
+
+const RecentContentSection = ({ content }: { content: AnalyticsData['recent_content'] }) => {
+  const [search, setSearch] = useState('');
+  
+  const filtered = content.filter(item => {
+    if (!search) return true;
+    const q = search.toLowerCase();
+    return (
+      item.task_title.toLowerCase().includes(q) ||
+      item.influencer_name.toLowerCase().includes(q) ||
+      item.instagram_handle.toLowerCase().includes(q)
+    );
+  });
+
+  return (
+    <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 mb-6 sm:mb-8 min-w-0">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
+        <div>
+          <h3 className="text-lg sm:text-xl font-bold text-black">Recent User-Generated Content</h3>
+          <p className="text-xs sm:text-sm text-gray-500">Latest approved content from influencers</p>
+        </div>
+        <div className="relative w-full sm:w-64">
+          <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+          <Input
+            placeholder="Search by task, influencer..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="pl-9 rounded-full text-sm h-9"
+          />
+        </div>
+      </div>
+      {filtered.length === 0 ? (
+        <p className="text-center text-sm text-gray-500 py-6">No matching content found</p>
+      ) : (
+        <div className="space-y-3">
+          {filtered.slice(0, 10).map((item, index) => (
+            <a
+              key={index}
+              href={item.proof_url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center justify-between gap-3 rounded-xl border border-black/10 p-3 hover:bg-gray-50 transition-colors min-w-0"
+            >
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium text-black truncate">{item.task_title}</p>
+                <p className="text-xs text-gray-500 truncate">@{item.instagram_handle} · {item.influencer_name}</p>
+                <p className="text-xs text-gray-400">{format(new Date(item.submitted_at), 'MMM dd, yyyy')}</p>
+              </div>
+              <ExternalLink className="w-4 h-4 text-gray-400 shrink-0" />
+            </a>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+};
 
 const BusinessAnalytics = () => {
   const { businessId } = useParams();
@@ -776,37 +833,7 @@ const BusinessAnalytics = () => {
 
         {/* Recent User-Generated Content */}
         {analytics?.recent_content && analytics.recent_content.length > 0 && (
-          <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 mb-6 sm:mb-8 min-w-0">
-            <div className="mb-4">
-              <h3 className="text-lg sm:text-xl font-bold text-black">Recent User-Generated Content</h3>
-              <p className="text-xs sm:text-sm text-gray-500">Latest approved content from influencers</p>
-            </div>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4">
-              {analytics.recent_content.slice(0, 10).map((content, index) => (
-                <div key={index} className="space-y-2 min-w-0">
-                  {content.proof_url && (
-                    <div className="aspect-square rounded-lg overflow-hidden bg-gray-100">
-                      <img 
-                        src={content.proof_url} 
-                        alt={`Content by ${content.influencer_name}`}
-                        className="w-full h-full object-cover"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src = '/placeholder.svg';
-                        }}
-                      />
-                    </div>
-                  )}
-                  <div className="text-xs space-y-1 min-w-0">
-                    <p className="font-medium truncate text-black" title={content.task_title}>{content.task_title}</p>
-                    <p className="text-gray-500 truncate" title={`@${content.instagram_handle}`}>@{content.instagram_handle}</p>
-                    <p className="text-gray-500">
-                      {format(new Date(content.submitted_at), 'MMM dd')}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <RecentContentSection content={analytics.recent_content} />
         )}
       </div>
     </div>

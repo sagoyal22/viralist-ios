@@ -30,6 +30,7 @@ interface TaskSubmission {
   id: string;
   status: 'pending' | 'approved' | 'rejected';
   submitted_at: string;
+  reviewed_at?: string;
   proof_url: string;
   tips_comments?: string;
   tasks: {
@@ -216,7 +217,7 @@ const Profile = () => {
   };
 
   const pendingSubmissions = submissions.filter(s => s.status === 'pending' && s.tasks !== null);
-  const approvedSubmissions = submissions.filter(s => s.status === 'approved' && isToday(s.submitted_at) && s.tasks !== null);
+  const approvedSubmissions = submissions.filter(s => s.status === 'approved' && s.reviewed_at && isToday(s.reviewed_at) && s.tasks !== null);
 
   return (
     <div className="min-h-screen bg-white">
