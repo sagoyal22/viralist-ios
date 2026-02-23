@@ -1,9 +1,10 @@
 
-import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Instagram, Music, DollarSign, Users } from 'lucide-react';
+import { Instagram, Music, Users } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import { formatRewardDisplay } from '@/utils/rewardDisplay';
 
 interface Task {
   id: string;
@@ -18,12 +19,11 @@ interface Task {
 
 interface TaskCardProps {
   task: Task;
-  onStartTask: (taskId: string) => void;
-  isSelected: boolean;
-  children?: React.ReactNode;
 }
 
-const TaskCard = ({ task, onStartTask, isSelected, children }: TaskCardProps) => {
+const TaskCard = ({ task }: TaskCardProps) => {
+  const navigate = useNavigate();
+
   const getPlatformIcon = (platform: string) => {
     switch (platform) {
       case 'instagram':
@@ -40,7 +40,7 @@ const TaskCard = ({ task, onStartTask, isSelected, children }: TaskCardProps) =>
       <CardHeader>
         <div className="flex items-start justify-between">
           <div className="flex-1">
-            <CardTitle className="flex items-center space-x-3">
+            <CardTitle className="flex items-center space-x-3 text-base sm:text-lg">
               {getPlatformIcon(task.platform)}
               <span>{task.title}</span>
             </CardTitle>
@@ -61,7 +61,7 @@ const TaskCard = ({ task, onStartTask, isSelected, children }: TaskCardProps) =>
       
       <CardContent>
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-4 text-sm text-gray-600">
+          <div className="flex items-center space-x-4 text-sm text-muted-foreground">
             <div className="flex items-center space-x-1">
               <Users className="w-4 h-4" />
               <span>Limit: {task.quantity}</span>
@@ -72,16 +72,12 @@ const TaskCard = ({ task, onStartTask, isSelected, children }: TaskCardProps) =>
           </div>
         </div>
 
-        {isSelected ? (
-          children
-        ) : (
-          <Button
-            onClick={() => onStartTask(task.id)}
-            className="w-full bg-gradient-primary hover:opacity-90"
-          >
-            Complete This Task
-          </Button>
-        )}
+        <Button
+          onClick={() => navigate(`/tasks/${task.id}/submit`)}
+          className="w-full bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium rounded-full"
+        >
+          Apply Now
+        </Button>
       </CardContent>
     </Card>
   );

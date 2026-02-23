@@ -6,7 +6,6 @@ import { supabase } from '@/integrations/supabase/client';
 import BusinessHeader from '@/components/BusinessHeader';
 import TasksList from '@/components/tasks/TasksList';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
-import { useTaskSubmission } from '@/hooks/useTaskSubmission';
 
 const BusinessTasks = () => {
   const { businessId } = useParams();
@@ -16,14 +15,6 @@ const BusinessTasks = () => {
   const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const {
-    submitting,
-    selectedTask,
-    handleSubmitTask,
-    handleStartTask,
-    handleCancelTask
-  } = useTaskSubmission(tasks);
-
   useEffect(() => {
     if (!user) {
       navigate('/auth');
@@ -31,14 +22,12 @@ const BusinessTasks = () => {
     }
 
     const fetchData = async () => {
-      // Fetch business
       const { data: businessData } = await supabase
         .from('businesses')
         .select('*')
         .eq('id', businessId)
         .single();
 
-      // Fetch tasks
       const { data: tasksData } = await supabase
         .from('tasks')
         .select('*')
@@ -67,14 +56,7 @@ const BusinessTasks = () => {
           />
         )}
 
-        <TasksList
-          tasks={tasks}
-          selectedTask={selectedTask}
-          submitting={submitting}
-          onStartTask={handleStartTask}
-          onSubmitTask={handleSubmitTask}
-          onCancelTask={handleCancelTask}
-        />
+        <TasksList tasks={tasks} />
       </div>
     </div>
   );

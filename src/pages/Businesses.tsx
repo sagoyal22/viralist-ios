@@ -6,9 +6,8 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, ChevronDown, Building2, User, Search, Loader2 } from 'lucide-react';
+import { MapPin, ChevronDown, Building2, User, Search } from 'lucide-react';
 import { Input } from '@/components/ui/input';
-import { formatRewardDisplay } from '@/utils/rewardDisplay';
 
 const Businesses = () => {
   const { user, signOut } = useAuth();
@@ -16,8 +15,6 @@ const Businesses = () => {
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [expandedCard, setExpandedCard] = useState<string | null>(null);
-  const [loadingTasks, setLoadingTasks] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) {
@@ -78,30 +75,6 @@ const Businesses = () => {
     }
   };
 
-  const toggleTaskExpansion = (businessId: string) => {
-    setExpandedCard(expandedCard === businessId ? null : businessId);
-  };
-
-  const handleApplyNow = (taskId: string) => {
-    if (!user) {
-      // Redirect to auth with the task submission URL as next parameter
-      navigate(`/auth?next=${encodeURIComponent(`/tasks/${taskId}/submit`)}`);
-      return;
-    }
-    
-    // Navigate directly to task submission
-    navigate(`/tasks/${taskId}/submit`);
-  };
-
-  const isTaskFull = (task: any) => {
-    // Check if task has maxParticipants and if it's reached
-    return task.max_participants && task.current_participants >= task.max_participants;
-  };
-
-  const isTaskClosed = (task: any) => {
-    // Check if task is closed
-    return task.status === 'closed';
-  };
 
   if (loading) {
     return (
@@ -209,83 +182,18 @@ const Businesses = () => {
                   <p className="text-gray-600 text-sm mb-4 line-clamp-2 font-bricolage leading-relaxed">{business.description}</p>
                 )}
                 
-                {/* Active Tasks Button - Pinned to Bottom */}
+                {/* Active Tasks Button - Navigate to Tasks Page */}
                 <div className="mt-auto">
                   <Button 
-                    onClick={() => toggleTaskExpansion(business.id)}
+                    onClick={() => navigate(`/business/${business.id}/tasks`)}
                     className="w-full justify-between bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-sm py-3 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2"
-                    aria-label={`Open tasks for ${business.business_name}`}
-                    aria-expanded={expandedCard === business.id}
-                    aria-controls={`tasks-${business.id}`}
+                    aria-label={`View tasks for ${business.business_name}`}
                   >
                     <span className="font-bold">
-                      {loadingTasks === business.id ? (
-                        <>
-                          <Loader2 className="w-4 h-4 mr-2 animate-spin inline" />
-                          Loading...
-                        </>
-                      ) : (
-                        `${business.tasks?.length || 0} Active Task${business.tasks?.length !== 1 ? 's' : ''}`
-                      )}
+                      {`${business.tasks?.length || 0} Active Task${business.tasks?.length !== 1 ? 's' : ''}`}
                     </span>
-                    <ChevronDown className={`h-4 w-4 transition-transform duration-200 ${expandedCard === business.id ? 'rotate-180' : ''}`} />
+                    <ChevronDown className="h-4 w-4" />
                   </Button>
-                  
-                  {/* Task Dropdown - Expanded State */}
-                  {expandedCard === business.id && (
-                    <div 
-                      id={`tasks-${business.id}`}
-                      className="mt-3 bg-white border border-gray-200 shadow-xl rounded-xl p-3 z-50"
-                      role="region"
-                      aria-label={`Tasks for ${business.business_name}`}
-                    >
-                      <div className="border-t border-gray-200 mb-3"></div>
-                      {business.tasks && business.tasks.length > 0 ? (
-                        business.tasks.map((task: any, index: number) => {
-                          const taskIsFull = isTaskFull(task);
-                          const taskIsClosed = isTaskClosed(task);
-                          const isDisabled = taskIsFull || taskIsClosed;
-                          
-                          return (
-                            <div
-                              key={task.id}
-                              className="p-3 hover:bg-gradient-to-r hover:from-purple-50 hover:to-pink-50 rounded-lg mb-2 last:mb-0 transition-colors duration-200 border border-gray-100"
-                            >
-                              <div className="font-bricolage font-bold text-sm text-[#2a2a2a] mb-2">{task.title}</div>
-                              <div className="text-xs text-gray-600 mb-3 font-bricolage leading-relaxed line-clamp-2">{task.description}</div>
-                              <div className="flex items-center justify-between mb-3">
-                                <Badge className="inline-flex items-center rounded-full bg-gray-100 px-2 py-1 text-xs font-bold text-gray-700">
-                                  {formatRewardDisplay(task)}
-                                </Badge>
-                                {taskIsFull && (
-                                  <Badge variant="secondary" className="text-xs">
-                                    Full
-                                  </Badge>
-                                )}
-                                {taskIsClosed && (
-                                  <Badge variant="destructive" className="text-xs">
-                                    Closed
-                                  </Badge>
-                                )}
-                              </div>
-                              <Button
-                                onClick={() => handleApplyNow(task.id)}
-                                disabled={isDisabled}
-                                className="w-full bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium text-xs py-2 rounded-full shadow-sm hover:shadow-md transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:ring-offset-2"
-                                aria-label={`Apply now for task: ${task.title}`}
-                              >
-                                {taskIsFull ? 'Full' : taskIsClosed ? 'Closed' : 'Apply Now'}
-                              </Button>
-                            </div>
-                          );
-                        })
-                      ) : (
-                        <div className="p-4 text-gray-500 font-bricolage text-center text-sm rounded-lg">
-                          No active tasks available
-                        </div>
-                      )}
-                    </div>
-                  )}
                 </div>
               </CardContent>
             </Card>
