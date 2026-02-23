@@ -36,45 +36,35 @@ const TaskCard = ({ task }: TaskCardProps) => {
   };
 
   return (
-    <Card className="overflow-hidden">
-      <CardHeader>
-        <div className="flex items-start justify-between">
-          <div className="flex-1">
-            <CardTitle className="flex items-center space-x-3 text-base sm:text-lg">
-              {getPlatformIcon(task.platform)}
-              <span>{task.title}</span>
-            </CardTitle>
-            <CardDescription className="mt-2">
-              {task.description}
-            </CardDescription>
-          </div>
-          <div className="text-right">
-            <Badge className="bg-green-100 text-green-800 text-sm px-3 py-1 font-medium">
-              {task.reward_description}
-            </Badge>
-            <Badge className="mt-2 capitalize">
-              {task.platform}
-            </Badge>
-          </div>
+    <Card className="overflow-hidden border border-border/50 shadow-sm">
+      <CardHeader className="pb-3 px-4 sm:px-6">
+        <CardTitle className="flex items-center gap-2 text-base sm:text-lg leading-snug">
+          {getPlatformIcon(task.platform)}
+          <span>{task.title}</span>
+        </CardTitle>
+        <CardDescription className="mt-1.5 text-sm leading-relaxed">
+          {task.description}
+        </CardDescription>
+        <div className="flex flex-wrap items-center gap-2 mt-3">
+          <Badge className="bg-green-100 text-green-800 text-xs px-2.5 py-0.5 font-medium">
+            {task.reward_description}
+          </Badge>
+          <Badge className="capitalize text-xs">{task.platform}</Badge>
+          {task.is_repeatable && (
+            <Badge variant="secondary" className="text-xs">Repeatable</Badge>
+          )}
         </div>
       </CardHeader>
       
-      <CardContent>
-        <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-4 text-sm text-muted-foreground">
-            <div className="flex items-center space-x-1">
-              <Users className="w-4 h-4" />
-              <span>Limit: {task.quantity}</span>
-            </div>
-            {task.is_repeatable && (
-              <Badge variant="secondary">Repeatable</Badge>
-            )}
-          </div>
+      <CardContent className="px-4 sm:px-6 pb-4">
+        <div className="flex items-center text-xs text-muted-foreground mb-3">
+          <Users className="w-3.5 h-3.5 mr-1.5" />
+          <span>Limit: {task.quantity}</span>
         </div>
 
         <Button
           onClick={() => navigate(`/tasks/${task.id}/submit`)}
-          className="w-full bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium rounded-full"
+          className="w-full bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium rounded-full text-sm py-2.5"
         >
           Apply Now
         </Button>
