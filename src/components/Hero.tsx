@@ -60,7 +60,7 @@ const Hero = () => {
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-2 md:mt-4 relative z-10">
         {/* Main heading with 2-line clamp on mobile */}
         <h1 
-          className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight leading-[1.15] text-[1.5rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mx-auto mb-2 sm:mb-6 px-2 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 max-md:line-clamp-2 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight leading-[1.15] text-[1.75rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mx-auto mb-3 sm:mb-6 px-2 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 max-md:line-clamp-2 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
         >
           <span className="inline-block">Be the voice of </span>
           <span className="inline-block">your favorite spots</span>
@@ -72,36 +72,28 @@ const Hero = () => {
           </span>
         </h1>
 
-        {/* Social proof line - mobile only */}
-        <p className={`md:hidden text-[10px] font-medium text-gray-500 mb-2 transition-all duration-700 delay-100 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-          <span className="inline-flex items-center gap-1">
-            <span className="w-1.5 h-1.5 bg-green-500 rounded-full animate-pulse" />
-            50+ Madison creators already earning
-          </span>
-        </p>
-        
-        {/* Platform pills - flat on mobile, no container */}
+        {/* Platform pills - desktop only */}
         <div 
-          className={`flex flex-wrap justify-center items-center gap-1.5 md:gap-3 mb-2.5 md:mb-6 max-md:px-2 md:glass md:px-5 md:py-5 md:rounded-2xl md:shadow-2xl max-w-fit mx-auto md:hover-glow transition-all duration-700 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          className={`hidden md:flex flex-wrap justify-center items-center gap-3 mb-6 glass px-5 py-5 rounded-2xl shadow-2xl max-w-fit mx-auto hover-glow transition-all duration-700 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
         >
-          <span className="text-[10px] md:text-lg font-semibold text-gray-800 max-md:hidden">for:</span>
+          <span className="text-lg font-semibold text-gray-800">for:</span>
           {platforms.map((platform, index) => (
             <div 
               key={platform.name}
-              className={`flex items-center gap-1 md:gap-2 px-2 py-0.5 md:px-4 md:py-2 bg-gradient-to-r ${platform.gradient} rounded-full shadow-sm md:shadow-lg hover:shadow-xl transition-all duration-300 active:scale-95 sm:hover:scale-110 sm:hover:-translate-y-1 cursor-pointer group`}
+              className={`flex items-center gap-2 px-4 py-2 bg-gradient-to-r ${platform.gradient} rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 hover:-translate-y-1 cursor-pointer group`}
               style={{ animationDelay: `${index * 100}ms` }}
             >
               <img 
                 src={platform.icon} 
                 alt={platform.name} 
-                className="w-3 h-3 md:w-5 md:h-5 group-hover:animate-wiggle" 
+                className="w-5 h-5 group-hover:animate-wiggle" 
               />
-              <span className={`${platform.textDark ? 'text-black' : 'text-white'} font-medium text-[9px] md:text-base`}>
+              <span className={`${platform.textDark ? 'text-black' : 'text-white'} font-medium text-base`}>
                 {platform.name}
               </span>
             </div>
           ))}
-          <span className="text-gray-500 font-medium text-[9px] md:text-base">etc.</span>
+          <span className="text-gray-500 font-medium text-base">etc.</span>
         </div>
         
         {/* CTA Button */}
