@@ -68,7 +68,7 @@ const HowItWorks = () => {
           <h2 className={`font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-2 md:mb-6 tracking-tight text-xl md:text-4xl lg:text-5xl transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
             How It <span className="relative inline-block">
               <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent">Works</span>
-              <Sparkles className="absolute -top-2 -right-6 w-5 h-5 text-yellow-400 animate-pulse" />
+              <Sparkles className="absolute -top-2 -right-6 w-5 h-5 text-yellow-400 animate-pulse hidden md:block" />
             </span>
           </h2>
           <p className={`text-sm md:text-lg text-gray-600 max-w-2xl mx-auto transition-all duration-700 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
@@ -101,30 +101,27 @@ const HowItWorks = () => {
 
           {/* Mobile: horizontal scroll */}
           <div className="md:hidden">
-            <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
               {steps.map((step, index) => (
                 <div 
                   key={index} 
-                  className={`snap-center flex-shrink-0 w-[75vw] max-w-[280px] transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+                  className={`snap-center flex-shrink-0 w-[70vw] max-w-[260px] transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
                   style={{ transitionDelay: `${step.delay + 200}ms` }}
                 >
-                  <div className="bg-white rounded-2xl p-4 shadow-md border border-gray-100/50 relative overflow-hidden h-full">
+                  <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 relative overflow-hidden h-full">
                     {/* Gradient accent strip */}
                     <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${step.color}`} />
                     
-                    <div className="flex items-center gap-3 mb-3 mt-1">
-                      <div className={`w-10 h-10 bg-gradient-to-br ${step.color} rounded-xl flex items-center justify-center shadow-md`}>
-                        <step.icon className="w-5 h-5 text-white" />
+                    <div className="flex items-center gap-2.5 mb-2 mt-0.5">
+                      <div className={`w-9 h-9 bg-gradient-to-br ${step.color} rounded-lg flex items-center justify-center`}>
+                        <step.icon className="w-4.5 h-4.5 text-white" />
                       </div>
-                      <div className={`w-7 h-7 bg-gradient-to-br ${step.color} rounded-lg flex items-center justify-center text-white font-bold text-[10px]`}>
-                        {step.step}
-                      </div>
+                      <h3 className="text-sm font-bold text-foreground">
+                        {step.title}
+                      </h3>
                     </div>
 
-                    <h3 className="text-base font-bold text-foreground mb-1.5">
-                      {step.title}
-                    </h3>
-                    <p className="text-xs text-muted-foreground leading-relaxed">
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
                       {step.description}
                     </p>
                   </div>
