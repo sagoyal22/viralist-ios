@@ -66,12 +66,26 @@ const RedeemRewards = () => {
     try {
       const { data, error } = await supabase
         .from('voucher_redemptions')
-        .select('*, vouchers(task_title_snapshot, tasks(reward_description))')
+        .select('*, vouchers(task_title_snapshot, task_id)')
         .eq('business_id', businessId)
         .order('created_at', { ascending: false })
         .limit(50);
 
       if (error) throw error;
+
+      // Gather unique task IDs to fetch reward descriptions
+      const taskIds = [...new Set((data || []).map((r: any) => r.vouchers?.task_id).filter(Boolean))];
+      let taskRewards: Record<string, string> = {};
+      if (taskIds.length > 0) {
+        const { data: tasks } = await supabase
+          .from('tasks')
+          .select('id, reward_description')
+          .in('id', taskIds);
+        taskRewards = (tasks || []).reduce((acc: Record<string, string>, t: any) => {
+          acc[t.id] = t.reward_description;
+          return acc;
+        }, {});
+      }
 
       const mapped: RedemptionRecord[] = (data || []).map((r: any) => ({
         id: r.id,
@@ -80,7 +94,7 @@ const RedeemRewards = () => {
         redeemed_by: r.redeemed_by,
         created_at: r.created_at,
         task_title: r.vouchers?.task_title_snapshot || null,
-        reward_description: r.vouchers?.tasks?.reward_description || null,
+        reward_description: r.vouchers?.task_id ? (taskRewards[r.vouchers.task_id] || null) : null,
       }));
       setRecentRedemptions(mapped);
     } catch (error) {
