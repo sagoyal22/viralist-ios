@@ -39,9 +39,9 @@ const Hero = () => {
       {/* Gradient overlay for better text readability - lighter on mobile */}
       <div className="absolute inset-0 bg-gradient-to-b from-white/40 via-white/20 to-white/60 md:from-white/50 md:via-white/30 md:to-white/70 z-0" />
       
-      {/* Capitol Building Background with enhanced parallax */}
+      {/* Capitol Building Background - desktop only */}
       <div 
-        className="absolute inset-0 flex items-start justify-center z-0 opacity-90 pt-24 md:pt-32"
+        className="absolute inset-0 hidden md:flex items-start justify-center z-0 opacity-90 pt-24 md:pt-32"
         style={{
           transform: `translateY(${scrollY * 0.4}px) scale(${1 + scrollY * 0.0002})`,
           transition: 'transform 0.1s ease-out'
