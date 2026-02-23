@@ -15,13 +15,14 @@ interface BusinessHeaderProps {
 
 const BusinessHeader = ({ business, onBack }: BusinessHeaderProps) => {
   return (
-    <div className="flex items-center space-x-4 mb-8">
+    <div className="mb-8">
       <Button 
         variant="ghost" 
         onClick={onBack}
-        className="p-2"
+        className="p-2 mb-4"
       >
-        <ArrowLeft className="w-5 h-5" />
+        <ArrowLeft className="w-5 h-5 mr-1" />
+        <span className="text-sm">Back</span>
       </Button>
       <div className="flex items-center space-x-4">
         {business.logo_url && (
@@ -32,8 +33,8 @@ const BusinessHeader = ({ business, onBack }: BusinessHeaderProps) => {
           />
         )}
         <div>
-          <h1 className="text-3xl font-bold text-gradient">{business.business_name}</h1>
-          <p className="text-gray-600">{business.location}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-gradient">{business.business_name}</h1>
+          <p className="text-sm text-muted-foreground">{business.location}</p>
         </div>
       </div>
     </div>
