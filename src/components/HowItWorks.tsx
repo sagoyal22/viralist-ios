@@ -56,7 +56,7 @@ const HowItWorks = () => {
   ];
 
   return (
-    <section ref={sectionRef} id="how-it-works" className="py-10 md:py-24 bg-gradient-to-b from-white via-gray-50/30 to-white relative overflow-hidden">
+    <section ref={sectionRef} id="how-it-works" className="py-10 pb-14 md:py-24 bg-gradient-to-b from-white via-gray-50/30 to-white relative overflow-hidden">
       {/* Background decorations - reduced on mobile */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 -right-20 w-40 md:w-80 h-40 md:h-80 bg-purple-100/20 md:bg-purple-100/40 rounded-full blur-3xl" />
