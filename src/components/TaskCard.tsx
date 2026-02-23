@@ -26,7 +26,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <Card className="overflow-hidden border border-border/50 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in rounded-2xl">
+    <Card className="overflow-hidden border border-amber-100 shadow-md hover:shadow-xl transition-all duration-300 hover:-translate-y-1 animate-fade-in rounded-2xl bg-[hsl(40,50%,97%)]">
       <CardHeader className="pb-3 px-4 sm:px-6">
         <CardTitle className="text-base sm:text-lg leading-snug">
           {task.title}
