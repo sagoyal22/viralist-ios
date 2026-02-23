@@ -90,7 +90,7 @@ const Businesses = () => {
 
   return (
     <div className="min-h-screen bg-background px-3 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto pt-4 sm:pt-12">
+      <div className="max-w-7xl mx-auto pt-8 sm:pt-12">
         {/* Header */}
         <div className="flex items-start justify-between mb-3 sm:mb-12">
           <div className="max-w-4xl">
