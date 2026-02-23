@@ -19,7 +19,7 @@ const BusinessHeader = ({ business, onBack }: BusinessHeaderProps) => {
       <Button 
         variant="ghost" 
         onClick={onBack}
-        className="p-2 mb-4"
+        className="p-2 mb-4 text-white hover:text-white/80"
       >
         <ArrowLeft className="w-5 h-5 mr-1" />
         <span className="text-sm">Back</span>
@@ -33,8 +33,8 @@ const BusinessHeader = ({ business, onBack }: BusinessHeaderProps) => {
           />
         )}
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-foreground">{business.business_name}</h1>
-          <p className="text-sm text-muted-foreground">{business.location}</p>
+          <h1 className="text-2xl sm:text-3xl font-bold text-white">{business.business_name}</h1>
+          <p className="text-sm text-white/70">{business.location}</p>
         </div>
       </div>
     </div>
