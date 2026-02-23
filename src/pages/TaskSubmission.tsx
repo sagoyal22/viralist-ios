@@ -262,25 +262,25 @@ const TaskSubmission = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-[900px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
+      <div className="max-w-[720px] mx-auto px-3 sm:px-6 py-4 sm:py-10">
         {/* Header */}
-        <div className="text-center mb-6 sm:mb-8">
+        <div className="text-center mb-4 sm:mb-8">
           <button
             onClick={() => navigate('/businesses')}
-            className="inline-flex items-center mb-3 text-black/60 hover:text-black transition-colors focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none rounded-lg p-2"
+            className="inline-flex items-center mb-2 text-black/60 hover:text-black transition-colors focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none rounded-lg p-1.5"
           >
-            <ArrowLeft className="w-5 h-5 mr-2" aria-hidden="true" />
-            Back
+            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5" aria-hidden="true" />
+            <span className="text-sm">Back</span>
           </button>
-          <h1 className="text-xl sm:text-2xl font-bold text-black mb-1 sm:mb-2">Submit Task</h1>
+          <h1 className="text-lg sm:text-2xl font-bold text-black mb-0.5 sm:mb-2">Submit Task</h1>
           <p className="text-xs sm:text-sm text-black/60">Provide your post link and any notes.</p>
         </div>
 
         {/* Business + Task Summary Card */}
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-4 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-4 sm:mb-6">
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-3 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-3 sm:mb-6">
           {/* Business Info */}
-          <div className="flex items-center space-x-4 mb-6">
-            <div className="w-12 h-12 bg-black/5 rounded-lg flex items-center justify-center">
+          <div className="flex items-center space-x-3 mb-4 sm:mb-6">
+            <div className="w-10 h-10 sm:w-12 sm:h-12 bg-black/5 rounded-lg flex items-center justify-center shrink-0">
               {business?.logo_url ? (
                 <img 
                   src={business.logo_url} 
@@ -318,7 +318,7 @@ const TaskSubmission = () => {
           </div>
           
           {/* 3-column meta */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
             <div>
               <p className="text-sm font-semibold text-black">Platform:</p>
               <p className="text-sm text-black/60 capitalize">{task?.platform}</p>
@@ -341,9 +341,9 @@ const TaskSubmission = () => {
         </div>
 
         {/* Submission Form Card */}
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-4 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
-          <h2 className="text-lg sm:text-2xl font-bold text-black mb-1 sm:mb-2">Submit Your Work</h2>
-          <p className="text-xs sm:text-sm text-black/60 mb-4 sm:mb-6">Provide proof of your completed task.</p>
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-3 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+          <h2 className="text-base sm:text-2xl font-bold text-black mb-0.5 sm:mb-2">Submit Your Work</h2>
+          <p className="text-xs sm:text-sm text-black/60 mb-3 sm:mb-6">Provide proof of your completed task.</p>
           
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">
@@ -382,7 +382,7 @@ const TaskSubmission = () => {
               />
             </div>
 
-            <div className="rounded-xl border border-black/10 bg-black/5 p-4 text-sm">
+            <div className="rounded-xl border border-black/10 bg-black/5 p-3 sm:p-4 text-xs sm:text-sm">
               <p className="text-black">
                 <span className="font-semibold">Important:</span> Make sure your post includes all required hashtags and mentions specified in the task description. Tag @viraalist on Instagram and TikTok. Our team reviews submissions within 24–48 hours.
               </p>
