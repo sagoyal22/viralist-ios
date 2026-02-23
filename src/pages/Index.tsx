@@ -8,6 +8,7 @@ import PricingContact from '@/components/PricingContact';
 import HowItWorks from '@/components/HowItWorks';
 import Footer from '@/components/Footer';
 import PullToRefresh from '@/components/PullToRefresh';
+import StickyMobileCTA from '@/components/StickyMobileCTA';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
 
 const Index = () => {
@@ -59,6 +60,7 @@ const Index = () => {
           <PricingContact />
         </div>
         <Footer />
+        <StickyMobileCTA />
       </div>
     </PullToRefresh>
   );
