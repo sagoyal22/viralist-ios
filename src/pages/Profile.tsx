@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useUserType } from '@/hooks/useUserType';
@@ -122,7 +123,6 @@ const Profile = () => {
 
     setResubmitting(true);
     try {
-      // Add to admin verification queue
       const { error } = await supabase
         .from('admin_verification_queue')
         .insert({
@@ -134,7 +134,6 @@ const Profile = () => {
 
       if (error) throw error;
 
-      // Update influencer status
       await supabase
         .from('influencers')
         .update({
@@ -148,7 +147,6 @@ const Profile = () => {
         description: "Your verification has been resubmitted for admin review.",
       });
 
-      // Refresh page data
       window.location.reload();
     } catch (error: any) {
       toast({
@@ -230,27 +228,28 @@ const Profile = () => {
 
       <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-12 gap-3">
+        <div className="flex items-start justify-between mb-4 sm:mb-12">
           <div>
-            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-black tracking-tight">
+            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-black tracking-tight">
               My Profile
             </h1>
-            <p className="text-xs sm:text-sm md:text-base text-gray-600 mt-1">Manage your influencer account</p>
+            <p className="text-[11px] sm:text-sm md:text-base text-gray-500 mt-0.5 sm:mt-1">Manage your influencer account</p>
           </div>
-          <div className="flex flex-row gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="flex flex-row gap-1.5 sm:gap-3 shrink-0">
             <Link
               to="/businesses"
-              className="rounded-full px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:-translate-y-0.5 transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none flex-1 sm:flex-initial text-center"
+              className="rounded-full px-2.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:-translate-y-0.5 transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none text-center min-h-[36px] sm:min-h-[40px] flex items-center"
               aria-label="Browse businesses"
             >
-              Browse Businesses
+              Browse
+              <span className="hidden sm:inline ml-1">Businesses</span>
             </Link>
             <Link
               to="/rewards"
-              className="rounded-full px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold border border-black/10 bg-white hover:shadow-sm transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none flex-1 sm:flex-initial text-center"
+              className="rounded-full px-2.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold border border-black/10 bg-white hover:shadow-sm transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none text-center min-h-[36px] sm:min-h-[40px] flex items-center"
               aria-label="View my rewards"
             >
-              <Trophy className="w-3.5 h-3.5 mr-1 inline" aria-hidden="true" />
+              <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5 mr-1" aria-hidden="true" />
               Rewards
             </Link>
           </div>
@@ -258,14 +257,14 @@ const Profile = () => {
 
         {/* Verification Status Banner */}
         {influencerData.verification_status !== 'approved' && (
-          <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-2xl p-6 mb-8 shadow-sm">
+          <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-2xl p-4 sm:p-6 mb-5 sm:mb-8 shadow-sm">
             <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-full bg-gradient-to-r from-yellow-400 to-orange-400 flex items-center justify-center">
-                <AlertCircle className="w-5 h-5 text-white" />
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-r from-yellow-400 to-orange-400 flex items-center justify-center shrink-0">
+                <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
               </div>
               <div>
-                <p className="text-gray-800 font-semibold">Limited Access</p>
-                <p className="text-gray-600 text-sm">
+                <p className="text-gray-800 font-semibold text-sm">Limited Access</p>
+                <p className="text-gray-600 text-xs sm:text-sm">
                   Some features are restricted until your account is verified.
                 </p>
               </div>
@@ -273,58 +272,96 @@ const Profile = () => {
           </div>
         )}
 
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
           {/* Profile Information */}
-          <Card className="rounded-xl border border-black/10 bg-white shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
-            <div className="rounded-t-xl bg-gray-50/70 border-b border-black/10 px-4 py-3 hover:bg-gray-100 transition-colors">
-              <h3 className="text-base font-semibold text-black">Profile Information</h3>
+          <Card className="rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
+            <div className="rounded-t-2xl md:rounded-t-xl bg-gray-50/70 border-b border-black/5 md:border-black/10 px-4 py-2.5 sm:py-3 hover:bg-gray-100 transition-colors">
+              <h3 className="text-sm sm:text-base font-semibold text-black">Profile Information</h3>
             </div>
-            <CardContent className="space-y-4 pt-6">
-              <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
-                <p className="text-xs uppercase tracking-wide text-gray-500">Full Name</p>
-                <p className="text-sm md:text-base text-black">{influencerData.full_name || 'Not provided'}</p>
-              </div>
-
-              <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
-                <p className="text-xs uppercase tracking-wide text-gray-500">Email</p>
-                <p className="text-sm md:text-base text-black">{influencerData.email || user?.email}</p>
-              </div>
-
-              {influencerData.instagram_handle && (
-                <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
-                  <p className="text-xs uppercase tracking-wide text-gray-500">Instagram Handle</p>
-                  <p className="text-sm md:text-base text-black">@{influencerData.instagram_handle}</p>
+            <CardContent className="pt-3 sm:pt-6 px-3 sm:px-6">
+              {/* Mobile: compact 2-col info rows */}
+              <div className="md:hidden">
+                <div className="grid grid-cols-1 divide-y divide-black/5">
+                  <div className="py-2">
+                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Full Name</p>
+                    <p className="text-sm font-medium text-black">{influencerData.full_name || 'Not provided'}</p>
+                  </div>
+                  <div className="py-2">
+                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Email</p>
+                    <p className="text-sm font-medium text-black truncate">{influencerData.email || user?.email}</p>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    {influencerData.instagram_handle && (
+                      <div className="py-2">
+                        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Instagram</p>
+                        <p className="text-sm font-medium text-black">@{influencerData.instagram_handle}</p>
+                      </div>
+                    )}
+                    <div className="py-2">
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Followers</p>
+                      <p className="text-sm font-medium text-black">{influencerData.follower_count?.toLocaleString() || 0}</p>
+                    </div>
+                  </div>
+                  {influencerData.tiktok_handle && (
+                    <div className="py-2">
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">TikTok</p>
+                      <p className="text-sm font-medium text-black">@{influencerData.tiktok_handle}</p>
+                    </div>
+                  )}
+                  <div className="py-2">
+                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Member Since</p>
+                    <p className="text-sm font-medium text-black">{new Date(influencerData.created_at).toLocaleDateString()}</p>
+                  </div>
                 </div>
-              )}
-
-              {influencerData.tiktok_handle && (
-                <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
-                  <p className="text-xs uppercase tracking-wide text-gray-500">TikTok Handle</p>
-                  <p className="text-sm md:text-base text-black">@{influencerData.tiktok_handle}</p>
-                </div>
-              )}
-
-              <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
-                <p className="text-xs uppercase tracking-wide text-gray-500">Follower Count</p>
-                <p className="text-sm md:text-base text-black">{influencerData.follower_count?.toLocaleString() || 0}</p>
               </div>
 
-              <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
-                <p className="text-xs uppercase tracking-wide text-gray-500">Member Since</p>
-                <p className="text-sm md:text-base text-black">
-                  {new Date(influencerData.created_at).toLocaleDateString()}
-                </p>
+              {/* Desktop: original stacked layout */}
+              <div className="hidden md:block space-y-4">
+                <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
+                  <p className="text-xs uppercase tracking-wide text-gray-500">Full Name</p>
+                  <p className="text-base text-black">{influencerData.full_name || 'Not provided'}</p>
+                </div>
+                <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
+                  <p className="text-xs uppercase tracking-wide text-gray-500">Email</p>
+                  <p className="text-base text-black">{influencerData.email || user?.email}</p>
+                </div>
+                {influencerData.instagram_handle && (
+                  <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
+                    <p className="text-xs uppercase tracking-wide text-gray-500">Instagram Handle</p>
+                    <p className="text-base text-black">@{influencerData.instagram_handle}</p>
+                  </div>
+                )}
+                {influencerData.tiktok_handle && (
+                  <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
+                    <p className="text-xs uppercase tracking-wide text-gray-500">TikTok Handle</p>
+                    <p className="text-base text-black">@{influencerData.tiktok_handle}</p>
+                  </div>
+                )}
+                <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
+                  <p className="text-xs uppercase tracking-wide text-gray-500">Follower Count</p>
+                  <p className="text-base text-black">{influencerData.follower_count?.toLocaleString() || 0}</p>
+                </div>
+                <div className="hover:bg-gray-50 px-2 py-1 rounded-md transition">
+                  <p className="text-xs uppercase tracking-wide text-gray-500">Member Since</p>
+                  <p className="text-base text-black">{new Date(influencerData.created_at).toLocaleDateString()}</p>
+                </div>
               </div>
             </CardContent>
           </Card>
 
           {/* Verification Status */}
-          <Card className="rounded-xl border border-black/10 bg-white shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
-            <div className="rounded-t-xl bg-gray-50/70 border-b border-black/10 px-4 py-3 hover:bg-gray-100 transition-colors">
-              <h3 className="text-base font-semibold text-black">Verification Status</h3>
+          <Card className="rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
+            <div className="rounded-t-2xl md:rounded-t-xl bg-gray-50/70 border-b border-black/5 md:border-black/10 px-4 py-2.5 sm:py-3 hover:bg-gray-100 transition-colors flex items-center justify-between">
+              <h3 className="text-sm sm:text-base font-semibold text-black">Verification Status</h3>
+              {/* Mobile: badge inline in header */}
+              <Badge className={`${getStatusColor(influencerData.verification_status)} flex items-center space-x-1 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs md:hidden`}>
+                {getStatusIcon(influencerData.verification_status)}
+                <span className="capitalize font-medium">{influencerData.verification_status}</span>
+              </Badge>
             </div>
-            <CardContent className="space-y-6 pt-6">
-              <div className="flex items-center justify-between">
+            <CardContent className="space-y-4 sm:space-y-6 pt-3 sm:pt-6 px-3 sm:px-6">
+              {/* Desktop: status row */}
+              <div className="hidden md:flex items-center justify-between">
                 <span className="text-xs uppercase tracking-wide text-gray-500">Current Status</span>
                 <Badge className={`${getStatusColor(influencerData.verification_status)} flex items-center space-x-1 px-3 py-1 rounded-full`}>
                   {getStatusIcon(influencerData.verification_status)}
@@ -333,8 +370,8 @@ const Profile = () => {
               </div>
 
               {influencerData.pending_reason && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-4">
-                  <p className="text-red-800 text-sm font-sans">
+                <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
+                  <p className="text-red-800 text-xs sm:text-sm font-sans">
                     <strong>Reason:</strong> {influencerData.pending_reason}
                   </p>
                 </div>
@@ -351,7 +388,7 @@ const Profile = () => {
               )}
 
               {influencerData.verification_status === 'approved' && (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 p-3 text-sm hover:border-emerald-300 hover:bg-emerald-100 transition-all">
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 p-2.5 sm:p-3 text-xs sm:text-sm hover:border-emerald-300 hover:bg-emerald-100 transition-all">
                   <p className="font-medium">
                     ✅ Your account is verified! You have full access to all features.
                   </p>
@@ -359,8 +396,8 @@ const Profile = () => {
               )}
 
               {influencerData.verification_status === 'pending' && (
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-4">
-                  <p className="text-blue-800 text-sm font-sans font-medium">
+                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 sm:p-4">
+                  <p className="text-blue-800 text-xs sm:text-sm font-sans font-medium">
                     ⏳ Your verification is under review. We'll notify you once it's processed.
                   </p>
                 </div>
@@ -370,47 +407,46 @@ const Profile = () => {
         </div>
 
         {/* My Submissions Section */}
-        <Card className="mt-4 sm:mt-8 rounded-xl border border-black/10 bg-white shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
-          <div className="rounded-t-xl bg-gray-50/70 border-b border-black/10 px-4 py-3 hover:bg-gray-100 transition-colors">
-            <h3 className="text-base font-semibold text-black">My Submissions</h3>
+        <Card className="mt-5 sm:mt-8 rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
+          <div className="rounded-t-2xl md:rounded-t-xl bg-gray-50/70 border-b border-black/5 md:border-black/10 px-4 py-2.5 sm:py-3 hover:bg-gray-100 transition-colors">
+            <h3 className="text-sm sm:text-base font-semibold text-black">My Submissions</h3>
           </div>
           <div className="border-t border-gray-200 mt-2 pt-2">
-            <CardContent className="pt-6">
+            <CardContent className="pt-3 sm:pt-6 px-3 sm:px-6">
               {loadingSubmissions ? (
-                <div className="text-center py-12">
-                  <div className="animate-spin rounded-full h-12 w-12 border-4 border-purple-200 border-t-purple-500 mx-auto"></div>
-                  <p className="font-sans text-black mt-4">Loading submissions...</p>
+                <div className="text-center py-8 sm:py-12">
+                  <div className="animate-spin rounded-full h-10 w-10 sm:h-12 sm:w-12 border-4 border-purple-200 border-t-purple-500 mx-auto"></div>
+                  <p className="font-sans text-black mt-3 sm:mt-4 text-sm">Loading submissions...</p>
                 </div>
               ) : (
                 <Tabs defaultValue="pending" className="w-full">
                   <TabsList className="rounded-full bg-gray-100 p-1">
                     <TabsTrigger 
                       value="pending"
-                      className="text-xs md:text-sm px-3 py-1.5 rounded-full transition data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-orange-400 data-[state=active]:text-white hover:bg-gray-200"
+                      className="text-[11px] md:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full transition data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-orange-400 data-[state=active]:text-white hover:bg-gray-200"
                     >
                       Pending ({pendingSubmissions.length})
                     </TabsTrigger>
                     <TabsTrigger 
                       value="approved"
-                      className="text-xs md:text-sm px-3 py-1.5 rounded-full transition data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-orange-400 data-[state=active]:text-white hover:bg-gray-200"
+                      className="text-[11px] md:text-sm px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full transition data-[state=active]:bg-gradient-to-r data-[state=active]:from-violet-500 data-[state=active]:to-orange-400 data-[state=active]:text-white hover:bg-gray-200"
                     >
                       Approved Today ({approvedSubmissions.length})
                     </TabsTrigger>
                   </TabsList>
                 
-                <TabsContent value="pending" className="space-y-6 mt-8">
+                <TabsContent value="pending" className="space-y-4 sm:space-y-6 mt-4 sm:mt-8">
                   {pendingSubmissions.length === 0 ? (
-                    <div className="text-center py-16">
-                      <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-purple-100 to-pink-100 rounded-full flex items-center justify-center">
-                        <Clock className="w-10 h-10 text-purple-400" />
+                    <div className="text-center py-8 sm:py-16">
+                      <div className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-6 bg-gradient-to-r from-purple-100 to-pink-100 rounded-full flex items-center justify-center">
+                        <Clock className="w-7 h-7 sm:w-10 sm:h-10 text-purple-400" />
                       </div>
-                      <p className="text-lg font-medium font-sans text-black">No pending submissions</p>
-                      <p className="text-sm mt-2 font-sans text-black">Complete a task to see it here!</p>
+                      <p className="text-sm sm:text-lg font-medium font-sans text-black">No pending submissions</p>
+                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60">Complete a task to see it here!</p>
                     </div>
                   ) : (
-                    <div className="grid gap-4">
+                    <div className="grid gap-3 sm:gap-4">
                       {pendingSubmissions.map((submission) => {
-                        // Skip submissions with null tasks (deleted tasks)
                         if (!submission.tasks) {
                           return null;
                         }
@@ -422,19 +458,19 @@ const Profile = () => {
                             onClick={() => handleSubmissionClick(submission)}
                           >
                             <CardContent className="p-3 sm:p-6">
-                              <div className="flex items-start justify-between mb-4">
+                              <div className="flex items-start justify-between mb-3 sm:mb-4">
                                 <div className="flex-1">
                                   <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
                                   <p className="text-xs text-gray-600">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
                                   <p className="text-xs text-gray-600 mt-1">Submitted: {new Date(submission.submitted_at).toLocaleDateString()}</p>
                                 </div>
-                                <div className="flex flex-col items-end space-y-2">
-                                  <Badge className="bg-yellow-100 text-yellow-800 px-3 py-1 rounded-full font-medium flex items-center space-x-1">
+                                <div className="flex flex-col items-end space-y-1.5 sm:space-y-2">
+                                  <Badge className="bg-yellow-100 text-yellow-800 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-medium flex items-center space-x-1 text-[11px] sm:text-xs">
                                     <Clock className="w-3 h-3" />
                                     <span>Pending</span>
                                   </Badge>
                                   <span 
-                                    className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
+                                    className="inline-flex items-center rounded-full bg-gray-100 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium text-gray-700 transition hover:bg-gray-200"
                                     aria-label={getRewardAriaLabel(submission.tasks)}
                                   >
                                     {formatRewardDisplay(submission.tasks)}
@@ -452,26 +488,25 @@ const Profile = () => {
                   )}
                 </TabsContent>
                 
-                <TabsContent value="approved" className="space-y-6 mt-8">
-                  <div className="bg-blue-50 border border-blue-200 rounded-2xl p-4 mb-6 flex items-center space-x-3">
-                    <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400 flex items-center justify-center">
-                      <Info className="w-4 h-4 text-white" />
+                <TabsContent value="approved" className="space-y-4 sm:space-y-6 mt-4 sm:mt-8">
+                  <div className="bg-blue-50 border border-blue-200 rounded-2xl p-3 sm:p-4 mb-4 sm:mb-6 flex items-center space-x-3">
+                    <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-gradient-to-r from-blue-400 to-cyan-400 flex items-center justify-center shrink-0">
+                      <Info className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-white" />
                     </div>
-                    <p className="text-blue-800 text-sm font-medium font-sans">Only tasks approved today are shown here</p>
+                    <p className="text-blue-800 text-xs sm:text-sm font-medium font-sans">Only tasks approved today are shown here</p>
                   </div>
                   
                   {approvedSubmissions.length === 0 ? (
-                    <div className="text-center py-16">
-                      <div className="w-20 h-20 mx-auto mb-6 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
-                        <CheckCircle className="w-10 h-10 text-green-400" />
+                    <div className="text-center py-8 sm:py-16">
+                      <div className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-6 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
+                        <CheckCircle className="w-7 h-7 sm:w-10 sm:h-10 text-green-400" />
                       </div>
-                      <p className="text-lg font-medium font-sans text-black">No tasks approved today</p>
-                      <p className="text-sm mt-2 font-sans text-black">Approved tasks will appear here!</p>
+                      <p className="text-sm sm:text-lg font-medium font-sans text-black">No tasks approved today</p>
+                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60">Approved tasks will appear here!</p>
                     </div>
                   ) : (
-                    <div className="grid gap-4">
+                    <div className="grid gap-3 sm:gap-4">
                       {approvedSubmissions.map((submission) => {
-                        // Skip submissions with null tasks (deleted tasks)
                         if (!submission.tasks) {
                           return null;
                         }
@@ -483,26 +518,26 @@ const Profile = () => {
                             onClick={() => handleSubmissionClick(submission)}
                           >
                             <CardContent className="p-3 sm:p-6">
-                              <div className="flex items-start justify-between mb-4">
+                              <div className="flex items-start justify-between mb-3 sm:mb-4">
                                 <div className="flex-1">
                                   <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
                                   <p className="text-xs text-gray-600">{submission.tasks.businesses?.business_name || 'Unknown Business'}</p>
                                   <p className="text-xs text-gray-600 mt-1">Completed: {new Date(submission.submitted_at).toLocaleDateString()}</p>
                                 </div>
-                                <div className="flex flex-col items-end space-y-2">
-                                  <Badge className="bg-green-100 text-green-800 px-3 py-1 rounded-full font-medium flex items-center space-x-1">
+                                <div className="flex flex-col items-end space-y-1.5 sm:space-y-2">
+                                  <Badge className="bg-green-100 text-green-800 px-2 sm:px-3 py-0.5 sm:py-1 rounded-full font-medium flex items-center space-x-1 text-[11px] sm:text-xs">
                                     <CheckCircle className="w-3 h-3" />
                                     <span>Approved</span>
                                   </Badge>
                                   <span 
-                                    className="inline-flex items-center rounded-full bg-gray-100 px-2.5 py-1 text-xs font-medium text-gray-700 transition hover:bg-gray-200"
+                                    className="inline-flex items-center rounded-full bg-gray-100 px-2 sm:px-2.5 py-0.5 sm:py-1 text-[11px] sm:text-xs font-medium text-gray-700 transition hover:bg-gray-200"
                                     aria-label={getRewardAriaLabel(submission.tasks)}
                                   >
                                     {formatRewardDisplay(submission.tasks)}
                                   </span>
                                 </div>
                               </div>
-                              <div className="flex gap-3">
+                              <div className="flex gap-2 sm:gap-3">
                                 <div className="flex-1 h-8 md:h-9 rounded-full text-xs md:text-sm bg-gradient-to-r from-violet-500 to-orange-400 text-white flex items-center justify-center transition hover:opacity-90 hover:scale-[1.01] cursor-pointer">
                                   View details
                                 </div>
@@ -511,7 +546,7 @@ const Profile = () => {
                                     variant="outline"
                                     size="sm"
                                     asChild
-                                    className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-gray-100 hover:border-black/20 focus-visible:ring-2 focus-visible:ring-black/20"
+                                    className="rounded-full border border-black/10 bg-white px-2.5 sm:px-3 py-1.5 text-xs font-medium text-black hover:bg-gray-100 hover:border-black/20 focus-visible:ring-2 focus-visible:ring-black/20"
                                     onClick={(e) => e.stopPropagation()}
                                   >
                                     <a
@@ -519,8 +554,9 @@ const Profile = () => {
                                       target="_blank"
                                       rel="noopener noreferrer"
                                     >
-                                      <ExternalLink className="w-4 h-4 mr-2" />
-                                      View Post
+                                      <ExternalLink className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1 sm:mr-2" />
+                                      <span className="hidden sm:inline">View Post</span>
+                                      <span className="sm:hidden">Post</span>
                                     </a>
                                   </Button>
                                 )}
