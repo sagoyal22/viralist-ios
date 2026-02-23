@@ -75,7 +75,7 @@ const FeaturesWall = () => {
   ];
 
   return (
-    <section ref={sectionRef} id="why-us" className="pt-10 pb-8 md:py-20 bg-gradient-to-b from-white via-gray-50/30 to-white relative overflow-hidden">
+    <section ref={sectionRef} id="why-us" className="pt-12 pb-8 md:py-20 bg-gradient-to-b from-white via-gray-50/30 to-white relative overflow-hidden">
       {/* Background decorations - lighter on mobile */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-0 right-0 w-48 md:w-96 h-48 md:h-96 bg-purple-100/15 md:bg-purple-100/30 rounded-full blur-3xl" />
@@ -83,7 +83,7 @@ const FeaturesWall = () => {
       </div>
 
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative">
-        <h2 className={`font-bricolage font-semibold leading-tight text-black mb-5 md:mb-12 text-center tracking-tight text-xl md:text-4xl lg:text-5xl transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+        <h2 className={`font-bricolage font-semibold leading-[1.2] md:leading-tight text-black mb-6 md:mb-12 text-center tracking-tight text-xl md:text-4xl lg:text-5xl py-1 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           Tap into the new world of marketing - 
           <span className="relative inline-block ml-1 md:ml-2">
             <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent">everyday people</span>
@@ -110,22 +110,22 @@ const FeaturesWall = () => {
             </p>
           </article>
 
-          {/* Great Amount of Creators - spans 2 columns on desktop only */}
+          {/* Great Amount of Creators - hidden on mobile */}
           <article 
-            className={`glass rounded-xl md:rounded-3xl p-3.5 md:p-6 shadow-md md:shadow-xl hover:shadow-2xl transition-all duration-500 md:hover:-translate-y-2 md:hover:scale-[1.02] border border-white/50 lg:col-span-2 group ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+            className={`hidden md:block glass rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 hover:scale-[1.02] border border-white/50 lg:col-span-2 group ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
             style={{ transitionDelay: `${features[1].delay}ms` }}
           >
-            <div className="flex items-center mb-2 md:mb-4">
-              <div className="w-8 h-8 md:w-12 md:h-12 bg-blue-100 rounded-xl flex items-center justify-center mr-2 md:mr-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                <Users className="w-4 h-4 md:w-6 md:h-6 text-blue-600" />
+            <div className="flex items-center mb-4">
+              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mr-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                <Users className="w-6 h-6 text-blue-600" />
               </div>
-              <h3 className="text-sm md:text-xl font-bold text-gray-900">1000+ Creators</h3>
+              <h3 className="text-xl font-bold text-gray-900">1000+ Creators</h3>
             </div>
-            <p className="text-xs md:text-base text-gray-600 mb-2 md:mb-4 leading-relaxed hidden md:block">
+            <p className="text-base text-gray-600 mb-4 leading-relaxed">
               We have thousands of local content creators across different cities, ready to showcase your business authentically.
             </p>
-            <div className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-xl md:rounded-2xl p-2.5 md:p-4 text-center animate-gradient bg-[length:200%_200%] shadow-md md:shadow-lg">
-              <div className="text-xs md:text-2xl font-bold text-white">1000+ Local Influencers</div>
+            <div className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-2xl p-4 text-center animate-gradient bg-[length:200%_200%] shadow-lg">
+              <div className="text-2xl font-bold text-white">1000+ Local Influencers</div>
             </div>
           </article>
 

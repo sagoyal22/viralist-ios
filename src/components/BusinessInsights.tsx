@@ -25,12 +25,12 @@ const BusinessInsights = () => {
   ];
 
   return (
-    <section id="business-insights" className="py-8 pb-12 md:py-20 bg-white">
+    <section id="business-insights" className="pt-10 pb-12 md:py-20 bg-white">
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-5 md:gap-12 items-center">
           {/* Left side - Testimonial Text */}
           <div className="space-y-2 md:space-y-6 text-center lg:text-left">
-            <h2 className="font-bricolage font-semibold leading-tight text-gray-900 tracking-tight text-xl md:text-4xl lg:text-5xl">
+            <h2 className="font-bricolage font-semibold leading-[1.2] md:leading-tight text-gray-900 tracking-tight text-xl md:text-4xl lg:text-5xl py-1">
               We interviewed State Street business owners.{" "}
               <span className="bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent">Here's what we learned!</span>
             </h2>
