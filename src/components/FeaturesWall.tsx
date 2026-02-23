@@ -110,22 +110,22 @@ const FeaturesWall = () => {
             </p>
           </article>
 
-          {/* Great Amount of Creators - hidden on mobile */}
+          {/* Great Amount of Creators - spans 2 columns on desktop only */}
           <article 
-            className={`hidden md:block glass rounded-3xl p-6 shadow-xl hover:shadow-2xl transition-all duration-500 hover:-translate-y-2 hover:scale-[1.02] border border-white/50 lg:col-span-2 group ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+            className={`glass rounded-xl md:rounded-3xl p-3.5 md:p-6 shadow-sm md:shadow-xl hover:shadow-2xl transition-all duration-500 md:hover:-translate-y-2 md:hover:scale-[1.02] border border-white/50 lg:col-span-2 group ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
             style={{ transitionDelay: `${features[1].delay}ms` }}
           >
-            <div className="flex items-center mb-4">
-              <div className="w-12 h-12 bg-blue-100 rounded-xl flex items-center justify-center mr-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
-                <Users className="w-6 h-6 text-blue-600" />
+            <div className="flex items-center mb-2 md:mb-4">
+              <div className="w-8 h-8 md:w-12 md:h-12 bg-blue-100 rounded-xl flex items-center justify-center mr-2 md:mr-3 group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
+                <Users className="w-4 h-4 md:w-6 md:h-6 text-blue-600" />
               </div>
-              <h3 className="text-xl font-bold text-gray-900">1000+ Creators</h3>
+              <h3 className="text-sm md:text-xl font-bold text-gray-900">1000+ Creators</h3>
             </div>
-            <p className="text-base text-gray-600 mb-4 leading-relaxed">
+            <p className="text-xs md:text-base text-gray-600 mb-2 md:mb-4 leading-relaxed hidden md:block">
               We have thousands of local content creators across different cities, ready to showcase your business authentically.
             </p>
-            <div className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-2xl p-4 text-center animate-gradient bg-[length:200%_200%] shadow-lg">
-              <div className="text-2xl font-bold text-white">1000+ Local Influencers</div>
+            <div className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-xl md:rounded-2xl p-2.5 md:p-4 text-center animate-gradient bg-[length:200%_200%] shadow-sm md:shadow-lg">
+              <div className="text-xs md:text-2xl font-bold text-white">1000+ Local Influencers</div>
             </div>
           </article>
 
