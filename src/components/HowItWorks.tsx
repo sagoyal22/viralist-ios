@@ -101,19 +101,19 @@ const HowItWorks = () => {
 
           {/* Mobile: horizontal scroll */}
           <div className="md:hidden">
-            <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory pb-2 -mx-4 px-4 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
+            <div className="flex overflow-x-auto snap-x snap-mandatory pb-3 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
               {steps.map((step, index) => (
                 <div 
                   key={index} 
-                  className={`snap-center flex-shrink-0 w-[70vw] max-w-[260px] transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+                  className={`snap-center flex-shrink-0 w-full px-6 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
                   style={{ transitionDelay: `${step.delay + 200}ms` }}
                 >
-                  <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100 relative overflow-hidden h-full">
+                  <div className="bg-white rounded-xl p-4 shadow-sm border border-gray-100 relative overflow-hidden">
                     {/* Gradient accent strip */}
                     <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${step.color}`} />
                     
-                    <div className="flex items-center gap-2.5 mb-2 mt-0.5">
-                      <div className={`w-9 h-9 bg-gradient-to-br ${step.color} rounded-lg flex items-center justify-center`}>
+                    <div className="flex items-center gap-3 mb-2 mt-0.5">
+                      <div className={`w-9 h-9 bg-gradient-to-br ${step.color} rounded-lg flex items-center justify-center flex-shrink-0`}>
                         <step.icon className="w-4.5 h-4.5 text-white" />
                       </div>
                       <h3 className="text-sm font-bold text-foreground">
@@ -121,7 +121,7 @@ const HowItWorks = () => {
                       </h3>
                     </div>
 
-                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                    <p className="text-xs text-muted-foreground leading-relaxed">
                       {step.description}
                     </p>
                   </div>
@@ -129,7 +129,7 @@ const HowItWorks = () => {
               ))}
             </div>
             {/* Progress dots */}
-            <div className="flex justify-center gap-2 mt-2">
+            <div className="flex justify-center gap-2 mt-1">
               {steps.map((step, i) => (
                 <div key={i} className={`w-6 h-1 rounded-full bg-gradient-to-r ${step.color}`} />
               ))}

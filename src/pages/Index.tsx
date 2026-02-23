@@ -35,12 +35,14 @@ const Index = () => {
         >
           <WhyVirualistWorks />
         </div>
+        <div className="h-4 md:h-0" />
         <div 
           ref={howSection.ref} 
           className={`transition-all duration-700 ${howSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
         >
           <HowItWorks />
         </div>
+        <div className="h-4 md:h-0" />
         <div 
           ref={insightsSection.ref} 
           className={`transition-all duration-700 ${insightsSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
