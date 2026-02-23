@@ -32,21 +32,51 @@ const Hero = () => {
 
   return (
     <>
-      {/* MOBILE HERO - composite image that includes text + photo */}
-      <section className="md:hidden relative w-full">
-        <img 
-          src={heroMobileComposite} 
-          alt="Viralist - Be the voice of your favorite spots and get rewarded" 
-          className="w-full h-auto"
-        />
-        {/* Invisible CTA overlay matching the button position in the image */}
-        <Link 
-          to="/auth?type=influencer" 
-          className="absolute left-[10%] right-[10%] top-[33%] h-[5%]"
-          aria-label="Get started now"
-        />
-        {/* Soft fade to white at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" />
+      {/* MOBILE HERO */}
+      <section className="md:hidden relative w-full min-h-[100vh] flex flex-col items-center overflow-hidden">
+        {/* Students photo as background */}
+        <div className="absolute inset-0 z-0">
+          <img 
+            src={heroMobileComposite} 
+            alt="" 
+            className="w-full h-full object-cover object-top"
+          />
+        </div>
+        {/* White fade at top for text readability */}
+        <div className="absolute inset-0 z-[1] bg-gradient-to-b from-white via-white/85 via-[42%] to-transparent" />
+        {/* Fade to white at bottom */}
+        <div className="absolute bottom-0 left-0 right-0 h-20 bg-gradient-to-t from-white to-transparent z-[1]" />
+
+        {/* Text content */}
+        <div className="relative z-10 w-full text-center px-6 pt-8">
+          <h1 
+            className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight leading-[1.15] text-[2rem] mx-auto mb-5 transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          >
+            Be the voice of{' '}
+            your favorite spots{' '}
+            and get
+            <span className="relative inline-block ml-1">
+              <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold"> rewarded</span>
+              <span className="absolute -bottom-0.5 left-0 w-full h-0.5 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 rounded-full animate-pulse" />
+            </span>
+          </h1>
+
+          <Button
+            asChild
+            size="lg"
+            className="relative bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-8 py-3 text-base rounded-full transition-all duration-500 shadow-lg active:scale-95 w-full group overflow-hidden min-h-[48px]"
+          >
+            <Link to="/auth?type=influencer" className="inline-flex justify-center items-center gap-2 relative z-10">
+              <span className="absolute inset-0 bg-gradient-to-r from-transparent via-white/20 to-transparent -translate-x-full group-hover:translate-x-full transition-transform duration-1000" />
+              <span className="relative">Get started now</span>
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+          </Button>
+          <p className="mt-3 text-gray-600 text-xs font-semibold flex items-center justify-center gap-2">
+            <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+            No credit card required • Free to join
+          </p>
+        </div>
       </section>
 
       {/* DESKTOP HERO - unchanged */}
