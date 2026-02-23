@@ -318,7 +318,7 @@ const TaskSubmission = () => {
           </div>
           
           {/* 3-column meta */}
-          <div className="grid grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-4 mb-4 sm:mb-6">
             <div>
               <p className="text-sm font-semibold text-black">Platform:</p>
               <p className="text-sm text-black/60 capitalize">{task?.platform}</p>
