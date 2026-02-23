@@ -60,7 +60,7 @@ const Hero = () => {
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 text-center mt-2 md:mt-4 relative z-10">
         {/* Main heading with 2-line clamp on mobile */}
         <h1 
-          className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight leading-[1.15] text-[1.75rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mx-auto mb-3 sm:mb-6 px-2 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 max-md:line-clamp-2 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          className={`font-bricolage font-bold text-[#1a1a1a] tracking-tight leading-[1.15] text-[1.75rem] sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mx-auto mb-3 sm:mb-6 px-2 drop-shadow-[0_2px_8px_rgba(255,255,255,0.9)] transition-all duration-700 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
         >
           <span className="inline-block">Be the voice of </span>
           <span className="inline-block">your favorite spots</span>
