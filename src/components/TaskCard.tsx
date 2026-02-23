@@ -39,9 +39,9 @@ const TaskCard = ({ task }: TaskCardProps) => {
                 show less
               </button>
             </>
-          ) : task.description.length > 100 ? (
+          ) : task.description.length > 60 ? (
             <>
-              {task.description.slice(0, 100)}...{' '}
+              {task.description.slice(0, 60)}...{' '}
               <button onClick={() => setExpanded(true)} className="text-primary font-medium hover:underline">
                 more
               </button>
