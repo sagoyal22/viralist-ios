@@ -262,22 +262,22 @@ const TaskSubmission = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-[900px] mx-auto px-6 py-10">
+      <div className="max-w-[900px] mx-auto px-4 sm:px-6 py-6 sm:py-10">
         {/* Header */}
-        <div className="text-center mb-8">
+        <div className="text-center mb-6 sm:mb-8">
           <button
             onClick={() => navigate('/businesses')}
-            className="inline-flex items-center mb-4 text-black/60 hover:text-black transition-colors focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none rounded-lg p-2"
+            className="inline-flex items-center mb-3 text-black/60 hover:text-black transition-colors focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none rounded-lg p-2"
           >
             <ArrowLeft className="w-5 h-5 mr-2" aria-hidden="true" />
             Back
           </button>
-          <h1 className="text-2xl font-bold text-black mb-2">Submit Task</h1>
-          <p className="text-sm text-black/60">Provide your post link and any notes. We'll review it shortly.</p>
+          <h1 className="text-xl sm:text-2xl font-bold text-black mb-1 sm:mb-2">Submit Task</h1>
+          <p className="text-xs sm:text-sm text-black/60">Provide your post link and any notes.</p>
         </div>
 
         {/* Business + Task Summary Card */}
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-6">
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-4 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-4 sm:mb-6">
           {/* Business Info */}
           <div className="flex items-center space-x-4 mb-6">
             <div className="w-12 h-12 bg-black/5 rounded-lg flex items-center justify-center">
@@ -294,13 +294,13 @@ const TaskSubmission = () => {
               )}
             </div>
             <div>
-              <h2 className="text-2xl font-bold text-black">{business?.business_name}</h2>
+              <h2 className="text-lg sm:text-2xl font-bold text-black">{business?.business_name}</h2>
               <p className="text-sm text-black/60">{business?.location}</p>
             </div>
           </div>
           
           {/* Task Title */}
-          <h3 className="text-xl font-bold text-black mb-4">{task?.title}</h3>
+          <h3 className="text-base sm:text-xl font-bold text-black mb-3 sm:mb-4">{task?.title}</h3>
           
           {/* Platform and Category Tags */}
           <div className="flex flex-wrap gap-2 mb-4">
@@ -341,9 +341,9 @@ const TaskSubmission = () => {
         </div>
 
         {/* Submission Form Card */}
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
-          <h2 className="text-2xl font-bold text-black mb-2">Submit Your Work</h2>
-          <p className="text-sm text-black/60 mb-6">Provide proof of your completed task and any additional notes.</p>
+        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-4 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+          <h2 className="text-lg sm:text-2xl font-bold text-black mb-1 sm:mb-2">Submit Your Work</h2>
+          <p className="text-xs sm:text-sm text-black/60 mb-4 sm:mb-6">Provide proof of your completed task.</p>
           
           <form onSubmit={handleSubmit} className="space-y-5">
             <div className="space-y-2">

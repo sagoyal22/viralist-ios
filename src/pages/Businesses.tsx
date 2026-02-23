@@ -118,44 +118,46 @@ const Businesses = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background px-4 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto pt-12">
-        {/* Header - Scaled Down */}
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-12">
-          <div className="max-w-4xl mb-6 lg:mb-0">
-            <h1 className="text-4xl sm:text-5xl md:text-6xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-4" style={{ fontSize: 'clamp(28px, 5.5vw, 48px)' }}>
+    <div className="min-h-screen bg-background px-3 sm:px-6 lg:px-8">
+      <div className="max-w-7xl mx-auto pt-6 sm:pt-12">
+        {/* Header */}
+        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between mb-6 sm:mb-12">
+          <div className="max-w-4xl mb-4 lg:mb-0">
+            <h1 className="text-2xl sm:text-4xl md:text-5xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-2 sm:mb-4">
               Local Businesses
             </h1>
-            <p className="text-base sm:text-lg font-bricolage text-gray-600 leading-relaxed">
-              Complete fun social media tasks for businesses and earn rewards instantly.
+            <p className="text-sm sm:text-lg font-bricolage text-gray-600 leading-relaxed">
+              Complete fun social media tasks and earn rewards instantly.
             </p>
           </div>
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2 sm:space-x-3">
             <Button 
               onClick={handleProfileClick}
-              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-6 py-2.5 text-base rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
+              size="sm"
+              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-4 sm:px-6 py-2 text-sm rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
               aria-label="Go to profile"
             >
-              <User className="w-4 h-4 mr-2" />
+              <User className="w-4 h-4 mr-1 sm:mr-2" />
               Profile
             </Button>
             <Button 
               onClick={handleSignOut}
-              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-6 py-2.5 text-base rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
+              size="sm"
+              className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-4 sm:px-6 py-2 text-sm rounded-full transition-all duration-300 shadow-lg hover:shadow-xl hover:scale-[1.02]"
             >
               Sign Out
             </Button>
           </div>
         </div>
 
-        {/* Search Section - Scaled Down */}
-        <div className="relative mb-12">
+        {/* Search Section */}
+        <div className="relative mb-6 sm:mb-12">
           <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-white/20 p-1 max-w-xl mx-auto">
             <div className="relative">
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
               <Input
-                placeholder="Search businesses by name, location, or industry..."
-                className="pl-10 pr-4 py-3 text-sm font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg"
+                placeholder="Search businesses..."
+                className="pl-10 pr-4 py-2.5 sm:py-3 text-sm font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg"
                 onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
@@ -163,14 +165,14 @@ const Businesses = () => {
         </div>
 
         {/* Businesses Grid - New Image-First Layout */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 auto-fit" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
           {filteredBusinesses.map((business) => (
             <Card 
               key={business.id} 
               className="group overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 flex flex-col max-w-[380px] mx-auto w-full"
             >
-              {/* Full-width Header Image */}
-              <div className="w-full h-40 sm:h-36 lg:h-44 overflow-hidden bg-white relative">
+              {/* Header Image */}
+              <div className="w-full h-32 sm:h-36 lg:h-44 overflow-hidden bg-white relative">
                 {business.logo_url ? (
                   <img 
                     src={business.logo_url} 

@@ -227,33 +227,30 @@ const Profile = () => {
         onClose={() => setShowDetailModal(false)}
       />
 
-      <div className="max-w-6xl mx-auto px-4 py-12">
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-12 gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 sm:mb-12 gap-3">
           <div>
-            <h1 className="text-3xl md:text-4xl font-bold text-black tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-4xl font-bold text-black tracking-tight">
               My Profile
             </h1>
-            <p className="text-sm md:text-base text-gray-600 mt-1">Manage your influencer account</p>
+            <p className="text-xs sm:text-sm md:text-base text-gray-600 mt-1">Manage your influencer account</p>
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+          <div className="flex flex-row gap-2 sm:gap-3 w-full sm:w-auto">
             <Link
               to="/businesses"
-              className="rounded-full px-5 py-2 font-semibold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:-translate-y-0.5 transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none w-full sm:w-auto text-center"
+              className="rounded-full px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:-translate-y-0.5 transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none flex-1 sm:flex-initial text-center"
               aria-label="Browse businesses"
             >
-              <svg className="w-4 h-4 mr-2 inline" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H3m2 0h4M9 7h1m-1 4h1m4-4h1m-1 4h1" />
-              </svg>
               Browse Businesses
             </Link>
             <Link
               to="/rewards"
-              className="rounded-full px-5 py-2 font-semibold border border-black/10 bg-white hover:shadow-sm transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none w-full sm:w-auto text-center"
+              className="rounded-full px-3 sm:px-5 py-2 text-xs sm:text-sm font-semibold border border-black/10 bg-white hover:shadow-sm transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none flex-1 sm:flex-initial text-center"
               aria-label="View my rewards"
             >
-              <Trophy className="w-4 h-4 mr-2 inline" aria-hidden="true" />
-              My Rewards
+              <Trophy className="w-3.5 h-3.5 mr-1 inline" aria-hidden="true" />
+              Rewards
             </Link>
           </div>
         </div>
@@ -275,7 +272,7 @@ const Profile = () => {
           </div>
         )}
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-8">
           {/* Profile Information */}
           <Card className="rounded-xl border border-black/10 bg-white shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
             <div className="rounded-t-xl bg-gray-50/70 border-b border-black/10 px-4 py-3 hover:bg-gray-100 transition-colors">
@@ -372,7 +369,7 @@ const Profile = () => {
         </div>
 
         {/* My Submissions Section */}
-        <Card className="mt-8 rounded-xl border border-black/10 bg-white shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
+        <Card className="mt-4 sm:mt-8 rounded-xl border border-black/10 bg-white shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
           <div className="rounded-t-xl bg-gray-50/70 border-b border-black/10 px-4 py-3 hover:bg-gray-100 transition-colors">
             <h3 className="text-base font-semibold text-black">My Submissions</h3>
           </div>
@@ -423,7 +420,7 @@ const Profile = () => {
                             className="rounded-2xl shadow-sm border border-black/5 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] border-l-4 border-l-yellow-400"
                             onClick={() => handleSubmissionClick(submission)}
                           >
-                            <CardContent className="p-6">
+                            <CardContent className="p-3 sm:p-6">
                               <div className="flex items-start justify-between mb-4">
                                 <div className="flex-1">
                                   <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
@@ -484,7 +481,7 @@ const Profile = () => {
                             className="rounded-2xl shadow-sm border border-black/5 bg-white cursor-pointer hover:shadow-lg transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] border-l-4 border-l-green-400"
                             onClick={() => handleSubmissionClick(submission)}
                           >
-                            <CardContent className="p-6">
+                            <CardContent className="p-3 sm:p-6">
                               <div className="flex items-start justify-between mb-4">
                                 <div className="flex-1">
                                   <h4 className="text-sm md:text-base font-semibold text-black mb-1 hover:text-violet-600">{submission.tasks.title}</h4>
