@@ -6,7 +6,6 @@ import { useUserType } from '@/hooks/useUserType';
 import { Link, useNavigate } from 'react-router-dom';
 
 const Navigation = () => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
   const [isSigningOut, setIsSigningOut] = useState(false);
   const { user, signOut } = useAuth();
   const { userType, businessData } = useUserType();
@@ -133,101 +132,8 @@ const Navigation = () => {
             </div>
           </div>
 
-          <div className="md:hidden">
-            <button
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              className="text-gray-600 hover:text-gray-900 transition-colors p-3 -mr-2 min-w-[44px] min-h-[44px] flex items-center justify-center"
-              aria-label="Toggle mobile menu"
-            >
-              <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d={isMenuOpen ? "M6 18L18 6M6 6l12 12" : "M4 6h16M4 12h16M4 18h16"} />
-              </svg>
-            </button>
-          </div>
         </div>
 
-        {isMenuOpen && (
-          <div className="md:hidden fixed inset-0 top-16 bg-white z-50 overflow-y-auto animate-fade-in">
-            <div className="px-4 pt-6 pb-8 space-y-4 bg-white border-t safe-area-inset-bottom">
-              <Link 
-                to="/help"
-                className="block px-4 py-4 text-gray-700 hover:bg-gray-50 active:bg-gray-100 font-medium transition-all duration-300 text-lg rounded-xl min-h-[48px] flex items-center"
-                onClick={() => setIsMenuOpen(false)}
-              >
-                Help
-              </Link>
-              <div className="pt-2 space-y-3">
-                {user ? (
-                  <>
-                    <Button 
-                      onClick={() => {
-                        handleGetStarted();
-                        setIsMenuOpen(false);
-                      }}
-                      size="lg"
-                      className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-5 transition-all duration-300 shadow-lg active:scale-[0.98] rounded-full text-lg min-h-[56px]"
-                    >
-                      Dashboard
-                    </Button>
-                    <Button 
-                      onClick={() => {
-                        handleSignOut();
-                        setIsMenuOpen(false);
-                      }}
-                      size="lg"
-                      className="w-full border-2 border-purple-200 bg-white active:bg-purple-50 text-gray-700 font-medium px-8 py-5 transition-all duration-300 rounded-full text-lg min-h-[56px]"
-                      disabled={isSigningOut}
-                    >
-                      {isSigningOut ? 'Signing Out...' : 'Sign Out'}
-                    </Button>
-                  </>
-                ) : (
-                  <>
-                    <Button 
-                      asChild
-                      size="lg"
-                      className="w-full border-2 border-purple-200 bg-white active:bg-purple-50 text-gray-700 font-medium px-8 py-5 transition-all duration-300 rounded-full text-lg min-h-[56px]"
-                    >
-                      <Link 
-                        to="/auth" 
-                        className="no-underline"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        Sign In
-                      </Link>
-                    </Button>
-                    <Button 
-                      asChild
-                      size="lg"
-                      className="w-full bg-gradient-to-r from-purple-500 to-orange-500 text-white font-medium px-8 py-5 transition-all duration-300 shadow-lg active:scale-[0.98] rounded-full text-lg min-h-[56px]"
-                    >
-                      <Link 
-                        to="/auth?type=influencer" 
-                        className="no-underline"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        Start as Influencer
-                      </Link>
-                    </Button>
-                    <Button 
-                      asChild
-                      size="lg"
-                      className="w-full bg-gradient-to-r from-pink-500 to-purple-500 text-white font-medium px-8 py-5 transition-all duration-300 shadow-lg active:scale-[0.98] rounded-full text-lg min-h-[56px]"
-                    >
-                      <Link 
-                        to="/auth?type=business" 
-                        className="no-underline font-medium"
-                        onClick={() => setIsMenuOpen(false)}
-                      >
-                        Join as Business
-                      </Link>
-                    </Button>
-                  </>
-                )}
-              </div>
-            </div>
-          </div>
-        )}
       </div>
     </nav>
   );
