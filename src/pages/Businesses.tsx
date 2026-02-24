@@ -106,7 +106,10 @@ const Businesses = () => {
               Local Businesses
             </h1>
             <p className="text-sm font-bricolage text-white/80 leading-snug">
-              Hey{firstName ? ` ${firstName}` : ''} 👋 Complete tasks & earn rewards ✨
+              Hey{firstName ? ` ${firstName}` : ''}
+            </p>
+            <p className="text-sm font-bricolage text-white/80 leading-snug">
+              Complete tasks & earn rewards
             </p>
           </div>
           <div className="flex items-center gap-1.5">
