@@ -64,6 +64,7 @@ const Hero = () => {
 
         {/* Viralist logo */}
         <div className="relative z-10 flex items-center gap-2 mb-8">
+          <img src="/lovable-uploads/62e67f88-de3b-4384-bcb6-6ce68bf91e91.png" alt="Viralist Logo" className="h-8 w-8 object-contain" />
           <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent">Viralist</span>
         </div>
 
