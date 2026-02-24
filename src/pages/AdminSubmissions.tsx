@@ -33,6 +33,7 @@ const AdminSubmissions = () => {
             title,
             description,
             reward,
+            reward_description,
             platform,
             business_id,
             businesses (
@@ -89,6 +90,7 @@ const AdminSubmissions = () => {
             influencerData = {
               full_name: influencerProfile.full_name,
               instagram_handle: influencerProfile.instagram_handle,
+              tiktok_handle: influencerProfile.tiktok_handle,
               is_verified: influencerProfile.is_verified,
               verification_status: influencerProfile.verification_status,
               email: influencerProfile.email
@@ -106,6 +108,7 @@ const AdminSubmissions = () => {
                 influencerData = {
                   full_name: profile.full_name,
                   instagram_handle: profile.instagram_handle,
+                  tiktok_handle: profile.tiktok_handle,
                   is_verified: profile.is_verified,
                   verification_status: profile.verification_status,
                   email: profile.email
@@ -126,6 +129,7 @@ const AdminSubmissions = () => {
                   influencerData = {
                     full_name: userEmail.split('@')[0] || 'User',
                     instagram_handle: 'Not provided',
+                    tiktok_handle: null,
                     is_verified: false,
                     verification_status: 'pending',
                     email: userEmail
@@ -142,6 +146,7 @@ const AdminSubmissions = () => {
               influencerData = {
                 full_name: `User ${submission.influencer_id.slice(0, 8)}`,
                 instagram_handle: 'Profile not found',
+                tiktok_handle: null,
                 is_verified: false,
                 verification_status: 'pending',
                 email: 'Email not available'
@@ -372,9 +377,14 @@ const AdminSubmissions = () => {
                         <div className="space-y-1">
                           <div>
                             <strong>Influencer:</strong> {submission.influencers?.full_name || 'Unknown User'}
-                            {submission.influencers?.instagram_handle && submission.influencers.instagram_handle !== 'Not provided' && submission.influencers.instagram_handle !== 'Profile not found' && (
-                              <span className="text-blue-600 font-medium"> (@{submission.influencers.instagram_handle})</span>
-                            )}
+                          </div>
+                          {submission.influencers?.instagram_handle && submission.influencers.instagram_handle !== 'Not provided' && submission.influencers.instagram_handle !== 'Profile not found' && (
+                            <div className="text-sm text-gray-500">
+                              <strong>Instagram:</strong> @{submission.influencers.instagram_handle}
+                            </div>
+                          )}
+                          <div className="text-sm text-gray-500">
+                            <strong>TikTok:</strong> {submission.influencers?.tiktok_handle ? `@${submission.influencers.tiktok_handle}` : 'No TikTok account'}
                           </div>
                           {submission.influencers?.email && (
                             <div className="text-sm text-gray-500">
