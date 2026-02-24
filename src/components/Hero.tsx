@@ -41,7 +41,7 @@ const Hero = () => {
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-gradient-to-br from-purple-100/60 via-pink-100/40 to-orange-100/30 rounded-full blur-3xl" />
 
         {/* Floating badge - top left (speech bubble) */}
-        <div className="absolute top-24 left-6 flex items-center gap-1.5 bg-gradient-to-r from-orange-400 to-pink-500 text-white px-4 py-2 rounded-2xl rounded-bl-sm shadow-lg text-base font-bold">
+        <div className="absolute top-32 left-6 flex items-center gap-1.5 bg-gradient-to-r from-orange-400 to-pink-500 text-white px-4 py-2 rounded-2xl rounded-bl-sm shadow-lg text-base font-bold">
           <Heart className="w-5 h-5 fill-white" />
           1.2k
         </div>
