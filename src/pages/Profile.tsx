@@ -218,7 +218,7 @@ const Profile = () => {
   const approvedSubmissions = submissions.filter(s => s.status === 'approved' && s.reviewed_at && isToday(s.reviewed_at) && s.tasks !== null);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       {/* Submission Detail Modal */}
       <SubmissionDetailModal
         submission={selectedSubmission}
@@ -226,34 +226,59 @@ const Profile = () => {
         onClose={() => setShowDetailModal(false)}
       />
 
-      <div className="max-w-6xl mx-auto px-3 sm:px-4 py-6 sm:py-12">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-4 sm:mb-12">
+      {/* Mobile gradient header */}
+      <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
+        <div className="flex items-start justify-between mb-1">
           <div>
-            <h1 className="text-xl sm:text-3xl md:text-4xl font-bold text-black tracking-tight">
+            <h1 className="text-2xl font-bricolage font-bold text-white leading-tight mb-0.5">
               My Profile
             </h1>
-            <p className="text-[11px] sm:text-sm md:text-base text-gray-500 mt-0.5 sm:mt-1">Manage your influencer account</p>
+            <p className="text-sm text-white/70 font-bricolage">Manage your influencer account</p>
           </div>
-          <div className="flex flex-row gap-1.5 sm:gap-3 shrink-0">
+          <div className="flex gap-1.5 shrink-0">
             <Link
               to="/businesses"
-              className="rounded-full px-2.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:-translate-y-0.5 transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none text-center min-h-[36px] sm:min-h-[40px] flex items-center"
-              aria-label="Browse businesses"
+              className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
             >
               Browse
-              <span className="hidden sm:inline ml-1">Businesses</span>
             </Link>
             <Link
               to="/rewards"
-              className="rounded-full px-2.5 sm:px-5 py-1.5 sm:py-2 text-[11px] sm:text-sm font-semibold border border-black/10 bg-white hover:shadow-sm transition focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none text-center min-h-[36px] sm:min-h-[40px] flex items-center"
-              aria-label="View my rewards"
+              className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
             >
-              <Trophy className="w-3 h-3 sm:w-3.5 sm:h-3.5 mr-1" aria-hidden="true" />
+              <Trophy className="w-3 h-3 mr-1" aria-hidden="true" />
               Rewards
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Desktop header */}
+      <div className="hidden sm:block max-w-6xl mx-auto px-4 pt-12">
+        <div className="flex items-start justify-between mb-12">
+          <div>
+            <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-tight">My Profile</h1>
+            <p className="text-sm md:text-base text-muted-foreground mt-1">Manage your influencer account</p>
+          </div>
+          <div className="flex gap-3 shrink-0">
+            <Link
+              to="/businesses"
+              className="rounded-full px-5 py-2 text-sm font-semibold text-white bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:-translate-y-0.5 transition min-h-[40px] flex items-center"
+            >
+              Browse Businesses
+            </Link>
+            <Link
+              to="/rewards"
+              className="rounded-full px-5 py-2 text-sm font-semibold border border-border bg-background hover:shadow-sm transition min-h-[40px] flex items-center"
+            >
+              <Trophy className="w-3.5 h-3.5 mr-1" aria-hidden="true" />
+              Rewards
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-0 pb-6 sm:pb-12">
 
         {/* Verification Status Banner */}
         {influencerData.verification_status !== 'approved' && (
@@ -628,6 +653,7 @@ const Profile = () => {
             </CardContent>
           </div>
         </Card>
+      </div>
       </div>
     </div>
   );
