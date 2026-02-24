@@ -432,4 +432,24 @@ All colors MUST be HSL.
     pointer-events: none;
     z-index: 1;
   }
+
+  /* Mobile tap feedback - scale down on press */
+  @media (hover: none) and (pointer: coarse) {
+    button,
+    a[role="button"],
+    [role="button"],
+    .btn,
+    a.inline-flex {
+      transition: transform 0.1s ease-out;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    button:active,
+    a[role="button"]:active,
+    [role="button"]:active,
+    .btn:active,
+    a.inline-flex:active {
+      transform: scale(0.95);
+    }
+  }
 }
