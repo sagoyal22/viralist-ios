@@ -398,9 +398,9 @@ const RedeemRewards = () => {
                           )}
                           {(redemption.instagram_handle || redemption.tiktok_handle) && (
                             <p className="text-xs text-gray-500 mt-0.5">
-                              {redemption.instagram_handle && <span>📸 @{redemption.instagram_handle}</span>}
+                              {redemption.instagram_handle && <span>Instagram: @{redemption.instagram_handle}</span>}
                               {redemption.instagram_handle && redemption.tiktok_handle && <span> · </span>}
-                              {redemption.tiktok_handle && <span>🎵 @{redemption.tiktok_handle}</span>}
+                              {redemption.tiktok_handle && <span>TikTok: @{redemption.tiktok_handle}</span>}
                             </p>
                           )}
                           {redemption.redeemed_by && (
