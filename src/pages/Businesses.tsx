@@ -89,20 +89,58 @@ const Businesses = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background px-3 sm:px-6 lg:px-8">
-      <div className="max-w-7xl mx-auto pt-8 sm:pt-12">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-3 sm:mb-12">
-          <div className="max-w-4xl">
-            <h1 className="text-xl sm:text-4xl md:text-5xl font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-0.5 sm:mb-4">
+    <div className="min-h-screen bg-background">
+      {/* Mobile gradient hero header */}
+      <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
+        <div className="flex items-start justify-between mb-3">
+          <div>
+            <h1 className="text-2xl font-bricolage font-bold text-white leading-tight mb-1">
               Local Businesses
             </h1>
-            <p className="text-xs sm:text-lg font-bricolage text-gray-600 leading-snug sm:leading-relaxed">
+            <p className="text-sm font-bricolage text-white/80 leading-snug">
+              Complete tasks & earn rewards ✨
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={handleProfileClick}
+              className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
+              aria-label="Go to profile"
+            >
+              <User className="w-4 h-4 text-white" />
+            </button>
+            <button
+              onClick={handleSignOut}
+              className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
+              aria-label="Sign out"
+            >
+              <LogOut className="w-4 h-4 text-white" />
+            </button>
+          </div>
+        </div>
+        {/* Search inside gradient */}
+        <div className="relative mt-2">
+          <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-purple-300 w-4 h-4" />
+          <Input
+            placeholder="Search businesses..."
+            className="pl-10 pr-4 py-2.5 text-sm font-bricolage border-0 bg-white/20 backdrop-blur-sm text-white placeholder:text-white/60 focus:ring-2 focus:ring-white/40 focus:outline-none rounded-xl"
+            onChange={(e) => handleSearch(e.target.value)}
+          />
+        </div>
+      </div>
+
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-12">
+        {/* Desktop Header */}
+        <div className="hidden sm:flex items-start justify-between mb-12">
+          <div className="max-w-4xl">
+            <h1 className="text-4xl md:text-5xl font-bricolage font-semibold text-foreground leading-tight mb-4">
+              Local Businesses
+            </h1>
+            <p className="text-lg font-bricolage text-muted-foreground leading-relaxed">
               Complete fun social media tasks and earn rewards instantly.
             </p>
           </div>
-          {/* Desktop buttons */}
-          <div className="hidden md:flex items-center space-x-3">
+          <div className="flex items-center space-x-3">
             <Button 
               onClick={handleProfileClick}
               size="sm"
@@ -120,33 +158,16 @@ const Businesses = () => {
               Sign Out
             </Button>
           </div>
-          {/* Mobile icon buttons */}
-          <div className="flex items-center gap-1.5 md:hidden">
-            <button
-              onClick={handleProfileClick}
-              className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center hover:bg-black/10 transition-colors"
-              aria-label="Go to profile"
-            >
-              <User className="w-4 h-4 text-black/70" />
-            </button>
-            <button
-              onClick={handleSignOut}
-              className="w-9 h-9 rounded-full bg-black/5 flex items-center justify-center hover:bg-black/10 transition-colors"
-              aria-label="Sign out"
-            >
-              <LogOut className="w-4 h-4 text-black/70" />
-            </button>
-          </div>
         </div>
 
-        {/* Search Section */}
-        <div className="relative mb-4 sm:mb-12 sticky top-0 z-10 md:static">
+        {/* Desktop Search */}
+        <div className="hidden sm:block relative mb-12">
           <div className="bg-white/90 backdrop-blur-sm rounded-xl shadow-lg border border-white/20 p-1 max-w-xl mx-auto">
             <div className="relative">
-              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 placeholder="Search businesses..."
-                className="pl-10 pr-4 py-1.5 sm:py-3 text-sm font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg"
+                className="pl-10 pr-4 py-3 text-sm font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg"
                 onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
