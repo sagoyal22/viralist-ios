@@ -163,7 +163,7 @@ const Businesses = () => {
                 flex flex-row sm:flex-col max-w-[380px] mx-auto w-full"
             >
               {/* Image — square thumbnail on mobile, banner on desktop */}
-              <div className="w-[88px] h-[88px] sm:w-full sm:h-36 lg:h-44 overflow-hidden bg-gray-50 flex-shrink-0 rounded-l-2xl sm:rounded-l-none sm:rounded-t-2xl">
+              <div className="w-[100px] h-[100px] sm:w-full sm:h-36 lg:h-44 overflow-hidden bg-gray-50 flex-shrink-0 rounded-l-2xl sm:rounded-l-none sm:rounded-t-2xl">
                 {business.logo_url ? (
                   <img 
                     src={business.logo_url} 
