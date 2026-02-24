@@ -2,10 +2,6 @@ import { Button } from '@/components/ui/button';
 import { ArrowRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
-import instagramIcon from '@/assets/instagram-icon.png';
-import tiktokIcon from '@/assets/tiktok-icon.png';
-import snapchatIcon from '@/assets/snapchat-icon.png';
-import youtubeIcon from '@/assets/youtube-icon.png';
 
 const Hero = () => {
   const [isLoaded, setIsLoaded] = useState(false);
@@ -13,13 +9,6 @@ const Hero = () => {
   useEffect(() => {
     setIsLoaded(true);
   }, []);
-
-  const platforms = [
-    { name: 'Instagram', icon: instagramIcon, gradient: 'from-purple-500 to-pink-500' },
-    { name: 'TikTok', icon: tiktokIcon, gradient: 'from-gray-900 to-gray-800' },
-    { name: 'Snapchat', icon: snapchatIcon, gradient: 'from-yellow-400 to-yellow-500', textDark: true },
-    { name: 'YouTube Shorts', icon: youtubeIcon, gradient: 'from-red-500 to-red-600' },
-  ];
 
   return (
     <section className="min-h-[85vh] flex flex-col items-center justify-center pt-14 pb-16 relative overflow-hidden bg-white">
@@ -42,30 +31,7 @@ const Hero = () => {
           </span>
         </h1>
 
-        {/* Platform pills */}
-        <div 
-          className={`flex flex-wrap justify-center items-center gap-3 mb-6 glass px-5 py-5 rounded-2xl shadow-2xl max-w-fit mx-auto hover-glow transition-all duration-700 delay-200 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
-          <span className="text-lg font-semibold text-gray-800">for:</span>
-          {platforms.map((platform, index) => (
-            <div 
-              key={platform.name}
-              className={`flex items-center gap-2 px-4 py-2 bg-gradient-to-r ${platform.gradient} rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-110 hover:-translate-y-1 cursor-pointer group`}
-              style={{ animationDelay: `${index * 100}ms` }}
-            >
-              <img 
-                src={platform.icon} 
-                alt={platform.name} 
-                className="w-5 h-5 group-hover:animate-wiggle" 
-              />
-              <span className={`${platform.textDark ? 'text-black' : 'text-white'} font-medium text-base`}>
-                {platform.name}
-              </span>
-            </div>
-          ))}
-          <span className="text-gray-500 font-medium text-base">etc.</span>
-        </div>
-        
+
         {/* CTA Button */}
         <div 
           className={`mb-2 transition-all duration-700 delay-400 ${isLoaded ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
