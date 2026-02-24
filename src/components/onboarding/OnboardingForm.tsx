@@ -83,7 +83,7 @@ export const OnboardingForm = () => {
       console.log('Generated viral username:', viralUsername);
       
       // Always set to pending for manual verification
-      const pendingReason = "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
+      const pendingReason = "Your application is under review. Please follow @viralist.live on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved.";
       
       // First, check if influencer already exists
       console.log('Checking for existing influencer...');
@@ -259,7 +259,7 @@ export const OnboardingForm = () => {
 
       toast({
         title: "Application Submitted",
-        description: "Your application is under review. Please follow @viraalist on Instagram. We'll notify you once your account is verified.",
+        description: "Your application is under review. Please follow @viralist.live on Instagram. We'll notify you once your account is verified.",
       });
       
       navigate('/verification');

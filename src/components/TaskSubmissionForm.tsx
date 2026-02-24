@@ -23,9 +23,9 @@ const TaskSubmissionForm = ({ onSubmit, onCancel, isSubmitting }: TaskSubmission
     <div className="space-y-4 mt-4 p-4 bg-gray-50 rounded-lg">
       <div className="mb-4 p-4 bg-red-50 border-2 border-red-300 rounded-lg">
         <p className="text-sm text-red-800 font-bold text-center">
-          🚨 REQUIRED: You MUST tag @viraalist in your post for your submission to be accepted! 
+          🚨 REQUIRED: You MUST tag @viralist.live in your post for your submission to be accepted! 
           <br />
-          Submissions without @viraalist tag will be automatically rejected.
+          Submissions without @viralist.live tag will be automatically rejected.
         </p>
       </div>
       <form onSubmit={handleSubmit} className="space-y-4">
