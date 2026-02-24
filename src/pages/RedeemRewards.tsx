@@ -19,6 +19,9 @@ interface RedemptionRecord {
   created_at: string;
   task_title: string | null;
   reward_description: string | null;
+  influencer_name: string | null;
+  instagram_handle: string | null;
+  tiktok_handle: string | null;
 }
 
 const RedeemRewards = () => {
@@ -66,7 +69,7 @@ const RedeemRewards = () => {
     try {
       const { data, error } = await supabase
         .from('voucher_redemptions')
-        .select('*, vouchers(task_title_snapshot, task_id)')
+        .select('*, vouchers(task_title_snapshot, task_id, influencer_id)')
         .eq('business_id', businessId)
         .order('created_at', { ascending: false })
         .limit(50);
@@ -87,15 +90,34 @@ const RedeemRewards = () => {
         }, {});
       }
 
-      const mapped: RedemptionRecord[] = (data || []).map((r: any) => ({
-        id: r.id,
-        code: r.code,
-        outcome: r.outcome,
-        redeemed_by: r.redeemed_by,
-        created_at: r.created_at,
-        task_title: r.vouchers?.task_title_snapshot || null,
-        reward_description: r.vouchers?.task_id ? (taskRewards[r.vouchers.task_id] || null) : null,
-      }));
+      // Gather unique influencer IDs to fetch influencer info
+      const influencerIds = [...new Set((data || []).map((r: any) => r.vouchers?.influencer_id).filter(Boolean))];
+      let influencerMap: Record<string, { full_name: string | null; instagram_handle: string | null; tiktok_handle: string | null }> = {};
+      if (influencerIds.length > 0) {
+        const { data: influencers } = await supabase
+          .from('influencers')
+          .select('user_id, full_name, instagram_handle, tiktok_handle')
+          .in('user_id', influencerIds);
+        (influencers || []).forEach((inf: any) => {
+          influencerMap[inf.user_id] = { full_name: inf.full_name, instagram_handle: inf.instagram_handle, tiktok_handle: inf.tiktok_handle };
+        });
+      }
+
+      const mapped: RedemptionRecord[] = (data || []).map((r: any) => {
+        const inf = r.vouchers?.influencer_id ? influencerMap[r.vouchers.influencer_id] : null;
+        return {
+          id: r.id,
+          code: r.code,
+          outcome: r.outcome,
+          redeemed_by: r.redeemed_by,
+          created_at: r.created_at,
+          task_title: r.vouchers?.task_title_snapshot || null,
+          reward_description: r.vouchers?.task_id ? (taskRewards[r.vouchers.task_id] || null) : null,
+          influencer_name: inf?.full_name || null,
+          instagram_handle: inf?.instagram_handle || null,
+          tiktok_handle: inf?.tiktok_handle || null,
+        };
+      });
       setRecentRedemptions(mapped);
     } catch (error) {
       console.error('Error fetching redemptions:', error);
@@ -207,6 +229,9 @@ const RedeemRewards = () => {
       (r.redeemed_by && r.redeemed_by.toLowerCase().includes(q)) ||
       (r.task_title && r.task_title.toLowerCase().includes(q)) ||
       (r.reward_description && r.reward_description.toLowerCase().includes(q)) ||
+      (r.influencer_name && r.influencer_name.toLowerCase().includes(q)) ||
+      (r.instagram_handle && r.instagram_handle.toLowerCase().includes(q)) ||
+      (r.tiktok_handle && r.tiktok_handle.toLowerCase().includes(q)) ||
       r.outcome.toLowerCase().includes(q)
     );
   });
@@ -367,6 +392,16 @@ const RedeemRewards = () => {
                           )}
                           {redemption.reward_description && (
                             <p className="text-xs text-purple-600 mt-0.5">🎁 {redemption.reward_description}</p>
+                          )}
+                          {redemption.influencer_name && (
+                            <p className="text-xs text-gray-700 mt-1 font-medium">👤 {redemption.influencer_name}</p>
+                          )}
+                          {(redemption.instagram_handle || redemption.tiktok_handle) && (
+                            <p className="text-xs text-gray-500 mt-0.5">
+                              {redemption.instagram_handle && <span>📸 @{redemption.instagram_handle}</span>}
+                              {redemption.instagram_handle && redemption.tiktok_handle && <span> · </span>}
+                              {redemption.tiktok_handle && <span>🎵 @{redemption.tiktok_handle}</span>}
+                            </p>
                           )}
                           {redemption.redeemed_by && (
                             <div className="flex items-center text-xs text-gray-500 mt-1">

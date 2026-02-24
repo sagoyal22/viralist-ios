@@ -18,6 +18,9 @@ interface RedemptionRecord {
   created_at: string;
   task_title: string | null;
   reward_description: string | null;
+  influencer_name: string | null;
+  instagram_handle: string | null;
+  tiktok_handle: string | null;
 }
 
 const StaffRedeem = () => {
@@ -73,7 +76,7 @@ const StaffRedeem = () => {
   const fetchRedemptions = async (bizId: string) => {
     const { data } = await supabase
       .from('voucher_redemptions')
-      .select('*, vouchers(task_title_snapshot, task_id)')
+      .select('*, vouchers(task_title_snapshot, task_id, influencer_id)')
       .eq('business_id', bizId)
       .order('created_at', { ascending: false })
       .limit(50);
@@ -91,15 +94,34 @@ const StaffRedeem = () => {
       }, {});
     }
 
-    const mapped: RedemptionRecord[] = (data || []).map((r: any) => ({
-      id: r.id,
-      code: r.code,
-      outcome: r.outcome,
-      redeemed_by: r.redeemed_by,
-      created_at: r.created_at,
-      task_title: r.vouchers?.task_title_snapshot || null,
-      reward_description: r.vouchers?.task_id ? (taskRewards[r.vouchers.task_id] || null) : null,
-    }));
+    // Fetch influencer info
+    const influencerIds = [...new Set((data || []).map((r: any) => r.vouchers?.influencer_id).filter(Boolean))];
+    let influencerMap: Record<string, { full_name: string | null; instagram_handle: string | null; tiktok_handle: string | null }> = {};
+    if (influencerIds.length > 0) {
+      const { data: influencers } = await supabase
+        .from('influencers')
+        .select('user_id, full_name, instagram_handle, tiktok_handle')
+        .in('user_id', influencerIds);
+      (influencers || []).forEach((inf: any) => {
+        influencerMap[inf.user_id] = { full_name: inf.full_name, instagram_handle: inf.instagram_handle, tiktok_handle: inf.tiktok_handle };
+      });
+    }
+
+    const mapped: RedemptionRecord[] = (data || []).map((r: any) => {
+      const inf = r.vouchers?.influencer_id ? influencerMap[r.vouchers.influencer_id] : null;
+      return {
+        id: r.id,
+        code: r.code,
+        outcome: r.outcome,
+        redeemed_by: r.redeemed_by,
+        created_at: r.created_at,
+        task_title: r.vouchers?.task_title_snapshot || null,
+        reward_description: r.vouchers?.task_id ? (taskRewards[r.vouchers.task_id] || null) : null,
+        influencer_name: inf?.full_name || null,
+        instagram_handle: inf?.instagram_handle || null,
+        tiktok_handle: inf?.tiktok_handle || null,
+      };
+    });
     setRecentRedemptions(mapped);
   };
 
@@ -167,6 +189,9 @@ const StaffRedeem = () => {
       (r.redeemed_by && r.redeemed_by.toLowerCase().includes(q)) ||
       (r.task_title && r.task_title.toLowerCase().includes(q)) ||
       (r.reward_description && r.reward_description.toLowerCase().includes(q)) ||
+      (r.influencer_name && r.influencer_name.toLowerCase().includes(q)) ||
+      (r.instagram_handle && r.instagram_handle.toLowerCase().includes(q)) ||
+      (r.tiktok_handle && r.tiktok_handle.toLowerCase().includes(q)) ||
       r.outcome.toLowerCase().includes(q)
     );
   });
@@ -267,6 +292,16 @@ const StaffRedeem = () => {
                         )}
                         {r.reward_description && (
                           <p className="text-xs text-purple-600 mt-0.5">🎁 {r.reward_description}</p>
+                        )}
+                        {r.influencer_name && (
+                          <p className="text-xs text-gray-700 mt-1 font-medium">👤 {r.influencer_name}</p>
+                        )}
+                        {(r.instagram_handle || r.tiktok_handle) && (
+                          <p className="text-xs text-gray-500 mt-0.5">
+                            {r.instagram_handle && <span>📸 @{r.instagram_handle}</span>}
+                            {r.instagram_handle && r.tiktok_handle && <span> · </span>}
+                            {r.tiktok_handle && <span>🎵 @{r.tiktok_handle}</span>}
+                          </p>
                         )}
                         {r.redeemed_by && (
                           <p className="text-xs text-gray-500 flex items-center gap-1 mt-1">
