@@ -40,24 +40,24 @@ const Hero = () => {
         {/* Subtle radial glow */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-gradient-to-br from-purple-100/60 via-pink-100/40 to-orange-100/30 rounded-full blur-3xl" />
 
-        {/* Floating badge - top left */}
-        <div className="absolute top-24 left-6 flex items-center gap-1.5 bg-gradient-to-r from-orange-400 to-pink-500 text-white px-4 py-2 rounded-lg shadow-lg text-base font-bold">
+        {/* Floating badge - top left (speech bubble) */}
+        <div className="absolute top-24 left-6 flex items-center gap-1.5 bg-gradient-to-r from-orange-400 to-pink-500 text-white px-4 py-2 rounded-2xl rounded-bl-sm shadow-lg text-base font-bold">
           <Heart className="w-5 h-5 fill-white" />
           1.2k
         </div>
 
-        {/* Floating badge - top right */}
-        <div className="absolute top-36 right-8 bg-gradient-to-br from-orange-400 to-pink-500 text-white p-2.5 rounded-xl shadow-lg">
+        {/* Floating badge - top right (speech bubble) */}
+        <div className="absolute top-36 right-8 bg-gradient-to-br from-orange-400 to-pink-500 text-white p-2.5 rounded-2xl rounded-br-sm shadow-lg">
           <Heart className="w-5 h-5 fill-white" />
         </div>
 
-        {/* Floating badge - left lower */}
-        <div className="absolute bottom-32 left-4 bg-gradient-to-r from-purple-600 to-purple-500 text-white p-2 rounded-xl shadow-lg">
+        {/* Floating badge - left lower (speech bubble) */}
+        <div className="absolute bottom-32 left-4 bg-gradient-to-r from-purple-600 to-purple-500 text-white p-2.5 rounded-2xl rounded-bl-sm shadow-lg">
           <MessageCircle className="w-4 h-4 fill-white" />
         </div>
 
-        {/* Floating badge - bottom right */}
-        <div className="absolute bottom-20 right-6 flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-orange-400 text-white px-4 py-2 rounded-lg shadow-lg text-base font-bold">
+        {/* Floating badge - bottom right (speech bubble) */}
+        <div className="absolute bottom-20 right-6 flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-orange-400 text-white px-4 py-2 rounded-2xl rounded-br-sm shadow-lg text-base font-bold">
           <Heart className="w-5 h-5 fill-white" />
           1.2k
         </div>
@@ -69,7 +69,7 @@ const Hero = () => {
 
         {/* Heading */}
         <h1 className="relative z-10 font-bricolage font-bold text-[#1a1a1a] text-center text-[2.5rem] leading-[1.15] mb-10">
-          Be the voice of{' '}
+          <span className="block">Be the voice of</span>
           <span className="block font-extrabold">your favorite spots</span>
           <span className="block mt-1">
             and get{' '}
