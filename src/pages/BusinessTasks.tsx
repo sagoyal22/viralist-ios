@@ -60,12 +60,12 @@ const BusinessTasks = () => {
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
                 Back
               </button>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-4 mt-1">
                 {business.logo_url && (
                   <img 
                     src={business.logo_url} 
                     alt={business.business_name} 
-                    className="w-12 h-12 object-cover rounded-xl border-2 border-white/30"
+                    className="w-14 h-14 object-contain rounded-xl bg-white p-1 shadow-md"
                   />
                 )}
                 <div>
