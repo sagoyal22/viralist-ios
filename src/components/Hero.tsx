@@ -63,16 +63,15 @@ const Hero = () => {
         </div>
 
         {/* Viralist logo */}
-        <div className="relative z-10 flex items-center gap-2 mb-6">
-          <span className="text-3xl">🎙️</span>
+        <div className="relative z-10 flex items-center gap-2 mb-8">
           <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent">Viralist</span>
         </div>
 
         {/* Heading */}
-        <h1 className="relative z-10 font-bricolage font-bold text-[#1a1a1a] text-center text-4xl leading-[1.2] mb-8">
+        <h1 className="relative z-10 font-bricolage font-bold text-[#1a1a1a] text-center text-[2.5rem] leading-[1.15] mb-10">
           Be the voice of{' '}
           <span className="block font-extrabold">your favorite spots</span>
-          <span className="block">
+          <span className="block mt-1">
             and get{' '}
             <span className="relative inline-block">
               <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold">rewarded</span>
