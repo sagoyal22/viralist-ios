@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, Heart, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect } from 'react';
 import instagramIcon from '@/assets/instagram-icon.png';
@@ -32,20 +32,73 @@ const Hero = () => {
 
   return (
     <>
-      {/* MOBILE HERO - composite image that includes text + photo */}
-      <section className="md:hidden relative w-full">
-        <img 
-          src={heroMobileComposite} 
-          alt="Viralist - Be the voice of your favorite spots and get rewarded" 
-          className="w-full h-auto"
-        />
-        {/* Invisible CTA overlay matching the button position in the image */}
-        <Link 
-          to="/auth?type=influencer" 
-          className="absolute left-[10%] right-[10%] top-[33%] h-[5%]"
-          aria-label="Get started now"
-        />
-        {/* Soft fade to white at bottom */}
+      {/* MOBILE HERO - coded layout matching brand design */}
+      <section className="md:hidden relative w-full min-h-[85vh] flex flex-col items-center justify-center px-6 py-16 bg-white overflow-hidden">
+        {/* Subtle radial glow */}
+        <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-gradient-to-br from-purple-100/60 via-pink-100/40 to-orange-100/30 rounded-full blur-3xl" />
+
+        {/* Floating badge - top left */}
+        <div className="absolute top-24 left-6 flex items-center gap-1.5 bg-gradient-to-r from-orange-400 to-pink-500 text-white px-3 py-1.5 rounded-lg shadow-lg text-sm font-bold animate-bounce" style={{ animationDuration: '3s' }}>
+          <Heart className="w-4 h-4 fill-white" />
+          1.2k
+        </div>
+
+        {/* Floating badge - top right */}
+        <div className="absolute top-36 right-8 bg-gradient-to-br from-orange-400 to-pink-500 text-white p-2.5 rounded-xl shadow-lg animate-bounce" style={{ animationDuration: '3.5s', animationDelay: '0.5s' }}>
+          <Heart className="w-5 h-5 fill-white" />
+        </div>
+
+        {/* Floating badge - left middle */}
+        <div className="absolute bottom-44 left-4 bg-gradient-to-r from-purple-600 to-purple-500 text-white p-2 rounded-xl shadow-lg animate-bounce" style={{ animationDuration: '4s', animationDelay: '1s' }}>
+          <MessageCircle className="w-4 h-4 fill-white" />
+        </div>
+
+        {/* Floating badge - bottom right */}
+        <div className="absolute bottom-28 right-6 flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-orange-400 text-white px-3 py-1.5 rounded-lg shadow-lg text-sm font-bold animate-bounce" style={{ animationDuration: '3.2s', animationDelay: '0.8s' }}>
+          <Heart className="w-4 h-4 fill-white" />
+          1.2k
+        </div>
+
+        {/* Viralist logo */}
+        <div className="relative z-10 flex items-center gap-2 mb-6">
+          <span className="text-3xl">🎙️</span>
+          <span className="text-2xl font-bold bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent">Viralist</span>
+        </div>
+
+        {/* Heading */}
+        <h1 className="relative z-10 font-bricolage font-bold text-[#1a1a1a] text-center text-4xl leading-[1.2] mb-8">
+          Be the voice of{' '}
+          <span className="block font-extrabold">your favorite spots</span>
+          <span className="block">
+            and get{' '}
+            <span className="relative inline-block">
+              <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold">rewarded</span>
+              <span className="absolute -bottom-1 left-0 w-full h-1 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 rounded-full" />
+            </span>
+          </span>
+        </h1>
+
+        {/* CTA Button */}
+        <div className="relative z-10 w-full max-w-xs mb-4">
+          <Button
+            asChild
+            size="lg"
+            className="w-full bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 hover:from-purple-700 hover:via-pink-600 hover:to-orange-600 text-white font-bold px-8 py-6 text-lg rounded-full shadow-2xl"
+          >
+            <Link to="/auth?type=influencer" className="inline-flex justify-center items-center gap-2">
+              Get started now
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+          </Button>
+        </div>
+
+        {/* Subtitle */}
+        <p className="relative z-10 text-gray-600 text-sm font-medium flex items-center gap-2">
+          <span className="w-2 h-2 bg-green-500 rounded-full animate-pulse" />
+          No credit card required • Free to join
+        </p>
+
+        {/* Bottom fade */}
         <div className="absolute bottom-0 left-0 right-0 h-16 bg-gradient-to-t from-white to-transparent" />
       </section>
 
