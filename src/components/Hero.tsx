@@ -12,10 +12,8 @@ const Hero = () => {
 
   return (
     <section className="min-h-[85vh] flex flex-col items-center justify-center pt-14 pb-16 relative overflow-hidden bg-white">
-      {/* Animated gradient orbs */}
-      <div className="absolute top-20 left-10 w-72 h-72 bg-purple-400/20 rounded-full blur-3xl animate-blob" />
-      <div className="absolute bottom-20 right-10 w-96 h-96 bg-pink-400/20 rounded-full blur-3xl animate-blob delay-300" />
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-orange-300/10 rounded-full blur-3xl animate-blob delay-500" />
+      {/* Grid background */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e7eb_1px,transparent_1px),linear-gradient(to_bottom,#e5e7eb_1px,transparent_1px)] bg-[size:4rem_4rem] opacity-40" />
       
       <div className="mx-auto max-w-screen-xl px-6 lg:px-8 text-center relative z-10">
         <h1 
