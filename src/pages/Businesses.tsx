@@ -102,14 +102,11 @@ const Businesses = () => {
       <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
         <div className="flex items-start justify-between mb-3">
           <div>
-            <p className="text-lg font-bricolage font-bold text-white leading-tight mb-0.5">
-              Hey{firstName ? ` ${firstName}` : ''} 👋
-            </p>
             <h1 className="text-2xl font-bricolage font-bold text-white leading-tight mb-1">
               Local Businesses
             </h1>
             <p className="text-sm font-bricolage text-white/80 leading-snug">
-              Complete tasks & earn rewards ✨
+              Hey{firstName ? ` ${firstName}` : ''} 👋 Complete tasks & earn rewards ✨
             </p>
           </div>
           <div className="flex items-center gap-1.5">
