@@ -250,28 +250,44 @@ const TaskSubmission = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
-      {/* Main scrollable content — on mobile, pad bottom for sticky bar */}
-      <div className="max-w-[720px] mx-auto px-3 sm:px-6 py-3 sm:py-10 pb-[140px] md:pb-10">
-        {/* Header */}
-        <div className="text-center mb-3 sm:mb-8">
+    <div className="min-h-screen bg-background">
+      {/* Mobile gradient header */}
+      <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
+        <button
+          onClick={() => navigate(-1)}
+          className="flex items-center gap-1 text-sm font-medium text-white/80 hover:text-white mb-3 transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" aria-hidden="true" />
+          Back
+        </button>
+        <h1 className="text-xl font-bricolage font-bold text-white mb-0.5">Submit Task</h1>
+        <p className="text-sm text-white/70 font-bricolage">Provide your post link and any notes.</p>
+      </div>
+
+      {/* Desktop header */}
+      <div className="hidden sm:block max-w-[720px] mx-auto px-6 pt-10">
+        <div className="text-center mb-8">
           <button
-            onClick={() => navigate('/businesses')}
-            className="inline-flex items-center mb-1.5 sm:mb-2 text-black/60 hover:text-black transition-colors focus-visible:ring-2 focus-visible:ring-black/20 focus-visible:outline-none rounded-lg p-1.5"
+            onClick={() => navigate(-1)}
+            className="inline-flex items-center mb-2 text-muted-foreground hover:text-foreground transition-colors rounded-lg p-1.5"
           >
-            <ArrowLeft className="w-4 h-4 sm:w-5 sm:h-5 mr-1.5" aria-hidden="true" />
+            <ArrowLeft className="w-5 h-5 mr-1.5" aria-hidden="true" />
             <span className="text-sm">Back</span>
           </button>
-          <h1 className="text-base sm:text-2xl font-bold text-black mb-0.5">Submit Task</h1>
-          <p className="text-xs sm:text-sm text-black/60">Provide your post link and any notes.</p>
+          <h1 className="text-2xl font-bold text-foreground mb-0.5">Submit Task</h1>
+          <p className="text-sm text-muted-foreground">Provide your post link and any notes.</p>
         </div>
+      </div>
+
+      {/* Main scrollable content */}
+      <div className="max-w-[720px] mx-auto px-3 sm:px-6 pt-4 sm:pt-0 pb-[140px] md:pb-10">
 
         {/* ── Task Details Card ── */}
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-4 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl mb-3 sm:mb-6">
+        <div className="rounded-2xl border border-border bg-card shadow-sm p-4 sm:p-8 mb-3 sm:mb-6">
 
           {/* Always-visible summary row */}
           <div className="flex items-center gap-3">
-            <div className="w-9 h-9 sm:w-12 sm:h-12 bg-black/5 rounded-lg flex items-center justify-center shrink-0">
+            <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg flex items-center justify-center shrink-0 bg-white shadow-sm">
               {business?.logo_url ? (
                 <img 
                   src={business.logo_url} 
@@ -285,11 +301,9 @@ const TaskSubmission = () => {
               )}
             </div>
             <div className="flex-1 min-w-0">
-              <h2 className="text-sm sm:text-2xl font-bold text-black truncate">{business?.business_name}</h2>
-              {/* Mobile: 1-line task preview */}
-              <p className="text-xs text-black/50 truncate md:hidden">{task?.title}</p>
-              {/* Desktop: location */}
-              <p className="text-sm text-black/60 hidden md:block">{business?.location}</p>
+              <h2 className="text-sm sm:text-2xl font-bold text-foreground truncate">{business?.business_name}</h2>
+              <p className="text-xs text-muted-foreground truncate md:hidden">{task?.title}</p>
+              <p className="text-sm text-muted-foreground hidden md:block">{business?.location}</p>
             </div>
             {/* Mobile pills inline */}
             <div className="flex items-center gap-1.5 md:hidden shrink-0">
@@ -356,13 +370,13 @@ const TaskSubmission = () => {
         </div>
 
         {/* ── Submission Form Card ── */}
-        <div className="rounded-2xl border border-black/10 bg-black/[0.02] md:bg-white shadow-md p-4 sm:p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
-          <h2 className="text-sm sm:text-2xl font-bold text-black mb-0.5">Submit Your Work</h2>
-          <p className="text-[11px] sm:text-sm text-black/60 mb-3 sm:mb-6">Provide proof of your completed task.</p>
+        <div className="rounded-2xl border border-border bg-card shadow-sm p-4 sm:p-8">
+          <h2 className="text-sm sm:text-2xl font-bold text-foreground mb-0.5">Submit Your Work</h2>
+          <p className="text-[11px] sm:text-sm text-muted-foreground mb-3 sm:mb-6">Provide proof of your completed task.</p>
           
           <form onSubmit={handleSubmit} className="space-y-3 sm:space-y-5">
             <div className="space-y-1 sm:space-y-2">
-              <label htmlFor="proof-url" className="text-xs sm:text-sm font-semibold text-black">
+              <label htmlFor="proof-url" className="text-xs sm:text-sm font-semibold text-foreground">
                 Social Media Post Link *
               </label>
               <input
@@ -371,11 +385,11 @@ const TaskSubmission = () => {
                 placeholder="https://instagram.com/p/your-post-id"
                 value={formData.proofUrl}
                 onChange={(e) => setFormData({...formData, proofUrl: e.target.value})}
-                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black text-sm"
+                className="rounded-lg border border-border px-3 py-2 w-full focus:ring-2 focus:ring-purple-500/30 outline-none text-foreground text-sm bg-background"
                 required
                 aria-describedby="proof-url-help"
               />
-              <p id="proof-url-help" className="text-[11px] sm:text-sm text-black/60">
+              <p id="proof-url-help" className="text-[11px] sm:text-sm text-muted-foreground">
                 Paste the direct link to your post, TikTok video, or other content
               </p>
               {!formData.proofUrl.trim() && (
@@ -384,7 +398,7 @@ const TaskSubmission = () => {
             </div>
 
             <div className="space-y-1 sm:space-y-2">
-              <label htmlFor="message" className="text-xs sm:text-sm font-semibold text-black">
+              <label htmlFor="message" className="text-xs sm:text-sm font-semibold text-foreground">
                 Additional Message (Optional)
               </label>
               <textarea
@@ -392,14 +406,14 @@ const TaskSubmission = () => {
                 placeholder="Any additional notes about your submission..."
                 value={formData.message}
                 onChange={(e) => setFormData({...formData, message: e.target.value})}
-                className="rounded-lg border border-black/10 px-3 py-2 w-full focus:ring-2 focus:ring-black/20 outline-none text-black min-h-[60px] sm:min-h-[80px] text-sm max-h-[100px] sm:max-h-none resize-y"
+                className="rounded-lg border border-border px-3 py-2 w-full focus:ring-2 focus:ring-purple-500/30 outline-none text-foreground min-h-[60px] sm:min-h-[80px] text-sm max-h-[100px] sm:max-h-none resize-y bg-background"
                 rows={3}
               />
             </div>
 
-            <div className="rounded-xl border border-black/10 bg-black/5 p-3 text-[11px] sm:text-sm">
-              <p className="text-black">
-                <span className="font-semibold">Important:</span> Include all required hashtags and mentions. Tag @viraalist on Instagram and TikTok. Reviews take 24–48 hours.
+            <div className="rounded-xl bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-200/50 p-3 text-[11px] sm:text-sm">
+              <p className="text-foreground">
+                <span className="font-semibold text-purple-700">Important:</span> Include all required hashtags and mentions. Tag @viraalist on Instagram and TikTok. Reviews take 24–48 hours.
               </p>
             </div>
 
@@ -426,7 +440,7 @@ const TaskSubmission = () => {
       </div>
 
       {/* ── Mobile Sticky Bottom Bar ── */}
-      <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-black/10 p-3 flex flex-col items-center gap-1.5 md:hidden z-50 safe-area-inset-bottom">
+      <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border p-3 flex flex-col items-center gap-1.5 md:hidden z-50 safe-area-inset-bottom">
         <button
           type="button"
           onClick={() => navigate('/businesses')}
