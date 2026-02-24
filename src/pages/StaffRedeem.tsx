@@ -298,9 +298,9 @@ const StaffRedeem = () => {
                         )}
                         {(r.instagram_handle || r.tiktok_handle) && (
                           <p className="text-xs text-gray-500 mt-0.5">
-                            {r.instagram_handle && <span>📸 @{r.instagram_handle}</span>}
+                            {r.instagram_handle && <span>Instagram: @{r.instagram_handle}</span>}
                             {r.instagram_handle && r.tiktok_handle && <span> · </span>}
-                            {r.tiktok_handle && <span>🎵 @{r.tiktok_handle}</span>}
+                            {r.tiktok_handle && <span>TikTok: @{r.tiktok_handle}</span>}
                           </p>
                         )}
                         {r.redeemed_by && (
