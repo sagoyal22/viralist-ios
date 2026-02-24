@@ -36,11 +36,15 @@ export const VerificationCard = ({ item, onApprove, onReject, onRemove, showRemo
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-4">
           <div className="flex items-center space-x-2">
             <Instagram className="w-5 h-5 text-gray-600" />
             <span className="font-medium">Instagram:</span>
             <span>{item.instagram_handle || 'Not provided'}</span>
+          </div>
+          <div className="flex items-center space-x-2">
+            <span className="font-medium">TikTok:</span>
+            <span>{item.tiktok_handle ? `@${item.tiktok_handle}` : 'No TikTok account'}</span>
           </div>
           <div className="flex items-center space-x-2">
             <Users className="w-5 h-5 text-gray-600" />
