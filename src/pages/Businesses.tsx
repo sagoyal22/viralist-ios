@@ -106,7 +106,7 @@ const Businesses = () => {
               Local Businesses
             </h1>
             <p className="text-sm font-bricolage text-white/80 leading-snug">
-              Hey{firstName ? ` ${firstName}` : ''}
+              Hey{firstName ? ` ${firstName}` : ''}!
             </p>
             <p className="text-sm font-bricolage text-white/80 leading-snug">
               Complete tasks & earn rewards
