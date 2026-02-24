@@ -15,6 +15,7 @@ const Businesses = () => {
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [firstName, setFirstName] = useState<string>('');
 
   useEffect(() => {
     if (!user) {
@@ -22,24 +23,31 @@ const Businesses = () => {
       return;
     }
 
-    const fetchBusinesses = async () => {
-      const { data, error } = await supabase
-        .from('businesses')
-        .select(`
-          *,
-          tasks!inner(id, title, status, reward, description, reward_description)
-        `)
-        .eq('is_active', true)
-        .eq('tasks.status', 'live');
+    const fetchData = async () => {
+      const [businessesRes, influencerRes] = await Promise.all([
+        supabase
+          .from('businesses')
+          .select(`*, tasks!inner(id, title, status, reward, description, reward_description)`)
+          .eq('is_active', true)
+          .eq('tasks.status', 'live'),
+        supabase
+          .from('influencers')
+          .select('full_name')
+          .eq('user_id', user.id)
+          .maybeSingle()
+      ]);
 
-      if (data) {
-        setBusinesses(data);
-        setFilteredBusinesses(data);
+      if (businessesRes.data) {
+        setBusinesses(businessesRes.data);
+        setFilteredBusinesses(businessesRes.data);
+      }
+      if (influencerRes.data?.full_name) {
+        setFirstName(influencerRes.data.full_name.split(' ')[0]);
       }
       setLoading(false);
     };
 
-    fetchBusinesses();
+    fetchData();
   }, [user, navigate]);
 
   const handleSearch = (query: string) => {
@@ -94,6 +102,9 @@ const Businesses = () => {
       <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
         <div className="flex items-start justify-between mb-3">
           <div>
+            <p className="text-lg font-bricolage font-bold text-white leading-tight mb-0.5">
+              Hey{firstName ? ` ${firstName}` : ''} 👋
+            </p>
             <h1 className="text-2xl font-bricolage font-bold text-white leading-tight mb-1">
               Local Businesses
             </h1>
