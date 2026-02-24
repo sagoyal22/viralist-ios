@@ -68,14 +68,13 @@ const Hero = () => {
         </div>
 
         {/* Heading */}
-        <h1 className="relative z-10 font-bricolage font-bold text-[#1a1a1a] text-center text-[2.5rem] leading-[1.15] mb-10">
-          <span className="block">Be the voice of</span>
-          <span className="block font-extrabold">your favorite spots</span>
-          <span className="block mt-1">and get{' '}
-            <span className="relative inline-block">
-              <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold">rewarded</span>
-              <span className="absolute -bottom-1 left-0 w-full h-1 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 rounded-full" />
-            </span>
+        <h1 className="relative z-10 font-bricolage font-bold text-[#1a1a1a] text-center text-[2.5rem] leading-[1.15] mb-10 whitespace-nowrap">
+          Be the voice of<br />
+          <span className="font-extrabold">your favorite spots</span><br />
+          and get{' '}
+          <span className="relative inline-block">
+            <span className="bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 bg-clip-text text-transparent font-extrabold">rewarded</span>
+            <span className="absolute -bottom-1 left-0 w-full h-1 bg-gradient-to-r from-purple-600 via-pink-500 to-orange-500 rounded-full" />
           </span>
         </h1>
 
