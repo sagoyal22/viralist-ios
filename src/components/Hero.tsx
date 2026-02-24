@@ -52,12 +52,12 @@ const Hero = () => {
         </div>
 
         {/* Floating badge - left lower (speech bubble) */}
-        <div className="absolute bottom-32 left-4 bg-gradient-to-r from-purple-600 to-purple-500 text-white p-2.5 rounded-2xl rounded-bl-sm shadow-lg">
+        <div className="absolute bottom-32 left-12 bg-gradient-to-r from-purple-600 to-purple-500 text-white p-2.5 rounded-2xl rounded-bl-sm shadow-lg">
           <MessageCircle className="w-4 h-4 fill-white" />
         </div>
 
         {/* Floating badge - bottom right (speech bubble) */}
-        <div className="absolute bottom-20 right-6 flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-orange-400 text-white px-4 py-2 rounded-2xl rounded-br-sm shadow-lg text-base font-bold">
+        <div className="absolute bottom-20 right-14 flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-orange-400 text-white px-4 py-2 rounded-2xl rounded-br-sm shadow-lg text-base font-bold">
           <Heart className="w-5 h-5 fill-white" />
           1.2k
         </div>
