@@ -84,7 +84,6 @@ const AdminVerification = () => {
             id: queueItem.id,
             user_id: queueItem.user_id,
             instagram_handle: queueItem.instagram_handle || matchingInfluencer?.instagram_handle,
-            tiktok_handle: matchingInfluencer?.tiktok_handle || null,
             follower_count: queueItem.follower_count || matchingInfluencer?.follower_count || 0,
             status: queueItem.status || 'pending',
             created_at: queueItem.created_at,
