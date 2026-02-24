@@ -154,14 +154,16 @@ const Businesses = () => {
         </div>
 
         {/* Businesses Grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 sm:gap-6" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))' }}>
           {filteredBusinesses.map((business) => (
             <Card 
               key={business.id} 
-              className="group overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 flex flex-col max-w-[380px] mx-auto w-full"
+              onClick={() => navigate(`/business/${business.id}/tasks`)}
+              className="group overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 cursor-pointer
+                flex flex-row sm:flex-col max-w-[380px] mx-auto w-full"
             >
-              {/* Header Image — shorter on mobile */}
-              <div className="w-full h-[120px] sm:h-36 lg:h-44 overflow-hidden bg-white relative">
+              {/* Image — square thumbnail on mobile, banner on desktop */}
+              <div className="w-[88px] h-[88px] sm:w-full sm:h-36 lg:h-44 overflow-hidden bg-gray-50 flex-shrink-0 rounded-l-2xl sm:rounded-l-none sm:rounded-t-2xl">
                 {business.logo_url ? (
                   <img 
                     src={business.logo_url} 
@@ -170,37 +172,43 @@ const Businesses = () => {
                   />
                 ) : (
                   <div className="w-full h-full flex items-center justify-center">
-                    <span className="text-5xl sm:text-6xl font-bricolage font-bold text-gray-600">
+                    <span className="text-3xl sm:text-6xl font-bricolage font-bold text-gray-400">
                       {business.business_name.charAt(0)}
                     </span>
                   </div>
                 )}
               </div>
               
-              <CardContent className="p-3 sm:p-4 flex flex-col flex-1">
-                {/* Business name */}
-                <h3 className="font-bricolage font-bold text-base sm:text-xl text-[#2a2a2a] mb-1.5 sm:mb-2 leading-tight">{business.business_name}</h3>
+              <CardContent className="p-2.5 sm:p-4 flex flex-col flex-1 min-w-0 justify-center">
+                {/* Business name + task count row on mobile */}
+                <div className="flex items-start justify-between gap-2 sm:block">
+                  <h3 className="font-bricolage font-bold text-sm sm:text-xl text-foreground leading-tight truncate">{business.business_name}</h3>
+                  <span className="sm:hidden text-[11px] font-bold text-muted-foreground whitespace-nowrap bg-muted px-2 py-0.5 rounded-full flex-shrink-0">
+                    {business.tasks?.length || 0} {business.tasks?.length === 1 ? 'task' : 'tasks'}
+                  </span>
+                </div>
 
-                {/* Category + Location on one row on mobile */}
-                <div className="flex items-center flex-wrap gap-1.5 sm:gap-0 sm:flex-col sm:items-start mb-2 sm:mb-3">
-                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs sm:mb-2">
+                {/* Category + Location */}
+                <div className="flex items-center gap-1.5 mt-1 sm:mt-2 sm:flex-col sm:items-start sm:gap-0">
+                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-2 py-0 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs sm:mb-2 h-5 sm:h-auto">
                     {business.industry}
                   </Badge>
-                  <div className="flex items-center text-gray-500 text-xs sm:text-sm font-bricolage">
-                    <MapPin className="w-3 h-3 sm:w-4 sm:h-4 mr-1 flex-shrink-0" />
+                  <div className="flex items-center text-muted-foreground text-[11px] sm:text-sm font-bricolage min-w-0">
+                    <MapPin className="w-3 h-3 mr-0.5 flex-shrink-0" />
                     <span className="truncate">{business.location}</span>
                   </div>
                 </div>
                 
+                {/* Description — hidden on mobile, visible on desktop */}
                 {business.description && (
-                  <p className="text-gray-500 text-xs sm:text-sm mb-3 sm:mb-4 line-clamp-2 font-bricolage leading-snug sm:leading-relaxed">{business.description}</p>
+                  <p className="hidden sm:block text-muted-foreground text-sm mb-4 line-clamp-2 font-bricolage leading-relaxed mt-2">{business.description}</p>
                 )}
                 
-                {/* Active Tasks — compact pill on mobile, full button on desktop */}
-                <div className="mt-auto">
+                {/* Active Tasks button — desktop only */}
+                <div className="mt-auto hidden sm:block">
                   <Button 
-                    onClick={() => navigate(`/business/${business.id}/tasks`)}
-                    className="w-full justify-between bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium text-xs sm:text-sm py-2 sm:py-3 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 h-auto min-h-[44px]"
+                    onClick={(e) => { e.stopPropagation(); navigate(`/business/${business.id}/tasks`); }}
+                    className="w-full justify-between bg-muted hover:bg-muted/80 text-muted-foreground font-medium text-sm py-3 rounded-full transition-all duration-300 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2 h-auto min-h-[44px]"
                     aria-label={`View tasks for ${business.business_name}`}
                   >
                     <span className="font-bold">
