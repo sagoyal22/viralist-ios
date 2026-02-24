@@ -27,8 +27,8 @@ const TasksList = ({ tasks }: TasksListProps) => {
   }
 
   return (
-    <div className="space-y-5 md:space-y-6">
-      <h2 className="text-2xl font-bold mb-5 md:mb-6 text-white">Available Tasks</h2>
+    <div className="space-y-4 md:space-y-5">
+      <h2 className="text-xl font-bricolage font-bold text-foreground">Available Tasks</h2>
       
       {tasks.map((task) => (
         <TaskCard key={task.id} task={task} />

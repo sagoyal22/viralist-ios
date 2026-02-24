@@ -47,24 +47,38 @@ const BusinessTasks = () => {
   }
 
   return (
-    <div className="min-h-screen relative overflow-hidden">
-      {/* Gradient background */}
-      <div className="fixed inset-0 -z-10" style={{
-        background: 'linear-gradient(135deg, #7B2D8E 0%, #C4297D 35%, #E84C88 60%, #F8A55F 100%)',
-      }} />
-      {/* Grain texture overlay */}
-      <div className="fixed inset-0 -z-10 opacity-[0.03]" style={{
-        backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-      }} />
+    <div className="min-h-screen bg-background">
+      {/* Gradient header */}
+      <div className="bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-10 pb-8 rounded-b-3xl shadow-lg shadow-purple-500/15">
+        <div className="max-w-[640px] mx-auto">
+          {business && (
+            <>
+              <button
+                onClick={() => navigate('/businesses')}
+                className="flex items-center gap-1 text-sm font-medium text-white/80 hover:text-white mb-4 transition-colors"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" /></svg>
+                Back
+              </button>
+              <div className="flex items-center gap-3">
+                {business.logo_url && (
+                  <img 
+                    src={business.logo_url} 
+                    alt={business.business_name} 
+                    className="w-12 h-12 object-cover rounded-xl border-2 border-white/30"
+                  />
+                )}
+                <div>
+                  <h1 className="text-xl sm:text-2xl font-bricolage font-bold text-white">{business.business_name}</h1>
+                  <p className="text-sm text-white/70 font-bricolage">{business.location}</p>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      </div>
 
-      <div className="max-w-[640px] mx-auto px-4 pt-8 pb-12">
-        {business && (
-          <BusinessHeader 
-            business={business} 
-            onBack={() => navigate('/businesses')} 
-          />
-        )}
-
+      <div className="max-w-[640px] mx-auto px-4 pt-6 pb-12">
         <TasksList tasks={tasks} />
       </div>
     </div>
