@@ -23,8 +23,8 @@ const TaskCard = ({ task }: TaskCardProps) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-white rounded-2xl p-5 animate-fade-in" style={{
-      boxShadow: '0px 8px 24px rgba(0,0,0,0.08)',
+    <div className="bg-white rounded-2xl p-5 border border-black/5 animate-fade-in" style={{
+      boxShadow: '0px 4px 16px rgba(0,0,0,0.06)',
     }}>
       {/* Title */}
       <h3 className="text-base sm:text-lg font-bold leading-snug" style={{ color: '#2A2A2A' }}>
@@ -103,21 +103,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
       {/* Apply Button */}
       <Button
         onClick={() => navigate(`/tasks/${task.id}/submit`)}
-        variant="outline"
-        className="w-full rounded-full text-sm font-medium py-2.5 transition-all duration-200 hover:text-white"
-        style={{
-          borderColor: '#8A5CF6',
-          color: '#8A5CF6',
-          borderWidth: '2px',
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.backgroundColor = '#8A5CF6';
-          e.currentTarget.style.color = '#fff';
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.backgroundColor = 'transparent';
-          e.currentTarget.style.color = '#8A5CF6';
-        }}
+        className="w-full rounded-full text-sm font-medium py-2.5 transition-all duration-200 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-md shadow-purple-500/20"
       >
         Apply Now
       </Button>
