@@ -7,7 +7,7 @@ export const VerificationAlert = () => {
       <AlertDescription>
         <strong>Verification Process:</strong>
         <br />
-        1. Follow @viraalist on Instagram
+        1. Follow @viralist.live on Instagram
         <br />
         2. Have at least 100 followers
         <br />

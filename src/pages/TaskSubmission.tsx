@@ -413,7 +413,7 @@ const TaskSubmission = () => {
 
             <div className="rounded-xl bg-gradient-to-r from-purple-500/10 to-pink-500/10 border border-purple-200/50 p-3 text-[11px] sm:text-sm">
               <p className="text-foreground">
-                <span className="font-semibold text-purple-700">Important:</span> Include all required hashtags and mentions. Tag @viraalist on Instagram and TikTok. Reviews take 24–48 hours.
+                <span className="font-semibold text-purple-700">Important:</span> Include all required hashtags and mentions. Tag @viralist.live on Instagram and TikTok. Reviews take 24–48 hours.
               </p>
             </div>
 

@@ -22,7 +22,7 @@ export const SocialHandlesSection = ({ formData, updateFormData }: SocialHandles
           required
         />
         <p className="text-xs text-gray-500">
-          Required for verification. You must follow @viraalist to be approved.
+          Required for verification. You must follow @viralist.live to be approved.
         </p>
       </div>
 

@@ -213,7 +213,7 @@ const AdminVerification = () => {
           new_status: 'rejected',
           is_verified_val: false,
           follows_viralist_val: false,
-          reason_text: 'Application rejected after manual review. Please ensure you follow @viraalist and have at least 100 followers.'
+          reason_text: 'Application rejected after manual review. Please ensure you follow @viralist.live and have at least 100 followers.'
         });
 
       if (influencerError) {

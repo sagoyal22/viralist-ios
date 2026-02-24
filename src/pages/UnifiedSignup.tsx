@@ -143,7 +143,7 @@ const UnifiedSignup = () => {
             is_verified: false, // Explicitly set to false
             viral_username: viralUsername,
             follows_viralist: false,
-            pending_reason: "Your application is under review. Please follow @viraalist on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved."
+            pending_reason: "Your application is under review. Please follow @viralist.live on Instagram and ensure you have at least 100 followers. We'll verify your account manually and notify you once approved."
           });
 
         if (influencerError) {

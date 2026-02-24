@@ -150,7 +150,7 @@ const Verification = () => {
               <div className="space-y-4">
                 <div className="p-4 bg-blue-50 rounded-lg">
                   <p className="text-blue-800 text-sm">
-                    {influencer.pending_reason || "Your application is under manual review. Please ensure you follow @viraalist on Instagram. Our team will verify your account and notify you once approved."}
+                    {influencer.pending_reason || "Your application is under manual review. Please ensure you follow @viralist.live on Instagram. Our team will verify your account and notify you once approved."}
                   </p>
                 </div>
                 <Button
@@ -176,7 +176,7 @@ const Verification = () => {
               <div className="space-y-4">
                 <div className="p-4 bg-red-50 rounded-lg">
                   <p className="text-red-800 text-sm">
-                    {influencer.pending_reason || "Your application was not approved. Please ensure you follow @viraalist on Instagram and have at least 100 followers, then contact support."}
+                    {influencer.pending_reason || "Your application was not approved. Please ensure you follow @viralist.live on Instagram and have at least 100 followers, then contact support."}
                   </p>
                 </div>
                 <Button
