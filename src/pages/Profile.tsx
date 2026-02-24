@@ -654,7 +654,6 @@ const Profile = () => {
           </div>
         </Card>
       </div>
-      </div>
     </div>
   );
 };
