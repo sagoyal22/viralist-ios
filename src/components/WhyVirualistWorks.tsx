@@ -191,7 +191,7 @@ const WhyVirualistWorks = () => {
       {/* Mobile: horizontal swipe cards */}
       <section id="why-viralist-works-mobile" className="md:hidden py-10 bg-white">
         <div className="px-4">
-          <h2 className="text-xl font-bricolage font-semibold leading-tight text-center mb-5">
+          <h2 className={`text-xl font-bricolage font-semibold leading-tight text-center mb-5 transition-all duration-700 ${isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             Why Viralist Works for{" "}
             <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent">
               Everyone
@@ -202,9 +202,10 @@ const WhyVirualistWorks = () => {
             {cards.map((card, index) => (
               <div
                 key={index}
-                className="snap-center flex-shrink-0 w-[85vw] max-w-[340px]"
+                className={`snap-center flex-shrink-0 w-[85vw] max-w-[340px] transition-all duration-700 ${isInView ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+                style={{ transitionDelay: `${index * 150 + 200}ms` }}
               >
-                <div className={`relative rounded-2xl p-4 overflow-hidden border border-gray-100 bg-white shadow-md`}>
+                <div className="relative rounded-2xl p-4 overflow-hidden border border-gray-100 bg-white shadow-md">
                   {/* Gradient accent strip */}
                   <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${card.gradient}`} />
                   
@@ -219,7 +220,8 @@ const WhyVirualistWorks = () => {
                     {card.features.map((feature, featureIndex) => (
                       <div 
                         key={featureIndex}
-                        className="flex items-center gap-2.5 bg-gray-50 rounded-xl p-2.5"
+                        className={`flex items-center gap-2.5 bg-gray-50 rounded-xl p-2.5 transition-all duration-500 ${isInView ? 'opacity-100 translate-x-0' : 'opacity-0 -translate-x-4'}`}
+                        style={{ transitionDelay: `${index * 150 + featureIndex * 100 + 400}ms` }}
                       >
                         <div className={`w-8 h-8 bg-gradient-to-br ${card.gradient} rounded-lg flex items-center justify-center flex-shrink-0`}>
                           <feature.icon className="w-4 h-4 text-white" />
@@ -236,7 +238,7 @@ const WhyVirualistWorks = () => {
           </div>
 
           {/* Scroll indicator dots */}
-          <div className="flex justify-center gap-2 mt-2">
+          <div className={`flex justify-center gap-2 mt-2 transition-all duration-500 ${isInView ? 'opacity-100' : 'opacity-0'}`} style={{ transitionDelay: '600ms' }}>
             {cards.map((_, i) => (
               <div key={i} className="w-2 h-2 rounded-full bg-gray-300" />
             ))}
