@@ -108,20 +108,17 @@ const HowItWorks = () => {
                   className={`snap-center flex-shrink-0 w-full px-6 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
                   style={{ transitionDelay: `${step.delay + 200}ms` }}
                 >
-                  <div className={`bg-white rounded-xl p-4 shadow-sm relative overflow-hidden ring-2 ring-offset-0 ${step.color === 'from-purple-500 to-purple-700' ? 'ring-purple-400' : step.color === 'from-pink-500 to-pink-700' ? 'ring-pink-400' : 'ring-orange-400'}`}>
-                    {/* Gradient accent strip */}
-                    <div className={`absolute top-0 left-0 right-0 h-1 bg-gradient-to-r ${step.color}`} />
-                    
+                  <div className="bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 rounded-xl p-4 shadow-lg shadow-pink-500/20 relative overflow-hidden">
                     <div className="flex items-center gap-3 mb-2 mt-0.5">
-                      <div className={`w-10 h-10 bg-gradient-to-br ${step.color} rounded-xl flex items-center justify-center flex-shrink-0 shadow-md`}>
+                      <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
                         <step.icon className="w-5 h-5 text-white" />
                       </div>
-                      <h3 className="text-base font-bold text-foreground">
+                      <h3 className="text-base font-bold text-white">
                         {step.title}
                       </h3>
                     </div>
 
-                    <p className="text-xs text-muted-foreground leading-relaxed text-center mt-1">
+                    <p className="text-xs text-white/80 leading-relaxed text-center mt-1">
                       {step.description}
                     </p>
                   </div>
@@ -144,17 +141,17 @@ const HowItWorks = () => {
                 className={`relative group cursor-pointer transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
                 style={{ transitionDelay: `${step.delay + 200}ms` }}
               >
-                <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-lg hover:shadow-2xl transition-all duration-500 border border-gray-100/50 relative overflow-hidden group-hover:border-purple-200 group-hover:-translate-y-3 group-hover:scale-[1.02]">
-                  <div className="absolute inset-0 bg-gradient-to-br from-purple-500/5 via-pink-500/5 to-orange-500/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                <div className="bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 rounded-3xl p-6 sm:p-8 shadow-lg shadow-pink-500/25 transition-all duration-500 relative overflow-hidden group-hover:-translate-y-3 group-hover:scale-[1.02] group-hover:shadow-2xl group-hover:shadow-pink-500/30">
+                  <div className="absolute inset-0 bg-white/0 group-hover:bg-white/5 transition-all duration-500" />
                   
-                  <div className={`absolute top-4 right-4 w-10 h-10 sm:w-12 sm:h-12 bg-gradient-to-br ${step.color} rounded-xl flex items-center justify-center text-white font-bold text-sm shadow-lg group-hover:scale-110 group-hover:rotate-3 transition-all duration-300`}>
+                  <div className="absolute top-4 right-4 w-10 h-10 sm:w-12 sm:h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center text-white font-bold text-sm group-hover:scale-110 group-hover:rotate-3 transition-all duration-300">
                     {step.step}
                   </div>
 
                   <div className="relative mb-4 sm:mb-6">
-                    <div className={`w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-gradient-to-br ${step.color} rounded-2xl flex items-center justify-center relative overflow-hidden group-hover:scale-110 group-hover:rotate-3 transition-all duration-500 shadow-xl`}>
+                    <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center relative overflow-hidden group-hover:scale-110 group-hover:rotate-3 transition-all duration-500">
                       {index === 0 && (
-                        <div className={`absolute inset-0 bg-gradient-to-br ${step.color} rounded-2xl animate-ping opacity-20`} />
+                        <div className="absolute inset-0 bg-white/10 rounded-2xl animate-ping opacity-20" />
                       )}
                       {index === 2 && (
                         <>
@@ -167,15 +164,13 @@ const HowItWorks = () => {
                   </div>
 
                   <div className="text-center relative z-10">
-                    <h3 className="text-lg sm:text-xl md:text-2xl font-bold mb-3 sm:mb-4 text-gray-900 group-hover:text-purple-700 transition-colors duration-300">
+                    <h3 className="text-lg sm:text-xl md:text-2xl font-bold mb-3 sm:mb-4 text-white transition-colors duration-300">
                       {step.title}
                     </h3>
-                    <p className="text-sm sm:text-base text-gray-600 leading-relaxed">
+                    <p className="text-sm sm:text-base text-white/80 leading-relaxed">
                       {step.description}
                     </p>
                   </div>
-
-                  <div className="absolute bottom-0 left-1/2 w-0 h-1 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 group-hover:w-full group-hover:left-0 transition-all duration-500 rounded-t-full" />
                 </div>
               </div>
             ))}
