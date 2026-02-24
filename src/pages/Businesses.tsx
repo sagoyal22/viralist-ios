@@ -163,7 +163,7 @@ const Businesses = () => {
                 flex flex-row sm:flex-col max-w-[380px] mx-auto w-full"
             >
               {/* Image — square thumbnail on mobile, banner on desktop */}
-              <div className="w-[100px] h-[100px] sm:w-full sm:h-36 lg:h-44 overflow-hidden bg-gray-50 flex-shrink-0 rounded-l-2xl sm:rounded-l-none sm:rounded-t-2xl">
+              <div className="w-[110px] h-[110px] sm:w-full sm:h-36 lg:h-44 overflow-hidden bg-gray-50 flex-shrink-0 rounded-l-2xl sm:rounded-l-none sm:rounded-t-2xl">
                 {business.logo_url ? (
                   <img 
                     src={business.logo_url} 
@@ -182,15 +182,15 @@ const Businesses = () => {
               <CardContent className="p-2.5 sm:p-4 flex flex-col flex-1 min-w-0 justify-center">
                 {/* Business name + task count row on mobile */}
                 <div className="flex items-start justify-between gap-2 sm:block">
-                  <h3 className="font-bricolage font-bold text-sm sm:text-xl text-foreground leading-tight truncate">{business.business_name}</h3>
-                  <span className="sm:hidden text-[11px] font-bold text-muted-foreground whitespace-nowrap bg-muted px-2 py-0.5 rounded-full flex-shrink-0">
+                  <h3 className="font-bricolage font-bold text-[15px] sm:text-xl text-foreground leading-tight truncate">{business.business_name}</h3>
+                  <span className="sm:hidden text-[11px] font-bold text-muted-foreground whitespace-nowrap bg-muted px-2.5 py-1 rounded-full flex-shrink-0">
                     {business.tasks?.length || 0} {business.tasks?.length === 1 ? 'task' : 'tasks'}
                   </span>
                 </div>
 
                 {/* Category + Location */}
                 <div className="flex items-center gap-1.5 mt-1 sm:mt-2 sm:flex-col sm:items-start sm:gap-0">
-                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-2 py-0 sm:px-3 sm:py-1 rounded-full text-[10px] sm:text-xs sm:mb-2 h-5 sm:h-auto">
+                  <Badge className="bg-gradient-to-r from-purple-500 to-pink-500 text-white font-bricolage font-medium px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs sm:mb-2 h-5 sm:h-auto">
                     {business.industry}
                   </Badge>
                   <div className="flex items-center text-muted-foreground text-[11px] sm:text-sm font-bricolage min-w-0">
