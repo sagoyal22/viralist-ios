@@ -34,29 +34,30 @@ const Hero = () => {
     <>
       {/* MOBILE HERO - coded layout matching brand design */}
       <section className="md:hidden relative w-full min-h-[85vh] flex flex-col items-center justify-center px-6 py-16 bg-white overflow-hidden">
+        {/* Grid background */}
+        <div className="absolute inset-0 opacity-[0.07]" style={{ backgroundImage: 'linear-gradient(to right, #a855f7 1px, transparent 1px), linear-gradient(to bottom, #a855f7 1px, transparent 1px)', backgroundSize: '40px 40px' }} />
+
         {/* Subtle radial glow */}
         <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] bg-gradient-to-br from-purple-100/60 via-pink-100/40 to-orange-100/30 rounded-full blur-3xl" />
 
         {/* Floating badge - top left */}
-        <div className="absolute top-24 left-6 flex items-center gap-1.5 bg-gradient-to-r from-orange-400 to-pink-500 text-white px-3 py-1.5 rounded-lg shadow-lg text-sm font-bold animate-bounce" style={{ animationDuration: '3s' }}>
-          <Heart className="w-4 h-4 fill-white" />
-          1.2k
+        <div className="absolute top-24 left-6 flex items-center gap-1.5 bg-gradient-to-r from-orange-400 to-pink-500 text-white px-3 py-1.5 rounded-lg shadow-lg text-sm font-bold">
+          👍 1.2k
         </div>
 
         {/* Floating badge - top right */}
-        <div className="absolute top-36 right-8 bg-gradient-to-br from-orange-400 to-pink-500 text-white p-2.5 rounded-xl shadow-lg animate-bounce" style={{ animationDuration: '3.5s', animationDelay: '0.5s' }}>
-          <Heart className="w-5 h-5 fill-white" />
+        <div className="absolute top-36 right-8 bg-gradient-to-br from-orange-400 to-pink-500 text-white p-2.5 rounded-xl shadow-lg">
+          <span className="text-lg">👍</span>
         </div>
 
-        {/* Floating badge - left middle */}
-        <div className="absolute bottom-44 left-4 bg-gradient-to-r from-purple-600 to-purple-500 text-white p-2 rounded-xl shadow-lg animate-bounce" style={{ animationDuration: '4s', animationDelay: '1s' }}>
+        {/* Floating badge - left lower */}
+        <div className="absolute bottom-32 left-4 bg-gradient-to-r from-purple-600 to-purple-500 text-white p-2 rounded-xl shadow-lg">
           <MessageCircle className="w-4 h-4 fill-white" />
         </div>
 
         {/* Floating badge - bottom right */}
-        <div className="absolute bottom-28 right-6 flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-orange-400 text-white px-3 py-1.5 rounded-lg shadow-lg text-sm font-bold animate-bounce" style={{ animationDuration: '3.2s', animationDelay: '0.8s' }}>
-          <Heart className="w-4 h-4 fill-white" />
-          1.2k
+        <div className="absolute bottom-20 right-6 flex items-center gap-1.5 bg-gradient-to-r from-pink-500 to-orange-400 text-white px-3 py-1.5 rounded-lg shadow-lg text-sm font-bold">
+          👍 1.2k
         </div>
 
         {/* Viralist logo */}
