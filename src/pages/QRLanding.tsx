@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { QrCode, MapPin, UserPlus, CheckCircle, Gift } from 'lucide-react';
 import { formatRewardDisplay } from '@/utils/rewardDisplay';
+import { linkifyText } from '@/utils/linkifyText';
 
 const QRLanding = () => {
   const { businessId } = useParams();
@@ -199,7 +200,7 @@ const QRLanding = () => {
                       </Badge>
                     </div>
                     
-                    <p className="text-muted-foreground mb-4 leading-relaxed">{task.description}</p>
+                    <p className="text-muted-foreground mb-4 leading-relaxed">{linkifyText(task.description)}</p>
                     
                     <div className="space-y-2 text-sm">
                       <div className="flex items-center text-black">

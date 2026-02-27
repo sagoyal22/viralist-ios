@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Users, ChevronDown, ChevronUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { linkifyText } from '@/utils/linkifyText';
 
 interface Task {
   id: string;
@@ -35,27 +36,27 @@ const TaskCard = ({ task }: TaskCardProps) => {
       <p className="mt-1.5 text-sm leading-relaxed text-gray-500 hidden md:block">
         {expanded ? (
           <>
-            {task.description}{' '}
+            {linkifyText(task.description)}{' '}
             <button onClick={() => setExpanded(false)} className="font-medium hover:opacity-70" style={{ color: '#8A5CF6' }}>
               show less
             </button>
           </>
         ) : task.description.length > 60 ? (
           <>
-            {task.description.slice(0, 60)}...{' '}
+            {linkifyText(task.description.slice(0, 60))}...{' '}
             <button onClick={() => setExpanded(true)} className="font-medium hover:opacity-70" style={{ color: '#8A5CF6' }}>
               more
             </button>
           </>
         ) : (
-          task.description
+          linkifyText(task.description)
         )}
       </p>
 
       {/* Mobile expandable description */}
       {expanded && (
         <p className="mt-1.5 text-[13px] leading-relaxed text-gray-500 md:hidden">
-          {task.description}
+          {linkifyText(task.description)}
         </p>
       )}
 
