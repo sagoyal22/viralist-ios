@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { ArrowLeft, Edit, Trash2, Pause, Play } from 'lucide-react';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
+import { linkifyText } from '@/utils/linkifyText';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import type { Database } from '@/integrations/supabase/types';
 
@@ -178,7 +179,7 @@ const TaskDetails = () => {
           <CardContent className="px-0 space-y-6">
             <div>
               <h3 className="font-semibold text-black mb-2">Description</h3>
-              <p className="text-muted-foreground whitespace-pre-wrap">{task.description}</p>
+              <p className="text-muted-foreground whitespace-pre-wrap">{linkifyText(task.description)}</p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-6">
