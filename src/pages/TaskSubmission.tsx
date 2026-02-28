@@ -5,6 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { ArrowLeft, Clock, ChevronDown, ChevronUp, Users } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { linkifyText } from '@/utils/linkifyText';
 
 const TaskSubmission = () => {
   const { taskId } = useParams();
@@ -364,7 +365,7 @@ const TaskSubmission = () => {
             {/* Task Description — shared, but tighter on mobile */}
             <div>
               <p className="text-xs md:text-sm font-semibold text-black mb-1 md:mb-2">Task Description</p>
-              <p className="text-xs md:text-sm text-black/60 leading-snug md:leading-relaxed">{task?.description}</p>
+              <p className="text-xs md:text-sm text-black/60 leading-snug md:leading-relaxed">{task?.description ? linkifyText(task.description) : null}</p>
             </div>
           </div>
         </div>
