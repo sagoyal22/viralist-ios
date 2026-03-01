@@ -46,7 +46,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
       </p>
 
       {/* Meta: platform + spots */}
-      <p className="text-xs text-gray-400 font-medium capitalize mb-3">
+      <p className="text-sm text-gray-400 font-medium capitalize mb-3">
         {task.platform} • {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
         {task.is_repeatable && <span className="ml-2 text-purple-400">· Repeatable</span>}
       </p>
