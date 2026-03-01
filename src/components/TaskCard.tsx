@@ -28,7 +28,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
       boxShadow: '0px 4px 20px rgba(0,0,0,0.07)',
     }}>
       {/* Task title — small, subtle */}
-      <p className="text-sm sm:text-base font-semibold text-gray-500 leading-snug mb-3">
+      <p className="text-base sm:text-lg font-semibold text-gray-900 leading-snug mb-3">
         {task.title}
       </p>
 
