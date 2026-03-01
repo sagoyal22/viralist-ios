@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Users, ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { linkifyText } from '@/utils/linkifyText';
 
@@ -24,89 +24,79 @@ const TaskCard = ({ task }: TaskCardProps) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-white rounded-2xl p-5 border border-black/5 animate-fade-in" style={{
-      boxShadow: '0px 4px 16px rgba(0,0,0,0.06)',
+    <div className="bg-white rounded-2xl p-6 border border-black/5 animate-fade-in" style={{
+      boxShadow: '0px 4px 20px rgba(0,0,0,0.07)',
     }}>
-      {/* Title */}
-      <h3 className="text-base sm:text-lg font-bold leading-snug" style={{ color: '#2A2A2A' }}>
+      {/* Task title — small, subtle */}
+      <p className="text-xs sm:text-sm font-medium text-gray-400 leading-snug mb-3">
         {task.title}
-      </h3>
-
-      {/* Desktop description */}
-      <p className="mt-1.5 text-sm leading-relaxed text-gray-500 hidden md:block">
-        {expanded ? (
-          <>
-            {linkifyText(task.description)}{' '}
-            <button onClick={() => setExpanded(false)} className="font-medium hover:opacity-70" style={{ color: '#8A5CF6' }}>
-              show less
-            </button>
-          </>
-        ) : task.description.length > 60 ? (
-          <>
-            {linkifyText(task.description.slice(0, 60))}...{' '}
-            <button onClick={() => setExpanded(true)} className="font-medium hover:opacity-70" style={{ color: '#8A5CF6' }}>
-              more
-            </button>
-          </>
-        ) : (
-          linkifyText(task.description)
-        )}
       </p>
 
-      {/* Mobile expandable description */}
-      {expanded && (
-        <p className="mt-1.5 text-[13px] leading-relaxed text-gray-500 md:hidden">
-          {linkifyText(task.description)}
+      {/* Reward — dominant focal point */}
+      <p
+        className="text-xl sm:text-2xl font-bold leading-tight mb-1"
+        style={{
+          background: 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          backgroundClip: 'text',
+        }}
+      >
+        {task.reward_description}
+      </p>
+
+      {/* Meta: platform + spots */}
+      <p className="text-xs text-gray-400 font-medium capitalize mb-3">
+        {task.platform} • {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
+        {task.is_repeatable && <span className="ml-2 text-purple-400">· Repeatable</span>}
+      </p>
+
+      {/* Description expandable */}
+      <div className="mb-4">
+        {/* Desktop */}
+        <p className="text-sm leading-relaxed text-gray-500 hidden md:block">
+          {expanded ? (
+            <>
+              {linkifyText(task.description)}{' '}
+              <button onClick={() => setExpanded(false)} className="font-medium hover:opacity-70" style={{ color: '#8A5CF6' }}>
+                show less
+              </button>
+            </>
+          ) : task.description.length > 80 ? (
+            <>
+              {linkifyText(task.description.slice(0, 80))}...{' '}
+              <button onClick={() => setExpanded(true)} className="font-medium hover:opacity-70" style={{ color: '#8A5CF6' }}>
+                more
+              </button>
+            </>
+          ) : (
+            linkifyText(task.description)
+          )}
         </p>
-      )}
 
-      {/* Tags */}
-      <div className="flex flex-wrap items-center gap-2 mt-3">
-        <span className="text-xs font-medium px-3 py-1 rounded-full" style={{
-          backgroundColor: 'rgba(123, 92, 201, 0.08)',
-          color: '#7B5CC9',
-        }}>
-          {task.reward_description}
-        </span>
-        <span className="text-xs font-medium px-3 py-1 rounded-full capitalize" style={{
-          backgroundColor: 'rgba(246, 165, 192, 0.15)',
-          color: '#7B5CC9',
-        }}>
-          {task.platform}
-        </span>
-        {task.is_repeatable && (
-          <span className="text-xs font-medium px-3 py-1 rounded-full hidden md:inline-block" style={{
-            backgroundColor: 'rgba(123, 92, 201, 0.08)',
-            color: '#7B5CC9',
-          }}>
-            Repeatable
-          </span>
-        )}
-      </div>
-
-      {/* Limit + Details toggle */}
-      <div className="flex items-center justify-between mt-3 mb-3">
-        <div className="flex items-center text-xs text-gray-400">
-          <Users className="w-3.5 h-3.5 mr-1.5" />
-          <span>Limit: {task.quantity}</span>
-        </div>
-
+        {/* Mobile toggle */}
         <button
           onClick={() => setExpanded(!expanded)}
           className="md:hidden flex items-center gap-1 text-xs font-medium active:opacity-70"
           style={{ color: '#8A5CF6' }}
         >
-          {expanded ? 'Hide' : 'Details'}
+          {expanded ? 'Hide details' : 'Show details'}
           {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
         </button>
+
+        {expanded && (
+          <p className="mt-2 text-[13px] leading-relaxed text-gray-500 md:hidden">
+            {linkifyText(task.description)}
+          </p>
+        )}
       </div>
 
-      {/* Apply Button */}
+      {/* CTA */}
       <Button
         onClick={() => navigate(`/tasks/${task.id}/submit`)}
-        className="w-full rounded-full text-sm font-medium py-2.5 transition-all duration-200 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-md shadow-purple-500/20"
+        className="w-full rounded-full text-sm font-semibold py-2.5 transition-all duration-200 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-md shadow-purple-500/20"
       >
-        Apply Now
+        Claim Reward
       </Button>
     </div>
   );
