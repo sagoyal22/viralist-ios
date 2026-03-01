@@ -24,11 +24,11 @@ const TaskCard = ({ task }: TaskCardProps) => {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <div className="bg-white rounded-2xl p-6 border border-black/5 animate-fade-in" style={{
+    <div className="bg-white rounded-2xl p-7 border border-black/5 animate-fade-in" style={{
       boxShadow: '0px 4px 20px rgba(0,0,0,0.07)',
     }}>
       {/* Task title — small, subtle */}
-      <p className="text-xs sm:text-sm font-medium text-gray-400 leading-snug mb-3">
+      <p className="text-sm sm:text-base font-semibold text-gray-500 leading-snug mb-3">
         {task.title}
       </p>
 
