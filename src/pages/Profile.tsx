@@ -240,23 +240,6 @@ const Profile = () => {
 
       <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-0 pb-6 sm:pb-12">
 
-        {/* Verification Status Banner */}
-        {influencerData.verification_status !== 'approved' && (
-          <div className="bg-gradient-to-r from-yellow-50 to-orange-50 border border-yellow-200 rounded-2xl p-4 sm:p-6 mb-5 sm:mb-8 shadow-sm">
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-gradient-to-r from-yellow-400 to-orange-400 flex items-center justify-center shrink-0">
-                <AlertCircle className="w-4 h-4 sm:w-5 sm:h-5 text-white" />
-              </div>
-              <div>
-                <p className="text-gray-800 font-semibold text-sm">Limited Access</p>
-                <p className="text-gray-600 text-xs sm:text-sm">
-                  Some features are restricted until your account is verified.
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
           {/* Profile Information */}
           <Card className="rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
@@ -334,59 +317,32 @@ const Profile = () => {
             </CardContent>
           </Card>
 
-          {/* Verification Status */}
+          {/* Account Status */}
           <Card className="rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
-            <div className="rounded-t-2xl md:rounded-t-xl bg-gray-50/70 border-b border-black/5 md:border-black/10 px-4 py-2.5 sm:py-3 hover:bg-gray-100 transition-colors flex items-center justify-between">
-              <h3 className="text-sm sm:text-base font-semibold text-black">Verification Status</h3>
-              {/* Mobile: badge inline in header */}
-              <Badge className={`${getStatusColor(influencerData.verification_status)} flex items-center space-x-1 px-2 py-0.5 sm:px-3 sm:py-1 rounded-full text-[11px] sm:text-xs md:hidden`}>
-                {getStatusIcon(influencerData.verification_status)}
-                <span className="capitalize font-medium">{influencerData.verification_status}</span>
-              </Badge>
+            <div className="rounded-t-2xl md:rounded-t-xl bg-gray-50/70 border-b border-black/5 md:border-black/10 px-4 py-2.5 sm:py-3 hover:bg-gray-100 transition-colors">
+              <h3 className="text-sm sm:text-base font-semibold text-black">Account Status</h3>
             </div>
             <CardContent className="space-y-4 sm:space-y-6 pt-3 sm:pt-6 px-3 sm:px-6">
-              {/* Desktop: status row */}
-              <div className="hidden md:flex items-center justify-between">
-                <span className="text-xs uppercase tracking-wide text-gray-500">Current Status</span>
-                <Badge className={`${getStatusColor(influencerData.verification_status)} flex items-center space-x-1 px-3 py-1 rounded-full`}>
-                  {getStatusIcon(influencerData.verification_status)}
-                  <span className="capitalize font-medium">{influencerData.verification_status}</span>
-                </Badge>
+              <div className="rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 p-3 sm:p-4 text-xs sm:text-sm">
+                <p className="font-medium flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 shrink-0" />
+                  Account Active — you have full access to browse and submit tasks.
+                </p>
               </div>
-
-              {influencerData.pending_reason && (
-                <div className="bg-red-50 border border-red-200 rounded-xl p-3 sm:p-4">
-                  <p className="text-red-800 text-xs sm:text-sm font-sans">
-                    <strong>Reason:</strong> {influencerData.pending_reason}
-                  </p>
+              <div className="space-y-2 text-xs sm:text-sm text-gray-600">
+                <div className="flex justify-between py-1.5 border-b border-black/5">
+                  <span className="text-gray-500">Total Submissions</span>
+                  <span className="font-semibold text-black">{submissions.length}</span>
                 </div>
-              )}
-
-              {influencerData.verification_status === 'rejected' && (
-                <Button
-                  onClick={handleResubmitVerification}
-                  disabled={resubmitting}
-                  className="w-full rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs font-medium text-black hover:bg-gray-100 hover:border-black/20 focus-visible:ring-2 focus-visible:ring-black/20"
-                >
-                  {resubmitting ? 'Resubmitting...' : 'Re-Submit for Verification'}
-                </Button>
-              )}
-
-              {influencerData.verification_status === 'approved' && (
-                <div className="rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800 p-2.5 sm:p-3 text-xs sm:text-sm hover:border-emerald-300 hover:bg-emerald-100 transition-all">
-                  <p className="font-medium">
-                    ✅ Your account is verified! You have full access to all features.
-                  </p>
+                <div className="flex justify-between py-1.5 border-b border-black/5">
+                  <span className="text-gray-500">Pending</span>
+                  <span className="font-semibold text-black">{submissions.filter(s => s.status === 'pending').length}</span>
                 </div>
-              )}
-
-              {influencerData.verification_status === 'pending' && (
-                <div className="bg-blue-50 border border-blue-200 rounded-xl p-3 sm:p-4">
-                  <p className="text-blue-800 text-xs sm:text-sm font-sans font-medium">
-                    ⏳ Your verification is under review. We'll notify you once it's processed.
-                  </p>
+                <div className="flex justify-between py-1.5">
+                  <span className="text-gray-500">Approved</span>
+                  <span className="font-semibold text-black">{submissions.filter(s => s.status === 'approved').length}</span>
                 </div>
-              )}
+              </div>
             </CardContent>
           </Card>
         </div>
