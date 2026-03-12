@@ -50,7 +50,7 @@ const Profile = () => {
   const { userType, influencerData, businessData, loading: userTypeLoading } = useUserType();
   const navigate = useNavigate();
   const { toast } = useToast();
-  const [resubmitting] = useState(false);
+  
   const [submissions, setSubmissions] = useState<TaskSubmission[]>([]);
   const [loadingSubmissions, setLoadingSubmissions] = useState(true);
   const [selectedSubmission, setSelectedSubmission] = useState<any>(null);
