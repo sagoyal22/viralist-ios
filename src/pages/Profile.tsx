@@ -12,13 +12,8 @@ import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SubmissionDetailModal } from '@/components/submissions/SubmissionDetailModal';
 import { 
-  User, 
-  Mail, 
-  Instagram, 
-  Calendar, 
-  Users, 
-  Shield,
   CheckCircle,
+  AlertCircle,
   Clock,
   ExternalLink,
   Trophy,
