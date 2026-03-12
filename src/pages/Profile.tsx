@@ -118,46 +118,6 @@ const Profile = () => {
     fetchSubmissions();
   }, [user, toast]);
 
-  const handleResubmitVerification = async () => {
-    if (!influencerData) return;
-
-    setResubmitting(true);
-    try {
-      const { error } = await supabase
-        .from('admin_verification_queue')
-        .insert({
-          user_id: user!.id,
-          instagram_handle: influencerData.instagram_handle,
-          follower_count: influencerData.follower_count,
-          status: 'pending'
-        });
-
-      if (error) throw error;
-
-      await supabase
-        .from('influencers')
-        .update({
-          verification_status: 'pending',
-          pending_reason: null
-        })
-        .eq('user_id', user!.id);
-
-      toast({
-        title: "Verification Resubmitted",
-        description: "Your verification has been resubmitted for admin review.",
-      });
-
-      window.location.reload();
-    } catch (error: any) {
-      toast({
-        title: "Error",
-        description: error.message,
-        variant: "destructive"
-      });
-    } finally {
-      setResubmitting(false);
-    }
-  };
 
   const handleSubmissionClick = (submission: any) => {
     setSelectedSubmission(submission);
