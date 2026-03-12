@@ -18,7 +18,6 @@ import {
   Calendar, 
   Users, 
   Shield,
-  AlertCircle,
   CheckCircle,
   Clock,
   ExternalLink,
