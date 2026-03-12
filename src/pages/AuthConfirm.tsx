@@ -48,14 +48,9 @@ const AuthConfirm = () => {
           .maybeSingle();
 
         if (influencerData) {
-          // Influencer profile exists - check verification status
-          if (influencerData.verification_status === 'approved') {
-            console.log('Influencer is approved, redirecting to businesses');
-            navigate('/businesses');
-          } else {
-            console.log('Influencer pending verification, redirecting to verification page');
-            navigate('/verification');
-          }
+          // Influencer profile exists - redirect directly to businesses
+          console.log('Influencer profile found, redirecting to businesses');
+          navigate('/businesses');
           return;
         }
 

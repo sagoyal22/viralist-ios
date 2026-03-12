@@ -37,29 +37,11 @@ const TaskSubmission = () => {
 
         if (influencerError) {
           console.error('Error fetching influencer:', influencerError);
-          toast({
-            title: "Verification Required",
-            description: "You must be a verified influencer to submit tasks. Please complete your profile first.",
-            variant: "destructive"
-          });
-          navigate('/pending-verification');
+          navigate('/influencer-signup');
           return;
         }
 
         setInfluencer(influencerData);
-
-        const isVerified = influencerData.is_verified || influencerData.verification_status === 'approved';
-        
-        if (!isVerified) {
-          console.log('User not verified:', influencerData.verification_status, influencerData.is_verified);
-          toast({
-            title: "Verification Required",
-            description: "You must be a verified influencer to submit tasks. Your account is still pending verification.",
-            variant: "destructive"
-          });
-          navigate('/pending-verification');
-          return;
-        }
 
         const { data: taskData, error: taskError } = await supabase
           .from('tasks')
