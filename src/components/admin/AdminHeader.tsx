@@ -2,7 +2,7 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Link, useLocation } from 'react-router-dom';
-import { Shield, Users, FileText, Building } from 'lucide-react';
+import { Shield, FileText, Building } from 'lucide-react';
 
 export const AdminHeader = () => {
   const { signOut } = useAuth();
