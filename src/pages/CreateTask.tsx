@@ -10,12 +10,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Switch } from '@/components/ui/switch';
-import { ArrowLeft } from 'lucide-react';
+import { Link2, Plus, X } from 'lucide-react';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlatformType = Database['public']['Enums']['platform_type'];
+
+const CONTENT_FORMATS = ['Stories', 'Posts', 'Reels'];
 
 const CreateTask = () => {
   const { businessId } = useParams();
@@ -28,10 +29,40 @@ const CreateTask = () => {
     description: '',
     platform: '' as PlatformType,
     reward_description: '',
-    quantity: '1'
+    quantity: '1',
+    content_formats: [] as string[],
+    inspiration_links: [''] as string[],
   });
 
   const platforms: PlatformType[] = ['instagram', 'tiktok'];
+
+  const toggleFormat = (format: string) => {
+    setFormData(prev => ({
+      ...prev,
+      content_formats: prev.content_formats.includes(format)
+        ? prev.content_formats.filter(f => f !== format)
+        : [...prev.content_formats, format],
+    }));
+  };
+
+  const addLink = () => {
+    setFormData(prev => ({ ...prev, inspiration_links: [...prev.inspiration_links, ''] }));
+  };
+
+  const updateLink = (index: number, value: string) => {
+    setFormData(prev => {
+      const links = [...prev.inspiration_links];
+      links[index] = value;
+      return { ...prev, inspiration_links: links };
+    });
+  };
+
+  const removeLink = (index: number) => {
+    setFormData(prev => ({
+      ...prev,
+      inspiration_links: prev.inspiration_links.filter((_, i) => i !== index),
+    }));
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -43,19 +74,23 @@ const CreateTask = () => {
     setLoading(true);
 
     try {
-      const { error } = await supabase
+      const filledLinks = formData.inspiration_links.filter(l => l.trim() !== '');
+
+      const { error } = await (supabase
         .from('tasks')
         .insert({
           business_id: businessId,
           title: formData.title,
           description: formData.description,
           platform: formData.platform,
-          reward: 0, // Legacy field, keeping for compatibility
+          reward: 0,
           reward_description: formData.reward_description,
           quantity: parseInt(formData.quantity),
           repeat_allowed: false,
-          status: 'live'
-        });
+          status: 'live',
+          content_formats: formData.content_formats,
+          inspiration_links: filledLinks,
+        } as any));
 
       if (error) throw error;
 
@@ -81,46 +116,117 @@ const CreateTask = () => {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       <div className="max-w-[800px] mx-auto px-6 py-10">
         <div className="text-center mb-10">
-          <h1 className="text-4xl md:text-5xl font-bold text-black mb-4">Create New Task</h1>
+          <h1 className="text-4xl md:text-5xl font-bold text-foreground mb-4">Create New Task</h1>
           <p className="text-lg text-muted-foreground">
             Create a campaign for influencers to promote your business
           </p>
         </div>
 
-        <div className="rounded-2xl border border-black/10 bg-white shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
+        <div className="rounded-2xl border border-border bg-card shadow-md p-8 transition-all hover:-translate-y-0.5 hover:shadow-xl">
           <form onSubmit={handleSubmit} className="space-y-5">
+
+            {/* Title */}
             <div className="space-y-2">
-              <Label htmlFor="title" className="text-sm font-semibold text-black">Task Title *</Label>
+              <Label htmlFor="title" className="text-sm font-semibold text-foreground">Task Title *</Label>
               <Input
                 id="title"
                 required
                 placeholder="e.g., Post about our new menu item"
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
               />
             </div>
 
+            {/* Description */}
             <div className="space-y-2">
-              <Label htmlFor="description" className="text-sm font-semibold text-black">Description / Instructions *</Label>
+              <Label htmlFor="description" className="text-sm font-semibold text-foreground">Description / Instructions *</Label>
               <Textarea
                 id="description"
                 required
                 placeholder="Describe what you want influencers to do..."
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full min-h-[100px]"
+                className="min-h-[100px]"
               />
             </div>
 
+            {/* Inspiration Links */}
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold text-foreground flex items-center gap-1.5">
+                <Link2 className="w-4 h-4 text-muted-foreground" />
+                Inspiration / Reference Links
+                <span className="text-muted-foreground font-normal text-xs">(optional)</span>
+              </Label>
+              <p className="text-xs text-muted-foreground -mt-1">Add example links to show creators the kind of content you want.</p>
+              <div className="space-y-2">
+                {formData.inspiration_links.map((link, index) => (
+                  <div key={index} className="flex items-center gap-2">
+                    <Input
+                      type="url"
+                      placeholder="https://..."
+                      value={link}
+                      onChange={(e) => updateLink(index, e.target.value)}
+                    />
+                    {formData.inspiration_links.length > 1 && (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        className="shrink-0 text-muted-foreground hover:text-destructive"
+                        onClick={() => removeLink(index)}
+                      >
+                        <X className="w-4 h-4" />
+                      </Button>
+                    )}
+                  </div>
+                ))}
+              </div>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground hover:text-foreground gap-1.5 px-0"
+                onClick={addLink}
+              >
+                <Plus className="w-4 h-4" />
+                Add another link
+              </Button>
+            </div>
+
+            {/* Content Format */}
+            <div className="space-y-2">
+              <Label className="text-sm font-semibold text-foreground">Content Format *</Label>
+              <p className="text-xs text-muted-foreground -mt-1">What kind of content should creators post?</p>
+              <div className="flex gap-2 flex-wrap">
+                {CONTENT_FORMATS.map(format => {
+                  const selected = formData.content_formats.includes(format);
+                  return (
+                    <button
+                      key={format}
+                      type="button"
+                      onClick={() => toggleFormat(format)}
+                      className={`px-4 py-1.5 rounded-full border text-sm font-medium transition-all ${
+                        selected
+                          ? 'bg-foreground text-background border-foreground'
+                          : 'bg-background text-foreground border-border hover:border-foreground/50'
+                      }`}
+                    >
+                      {format}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Platform + Quantity */}
             <div className="grid md:grid-cols-2 gap-5">
               <div className="space-y-2">
-                <Label htmlFor="platform" className="text-sm font-semibold text-black">Platform *</Label>
+                <Label htmlFor="platform" className="text-sm font-semibold text-foreground">Platform *</Label>
                 <Select onValueChange={(value: PlatformType) => setFormData(prev => ({ ...prev, platform: value }))}>
-                  <SelectTrigger className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full">
+                  <SelectTrigger>
                     <SelectValue placeholder="Select platform" />
                   </SelectTrigger>
                   <SelectContent>
@@ -134,7 +240,7 @@ const CreateTask = () => {
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="quantity" className="text-sm font-semibold text-black">Max Influencers Allowed *</Label>
+                <Label htmlFor="quantity" className="text-sm font-semibold text-foreground">Max Influencers Allowed *</Label>
                 <Input
                   id="quantity"
                   type="number"
@@ -143,24 +249,24 @@ const CreateTask = () => {
                   placeholder="10"
                   value={formData.quantity}
                   onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
-                  className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
                 />
               </div>
             </div>
 
+            {/* Reward */}
             <div className="space-y-2">
-              <Label htmlFor="reward_description" className="text-sm font-semibold text-black">What free item is the influencer receiving? *</Label>
+              <Label htmlFor="reward_description" className="text-sm font-semibold text-foreground">What free item is the influencer receiving? *</Label>
               <Input
                 id="reward_description"
                 required
                 placeholder="1 Boba drink of choice"
                 value={formData.reward_description}
                 onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
-                className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full"
               />
               <p className="text-xs text-muted-foreground">This is what will be displayed to influencers as their reward</p>
             </div>
 
+            {/* Info banner */}
             <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg">
               <p className="text-purple-900 text-sm mb-2 font-medium">Changes go live immediately</p>
               <p className="text-purple-800 text-xs">
@@ -168,8 +274,8 @@ const CreateTask = () => {
               </p>
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               className="w-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:brightness-110 hover:-translate-y-0.5 text-white font-bold px-6 py-3 transition-all shadow-md"
               disabled={loading}
             >
@@ -177,11 +283,11 @@ const CreateTask = () => {
             </Button>
 
             <div className="flex justify-center">
-              <Button 
-                type="button" 
+              <Button
+                type="button"
                 variant="ghost"
                 onClick={() => navigate(`/business/${businessId}/dashboard`)}
-                className="text-muted-foreground hover:text-black"
+                className="text-muted-foreground hover:text-foreground"
               >
                 Cancel
               </Button>
