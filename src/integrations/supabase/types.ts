@@ -856,9 +856,11 @@ export type Database = {
       tasks: {
         Row: {
           business_id: string
+          content_formats: string[] | null
           created_at: string | null
           description: string
           id: string
+          inspiration_links: string[] | null
           is_repeatable: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           quantity: number
@@ -871,9 +873,11 @@ export type Database = {
         }
         Insert: {
           business_id: string
+          content_formats?: string[] | null
           created_at?: string | null
           description: string
           id?: string
+          inspiration_links?: string[] | null
           is_repeatable?: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           quantity?: number
@@ -886,9 +890,11 @@ export type Database = {
         }
         Update: {
           business_id?: string
+          content_formats?: string[] | null
           created_at?: string | null
           description?: string
           id?: string
+          inspiration_links?: string[] | null
           is_repeatable?: boolean | null
           platform?: Database["public"]["Enums"]["platform_type"]
           quantity?: number
