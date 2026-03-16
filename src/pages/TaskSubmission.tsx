@@ -320,6 +320,12 @@ const TaskSubmission = () => {
             <div className="hidden md:flex flex-wrap gap-2 mb-4">
               <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black capitalize">{task?.platform}</span>
               <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">{task?.reward_description}</span>
+              {task?.content_formats?.map((fmt: string) => (
+                <span key={fmt} className="inline-flex items-center gap-1 rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">
+                  {fmt === 'Stories' ? <Clapperboard className="w-3 h-3" /> : fmt === 'Reels' ? <Music2 className="w-3 h-3" /> : <FileText className="w-3 h-3" />}
+                  {fmt}
+                </span>
+              ))}
               {task?.is_repeatable && (
                 <span className="rounded-full bg-black/5 text-xs px-2.5 py-1 text-black">✓ Repeatable</span>
               )}
@@ -344,29 +350,37 @@ const TaskSubmission = () => {
             {/* Mobile: compact title + description */}
             <h3 className="text-sm font-bold text-black mb-1.5 md:hidden">{task?.title}</h3>
 
+            {/* Content formats — mobile */}
+            {task?.content_formats && task.content_formats.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 mb-2 md:hidden">
+                {task.content_formats.map((fmt: string) => (
+                  <span key={fmt} className="inline-flex items-center gap-1 rounded-full bg-black/5 text-[10px] px-2 py-0.5 text-black font-medium">
+                    {fmt === 'Stories' ? <Clapperboard className="w-2.5 h-2.5" /> : fmt === 'Reels' ? <Music2 className="w-2.5 h-2.5" /> : <FileText className="w-2.5 h-2.5" />}
+                    {fmt}
+                  </span>
+                ))}
+              </div>
+            )}
+
             {/* Task Description — shared, but tighter on mobile */}
             <div>
               <p className="text-xs md:text-sm font-semibold text-black mb-1 md:mb-2">Task Description</p>
               <p className="text-xs md:text-sm text-black/60 leading-snug md:leading-relaxed">{task?.description ? linkifyText(task.description) : null}</p>
             </div>
 
-            {/* Inspiration Links */}
-            {task?.inspiration_links && task.inspiration_links.length > 0 && (
-              <div className="mt-3 rounded-xl border border-purple-100 bg-purple-50/60 p-3 space-y-1.5">
-                <p className="flex items-center gap-1.5 text-[10px] md:text-[11px] font-semibold uppercase tracking-wider text-purple-500 mb-2">
-                  <Link2 className="w-3 h-3" />
-                  Inspiration Links
-                </p>
-                {task.inspiration_links.map((link: string, i: number) => (
+            {/* Inspiration Links — "View Example" buttons */}
+            {task?.inspiration_links && task.inspiration_links.filter((l: string) => l.trim()).length > 0 && (
+              <div className="mt-3 flex flex-wrap gap-2">
+                {task.inspiration_links.filter((l: string) => l.trim()).map((link: string, i: number) => (
                   <a
                     key={i}
                     href={link}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex items-center gap-2 text-[11px] md:text-[12px] text-purple-700 hover:text-pink-600 font-medium break-all transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-black hover:bg-gray-50 shadow-sm transition-colors"
                   >
-                    <span className="shrink-0 w-4 h-4 rounded-full bg-purple-100 flex items-center justify-center text-[9px] font-bold text-purple-500">{i + 1}</span>
-                    {link.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                    <ExternalLink className="w-3 h-3 text-gray-500" />
+                    View Example{task.inspiration_links.filter((l: string) => l.trim()).length > 1 ? ` ${i + 1}` : ''}
                   </a>
                 ))}
               </div>
