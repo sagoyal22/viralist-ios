@@ -12,6 +12,7 @@ interface Task {
   is_repeatable: boolean;
   expires_at?: string | null;
   inspiration_links?: string[] | null;
+  content_formats?: string[] | null;
 }
 
 interface TasksListProps {

@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronUp, Clock, Users, Link2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, Users, ExternalLink, Clapperboard, FileText, Music2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { linkifyText } from '@/utils/linkifyText';
 import { differenceInDays, differenceInHours } from 'date-fns';
@@ -16,6 +16,7 @@ interface Task {
   is_repeatable: boolean;
   expires_at?: string | null;
   inspiration_links?: string[] | null;
+  content_formats?: string[] | null;
 }
 
 interface TaskCardProps {
@@ -91,7 +92,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
         {task.reward_description}
       </p>
 
-      {/* Meta badges: platform + spots + repeatable */}
+      {/* Meta badges: platform + spots + repeatable + content formats */}
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <span className="text-xs font-medium text-gray-400 capitalize">{task.platform}</span>
         <span className="text-gray-200">·</span>
@@ -105,6 +106,14 @@ const TaskCard = ({ task }: TaskCardProps) => {
           <Users className="w-2.5 h-2.5" />
           {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
         </span>
+        {task.content_formats && task.content_formats.map((fmt) => {
+          const icon = fmt === 'Stories' ? <Clapperboard className="w-2.5 h-2.5" /> : fmt === 'Reels' ? <Music2 className="w-2.5 h-2.5" /> : <FileText className="w-2.5 h-2.5" />;
+          return (
+            <span key={fmt} className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-gray-50 text-gray-600 border-gray-200">
+              {icon}{fmt}
+            </span>
+          );
+        })}
         {task.is_repeatable && (
           <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-500 border-purple-200">
             Repeatable
@@ -151,23 +160,19 @@ const TaskCard = ({ task }: TaskCardProps) => {
           </p>
         )}
 
-        {/* Inspiration links — shown when expanded (both mobile & desktop) */}
-        {expanded && task.inspiration_links && task.inspiration_links.length > 0 && (
-          <div className="mt-3 rounded-xl border border-purple-100 bg-purple-50/60 p-3 space-y-1.5">
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-purple-500 mb-2">
-              <Link2 className="w-3 h-3" />
-              Inspiration
-            </p>
-            {task.inspiration_links.map((link, i) => (
+        {/* Inspiration links — shown when expanded */}
+        {expanded && task.inspiration_links && task.inspiration_links.filter(l => l.trim()).length > 0 && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            {task.inspiration_links.filter(l => l.trim()).map((link, i) => (
               <a
                 key={i}
                 href={link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-[12px] text-purple-700 hover:text-pink-600 font-medium break-all transition-colors"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-black hover:bg-gray-50 shadow-sm transition-colors"
               >
-                <span className="shrink-0 w-4 h-4 rounded-full bg-purple-100 flex items-center justify-center text-[9px] font-bold text-purple-500">{i + 1}</span>
-                {link.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                <ExternalLink className="w-3 h-3 text-gray-500" />
+                View Example{task.inspiration_links.filter(l => l.trim()).length > 1 ? ` ${i + 1}` : ''}
               </a>
             ))}
           </div>
