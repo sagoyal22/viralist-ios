@@ -53,9 +53,7 @@ const BusinessTasks = () => {
         <div
           className="absolute inset-0"
           style={{
-            background: business?.logo_url
-              ? 'linear-gradient(160deg, #1a1a2e 0%, #2d1b4e 50%, #1a1a2e 100%)'
-              : 'linear-gradient(160deg, #7C3AED 0%, #DB2777 55%, #F97316 100%)',
+            background: 'linear-gradient(160deg, #7C3AED 0%, #DB2777 55%, #F97316 100%)',
           }}
         />
 
