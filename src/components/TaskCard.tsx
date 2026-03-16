@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronUp, Clock } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { linkifyText } from '@/utils/linkifyText';
 import { differenceInDays, differenceInHours } from 'date-fns';
@@ -79,7 +79,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
 
       {/* Reward — dominant focal point */}
       <p
-        className="text-xl sm:text-2xl font-bold leading-tight mb-1"
+        className="text-xl sm:text-2xl font-bold leading-tight mb-3"
         style={{
           background: 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)',
           WebkitBackgroundClip: 'text',
@@ -90,11 +90,26 @@ const TaskCard = ({ task }: TaskCardProps) => {
         {task.reward_description}
       </p>
 
-      {/* Meta: platform + spots */}
-      <p className="text-sm text-gray-400 font-medium capitalize mb-3">
-        {task.platform} • {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
-        {task.is_repeatable && <span className="ml-2 text-purple-400">· Repeatable</span>}
-      </p>
+      {/* Meta badges: platform + spots + repeatable */}
+      <div className="flex flex-wrap items-center gap-2 mb-3">
+        <span className="text-xs font-medium text-gray-400 capitalize">{task.platform}</span>
+        <span className="text-gray-200">·</span>
+        <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
+          task.quantity <= 2
+            ? 'bg-red-50 text-red-600 border-red-200'
+            : task.quantity <= 5
+            ? 'bg-orange-50 text-orange-600 border-orange-200'
+            : 'bg-purple-50 text-purple-600 border-purple-200'
+        }`}>
+          <Users className="w-2.5 h-2.5" />
+          {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
+        </span>
+        {task.is_repeatable && (
+          <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-500 border-purple-200">
+            Repeatable
+          </span>
+        )}
+      </div>
 
       {/* Description expandable */}
       <div className="mb-4">
