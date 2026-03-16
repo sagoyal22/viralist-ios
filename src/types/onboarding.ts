@@ -1,7 +1,7 @@
 
 export interface OnboardingFormData {
   fullName: string;
-  email: string;
+  phoneNumber: string;
   instagramHandle: string;
   tiktokHandle: string;
   followerCount: string;
