@@ -20,7 +20,7 @@ const InfluencerSignup = () => {
   
   const [formData, setFormData] = useState({
     fullName: '',
-    phoneNumber: '',
+    phoneNumber: localStorage.getItem('influencer_signup_phone') || '',
     instagramHandle: '',
     tiktokHandle: '',
     followerCount: '',
