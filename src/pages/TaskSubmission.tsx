@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { ArrowLeft, Clock, Users, ExternalLink, Clapperboard, FileText, Music2, MapPin, Play } from 'lucide-react';
+import { ArrowLeft, Clock, Users, ExternalLink, Clapperboard, FileText, Music2, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { linkifyText } from '@/utils/linkifyText';
 
@@ -245,31 +245,17 @@ const TaskSubmission = () => {
           <>
             <SectionDivider />
             <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Creator Examples</p>
-            <div className="flex gap-3 overflow-x-auto pb-2 -mx-5 px-5" style={{ scrollbarWidth: 'none' }}>
+            <div className="flex flex-wrap gap-2">
               {inspirationLinks.map((link: string, i: number) => (
                 <a
                   key={i}
                   href={link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex-shrink-0 w-[148px] rounded-2xl border border-border bg-card overflow-hidden group transition-transform duration-200 hover:-translate-y-0.5 hover:shadow-md"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors group"
                 >
-                  {/* Thumbnail */}
-                  <div className="relative w-full h-[120px] bg-muted flex items-center justify-center">
-                    <div className="w-10 h-10 rounded-full bg-white/80 backdrop-blur-sm flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform duration-200">
-                      <Play className="w-4 h-4 text-foreground fill-foreground ml-0.5" />
-                    </div>
-                    {/* platform badge */}
-                    <span className="absolute bottom-2 left-2 bg-black/50 text-white text-[10px] font-medium px-1.5 py-0.5 rounded-full">{platformLabel}</span>
-                  </div>
-                  {/* Card footer */}
-                  <div className="px-3 py-2.5 flex items-center justify-between">
-                    <div>
-                      <p className="text-xs font-semibold text-foreground">Example {i + 1}</p>
-                      <p className="text-[10px] text-muted-foreground">{contentFormats[0] || platformLabel}</p>
-                    </div>
-                    <ExternalLink className="w-3.5 h-3.5 text-muted-foreground shrink-0" />
-                  </div>
+                  <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
+                  Example {i + 1}
                 </a>
               ))}
             </div>
