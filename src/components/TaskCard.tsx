@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronUp, Clock } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, Users } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { linkifyText } from '@/utils/linkifyText';
 import { differenceInDays, differenceInHours } from 'date-fns';
