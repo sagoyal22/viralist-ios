@@ -57,13 +57,6 @@ const BusinessTasks = () => {
           }}
         />
 
-        {/* logo blurred bg glow — only when logo exists */}
-        {business?.logo_url && (
-          <div
-            className="absolute inset-0 opacity-20 bg-cover bg-center blur-2xl scale-110"
-            style={{ backgroundImage: `url(${business.logo_url})` }}
-          />
-        )}
 
         {/* subtle noise overlay for texture */}
         <div className="absolute inset-0 opacity-[0.04]" style={{
