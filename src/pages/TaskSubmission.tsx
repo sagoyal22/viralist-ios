@@ -211,11 +211,14 @@ const TaskSubmission = () => {
 
         {/* ── Hero: Task Brief ── */}
         <div className="rounded-[20px] bg-[#F9FAFB] border border-border p-5 mb-2">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">Task Details</p>
-          <h2 className="text-[20px] font-bold text-[#111827] leading-snug mb-4">{task?.title}</h2>
 
-          {/* Reward — hero element */}
-          <p className="text-[26px] font-bold text-[#111827] leading-tight mb-4">{task?.reward_description}</p>
+          {/* Task idea */}
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Task idea</p>
+          <h2 className="text-[17px] font-bold text-[#111827] leading-snug mb-4">{task?.title}</h2>
+
+          {/* Reward */}
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Reward</p>
+          <p className="text-[18px] font-semibold text-[#111827] leading-tight mb-4">{task?.reward_description}</p>
 
           {/* Chips */}
           <div className="flex flex-wrap gap-1.5 mb-4">
@@ -265,14 +268,14 @@ const TaskSubmission = () => {
         {/* ── Verification Requirements ── */}
         <SectionDivider />
         <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Verification Requirements</p>
-        <div className="rounded-xl bg-[#F8FAFC] border-l-4 border-[#6366F1] pl-4 pr-4 py-4 space-y-2.5">
+        <div className="rounded-xl bg-muted/40 border border-border p-4 space-y-2.5">
           {[
             <>Tag <span className="font-semibold">@viralist.live</span> in your post</>,
             <>Keep your post live for at least <span className="font-semibold">24 hours</span></>,
             <>Reviews take <span className="font-semibold">24–48 hours</span></>,
           ].map((text, i) => (
             <div key={i} className="flex items-start gap-2.5">
-              <div className="w-1.5 h-1.5 rounded-full bg-[#6366F1] mt-[6px] shrink-0" />
+              <span className="text-green-500 font-bold text-sm leading-snug shrink-0">✓</span>
               <p className="text-sm text-foreground leading-snug">{text}</p>
             </div>
           ))}
@@ -296,20 +299,6 @@ const TaskSubmission = () => {
               required
             />
             <p className="text-xs text-muted-foreground">Paste the direct link to your Instagram or TikTok post.</p>
-          </div>
-
-          <div className="space-y-1.5">
-            <label htmlFor="message" className="text-sm font-semibold text-foreground">
-              Additional Notes <span className="text-muted-foreground font-normal">(Optional)</span>
-            </label>
-            <textarea
-              id="message"
-              placeholder="Any additional notes about your submission..."
-              value={formData.message}
-              onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/30 resize-none min-h-[80px] transition"
-              rows={3}
-            />
           </div>
 
           {/* Desktop buttons */}
