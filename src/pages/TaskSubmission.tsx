@@ -238,13 +238,10 @@ const TaskSubmission = () => {
                       href={link}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="flex-shrink-0 w-[160px] rounded-2xl border border-border bg-card hover:bg-muted/50 transition-colors p-3 flex flex-col gap-2 group"
+                      className="flex-shrink-0 w-[160px] rounded-2xl border border-border bg-card hover:bg-muted/50 transition-colors p-3.5 flex items-center gap-2.5 group"
                     >
-                      <div className="w-full h-20 rounded-xl bg-muted flex items-center justify-center">
-                        <ExternalLink className="w-5 h-5 text-muted-foreground group-hover:text-foreground transition-colors" />
-                      </div>
+                      <ExternalLink className="w-4 h-4 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
                       <p className="text-xs font-semibold text-foreground truncate">Example {i + 1}</p>
-                      <p className="text-[10px] text-muted-foreground truncate">{platformLabel}</p>
                     </a>
                   ))}
                 </div>
