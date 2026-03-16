@@ -365,18 +365,30 @@ const CreateTask = () => {
         </SectionCard>
 
         {/* Step 6: Task Expiry */}
-        <SectionCard step={6} title="Task Expiration" description="When should this task stop appearing to influencers?">
+        <SectionCard step={6} title="Task Expiration" description="When does this task close?">
           <div className="space-y-3">
+            {/* Always-on default info */}
+            <div className="flex items-start gap-3 p-3 rounded-xl bg-muted/50 border border-border">
+              <Users className="w-4 h-4 text-purple-500 mt-0.5 shrink-0" />
+              <div>
+                <p className="text-sm font-medium text-foreground">Closes when max influencers is reached</p>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  Once <span className="font-semibold text-foreground">{formData.quantity || '—'} influencer{parseInt(formData.quantity) !== 1 ? 's' : ''}</span> claim this task, it will automatically close. You can also set an earlier end date below.
+                </p>
+              </div>
+            </div>
+
+            {/* Optional early end date */}
             <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2">
-                <Infinity className="w-4 h-4 text-muted-foreground" />
-                <span className="text-sm font-medium text-foreground">Run indefinitely</span>
+              <div>
+                <p className="text-sm font-medium text-foreground">Set an early end date</p>
+                <p className="text-xs text-muted-foreground">Close before max influencers is reached</p>
               </div>
               <Switch
-                checked={indefinite}
+                checked={!indefinite}
                 onCheckedChange={(checked) => {
-                  setIndefinite(checked);
-                  if (checked) setExpiresAt(undefined);
+                  setIndefinite(!checked);
+                  if (!checked) setExpiresAt(undefined);
                 }}
               />
             </div>
