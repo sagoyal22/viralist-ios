@@ -53,6 +53,7 @@ const CreateTask = () => {
   const [loading, setLoading] = useState(false);
   const [indefinite, setIndefinite] = useState(true);
   const [rewardIndefinite, setRewardIndefinite] = useState(true);
+  const [useCustomCode, setUseCustomCode] = useState(false);
   const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
   const [rewardExpiresAt, setRewardExpiresAt] = useState<Date | undefined>(undefined);
   const [formData, setFormData] = useState({
@@ -60,6 +61,7 @@ const CreateTask = () => {
     description: '',
     platform: '' as PlatformType,
     reward_description: '',
+    custom_voucher_prefix: '',
     quantity: '10',
     content_formats: [] as string[],
     inspiration_links: [''] as string[],
