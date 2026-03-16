@@ -7,6 +7,10 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { useToast } from '@/hooks/use-toast';
 import { formatRewardDisplay } from '@/utils/rewardDisplay';
 import { 
@@ -14,21 +18,26 @@ import {
   MapPin, 
   Copy, 
   Store,
-  Calendar,
+  CalendarIcon,
   Gift,
   User,
   ChevronDown,
   ChevronUp,
-  Check
+  Check,
+  Clock,
+  Infinity,
+  AlertCircle
 } from 'lucide-react';
-import { format } from 'date-fns';
+import { format, isPast } from 'date-fns';
+import { cn } from '@/lib/utils';
 
 interface Voucher {
   id: string;
   code: string;
-  status: 'active' | 'redeemed';
+  status: 'active' | 'redeemed' | 'expired';
   approved_at: string;
   redeemed_at?: string;
+  expires_at?: string | null;
   business_name_snapshot?: string;
   business_city_snapshot?: string;
   task_title_snapshot?: string;
@@ -77,6 +86,7 @@ const Rewards = () => {
           status,
           approved_at,
           redeemed_at,
+          expires_at,
           task_id,
           business_id,
           business_name_snapshot,
@@ -107,8 +117,15 @@ const Rewards = () => {
             .eq('id', voucher.task_id)
             .maybeSingle();
 
+          // Determine effective status (expired overrides active)
+          let effectiveStatus = voucher.status as 'active' | 'redeemed' | 'expired';
+          if (effectiveStatus === 'active' && voucher.expires_at && isPast(new Date(voucher.expires_at))) {
+            effectiveStatus = 'expired';
+          }
+
           return {
             ...voucher,
+            status: effectiveStatus,
             task: taskData
           } as Voucher;
         })
@@ -146,9 +163,9 @@ const Rewards = () => {
     });
   };
 
-  const getStatusBadge = (status: string, mobile = false) => {
+  const getStatusBadge = (voucher: Voucher, mobile = false) => {
     const sizeClasses = mobile ? 'px-2 py-0.5 text-[11px]' : 'px-3 py-1';
-    switch (status) {
+    switch (voucher.status) {
       case 'active':
         return (
           <Badge className={`bg-green-100 text-green-800 hover:bg-green-100 ${sizeClasses}`}>
@@ -163,8 +180,15 @@ const Rewards = () => {
             Redeemed
           </Badge>
         );
+      case 'expired':
+        return (
+          <Badge className={`bg-red-100 text-red-700 hover:bg-red-100 ${sizeClasses}`}>
+            <AlertCircle className="w-3 h-3 mr-1" />
+            Expired
+          </Badge>
+        );
       default:
-        return <Badge variant="secondary">{status}</Badge>;
+        return <Badge variant="secondary">{voucher.status}</Badge>;
     }
   };
 
@@ -178,17 +202,26 @@ const Rewards = () => {
     const businessName = voucher.business_name_snapshot || voucher.task?.business?.business_name || 'Unknown Business';
     const location = voucher.business_city_snapshot || voucher.task?.business?.location;
     const taskTitle = voucher.task_title_snapshot || voucher.task?.title || 'Unknown Task';
+    const isExpired = voucher.status === 'expired';
+    const isRedeemed = voucher.status === 'redeemed';
 
     return (
       <Card 
         key={voucher.id} 
-        className="rounded-2xl border border-black/6 shadow-sm overflow-hidden hover:shadow-md transition-shadow animate-fade-in"
+        className={cn(
+          "rounded-2xl border shadow-sm overflow-hidden hover:shadow-md transition-shadow animate-fade-in",
+          isExpired ? "border-red-200/60 opacity-80" : "border-black/6"
+        )}
       >
         {/* Card Header */}
-        <CardHeader className="bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 border-b border-black/6 p-3 sm:pb-4 sm:p-6">
+        <CardHeader className={cn(
+          "border-b p-3 sm:pb-4 sm:p-6",
+          isExpired
+            ? "bg-gradient-to-r from-red-50 via-gray-50 to-gray-50 border-red-100"
+            : "bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 border-black/6"
+        )}>
           <div className="flex items-start justify-between gap-2">
             <div className="flex items-center space-x-2 sm:space-x-3 min-w-0">
-              {/* Business Logo */}
               {voucher.task?.business?.logo_url ? (
                 <img 
                   src={voucher.task.business.logo_url} 
@@ -201,7 +234,6 @@ const Rewards = () => {
                 </div>
               )}
               
-              {/* Business Info */}
               <div className="min-w-0 flex-1">
                 <h3 className="text-sm sm:text-lg font-bricolage font-semibold text-black truncate">
                   {businessName}
@@ -215,14 +247,12 @@ const Rewards = () => {
               </div>
             </div>
             
-            {/* Status Badge — smaller on mobile */}
-            <span className="md:hidden shrink-0">{getStatusBadge(voucher.status, true)}</span>
-            <span className="hidden md:block shrink-0">{getStatusBadge(voucher.status)}</span>
+            <span className="md:hidden shrink-0">{getStatusBadge(voucher, true)}</span>
+            <span className="hidden md:block shrink-0">{getStatusBadge(voucher)}</span>
           </div>
         </CardHeader>
 
         <CardContent className="p-3 sm:p-6">
-          {/* Mobile: collapsible details toggle */}
           <button
             onClick={() => toggleExpanded(voucher.id)}
             className="flex items-center justify-between w-full text-left mb-2 md:hidden min-h-[44px]"
@@ -233,7 +263,6 @@ const Rewards = () => {
             {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-black/40" /> : <ChevronDown className="w-3.5 h-3.5 text-black/40" />}
           </button>
 
-          {/* Task Details — collapsed on mobile by default */}
           <div className={`md:!block md:!max-h-none md:!opacity-100 md:mb-4 overflow-hidden transition-all duration-200 ${isExpanded ? 'max-h-[200px] opacity-100 mb-3' : 'max-h-0 opacity-0 mb-0 md:mb-4'}`}>
             <h4 className="text-xs sm:text-lg font-bricolage font-semibold text-black mb-1 sm:mb-2 leading-tight">
               {taskTitle}
@@ -246,57 +275,88 @@ const Rewards = () => {
                 </span>
               </div>
               <div className="flex items-center">
-                <Calendar className="w-3 h-3 sm:w-3.5 sm:h-3.5 mr-1" />
+                <CalendarIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 mr-1" />
                 <span>
-                  {voucher.status === 'redeemed' && voucher.redeemed_at 
+                  {isRedeemed && voucher.redeemed_at 
                     ? `Redeemed ${format(new Date(voucher.redeemed_at), 'MMM d, yyyy')}`
                     : `Issued ${format(new Date(voucher.approved_at), 'MMM d, yyyy')}`
                   }
                 </span>
               </div>
             </div>
+
+            {/* Expiry info */}
+            {voucher.expires_at && (
+              <div className={cn(
+                "flex items-center gap-1 mt-1.5 text-[11px] sm:text-xs font-medium",
+                isExpired ? "text-red-600" : "text-orange-600"
+              )}>
+                <Clock className="w-3 h-3" />
+                {isExpired
+                  ? `Expired on ${format(new Date(voucher.expires_at), 'MMM d, yyyy')}`
+                  : `Expires on ${format(new Date(voucher.expires_at), 'MMM d, yyyy')}`
+                }
+              </div>
+            )}
           </div>
 
           {/* Voucher Code Display */}
-          <div className="bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 rounded-xl p-2.5 sm:p-4 mb-2 sm:mb-4">
+          <div className={cn(
+            "rounded-xl p-2.5 sm:p-4 mb-2 sm:mb-4",
+            isExpired
+              ? "bg-gray-100"
+              : "bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50"
+          )}>
             <div className="flex items-center justify-between mb-1">
               <span className="text-[10px] sm:text-xs font-medium text-[#111318]">VOUCHER CODE</span>
-              <Button
-                size="sm"
-                variant="ghost"
-                onClick={() => copyToClipboard(voucher.id, voucher.code)}
-                className="h-7 px-2 text-xs hover:bg-white/50 min-w-[60px]"
-              >
-                {isCopied ? (
-                  <>
-                    <Check className="w-3 h-3 mr-1 text-green-600" />
-                    <span className="text-green-600">Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <Copy className="w-3 h-3 mr-1" />
-                    Copy
-                  </>
-                )}
-              </Button>
+              {!isExpired && !isRedeemed && (
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => copyToClipboard(voucher.id, voucher.code)}
+                  className="h-7 px-2 text-xs hover:bg-white/50 min-w-[60px]"
+                >
+                  {isCopied ? (
+                    <>
+                      <Check className="w-3 h-3 mr-1 text-green-600" />
+                      <span className="text-green-600">Copied!</span>
+                    </>
+                  ) : (
+                    <>
+                      <Copy className="w-3 h-3 mr-1" />
+                      Copy
+                    </>
+                  )}
+                </Button>
+              )}
             </div>
-            <div className="text-xl sm:text-2xl font-mono font-bold text-center py-1 sm:py-2 bg-white rounded-lg">
+            <div className={cn(
+              "text-xl sm:text-2xl font-mono font-bold text-center py-1 sm:py-2 rounded-lg",
+              isExpired ? "bg-white/60 text-gray-400 line-through" : "bg-white"
+            )}>
               {voucher.code}
             </div>
           </div>
 
           {voucher.status === 'active' && (
             <div className="text-center">
-              {/* Mobile: compact helper */}
               <p className="text-[11px] text-black/40 md:hidden">Show this code in-store to redeem</p>
-              {/* Desktop: full text */}
               <p className="text-sm text-[#111318] mb-2 hidden md:block">
                 Show this code at the business to redeem your reward
               </p>
             </div>
           )}
 
-          {voucher.status === 'redeemed' && (
+          {isExpired && (
+            <div className="text-center text-red-600">
+              <div className="flex items-center justify-center">
+                <AlertCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
+                <span className="text-xs sm:text-sm font-medium">This code has expired</span>
+              </div>
+            </div>
+          )}
+
+          {isRedeemed && (
             <div className="text-center text-blue-600">
               <div className="flex items-center justify-center">
                 <CheckCircle className="w-3.5 h-3.5 sm:w-4 sm:h-4 mr-1.5 sm:mr-2" />
@@ -310,7 +370,7 @@ const Rewards = () => {
   };
 
   const renderEmptyState = (status: string) => {
-    const emptyStates = {
+    const emptyStates: Record<string, { icon: React.ReactNode; title: string; description: string; buttonText: string; buttonAction: () => void }> = {
       active: {
         icon: <Gift className="w-10 h-10 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-purple-400" />,
         title: "No Active Vouchers",
@@ -324,10 +384,18 @@ const Rewards = () => {
         description: "Your redeemed vouchers will appear here once you start using them in stores.",
         buttonText: "View Active Vouchers",
         buttonAction: () => setActiveTab('active')
+      },
+      expired: {
+        icon: <Clock className="w-10 h-10 sm:w-16 sm:h-16 mx-auto mb-3 sm:mb-4 text-red-400" />,
+        title: "No Expired Vouchers",
+        description: "Vouchers that have passed their expiry date will appear here.",
+        buttonText: "View Active Vouchers",
+        buttonAction: () => setActiveTab('active')
       }
     };
 
-    const state = emptyStates[status as keyof typeof emptyStates];
+    const state = emptyStates[status];
+    if (!state) return null;
 
     return (
       <Card className="text-center py-8 sm:py-12 rounded-2xl border border-black/6 shadow-sm">
@@ -372,7 +440,6 @@ const Rewards = () => {
             <h1 className="text-xl sm:text-4xl font-bricolage font-bold bg-gradient-to-r from-purple-600 via-pink-600 to-orange-600 bg-clip-text text-transparent">
               My Rewards
             </h1>
-            {/* Desktop: full button */}
             <Button
               onClick={() => navigate('/profile')}
               variant="outline"
@@ -382,7 +449,6 @@ const Rewards = () => {
               <User className="w-3.5 h-3.5 mr-1" />
               Profile
             </Button>
-            {/* Mobile: icon button */}
             <button
               onClick={() => navigate('/profile')}
               className="w-9 h-9 rounded-full bg-white/60 border border-purple-200 flex items-center justify-center hover:bg-white/80 transition-colors md:hidden"
@@ -398,7 +464,7 @@ const Rewards = () => {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="grid w-full grid-cols-2 mb-4 sm:mb-8 bg-white/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-0.5 sm:p-1 sticky top-0 z-10 md:static">
+          <TabsList className="grid w-full grid-cols-3 mb-4 sm:mb-8 bg-white/50 backdrop-blur-sm rounded-xl sm:rounded-2xl p-0.5 sm:p-1 sticky top-0 z-10 md:static">
             <TabsTrigger 
               value="active" 
               className="rounded-lg sm:rounded-xl font-medium text-xs sm:text-sm py-1.5 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white data-[state=inactive]:text-black/40"
@@ -410,6 +476,12 @@ const Rewards = () => {
               className="rounded-lg sm:rounded-xl font-medium text-xs sm:text-sm py-1.5 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-blue-500 data-[state=active]:to-cyan-500 data-[state=active]:text-white data-[state=inactive]:text-black/40"
             >
               Redeemed ({getVouchersByStatus('redeemed').length})
+            </TabsTrigger>
+            <TabsTrigger
+              value="expired"
+              className="rounded-lg sm:rounded-xl font-medium text-xs sm:text-sm py-1.5 sm:py-2 data-[state=active]:bg-gradient-to-r data-[state=active]:from-red-400 data-[state=active]:to-red-500 data-[state=active]:text-white data-[state=inactive]:text-black/40"
+            >
+              Expired ({getVouchersByStatus('expired').length})
             </TabsTrigger>
           </TabsList>
 
@@ -429,6 +501,16 @@ const Rewards = () => {
             ) : (
               <div className="space-y-3 sm:space-y-6">
                 {getVouchersByStatus('redeemed').map(renderVoucherCard)}
+              </div>
+            )}
+          </TabsContent>
+
+          <TabsContent value="expired" className="space-y-3 sm:space-y-6">
+            {getVouchersByStatus('expired').length === 0 ? (
+              renderEmptyState('expired')
+            ) : (
+              <div className="space-y-3 sm:space-y-6">
+                {getVouchersByStatus('expired').map(renderVoucherCard)}
               </div>
             )}
           </TabsContent>
