@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { ArrowLeft, Clock, ChevronDown, ChevronUp, Users, Link2 } from 'lucide-react';
+import { ArrowLeft, Clock, ChevronDown, ChevronUp, Users, ExternalLink, Clapperboard, FileText, Music2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { linkifyText } from '@/utils/linkifyText';
 
