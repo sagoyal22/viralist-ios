@@ -48,6 +48,7 @@ import AdminManualVerify from "./pages/AdminManualVerify";
 import StaffManagement from "./pages/StaffManagement";
 import StaffSetup from "./pages/StaffSetup";
 import StaffRedeem from "./pages/StaffRedeem";
+import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
 
 const queryClient = new QueryClient();
 
