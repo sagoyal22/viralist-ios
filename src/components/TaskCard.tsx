@@ -1,8 +1,6 @@
-import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronUp, Clock, Users, ExternalLink, Clapperboard, FileText, Music2 } from 'lucide-react';
+import { Clock, Users, Clapperboard, FileText, Music2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { linkifyText } from '@/utils/linkifyText';
 import { differenceInDays, differenceInHours } from 'date-fns';
 
 interface Task {
@@ -25,167 +23,137 @@ interface TaskCardProps {
 
 const TaskCard = ({ task }: TaskCardProps) => {
   const navigate = useNavigate();
-  const [expanded, setExpanded] = useState(false);
 
-  const getExpiryBadge = () => {
+  const getExpiryInfo = () => {
     if (!task.expires_at) return null;
     const now = new Date();
     const expiry = new Date(task.expires_at);
-    const daysLeft = differenceInDays(expiry, now);
     const hoursLeft = differenceInHours(expiry, now);
+    const daysLeft = differenceInDays(expiry, now);
+    if (hoursLeft <= 0) return null;
 
-    if (hoursLeft <= 0) return null; // already expired, shouldn't be shown
-
-    let label: string;
-    let urgency: 'critical' | 'warning' | 'normal';
-
-    if (hoursLeft < 24) {
-      label = `${hoursLeft}h left`;
-      urgency = 'critical';
-    } else if (daysLeft <= 3) {
-      label = `${daysLeft}d left`;
-      urgency = 'critical';
-    } else if (daysLeft <= 7) {
-      label = `${daysLeft} days left`;
-      urgency = 'warning';
-    } else {
-      label = `${daysLeft} days left`;
-      urgency = 'normal';
-    }
-
-    const styles = {
-      critical: 'bg-red-50 text-red-600 border-red-200',
-      warning: 'bg-orange-50 text-orange-600 border-orange-200',
-      normal: 'bg-purple-50 text-purple-600 border-purple-200',
-    };
-
-    return (
-      <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${styles[urgency]}`}>
-        <Clock className="w-2.5 h-2.5" />
-        {label}
-      </span>
-    );
+    if (hoursLeft < 24) return { label: `${hoursLeft}h left`, urgency: 'critical' as const };
+    if (daysLeft <= 3) return { label: `${daysLeft}d left`, urgency: 'critical' as const };
+    if (daysLeft <= 7) return { label: `${daysLeft} days left`, urgency: 'warning' as const };
+    return { label: `${daysLeft} days left`, urgency: 'normal' as const };
   };
 
+  const expiry = getExpiryInfo();
+
+  const spotsUrgency =
+    task.quantity <= 2 ? 'critical' : task.quantity <= 5 ? 'warning' : 'normal';
+
+  const urgencyStyles = {
+    critical: 'bg-red-50 text-red-500 border-red-200',
+    warning: 'bg-orange-50 text-orange-500 border-orange-200',
+    normal: 'bg-purple-50/70 text-purple-500 border-purple-200/70',
+  };
+
+  const platformLabel = task.platform.charAt(0).toUpperCase() + task.platform.slice(1);
+
   return (
-    <div className="bg-white rounded-2xl p-7 border border-black/5 animate-fade-in" style={{
-      boxShadow: '0px 4px 20px rgba(0,0,0,0.07)',
-    }}>
-      {/* Task title + expiry badge */}
-      <div className="flex items-start justify-between gap-2 mb-3">
-        <p className="text-base sm:text-lg font-semibold text-gray-900 leading-snug">
-          {task.title}
-        </p>
-        {getExpiryBadge()}
-      </div>
+    <div
+      className="group relative bg-white rounded-3xl overflow-hidden animate-fade-in cursor-pointer"
+      style={{
+        boxShadow: '0 2px 16px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04)',
+      }}
+      onClick={() => navigate(`/tasks/${task.id}/submit`)}
+    >
+      {/* Gradient accent line */}
+      <div
+        className="absolute top-0 left-0 right-0 h-[3px]"
+        style={{ background: 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)' }}
+      />
 
-      {/* Reward — dominant focal point */}
-      <p
-        className="text-xl sm:text-2xl font-bold leading-tight mb-3"
-        style={{
-          background: 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          backgroundClip: 'text',
-        }}
-      >
-        {task.reward_description}
-      </p>
-
-      {/* Meta badges: platform + spots + repeatable + content formats */}
-      <div className="flex flex-wrap items-center gap-2 mb-3">
-        <span className="text-xs font-medium text-gray-400 capitalize">{task.platform}</span>
-        <span className="text-gray-200">·</span>
-        <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${
-          task.quantity <= 2
-            ? 'bg-red-50 text-red-600 border-red-200'
-            : task.quantity <= 5
-            ? 'bg-orange-50 text-orange-600 border-orange-200'
-            : 'bg-purple-50 text-purple-600 border-purple-200'
-        }`}>
-          <Users className="w-2.5 h-2.5" />
-          {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
-        </span>
-        {task.content_formats && task.content_formats.map((fmt) => {
-          const icon = fmt === 'Stories' ? <Clapperboard className="w-2.5 h-2.5" /> : fmt === 'Reels' ? <Music2 className="w-2.5 h-2.5" /> : <FileText className="w-2.5 h-2.5" />;
-          return (
-            <span key={fmt} className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-gray-50 text-gray-600 border-gray-200">
-              {icon}{fmt}
-            </span>
-          );
-        })}
-        {task.is_repeatable && (
-          <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-500 border-purple-200">
-            Repeatable
-          </span>
-        )}
-      </div>
-
-      {/* Description expandable */}
-      <div className="mb-4">
-        {/* Desktop: truncated with show more */}
-        <p className="text-sm leading-relaxed text-gray-500 hidden md:block">
-          {expanded ? (
-            <>
-              {linkifyText(task.description)}{' '}
-              <button onClick={() => setExpanded(false)} className="font-medium hover:opacity-70" style={{ color: '#8A5CF6' }}>
-                show less
-              </button>
-            </>
-          ) : task.description.length > 80 ? (
-            <>
-              {linkifyText(task.description.slice(0, 80))}...{' '}
-              <button onClick={() => setExpanded(true)} className="font-medium hover:opacity-70" style={{ color: '#8A5CF6' }}>
-                more
-              </button>
-            </>
-          ) : (
-            linkifyText(task.description)
-          )}
-        </p>
-
-        {/* Mobile toggle */}
-        <button
-          onClick={() => setExpanded(!expanded)}
-          className="md:hidden flex items-center gap-1 text-xs font-medium active:opacity-70"
-          style={{ color: '#8A5CF6' }}
-        >
-          {expanded ? 'Hide details' : 'Show details'}
-          {expanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-        </button>
-
-        {expanded && (
-          <p className="mt-2 text-[13px] leading-relaxed text-gray-500 md:hidden">
-            {linkifyText(task.description)}
+      <div className="px-6 pt-6 pb-5">
+        {/* TOP ROW — title + expiry */}
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <p className="text-[13px] font-medium text-muted-foreground leading-tight flex-1 min-w-0 truncate">
+            {task.title}
           </p>
-        )}
+          {expiry && (
+            <span
+              className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border flex-shrink-0 ${urgencyStyles[expiry.urgency]}`}
+            >
+              <Clock className="w-2.5 h-2.5" />
+              {expiry.label}
+            </span>
+          )}
+        </div>
 
-        {/* Inspiration links — shown when expanded */}
-        {expanded && task.inspiration_links && task.inspiration_links.filter(l => l.trim()).length > 0 && (
-          <div className="mt-3 flex flex-wrap gap-2">
-            {task.inspiration_links.filter(l => l.trim()).map((link, i) => (
-              <a
-                key={i}
-                href={link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-lg border border-gray-200 bg-white px-3 py-1.5 text-[12px] font-semibold text-black hover:bg-gray-50 shadow-sm transition-colors"
+        {/* REWARD — primary visual focus */}
+        <p
+          className="font-extrabold leading-none mb-5"
+          style={{
+            fontSize: 'clamp(1.5rem, 5vw, 2rem)',
+            background: 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)',
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+          }}
+        >
+          {task.reward_description}
+        </p>
+
+        {/* CHIPS ROW — platform + formats + spots */}
+        <div className="flex flex-wrap items-center gap-1.5 mb-5">
+          {/* Platform */}
+          <span className="text-[12px] font-medium text-muted-foreground/70 pr-1">
+            {platformLabel}
+          </span>
+
+          {/* Content format chips */}
+          {task.content_formats?.map((fmt) => {
+            const icon =
+              fmt === 'Stories' ? (
+                <Clapperboard className="w-3 h-3" />
+              ) : fmt === 'Reels' ? (
+                <Music2 className="w-3 h-3" />
+              ) : (
+                <FileText className="w-3 h-3" />
+              );
+            return (
+              <span
+                key={fmt}
+                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-secondary/50 text-secondary-foreground border-border/50"
               >
-                <ExternalLink className="w-3 h-3 text-gray-500" />
-                View Example{task.inspiration_links.filter(l => l.trim()).length > 1 ? ` ${i + 1}` : ''}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
+                {icon}
+                {fmt}
+              </span>
+            );
+          })}
 
-      {/* CTA */}
-      <Button
-        onClick={() => navigate(`/tasks/${task.id}/submit`)}
-        className="w-full rounded-full text-sm font-semibold py-2.5 transition-all duration-200 bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white shadow-md shadow-purple-500/20"
-      >
-        Claim Reward
-      </Button>
+          {/* Spots left chip */}
+          <span
+            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${urgencyStyles[spotsUrgency]}`}
+          >
+            <Users className="w-3 h-3" />
+            {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
+          </span>
+
+          {task.is_repeatable && (
+            <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-purple-50/70 text-purple-500 border-purple-200/70">
+              Repeatable
+            </span>
+          )}
+        </div>
+
+        {/* CTA BUTTON */}
+        <Button
+          onClick={(e) => {
+            e.stopPropagation();
+            navigate(`/tasks/${task.id}/submit`);
+          }}
+          className="w-full rounded-2xl text-[14px] font-bold py-3 h-auto transition-all duration-200 active:scale-[0.98] group-hover:shadow-lg group-hover:shadow-purple-500/20"
+          style={{
+            background: 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)',
+            color: '#fff',
+            border: 'none',
+          }}
+        >
+          Start Task
+        </Button>
+      </div>
     </div>
   );
 };

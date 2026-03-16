@@ -22,20 +22,25 @@ interface TasksListProps {
 const TasksList = ({ tasks }: TasksListProps) => {
   if (tasks.length === 0) {
     return (
-      <div className="text-center py-12">
-        <h3 className="text-2xl font-bold text-foreground mb-4">No Active Tasks</h3>
-        <p className="text-muted-foreground">This business doesn't have any active tasks right now. Check back later!</p>
+      <div className="text-center py-16">
+        <p className="text-2xl mb-2">🎯</p>
+        <h3 className="text-lg font-bold text-foreground mb-1">No Active Tasks</h3>
+        <p className="text-sm text-muted-foreground">Check back soon — new tasks drop regularly.</p>
       </div>
     );
   }
 
   return (
-    <div className="space-y-4 md:space-y-5">
-      <h2 className="text-xl font-bricolage font-bold text-foreground">Available Tasks</h2>
-      
-      {tasks.map((task) => (
-        <TaskCard key={task.id} task={task} />
-      ))}
+    <div className="space-y-4">
+      <h2 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-widest px-1">
+        Available Tasks
+      </h2>
+
+      <div className="space-y-3">
+        {tasks.map((task) => (
+          <TaskCard key={task.id} task={task} />
+        ))}
+      </div>
     </div>
   );
 };
