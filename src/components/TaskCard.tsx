@@ -114,7 +114,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
 
       {/* Description expandable */}
       <div className="mb-4">
-        {/* Desktop */}
+        {/* Desktop: truncated with show more */}
         <p className="text-sm leading-relaxed text-gray-500 hidden md:block">
           {expanded ? (
             <>
@@ -149,6 +149,28 @@ const TaskCard = ({ task }: TaskCardProps) => {
           <p className="mt-2 text-[13px] leading-relaxed text-gray-500 md:hidden">
             {linkifyText(task.description)}
           </p>
+        )}
+
+        {/* Inspiration links — shown when expanded (both mobile & desktop) */}
+        {expanded && task.inspiration_links && task.inspiration_links.length > 0 && (
+          <div className="mt-3 rounded-xl border border-purple-100 bg-purple-50/60 p-3 space-y-1.5">
+            <p className="flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-purple-500 mb-2">
+              <Link2 className="w-3 h-3" />
+              Inspiration
+            </p>
+            {task.inspiration_links.map((link, i) => (
+              <a
+                key={i}
+                href={link}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-[12px] text-purple-700 hover:text-pink-600 font-medium break-all transition-colors"
+              >
+                <span className="shrink-0 w-4 h-4 rounded-full bg-purple-100 flex items-center justify-center text-[9px] font-bold text-purple-500">{i + 1}</span>
+                {link.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+              </a>
+            ))}
+          </div>
         )}
       </div>
 
