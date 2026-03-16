@@ -247,8 +247,22 @@ const Rewards = () => {
               </div>
             </div>
             
-            <span className="md:hidden shrink-0">{getStatusBadge(voucher, true)}</span>
-            <span className="hidden md:block shrink-0">{getStatusBadge(voucher)}</span>
+            <div className="flex flex-col items-end gap-1 shrink-0">
+              <span className="md:hidden">{getStatusBadge(voucher, true)}</span>
+              <span className="hidden md:block">{getStatusBadge(voucher)}</span>
+              {voucher.status === 'active' && voucher.expires_at && (
+                <div className="flex items-center gap-1 text-[10px] sm:text-xs font-semibold text-orange-600 bg-orange-50 border border-orange-200 rounded-full px-2 py-0.5 whitespace-nowrap">
+                  <Clock className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                  Expires {format(new Date(voucher.expires_at), 'MMM d, yyyy')}
+                </div>
+              )}
+              {voucher.status === 'active' && !voucher.expires_at && (
+                <div className="flex items-center gap-1 text-[10px] sm:text-xs text-black/35 whitespace-nowrap">
+                  <Infinity className="w-2.5 h-2.5 sm:w-3 sm:h-3" />
+                  No expiry
+                </div>
+              )}
+            </div>
           </div>
         </CardHeader>
 
