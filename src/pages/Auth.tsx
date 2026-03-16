@@ -399,14 +399,12 @@ const Auth = () => {
     setLoading(true);
     setError('');
 
-    // Save user type and onboarding step to localStorage before signup
     localStorage.setItem('signupUserType', accountType);
     localStorage.setItem('signupStep', 'step1');
 
     let emailToUse = signUpData.email;
 
     if (accountType === 'influencer') {
-      // Validate phone number
       const rawPhone = signUpData.phoneNumber.replace(/\D/g, '');
       if (rawPhone.length < 10) {
         setError('Please enter a valid phone number (at least 10 digits).');
@@ -415,13 +413,11 @@ const Auth = () => {
         localStorage.removeItem('signupStep');
         return;
       }
-      // Auto-generate a hidden email from phone for Supabase Auth
       emailToUse = `${rawPhone}@viralist.app`;
-      // Store phone in localStorage so the onboarding page can pre-fill it
       localStorage.setItem('influencer_signup_phone', signUpData.phoneNumber.trim());
     }
 
-    const { error } = await signUp(emailToUse, signUpData.password);
+    const { data: signUpData2, error } = await signUp(emailToUse, signUpData.password);
     if (error) {
       if (error.message?.includes('already registered') || error.message?.includes('already been registered')) {
         setError(accountType === 'influencer'
@@ -432,15 +428,37 @@ const Auth = () => {
       }
       localStorage.removeItem('signupUserType');
       localStorage.removeItem('signupStep');
+      setLoading(false);
+      return;
+    }
+
+    if (accountType === 'influencer') {
+      // Send SMS with onboarding link immediately, and auto-confirm the email
+      const userId = signUpData2?.user?.id;
+      supabase.functions.invoke('send-signup-sms', {
+        body: {
+          phoneNumber: signUpData.phoneNumber.trim(),
+          userId,
+          origin: window.location.origin,
+        }
+      }).then(({ error: smsErr }) => {
+        if (smsErr) console.warn('Signup SMS failed (non-blocking):', smsErr);
+        else console.log('Signup SMS sent successfully');
+      });
+
+      setError('');
+      setSuccess('Account created! Check your phone — we just texted you a link to complete your profile.');
+      toast({
+        title: "Check your phone!",
+        description: "We sent you a text with a link to complete your influencer profile.",
+        duration: 6000,
+      });
     } else {
       setError('');
-      const successMessage = accountType === 'influencer'
-        ? 'Please check your email to confirm your account! The link will expire in 1 hour.'
-        : 'Please check your email to confirm your account! The link will expire in 1 hour.';
-      setSuccess(successMessage);
+      setSuccess('Please check your email to confirm your account! The link will expire in 1 hour.');
       toast({
         title: "Check your email!",
-        description: successMessage,
+        description: "Please check your email to confirm your account! The link will expire in 1 hour.",
         duration: 6000,
       });
     }
