@@ -271,7 +271,7 @@ const TaskSubmission = () => {
         <div className="rounded-xl bg-muted/40 border border-border p-4 space-y-2.5">
           {[
             <>Tag <span className="font-semibold">@viralist.live</span> in your post</>,
-            <>Follow us and let us follow you back if you are private — <span className="font-semibold">@viralist.live</span></>,
+            <>Follow us and let us follow you back if you are private <span className="font-semibold">@viralist.live</span></>,
             <>Keep your post live for at least <span className="font-semibold">24 hours</span></>,
             <>Reviews take <span className="font-semibold">24–48 hours</span></>,
           ].map((text, i) => (
