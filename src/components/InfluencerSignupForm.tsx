@@ -12,7 +12,7 @@ import { useToast } from '@/hooks/use-toast';
 
 interface FormData {
   name: string;
-  email: string;
+  phoneNumber: string;
   instagramHandle: string;
   tiktokHandle: string;
   platform: 'instagram' | 'tiktok';
@@ -26,7 +26,7 @@ const InfluencerSignupForm = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<FormData>({
     name: '',
-    email: user?.email || '',
+    phoneNumber: '',
     instagramHandle: '',
     tiktokHandle: '',
     platform: 'instagram',
@@ -54,10 +54,19 @@ const InfluencerSignupForm = () => {
       return;
     }
 
+    const rawPhone = formData.phoneNumber.replace(/\D/g, '');
+    if (rawPhone.length < 10) {
+      toast({
+        title: "Invalid Phone Number",
+        description: "Please enter a valid phone number (at least 10 digits).",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
-      // First ensure basic profile exists
       const { data: basicProfile, error: basicError } = await supabase
         .rpc('ensure_influencer_profile', { p_user_id: user!.id });
 
@@ -65,27 +74,39 @@ const InfluencerSignupForm = () => {
         console.log('Basic profile creation error:', basicError);
       }
 
-      // Then update with detailed information - ensure verification_status is explicitly set
       const { error: updateError } = await supabase
         .from('influencers')
         .update({
           full_name: formData.name,
-          email: formData.email,
+          phone_number: formData.phoneNumber.trim(),
           instagram_handle: formData.instagramHandle,
           tiktok_handle: formData.tiktokHandle,
           platform: formData.platform,
           terms_accepted: formData.termsAccepted,
-          verification_status: 'pending', // Explicitly set to pending
-          is_verified: false, // Explicitly set to false
+          verification_status: 'pending',
+          is_verified: false,
           follows_viralist: false
         })
         .eq('user_id', user!.id);
 
       if (updateError) throw updateError;
 
+      // Send confirmation SMS
+      try {
+        const confirmationLink = `${window.location.origin}/verification`;
+        await supabase.functions.invoke('send-influencer-sms', {
+          body: {
+            to: formData.phoneNumber.trim(),
+            message: `Welcome to Viralist, ${formData.name.split(' ')[0]}! 🎉 Your profile is under review.\n\nCheck your status here: ${confirmationLink}\n\nRemember to follow @viralist.live on Instagram!`
+          }
+        });
+      } catch (smsErr) {
+        console.warn('SMS send failed (non-blocking):', smsErr);
+      }
+
       toast({
         title: "Application Submitted",
-        description: "Your influencer profile has been created! Please follow @Viralist on Instagram for verification.",
+        description: "Your influencer profile has been created! Check your phone for a confirmation text.",
       });
       
       navigate('/pending-verification');
@@ -126,16 +147,18 @@ const InfluencerSignupForm = () => {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm font-medium text-gray-700">Email Address *</Label>
+              <Label htmlFor="phoneNumber" className="text-sm font-medium text-gray-700">Phone Number *</Label>
               <Input
-                id="email"
-                type="email"
-                value={formData.email}
-                onChange={(e) => setFormData({...formData, email: e.target.value})}
+                id="phoneNumber"
+                type="tel"
+                value={formData.phoneNumber}
+                onChange={(e) => setFormData({...formData, phoneNumber: e.target.value})}
+                placeholder="e.g. (555) 123-4567"
                 className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
-                aria-label="Email address"
+                aria-label="Phone number"
                 required
               />
+              <p className="text-xs text-gray-500">We'll send you a confirmation text and reward alerts here.</p>
             </div>
 
             <div className="space-y-2">
