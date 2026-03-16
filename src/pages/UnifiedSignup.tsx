@@ -148,7 +148,7 @@ const UnifiedSignup = () => {
             user_id: newUser.id,
             username: formData.instagramHandle || formData.fullName,
             full_name: formData.fullName,
-            email: formData.email,
+            phone_number: formData.phoneNumber || undefined,
             instagram_handle: formData.instagramHandle,
             tiktok_handle: formData.tiktokHandle,
             platform: formData.primaryPlatform as any,
