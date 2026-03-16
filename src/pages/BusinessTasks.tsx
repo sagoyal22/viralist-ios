@@ -48,29 +48,12 @@ const BusinessTasks = () => {
   return (
     <div className="min-h-screen bg-[#F7F7F9]">
       {/* ── HEADER ───────────────────────────────────── */}
-      <div className="relative overflow-hidden">
-        {/* gradient bg */}
-        <div
-          className="absolute inset-0"
-          style={{
-            background: 'linear-gradient(160deg, #7C3AED 0%, #DB2777 55%, #F97316 100%)',
-          }}
-        />
-
-
-        {/* subtle noise overlay for texture */}
-        <div className="absolute inset-0 opacity-[0.04]" style={{
-          backgroundImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")`,
-        }} />
-
-        {/* gradient fade to page bg at bottom */}
-        <div className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-b from-transparent to-[#F7F7F9]" />
-
-        <div className="relative max-w-[640px] mx-auto px-5 pt-12 pb-10">
+      <div className="bg-white border-b border-border/40">
+        <div className="max-w-[640px] mx-auto px-5 pt-12 pb-8">
           {/* Back button */}
           <button
             onClick={() => navigate('/businesses')}
-            className="flex items-center gap-1 text-[13px] font-medium text-white/60 hover:text-white/90 mb-6 transition-colors"
+            className="flex items-center gap-1 text-[13px] font-medium text-muted-foreground hover:text-foreground mb-6 transition-colors"
           >
             <ChevronLeft className="w-4 h-4" />
             Back
@@ -87,7 +70,7 @@ const BusinessTasks = () => {
                     background: business.logo_url
                       ? 'transparent'
                       : 'linear-gradient(135deg,#8A5CF6,#EC4899)',
-                    boxShadow: '0 0 0 3px rgba(255,255,255,0.25), 0 4px 20px rgba(0,0,0,0.3)',
+                    boxShadow: '0 0 0 2px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.1)',
                   }}
                 >
                   {business.logo_url ? (
@@ -103,15 +86,15 @@ const BusinessTasks = () => {
                   )}
                 </div>
                 {/* Live indicator dot */}
-                <span className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-green-400 border-2 border-white/30" />
+                <span className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-green-400 border-2 border-white" />
               </div>
 
               {/* Name + location */}
               <div>
-                <h1 className="text-[22px] font-extrabold text-white leading-tight tracking-tight">
+                <h1 className="text-[22px] font-extrabold text-foreground leading-tight tracking-tight">
                   {business.business_name}
                 </h1>
-                <p className="flex items-center gap-1 text-[13px] text-white/55 font-medium mt-0.5">
+                <p className="flex items-center gap-1 text-[13px] text-muted-foreground font-medium mt-0.5">
                   <MapPin className="w-3 h-3" />
                   {business.location}
                 </p>
