@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { Link2, Plus, X, CalendarIcon, Infinity, Music2, Users, FileText, Clapperboard, ArrowLeft, Instagram } from 'lucide-react';
+import { Link2, Plus, X, CalendarIcon, Infinity, Music2, Users, FileText, Clapperboard, ArrowLeft, Instagram, Tag } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
@@ -53,6 +53,7 @@ const CreateTask = () => {
   const [loading, setLoading] = useState(false);
   const [indefinite, setIndefinite] = useState(true);
   const [rewardIndefinite, setRewardIndefinite] = useState(true);
+  const [useCustomCode, setUseCustomCode] = useState(false);
   const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
   const [rewardExpiresAt, setRewardExpiresAt] = useState<Date | undefined>(undefined);
   const [formData, setFormData] = useState({
@@ -60,6 +61,7 @@ const CreateTask = () => {
     description: '',
     platform: '' as PlatformType,
     reward_description: '',
+    custom_voucher_prefix: '',
     quantity: '10',
     content_formats: [] as string[],
     inspiration_links: [''] as string[],
@@ -113,6 +115,10 @@ const CreateTask = () => {
     setLoading(true);
     try {
       const filledLinks = formData.inspiration_links.filter(l => l.trim() !== '');
+      const customPrefix = useCustomCode && formData.custom_voucher_prefix.trim()
+        ? formData.custom_voucher_prefix.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+        : null;
+
       const { error } = await (supabase.from('tasks').insert({
         business_id: businessId,
         title: formData.title,
@@ -126,6 +132,7 @@ const CreateTask = () => {
         content_formats: formData.content_formats,
         inspiration_links: filledLinks,
         expires_at: indefinite ? null : expiresAt?.toISOString(),
+        custom_voucher_prefix: customPrefix,
       } as any));
 
       if (error) throw error;
@@ -275,6 +282,49 @@ const CreateTask = () => {
                 className="focus-visible:ring-pink-400"
               />
               <p className="text-xs text-muted-foreground">This is what influencers see as their reward when browsing tasks.</p>
+            </div>
+
+            {/* Custom Voucher Code */}
+            <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <Tag className="w-4 h-4 text-muted-foreground" />
+                  <div>
+                    <p className="text-sm font-medium text-foreground">Custom Code Prefix</p>
+                    <p className="text-xs text-muted-foreground">Use your own brand prefix instead of VRL</p>
+                  </div>
+                </div>
+                <Switch
+                  checked={useCustomCode}
+                  onCheckedChange={(checked) => {
+                    setUseCustomCode(checked);
+                    if (!checked) setFormData(prev => ({ ...prev, custom_voucher_prefix: '' }));
+                  }}
+                />
+              </div>
+              {useCustomCode && (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-2">
+                    <Input
+                      placeholder="e.g. BOBA, PIZZA, SALON"
+                      value={formData.custom_voucher_prefix}
+                      onChange={(e) => setFormData(prev => ({
+                        ...prev,
+                        custom_voucher_prefix: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)
+                      }))}
+                      className="focus-visible:ring-pink-400 font-mono uppercase tracking-widest"
+                      maxLength={10}
+                    />
+                  </div>
+                  <div className="flex items-center gap-2 px-1">
+                    <span className="text-xs text-muted-foreground">Preview:</span>
+                    <span className="text-xs font-mono font-semibold text-foreground bg-muted px-2 py-0.5 rounded border border-border">
+                      {formData.custom_voucher_prefix || 'PREFIX'}-XXXXXX
+                    </span>
+                  </div>
+                  <p className="text-xs text-muted-foreground">Letters and numbers only, up to 10 characters. Each influencer still receives a unique code.</p>
+                </div>
+              )}
             </div>
 
             {/* Reward Expiry */}

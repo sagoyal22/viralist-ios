@@ -858,6 +858,7 @@ export type Database = {
           business_id: string
           content_formats: string[] | null
           created_at: string | null
+          custom_voucher_prefix: string | null
           description: string
           expires_at: string | null
           id: string
@@ -876,6 +877,7 @@ export type Database = {
           business_id: string
           content_formats?: string[] | null
           created_at?: string | null
+          custom_voucher_prefix?: string | null
           description: string
           expires_at?: string | null
           id?: string
@@ -894,6 +896,7 @@ export type Database = {
           business_id?: string
           content_formats?: string[] | null
           created_at?: string | null
+          custom_voucher_prefix?: string | null
           description?: string
           expires_at?: string | null
           id?: string
