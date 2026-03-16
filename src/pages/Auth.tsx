@@ -172,13 +172,15 @@ const Auth = () => {
     setError('');
     setSuccess('');
 
-    // Check if this is admin login
+    // Convert phone number to hidden email if needed
+    const resolvedEmail = resolveSignInEmail(signInData.email);
+
+    // Check if this is admin login (only applies to actual admin email)
     if (checkIfAdminEmail(signInData.email)) {
       try {
-        // Verify password first; do not proceed to OTP if incorrect
         localStorage.setItem('admin_verification_in_progress', '1');
         const { error: pwdError } = await supabase.auth.signInWithPassword({
-          email: signInData.email,
+          email: resolvedEmail,
           password: signInData.password
         });
         if (pwdError) {
@@ -188,10 +190,8 @@ const Auth = () => {
           return;
         }
 
-        // Immediately sign out to enforce OTP verification
         await supabase.auth.signOut({ scope: 'local' });
 
-        // Generate verification code
         const { data: verificationCode, error: codeError } = await supabase.rpc('generate_admin_verification_code', {
           admin_email: signInData.email
         });
@@ -201,7 +201,6 @@ const Auth = () => {
           return;
         }
 
-        // Send verification email via Supabase invoke for reliable CORS/logging
         const { error: sendErr } = await supabase.functions.invoke('send-admin-verification-email', {
           body: { email: signInData.email, verificationCode }
         });
@@ -216,29 +215,30 @@ const Auth = () => {
         setError(error.message || 'Failed to send verification code');
       }
     } else {
-      // Set flag before sign-in to prevent race condition
       localStorage.setItem('business_verification_check', '1');
-      console.log('Starting regular login for:', signInData.email);
-      // Clear any stale business 2FA flags
+      console.log('Starting regular login for:', resolvedEmail);
       localStorage.removeItem('business_verification_in_progress');
       localStorage.removeItem('business_verification_email');
       
-      // Verify password first
       const { error } = await supabase.auth.signInWithPassword({
-        email: signInData.email,
+        email: resolvedEmail,
         password: signInData.password
       });
       if (error) {
         console.error('Login error:', error);
         localStorage.removeItem('business_verification_check');
-        setError(error.message);
+        // Provide a friendly message for phone-based influencer accounts
+        if (error.message?.includes('Invalid login credentials')) {
+          setError('Incorrect credentials. If you signed up with a phone number, please enter your phone. If you signed up with an email, enter your email.');
+        } else {
+          setError(error.message);
+        }
         setLoading(false);
         return;
       }
 
       console.log('Password verification successful');
 
-      // Determine if this user is a business
       const { data: userData } = await supabase.auth.getUser();
       const currentUserId = userData.user?.id;
       console.log('Current user ID:', currentUserId);
@@ -253,18 +253,15 @@ const Auth = () => {
         console.log('Business data check:', businessData);
 
         if (businessData) {
-          // Start business 2FA flow
           console.log('Business account detected, starting 2FA');
           localStorage.setItem('business_verification_in_progress', '1');
-          localStorage.setItem('business_verification_email', signInData.email.trim().toLowerCase());
-          // Persist password temporarily for post-OTP login (session-only)
+          localStorage.setItem('business_verification_email', resolvedEmail.trim().toLowerCase());
           sessionStorage.setItem('business_pending_password', signInData.password);
           localStorage.removeItem('business_verification_check');
           await supabase.auth.signOut({ scope: 'local' });
 
-          // Generate verification code (reuse admin code generator)
           const { data: businessCode, error: codeErr } = await supabase.rpc('generate_admin_verification_code', {
-            admin_email: signInData.email.trim().toLowerCase()
+            admin_email: resolvedEmail.trim().toLowerCase()
           });
           if (codeErr) {
             localStorage.removeItem('business_verification_in_progress');
@@ -273,7 +270,6 @@ const Auth = () => {
             return;
           }
 
-          // Send verification email via Supabase invoke (more reliable than fetch)
           const { error: sendErr } = await supabase.functions.invoke('send-business-login-code', {
             body: { email: signInData.email, verificationCode: businessCode }
           });
@@ -289,13 +285,11 @@ const Auth = () => {
           setLoading(false);
           return;
         } else {
-          // Not a business, clear the check flag
           console.log('Not a business account, login complete');
           localStorage.removeItem('business_verification_check');
         }
       }
 
-      // Regular user (influencer) login completes here; redirect will occur via auth listener
       console.log('Regular login complete, waiting for redirect');
       localStorage.removeItem('business_verification_check');
       setLoading(false);
