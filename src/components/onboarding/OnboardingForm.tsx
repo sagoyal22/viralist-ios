@@ -103,7 +103,7 @@ export const OnboardingForm = () => {
           .update({
             username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
             full_name: formData.fullName,
-            email: formData.email,
+            phone_number: formData.phoneNumber,
             instagram_handle: formData.instagramHandle,
             tiktok_handle: formData.tiktokHandle,
             follower_count: followerCount,
