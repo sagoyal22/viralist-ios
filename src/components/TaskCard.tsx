@@ -92,7 +92,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
         {task.reward_description}
       </p>
 
-      {/* Meta badges: platform + spots + repeatable */}
+      {/* Meta badges: platform + spots + repeatable + content formats */}
       <div className="flex flex-wrap items-center gap-2 mb-3">
         <span className="text-xs font-medium text-gray-400 capitalize">{task.platform}</span>
         <span className="text-gray-200">·</span>
@@ -106,6 +106,14 @@ const TaskCard = ({ task }: TaskCardProps) => {
           <Users className="w-2.5 h-2.5" />
           {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
         </span>
+        {task.content_formats && task.content_formats.map((fmt) => {
+          const icon = fmt === 'Stories' ? <Clapperboard className="w-2.5 h-2.5" /> : fmt === 'Reels' ? <Music2 className="w-2.5 h-2.5" /> : <FileText className="w-2.5 h-2.5" />;
+          return (
+            <span key={fmt} className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-gray-50 text-gray-600 border-gray-200">
+              {icon}{fmt}
+            </span>
+          );
+        })}
         {task.is_repeatable && (
           <span className="inline-flex items-center text-[11px] font-semibold px-2 py-0.5 rounded-full border bg-purple-50 text-purple-500 border-purple-200">
             Repeatable
