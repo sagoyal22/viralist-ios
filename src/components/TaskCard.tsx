@@ -83,13 +83,11 @@ const TaskCard = ({ task }: TaskCardProps) => {
 
         {/* REWARD — primary visual focus */}
         <p
-          className="font-extrabold leading-none mb-5"
+          className="leading-tight mb-5"
           style={{
-            fontSize: 'clamp(1.5rem, 5vw, 2rem)',
-            background: 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
+            fontSize: '22px',
+            fontWeight: 600,
+            color: '#111827',
           }}
         >
           {task.reward_description}
