@@ -284,14 +284,14 @@ const CreateTask = () => {
               <p className="text-xs text-muted-foreground">This is what influencers see as their reward when browsing tasks.</p>
             </div>
 
-            {/* Custom Voucher Code */}
+            {/* Custom Fixed Voucher Code */}
             <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <Tag className="w-4 h-4 text-muted-foreground" />
                   <div>
-                    <p className="text-sm font-medium text-foreground">Custom Code Prefix</p>
-                    <p className="text-xs text-muted-foreground">Use your own brand prefix instead of VRL</p>
+                    <p className="text-sm font-medium text-foreground">Fixed Custom Code</p>
+                    <p className="text-xs text-muted-foreground">Use a specific code from your POS or system instead of a VRL code</p>
                   </div>
                 </div>
                 <Switch
@@ -304,25 +304,27 @@ const CreateTask = () => {
               </div>
               {useCustomCode && (
                 <div className="space-y-2">
-                  <div className="flex items-center gap-2">
-                    <Input
-                      placeholder="e.g. BOBA, PIZZA, SALON"
-                      value={formData.custom_voucher_prefix}
-                      onChange={(e) => setFormData(prev => ({
-                        ...prev,
-                        custom_voucher_prefix: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10)
-                      }))}
-                      className="focus-visible:ring-pink-400 font-mono uppercase tracking-widest"
-                      maxLength={10}
-                    />
+                  <Input
+                    placeholder="e.g. SUMMER2024, FREEBOBA, POS-1234"
+                    value={formData.custom_voucher_prefix}
+                    onChange={(e) => setFormData(prev => ({
+                      ...prev,
+                      custom_voucher_prefix: e.target.value.toUpperCase().replace(/[^A-Z0-9\-_]/g, '').slice(0, 30)
+                    }))}
+                    className="focus-visible:ring-pink-400 font-mono uppercase tracking-widest"
+                    maxLength={30}
+                  />
+                  <div className="flex items-start gap-2 px-1">
+                    <span className="text-xs text-muted-foreground mt-0.5">Every influencer approved for this task will receive this exact code.</span>
                   </div>
-                  <div className="flex items-center gap-2 px-1">
-                    <span className="text-xs text-muted-foreground">Preview:</span>
-                    <span className="text-xs font-mono font-semibold text-foreground bg-muted px-2 py-0.5 rounded border border-border">
-                      {formData.custom_voucher_prefix || 'PREFIX'}-XXXXXX
-                    </span>
-                  </div>
-                  <p className="text-xs text-muted-foreground">Letters and numbers only, up to 10 characters. Each influencer still receives a unique code.</p>
+                  {formData.custom_voucher_prefix && (
+                    <div className="flex items-center gap-2 px-1">
+                      <span className="text-xs text-muted-foreground">Code issued:</span>
+                      <span className="text-xs font-mono font-semibold text-foreground bg-muted px-2 py-0.5 rounded border border-border">
+                        {formData.custom_voucher_prefix}
+                      </span>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
