@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { Link2, Plus, X, CalendarIcon, Infinity, Instagram, Music2, Users, FileText, Clapperboard, ArrowLeft } from 'lucide-react';
+import { Link2, Plus, X, CalendarIcon, Infinity, Music2, Users, FileText, Clapperboard, ArrowLeft, Instagram } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
@@ -28,10 +28,12 @@ const PLATFORMS = [
   { value: 'tiktok' as PlatformType, label: 'TikTok', icon: <Music2 className="w-4 h-4" /> },
 ];
 
-const SectionCard = ({ step, title, description, children }: { step: number; title: string; description: string; children: React.ReactNode }) => (
+const SectionCard = ({ step, title, description, children }: {
+  step: number; title: string; description: string; children: React.ReactNode;
+}) => (
   <div className="rounded-2xl border border-border bg-card shadow-sm p-6 space-y-4">
     <div className="flex items-start gap-3">
-      <span className="flex-shrink-0 w-7 h-7 rounded-full bg-primary text-primary-foreground text-xs font-bold flex items-center justify-center mt-0.5">
+      <span className="flex-shrink-0 w-7 h-7 rounded-full bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white text-xs font-bold flex items-center justify-center mt-0.5 shadow-sm">
         {step}
       </span>
       <div>
@@ -99,12 +101,10 @@ const CreateTask = () => {
       toast({ title: "Platform required", description: "Please select a platform.", variant: "destructive" });
       return;
     }
-
     if (!indefinite && !expiresAt) {
       toast({ title: "Expiration date required", description: "Please select a date or choose indefinite.", variant: "destructive" });
       return;
     }
-
     if (!rewardIndefinite && !rewardExpiresAt) {
       toast({ title: "Reward expiry required", description: "Please select a reward expiry date or choose indefinite.", variant: "destructive" });
       return;
@@ -141,21 +141,21 @@ const CreateTask = () => {
 
   return (
     <div className="min-h-screen bg-muted/30">
-      {/* Header */}
-      <div className="bg-card border-b border-border sticky top-0 z-10">
-        <div className="max-w-2xl mx-auto px-6 py-4 flex items-center gap-4">
+      {/* Gradient header bar */}
+      <div className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400">
+        <div className="max-w-2xl mx-auto px-6 py-5 flex items-center gap-4">
           <Button
             type="button"
             variant="ghost"
             size="icon"
-            className="rounded-full"
+            className="rounded-full text-white hover:bg-white/20"
             onClick={() => navigate(`/business/${businessId}/dashboard`)}
           >
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-lg font-bold text-foreground">Create New Task</h1>
-            <p className="text-xs text-muted-foreground">Build a campaign for influencers</p>
+            <h1 className="text-xl font-bold text-white">Create New Task</h1>
+            <p className="text-xs text-white/75">Build a campaign for influencers</p>
           </div>
         </div>
       </div>
@@ -173,6 +173,7 @@ const CreateTask = () => {
                 placeholder="e.g. Post about our new menu item"
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
+                className="focus-visible:ring-pink-400"
               />
             </div>
             <div className="space-y-1.5">
@@ -183,13 +184,13 @@ const CreateTask = () => {
                 placeholder="Describe what you want influencers to create..."
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="min-h-[90px] resize-none"
+                className="min-h-[90px] resize-none focus-visible:ring-pink-400"
               />
             </div>
           </div>
         </SectionCard>
 
-        {/* Step 2: Content */}
+        {/* Step 2: Content Format */}
         <SectionCard step={2} title="Content Format" description="What type of content should creators post?">
           <div className="flex gap-2 flex-wrap">
             {CONTENT_FORMATS.map(({ label, icon }) => {
@@ -202,8 +203,8 @@ const CreateTask = () => {
                   className={cn(
                     'flex items-center gap-2 px-4 py-2 rounded-xl border text-sm font-medium transition-all',
                     selected
-                      ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-                      : 'bg-background text-foreground border-border hover:border-primary/50'
+                      ? 'bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 text-white border-transparent shadow-sm'
+                      : 'bg-background text-foreground border-border hover:border-pink-400/60'
                   )}
                 >
                   {icon}
@@ -230,8 +231,8 @@ const CreateTask = () => {
                       className={cn(
                         'flex items-center gap-2 px-5 py-2.5 rounded-xl border text-sm font-medium transition-all flex-1 justify-center',
                         selected
-                          ? 'bg-primary text-primary-foreground border-primary shadow-sm'
-                          : 'bg-background text-foreground border-border hover:border-primary/50'
+                          ? 'bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 text-white border-transparent shadow-sm'
+                          : 'bg-background text-foreground border-border hover:border-pink-400/60'
                       )}
                     >
                       {icon}
@@ -254,7 +255,7 @@ const CreateTask = () => {
                 placeholder="10"
                 value={formData.quantity}
                 onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
-                className="max-w-[160px]"
+                className="max-w-[160px] focus-visible:ring-pink-400"
               />
             </div>
           </div>
@@ -271,6 +272,7 @@ const CreateTask = () => {
                 placeholder="e.g. 1 Boba drink of choice"
                 value={formData.reward_description}
                 onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
+                className="focus-visible:ring-pink-400"
               />
               <p className="text-xs text-muted-foreground">This is what influencers see as their reward when browsing tasks.</p>
             </div>
@@ -334,6 +336,7 @@ const CreateTask = () => {
                   placeholder="https://..."
                   value={link}
                   onChange={(e) => updateLink(index, e.target.value)}
+                  className="focus-visible:ring-pink-400"
                 />
                 {formData.inspiration_links.length > 1 && (
                   <Button
@@ -352,7 +355,7 @@ const CreateTask = () => {
               type="button"
               variant="ghost"
               size="sm"
-              className="text-muted-foreground hover:text-foreground gap-1.5 px-0 text-xs"
+              className="text-pink-500 hover:text-purple-600 gap-1.5 px-0 text-xs font-medium"
               onClick={addLink}
             >
               <Plus className="w-3.5 h-3.5" />
@@ -407,7 +410,7 @@ const CreateTask = () => {
         <div className="pt-2 pb-8">
           <Button
             type="submit"
-            className="w-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:brightness-110 text-white font-bold py-6 text-base transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
+            className="w-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:brightness-110 text-white font-bold py-6 text-base transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
             disabled={loading}
           >
             {loading ? 'Creating Task...' : 'Launch Task →'}
