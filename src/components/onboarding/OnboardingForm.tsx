@@ -20,7 +20,7 @@ export const OnboardingForm = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<OnboardingFormData>({
     fullName: '',
-    email: user?.email || '',
+    phoneNumber: '',
     instagramHandle: '',
     tiktokHandle: '',
     followerCount: '',
