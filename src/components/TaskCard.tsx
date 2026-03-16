@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { linkifyText } from '@/utils/linkifyText';
+import { differenceInDays, differenceInHours } from 'date-fns';
 
 interface Task {
   id: string;
@@ -13,6 +14,7 @@ interface Task {
   platform: string;
   quantity: number;
   is_repeatable: boolean;
+  expires_at?: string | null;
 }
 
 interface TaskCardProps {
@@ -23,14 +25,57 @@ const TaskCard = ({ task }: TaskCardProps) => {
   const navigate = useNavigate();
   const [expanded, setExpanded] = useState(false);
 
+  const getExpiryBadge = () => {
+    if (!task.expires_at) return null;
+    const now = new Date();
+    const expiry = new Date(task.expires_at);
+    const daysLeft = differenceInDays(expiry, now);
+    const hoursLeft = differenceInHours(expiry, now);
+
+    if (hoursLeft <= 0) return null; // already expired, shouldn't be shown
+
+    let label: string;
+    let urgency: 'critical' | 'warning' | 'normal';
+
+    if (hoursLeft < 24) {
+      label = `${hoursLeft}h left`;
+      urgency = 'critical';
+    } else if (daysLeft <= 3) {
+      label = `${daysLeft}d left`;
+      urgency = 'critical';
+    } else if (daysLeft <= 7) {
+      label = `${daysLeft} days left`;
+      urgency = 'warning';
+    } else {
+      label = `${daysLeft} days left`;
+      urgency = 'normal';
+    }
+
+    const styles = {
+      critical: 'bg-red-50 text-red-600 border-red-200',
+      warning: 'bg-orange-50 text-orange-600 border-orange-200',
+      normal: 'bg-purple-50 text-purple-600 border-purple-200',
+    };
+
+    return (
+      <span className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full border ${styles[urgency]}`}>
+        <Clock className="w-2.5 h-2.5" />
+        {label}
+      </span>
+    );
+  };
+
   return (
     <div className="bg-white rounded-2xl p-7 border border-black/5 animate-fade-in" style={{
       boxShadow: '0px 4px 20px rgba(0,0,0,0.07)',
     }}>
-      {/* Task title — small, subtle */}
-      <p className="text-base sm:text-lg font-semibold text-gray-900 leading-snug mb-3">
-        {task.title}
-      </p>
+      {/* Task title + expiry badge */}
+      <div className="flex items-start justify-between gap-2 mb-3">
+        <p className="text-base sm:text-lg font-semibold text-gray-900 leading-snug">
+          {task.title}
+        </p>
+        {getExpiryBadge()}
+      </div>
 
       {/* Reward — dominant focal point */}
       <p
