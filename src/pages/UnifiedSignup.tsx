@@ -62,10 +62,23 @@ const UnifiedSignup = () => {
     setError('');
 
     try {
-      console.log('Starting signup process for:', accountType, formData.email);
+      let emailToUse = formData.email;
+
+      if (accountType === 'influencer') {
+        const rawPhone = formData.phoneNumber.replace(/\D/g, '');
+        if (rawPhone.length < 10) {
+          setError('Please enter a valid phone number (at least 10 digits).');
+          setLoading(false);
+          return;
+        }
+        emailToUse = `${rawPhone}@viralist.app`;
+        localStorage.setItem('influencer_signup_phone', formData.phoneNumber.trim());
+      }
+
+      console.log('Starting signup process for:', accountType);
       
       // Sign up the user
-      const { data: signUpData, error: signUpError } = await signUp(formData.email, formData.password);
+      const { data: signUpData, error: signUpError } = await signUp(emailToUse, formData.password);
       
       if (signUpError) {
         console.error('Signup error:', signUpError);
