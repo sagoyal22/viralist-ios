@@ -586,14 +586,18 @@ const Auth = () => {
                 <CardContent>
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
-                      <Label htmlFor="signin-email">Email</Label>
-                      <Input id="signin-email" type="email" value={signInData.email} onChange={e => {
-                        setSignInData({
-                          ...signInData,
-                          email: e.target.value
-                        });
-                        checkIfAdminEmail(e.target.value);
-                      }} required />
+                      <Label htmlFor="signin-email">Email or Phone Number</Label>
+                      <Input
+                        id="signin-email"
+                        type="text"
+                        placeholder="email@example.com or (555) 123-4567"
+                        value={signInData.email}
+                        onChange={e => {
+                          setSignInData({ ...signInData, email: e.target.value });
+                          checkIfAdminEmail(e.target.value);
+                        }}
+                        required
+                      />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="signin-password">Password</Label>
