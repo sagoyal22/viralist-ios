@@ -154,6 +154,18 @@ const Auth = () => {
     setIsAdminLogin(isAdmin);
     return isAdmin;
   };
+
+  // Resolve the email to use for Supabase sign-in:
+  // If the input looks like a phone number, convert it to the hidden @viralist.app email.
+  // Otherwise treat it as a regular email.
+  const resolveSignInEmail = (input: string): string => {
+    const stripped = input.replace(/\D/g, '');
+    const looksLikePhone = stripped.length >= 10 && !/[@.]/.test(input);
+    if (looksLikePhone) {
+      return `${stripped}@viralist.app`;
+    }
+    return input;
+  };
   const handleSignIn = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
