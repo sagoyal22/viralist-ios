@@ -211,11 +211,14 @@ const TaskSubmission = () => {
 
         {/* ── Hero: Task Brief ── */}
         <div className="rounded-[20px] bg-[#F9FAFB] border border-border p-5 mb-2">
-          <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-2">Task Details</p>
-          <h2 className="text-[20px] font-bold text-[#111827] leading-snug mb-4">{task?.title}</h2>
 
-          {/* Reward — hero element */}
-          <p className="text-[26px] font-bold text-[#111827] leading-tight mb-4">{task?.reward_description}</p>
+          {/* Task idea */}
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Task idea</p>
+          <h2 className="text-[17px] font-bold text-[#111827] leading-snug mb-4">{task?.title}</h2>
+
+          {/* Reward */}
+          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Reward</p>
+          <p className="text-[18px] font-semibold text-[#111827] leading-tight mb-4">{task?.reward_description}</p>
 
           {/* Chips */}
           <div className="flex flex-wrap gap-1.5 mb-4">
