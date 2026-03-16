@@ -53,19 +53,10 @@ const BusinessTasks = () => {
         <div
           className="absolute inset-0"
           style={{
-            background: business?.logo_url
-              ? 'linear-gradient(160deg, #1a1a2e 0%, #2d1b4e 50%, #1a1a2e 100%)'
-              : 'linear-gradient(160deg, #7C3AED 0%, #DB2777 55%, #F97316 100%)',
+            background: 'linear-gradient(160deg, #7C3AED 0%, #DB2777 55%, #F97316 100%)',
           }}
         />
 
-        {/* logo blurred bg glow — only when logo exists */}
-        {business?.logo_url && (
-          <div
-            className="absolute inset-0 opacity-20 bg-cover bg-center blur-2xl scale-110"
-            style={{ backgroundImage: `url(${business.logo_url})` }}
-          />
-        )}
 
         {/* subtle noise overlay for texture */}
         <div className="absolute inset-0 opacity-[0.04]" style={{
