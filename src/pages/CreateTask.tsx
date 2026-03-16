@@ -115,6 +115,10 @@ const CreateTask = () => {
     setLoading(true);
     try {
       const filledLinks = formData.inspiration_links.filter(l => l.trim() !== '');
+      const customPrefix = useCustomCode && formData.custom_voucher_prefix.trim()
+        ? formData.custom_voucher_prefix.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
+        : null;
+
       const { error } = await (supabase.from('tasks').insert({
         business_id: businessId,
         title: formData.title,
@@ -128,6 +132,7 @@ const CreateTask = () => {
         content_formats: formData.content_formats,
         inspiration_links: filledLinks,
         expires_at: indefinite ? null : expiresAt?.toISOString(),
+        custom_voucher_prefix: customPrefix,
       } as any));
 
       if (error) throw error;
