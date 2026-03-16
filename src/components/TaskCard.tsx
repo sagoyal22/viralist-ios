@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronUp } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { linkifyText } from '@/utils/linkifyText';
+import { differenceInDays, differenceInHours } from 'date-fns';
 
 interface Task {
   id: string;
@@ -13,6 +14,7 @@ interface Task {
   platform: string;
   quantity: number;
   is_repeatable: boolean;
+  expires_at?: string | null;
 }
 
 interface TaskCardProps {
