@@ -26,6 +26,7 @@ const UnifiedSignup = () => {
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
+    phoneNumber: '',
     password: '',
     businessName: '',
     location: '',

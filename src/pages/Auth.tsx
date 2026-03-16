@@ -35,6 +35,7 @@ const Auth = () => {
   });
   const [signUpData, setSignUpData] = useState({
     email: '',
+    phoneNumber: '',
     password: ''
   });
 
