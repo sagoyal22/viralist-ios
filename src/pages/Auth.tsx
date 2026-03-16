@@ -631,22 +631,31 @@ const Auth = () => {
                     </RadioGroup>
                   </div>
 
+                  {accountType === 'influencer' ? (
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-phone">Phone Number *</Label>
+                      <Input
+                        id="signup-phone"
+                        type="tel"
+                        placeholder="e.g. (555) 123-4567"
+                        value={signUpData.phoneNumber}
+                        onChange={e => setSignUpData({ ...signUpData, phoneNumber: e.target.value })}
+                        required
+                      />
+                      <p className="text-xs text-muted-foreground">We'll text you a confirmation link and reward alerts here.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-email">Email *</Label>
+                      <Input id="signup-email" type="email" value={signUpData.email} onChange={e => setSignUpData({ ...signUpData, email: e.target.value })} required />
+                      <p className="text-xs text-muted-foreground">
+                        <strong>Using a .edu email?</strong> If you don't see your confirmation link within 2–3 minutes, check your Spam folder or use a personal email address.
+                      </p>
+                    </div>
+                  )}
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
-                    <Input id="signup-email" type="email" value={signUpData.email} onChange={e => setSignUpData({
-                    ...signUpData,
-                    email: e.target.value
-                  })} required />
-                    <p className="text-xs text-muted-foreground">
-                      <strong>Using a .edu email?</strong> If you don't see your confirmation link within 2–3 minutes, check your Spam folder or use a personal email address.
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-password">Password</Label>
-                    <Input id="signup-password" type="password" value={signUpData.password} onChange={e => setSignUpData({
-                    ...signUpData,
-                    password: e.target.value
-                  })} required />
+                    <Label htmlFor="signup-password">Password *</Label>
+                    <Input id="signup-password" type="password" value={signUpData.password} onChange={e => setSignUpData({ ...signUpData, password: e.target.value })} required />
                   </div>
 
                   {(error || success) && <>
