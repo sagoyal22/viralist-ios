@@ -123,6 +123,8 @@ const InfluencerSignup = () => {
         console.warn('SMS send failed (non-blocking):', smsErr);
       }
 
+      localStorage.removeItem('influencer_signup_phone');
+
       toast({
         title: "Profile Created",
         description: "Your influencer profile has been created! Check your phone for a confirmation text.",
