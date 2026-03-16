@@ -4,14 +4,19 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Link2, Plus, X } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Link2, Plus, X, CalendarIcon, Infinity } from 'lucide-react';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlatformType = Database['public']['Enums']['platform_type'];
@@ -24,6 +29,8 @@ const CreateTask = () => {
   const navigate = useNavigate();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [indefinite, setIndefinite] = useState(true);
+  const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -71,6 +78,15 @@ const CreateTask = () => {
       return;
     }
 
+    if (!indefinite && !expiresAt) {
+      toast({
+        title: "Expiration date required",
+        description: "Please select an expiration date or choose indefinite.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -90,6 +106,7 @@ const CreateTask = () => {
           status: 'live',
           content_formats: formData.content_formats,
           inspiration_links: filledLinks,
+          expires_at: indefinite ? null : expiresAt?.toISOString(),
         } as any));
 
       if (error) throw error;
@@ -201,20 +218,20 @@ const CreateTask = () => {
               <Label className="text-sm font-semibold text-foreground">Content Format *</Label>
               <p className="text-xs text-muted-foreground -mt-1">What kind of content should creators post?</p>
               <div className="flex gap-2 flex-wrap">
-                {CONTENT_FORMATS.map(format => {
-                  const selected = formData.content_formats.includes(format);
+                {CONTENT_FORMATS.map(fmt => {
+                  const selected = formData.content_formats.includes(fmt);
                   return (
                     <button
-                      key={format}
+                      key={fmt}
                       type="button"
-                      onClick={() => toggleFormat(format)}
+                      onClick={() => toggleFormat(fmt)}
                       className={`px-4 py-1.5 rounded-full border text-sm font-medium transition-all ${
                         selected
                           ? 'bg-foreground text-background border-foreground'
                           : 'bg-background text-foreground border-border hover:border-foreground/50'
                       }`}
                     >
-                      {format}
+                      {fmt}
                     </button>
                   );
                 })}
@@ -264,6 +281,56 @@ const CreateTask = () => {
                 onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
               />
               <p className="text-xs text-muted-foreground">This is what will be displayed to influencers as their reward</p>
+            </div>
+
+            {/* Expiration Date */}
+            <div className="space-y-3">
+              <Label className="text-sm font-semibold text-foreground">Task Expiration</Label>
+              <p className="text-xs text-muted-foreground -mt-1">Set a date when this task stops being visible to influencers, or keep it running indefinitely.</p>
+              <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted/30">
+                <div className="flex items-center gap-2">
+                  <Infinity className="w-4 h-4 text-muted-foreground" />
+                  <span className="text-sm font-medium text-foreground">Indefinite</span>
+                  <span className="text-xs text-muted-foreground">(no end date)</span>
+                </div>
+                <Switch
+                  checked={indefinite}
+                  onCheckedChange={(checked) => {
+                    setIndefinite(checked);
+                    if (checked) setExpiresAt(undefined);
+                  }}
+                />
+              </div>
+
+              {!indefinite && (
+                <div className="space-y-2">
+                  <Label className="text-sm text-muted-foreground">Expiration Date *</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        className={cn(
+                          'w-full justify-start text-left font-normal',
+                          !expiresAt && 'text-muted-foreground'
+                        )}
+                      >
+                        <CalendarIcon className="mr-2 h-4 w-4" />
+                        {expiresAt ? format(expiresAt, 'PPP') : 'Pick a date'}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-auto p-0" align="start">
+                      <Calendar
+                        mode="single"
+                        selected={expiresAt}
+                        onSelect={setExpiresAt}
+                        disabled={(date) => date < new Date()}
+                        initialFocus
+                        className="pointer-events-auto"
+                      />
+                    </PopoverContent>
+                  </Popover>
+                </div>
+              )}
             </div>
 
             {/* Info banner */}
