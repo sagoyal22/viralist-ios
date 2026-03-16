@@ -20,7 +20,7 @@ const InfluencerSignup = () => {
   
   const [formData, setFormData] = useState({
     fullName: '',
-    phoneNumber: '',
+    phoneNumber: localStorage.getItem('influencer_signup_phone') || '',
     instagramHandle: '',
     tiktokHandle: '',
     followerCount: '',
@@ -122,6 +122,8 @@ const InfluencerSignup = () => {
         // Non-blocking: profile is created even if SMS fails
         console.warn('SMS send failed (non-blocking):', smsErr);
       }
+
+      localStorage.removeItem('influencer_signup_phone');
 
       toast({
         title: "Profile Created",

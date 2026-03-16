@@ -35,6 +35,7 @@ const Auth = () => {
   });
   const [signUpData, setSignUpData] = useState({
     email: '',
+    phoneNumber: '',
     password: ''
   });
 
@@ -402,12 +403,30 @@ const Auth = () => {
     localStorage.setItem('signupUserType', accountType);
     localStorage.setItem('signupStep', 'step1');
 
-    // Both business and influencer accounts use the same Supabase confirmation email flow
-    const { error } = await signUp(signUpData.email, signUpData.password);
+    let emailToUse = signUpData.email;
+
+    if (accountType === 'influencer') {
+      // Validate phone number
+      const rawPhone = signUpData.phoneNumber.replace(/\D/g, '');
+      if (rawPhone.length < 10) {
+        setError('Please enter a valid phone number (at least 10 digits).');
+        setLoading(false);
+        localStorage.removeItem('signupUserType');
+        localStorage.removeItem('signupStep');
+        return;
+      }
+      // Auto-generate a hidden email from phone for Supabase Auth
+      emailToUse = `${rawPhone}@viralist.app`;
+      // Store phone in localStorage so the onboarding page can pre-fill it
+      localStorage.setItem('influencer_signup_phone', signUpData.phoneNumber.trim());
+    }
+
+    const { error } = await signUp(emailToUse, signUpData.password);
     if (error) {
-      // Handle "User already registered" error with helpful message
       if (error.message?.includes('already registered') || error.message?.includes('already been registered')) {
-        setError('This email is already registered. Please sign in instead or use "Forgot Password" if needed.');
+        setError(accountType === 'influencer'
+          ? 'This phone number is already registered. Please sign in instead.'
+          : 'This email is already registered. Please sign in instead or use "Forgot Password" if needed.');
       } else {
         setError(error.message);
       }
@@ -415,7 +434,9 @@ const Auth = () => {
       localStorage.removeItem('signupStep');
     } else {
       setError('');
-      const successMessage = 'Please check your email to confirm your account! The link will expire in 1 hour.';
+      const successMessage = accountType === 'influencer'
+        ? 'Please check your email to confirm your account! The link will expire in 1 hour.'
+        : 'Please check your email to confirm your account! The link will expire in 1 hour.';
       setSuccess(successMessage);
       toast({
         title: "Check your email!",
@@ -610,22 +631,31 @@ const Auth = () => {
                     </RadioGroup>
                   </div>
 
+                  {accountType === 'influencer' ? (
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-phone">Phone Number *</Label>
+                      <Input
+                        id="signup-phone"
+                        type="tel"
+                        placeholder="e.g. (555) 123-4567"
+                        value={signUpData.phoneNumber}
+                        onChange={e => setSignUpData({ ...signUpData, phoneNumber: e.target.value })}
+                        required
+                      />
+                      <p className="text-xs text-muted-foreground">We'll text you a confirmation link and reward alerts here.</p>
+                    </div>
+                  ) : (
+                    <div className="space-y-2">
+                      <Label htmlFor="signup-email">Email *</Label>
+                      <Input id="signup-email" type="email" value={signUpData.email} onChange={e => setSignUpData({ ...signUpData, email: e.target.value })} required />
+                      <p className="text-xs text-muted-foreground">
+                        <strong>Using a .edu email?</strong> If you don't see your confirmation link within 2–3 minutes, check your Spam folder or use a personal email address.
+                      </p>
+                    </div>
+                  )}
                   <div className="space-y-2">
-                    <Label htmlFor="signup-email">Email</Label>
-                    <Input id="signup-email" type="email" value={signUpData.email} onChange={e => setSignUpData({
-                    ...signUpData,
-                    email: e.target.value
-                  })} required />
-                    <p className="text-xs text-muted-foreground">
-                      <strong>Using a .edu email?</strong> If you don't see your confirmation link within 2–3 minutes, check your Spam folder or use a personal email address.
-                    </p>
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="signup-password">Password</Label>
-                    <Input id="signup-password" type="password" value={signUpData.password} onChange={e => setSignUpData({
-                    ...signUpData,
-                    password: e.target.value
-                  })} required />
+                    <Label htmlFor="signup-password">Password *</Label>
+                    <Input id="signup-password" type="password" value={signUpData.password} onChange={e => setSignUpData({ ...signUpData, password: e.target.value })} required />
                   </div>
 
                   {(error || success) && <>
