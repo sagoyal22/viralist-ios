@@ -423,9 +423,9 @@ const AdminSubmissions = () => {
                         )}
                         
                         {submission.tips_comments && (
-                          <div>
-                            <span className="font-medium">Comments:</span>
-                            <p className="mt-1 text-gray-600">{submission.tips_comments}</p>
+                          <div className="rounded-lg border border-blue-200 bg-blue-50 p-3">
+                            <p className="text-xs font-semibold text-blue-600 uppercase tracking-wider mb-1">📝 Note from Influencer</p>
+                            <p className="text-sm text-blue-900">{submission.tips_comments}</p>
                           </div>
                         )}
                         

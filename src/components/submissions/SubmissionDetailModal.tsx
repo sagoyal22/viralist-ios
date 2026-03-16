@@ -160,7 +160,8 @@ export const SubmissionDetailModal = ({ submission, isOpen, onClose }: Submissio
             {submission.tips_comments && (
               <div>
                 <p className="text-[11px] uppercase tracking-wider text-gray-400 mb-1">Notes</p>
-                <div className="bg-gray-50 rounded-lg p-2.5 text-[13px] text-gray-700">
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-2.5 text-[13px] text-blue-900">
+                  <p className="text-[10px] font-semibold text-blue-500 uppercase tracking-wider mb-1">📝 Note from Influencer</p>
                   {submission.tips_comments}
                 </div>
               </div>
@@ -284,8 +285,9 @@ export const SubmissionDetailModal = ({ submission, isOpen, onClose }: Submissio
             {/* Additional Notes */}
             {submission.tips_comments && (
               <div className="mb-6">
-                <h4 className="font-bold text-sm mb-3 text-black">Additional Notes</h4>
-                <div className="bg-gray-50 rounded-lg p-3 text-gray-700 text-sm">
+                <h4 className="font-bold text-sm mb-3 text-black">Note from Influencer</h4>
+                <div className="bg-blue-50 border border-blue-200 rounded-lg p-3 text-sm text-blue-900">
+                  <p className="text-[11px] font-semibold text-blue-500 uppercase tracking-wider mb-1.5">📝 Message</p>
                   {submission.tips_comments}
                 </div>
               </div>

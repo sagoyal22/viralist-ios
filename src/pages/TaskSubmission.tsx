@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
-import { ArrowLeft, Clock, ChevronDown, ChevronUp, Users } from 'lucide-react';
+import { ArrowLeft, Clock, ChevronDown, ChevronUp, Users, Link2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { linkifyText } from '@/utils/linkifyText';
 
@@ -349,6 +349,28 @@ const TaskSubmission = () => {
               <p className="text-xs md:text-sm font-semibold text-black mb-1 md:mb-2">Task Description</p>
               <p className="text-xs md:text-sm text-black/60 leading-snug md:leading-relaxed">{task?.description ? linkifyText(task.description) : null}</p>
             </div>
+
+            {/* Inspiration Links */}
+            {task?.inspiration_links && task.inspiration_links.length > 0 && (
+              <div className="mt-3 rounded-xl border border-purple-100 bg-purple-50/60 p-3 space-y-1.5">
+                <p className="flex items-center gap-1.5 text-[10px] md:text-[11px] font-semibold uppercase tracking-wider text-purple-500 mb-2">
+                  <Link2 className="w-3 h-3" />
+                  Inspiration Links
+                </p>
+                {task.inspiration_links.map((link: string, i: number) => (
+                  <a
+                    key={i}
+                    href={link}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-2 text-[11px] md:text-[12px] text-purple-700 hover:text-pink-600 font-medium break-all transition-colors"
+                  >
+                    <span className="shrink-0 w-4 h-4 rounded-full bg-purple-100 flex items-center justify-center text-[9px] font-bold text-purple-500">{i + 1}</span>
+                    {link.replace(/^https?:\/\//, '').replace(/\/$/, '')}
+                  </a>
+                ))}
+              </div>
+            )}
           </div>
         </div>
 
