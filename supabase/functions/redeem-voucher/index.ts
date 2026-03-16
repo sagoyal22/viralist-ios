@@ -44,6 +44,43 @@ serve(async (req) => {
       );
     }
 
+    // Check for expired voucher after DB lookup
+    // The DB function returns success/failure; we additionally check expiry here
+    if (data?.success) {
+      // Re-check the voucher to see if it has expires_at
+      const normalizedCode = code.toUpperCase().trim();
+      const { data: voucherCheck } = await supabase
+        .from('vouchers')
+        .select('expires_at, status')
+        .eq('code', normalizedCode)
+        .single();
+
+      if (voucherCheck?.expires_at && new Date(voucherCheck.expires_at) < new Date()) {
+        // Voucher has expired — mark it expired and reject
+        await supabase
+          .from('vouchers')
+          .update({ status: 'expired' })
+          .eq('code', normalizedCode);
+
+        // Log the failed attempt
+        await supabase.from('voucher_redemptions').insert({
+          business_id: businessId,
+          code: normalizedCode,
+          outcome: 'expired',
+          redeemed_by: staff || null,
+        });
+
+        return new Response(
+          JSON.stringify({
+            success: false,
+            outcome: 'expired',
+            message: 'This voucher code has expired and can no longer be redeemed.'
+          }),
+          { status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' } }
+        );
+      }
+    }
+
     console.log('Redemption result:', data);
 
     return new Response(

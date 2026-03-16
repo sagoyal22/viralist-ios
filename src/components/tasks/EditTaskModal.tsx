@@ -7,7 +7,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Link2, Plus, X } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
+import { Calendar } from '@/components/ui/calendar';
+import { Link2, Plus, X, CalendarIcon, Infinity } from 'lucide-react';
+import { format } from 'date-fns';
+import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
 
 type PlatformType = Database['public']['Enums']['platform_type'];
@@ -27,6 +32,7 @@ interface Task {
   updated_at: string;
   content_formats?: string[];
   inspiration_links?: string[];
+  expires_at?: string | null;
 }
 
 interface EditTaskModalProps {
@@ -39,6 +45,8 @@ interface EditTaskModalProps {
 export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditTaskModalProps) => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
+  const [indefinite, setIndefinite] = useState(true);
+  const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
   const [formData, setFormData] = useState({
     title: '',
     description: '',
@@ -55,6 +63,9 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
 
   useEffect(() => {
     if (task) {
+      const hasExpiry = !!task.expires_at;
+      setIndefinite(!hasExpiry);
+      setExpiresAt(hasExpiry ? new Date(task.expires_at!) : undefined);
       setFormData({
         title: task.title,
         description: task.description,
@@ -68,12 +79,12 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
     }
   }, [task]);
 
-  const toggleFormat = (format: string) => {
+  const toggleFormat = (fmt: string) => {
     setFormData(prev => ({
       ...prev,
-      content_formats: prev.content_formats.includes(format)
-        ? prev.content_formats.filter(f => f !== format)
-        : [...prev.content_formats, format],
+      content_formats: prev.content_formats.includes(fmt)
+        ? prev.content_formats.filter(f => f !== fmt)
+        : [...prev.content_formats, fmt],
     }));
   };
 
@@ -100,6 +111,15 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
     if (e) e.preventDefault();
     if (!task) return;
 
+    if (!indefinite && !expiresAt) {
+      toast({
+        title: "Expiration date required",
+        description: "Please select an expiration date or choose indefinite.",
+        variant: "destructive"
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -117,6 +137,7 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
           updated_at: new Date().toISOString(),
           content_formats: formData.content_formats,
           inspiration_links: filledLinks,
+          expires_at: indefinite ? null : expiresAt?.toISOString(),
         } as any)
         .eq('id', task.id)
         .select()
@@ -230,20 +251,20 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
             <Label className="text-sm font-semibold text-foreground">Content Format</Label>
             <p className="text-xs text-muted-foreground -mt-1">What kind of content should creators post?</p>
             <div className="flex gap-2 flex-wrap">
-              {CONTENT_FORMATS.map(format => {
-                const selected = formData.content_formats.includes(format);
+              {CONTENT_FORMATS.map(fmt => {
+                const selected = formData.content_formats.includes(fmt);
                 return (
                   <button
-                    key={format}
+                    key={fmt}
                     type="button"
-                    onClick={() => toggleFormat(format)}
+                    onClick={() => toggleFormat(fmt)}
                     className={`px-4 py-1.5 rounded-full border text-sm font-medium transition-all ${
                       selected
                         ? 'bg-foreground text-background border-foreground'
                         : 'bg-background text-foreground border-border hover:border-foreground/50'
                     }`}
                   >
-                    {format}
+                    {fmt}
                   </button>
                 );
               })}
@@ -309,6 +330,56 @@ export const EditTaskModal = ({ open, onOpenChange, task, onTaskUpdated }: EditT
                 ))}
               </SelectContent>
             </Select>
+          </div>
+
+          {/* Expiration Date */}
+          <div className="space-y-3">
+            <Label className="text-sm font-semibold text-foreground">Task Expiration</Label>
+            <p className="text-xs text-muted-foreground -mt-1">Control when this task stops being visible to influencers.</p>
+            <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted/30">
+              <div className="flex items-center gap-2">
+                <Infinity className="w-4 h-4 text-muted-foreground" />
+                <span className="text-sm font-medium text-foreground">Indefinite</span>
+                <span className="text-xs text-muted-foreground">(no end date)</span>
+              </div>
+              <Switch
+                checked={indefinite}
+                onCheckedChange={(checked) => {
+                  setIndefinite(checked);
+                  if (checked) setExpiresAt(undefined);
+                }}
+              />
+            </div>
+
+            {!indefinite && (
+              <div className="space-y-2">
+                <Label className="text-sm text-muted-foreground">Expiration Date *</Label>
+                <Popover>
+                  <PopoverTrigger asChild>
+                    <Button
+                      variant="outline"
+                      className={cn(
+                        'w-full justify-start text-left font-normal',
+                        !expiresAt && 'text-muted-foreground'
+                      )}
+                    >
+                      <CalendarIcon className="mr-2 h-4 w-4" />
+                      {expiresAt ? format(expiresAt, 'PPP') : 'Pick a date'}
+                    </Button>
+                  </PopoverTrigger>
+                  <PopoverContent className="w-auto p-0" align="start">
+                    <Calendar
+                      mode="single"
+                      selected={expiresAt}
+                      onSelect={setExpiresAt}
+                      disabled={(date) => date < new Date()}
+                      initialFocus
+                      className="pointer-events-auto"
+                    />
+                  </PopoverContent>
+                </Popover>
+              </div>
+            )}
           </div>
 
           <div className="p-4 bg-gradient-to-r from-blue-50 to-purple-50 border border-blue-200 rounded-lg">

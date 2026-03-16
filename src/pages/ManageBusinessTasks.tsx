@@ -298,7 +298,22 @@ const ManageBusinessTasks = () => {
                 {/* Footer row */}
                 <div className="flex items-center justify-between text-xs text-gray-500 pt-4 border-t border-gray-100">
                   <span>Created: {new Date(task.created_at).toLocaleDateString()}</span>
-                  <span>Last updated: {new Date(task.updated_at || task.created_at).toLocaleDateString()}</span>
+                  <div className="flex items-center gap-2">
+                    {task.expires_at ? (
+                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${
+                        new Date(task.expires_at) < new Date()
+                          ? 'bg-red-50 text-red-600'
+                          : 'bg-orange-50 text-orange-600'
+                      }`}>
+                        {new Date(task.expires_at) < new Date() ? '⏰ Expired' : `⏳ Expires ${new Date(task.expires_at).toLocaleDateString()}`}
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-gray-50 text-gray-500">
+                        ∞ Indefinite
+                      </span>
+                    )}
+                    <span>Updated: {new Date(task.updated_at || task.created_at).toLocaleDateString()}</span>
+                  </div>
                 </div>
               </div>
             ))}

@@ -92,11 +92,13 @@ const InfluencerBusinesses = () => {
           setBusinesses(businessData || []);
         }
 
-        // Fetch all tasks
+        // Fetch all live tasks that haven't expired
+        const now = new Date().toISOString();
         const { data: taskData, error: taskError } = await supabase
           .from('tasks')
           .select('*')
           .eq('status', 'live')
+          .or(`expires_at.is.null,expires_at.gt.${now}`)
           .order('created_at', { ascending: false });
 
         if (taskError) {

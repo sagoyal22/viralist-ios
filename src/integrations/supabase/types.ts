@@ -859,6 +859,7 @@ export type Database = {
           content_formats: string[] | null
           created_at: string | null
           description: string
+          expires_at: string | null
           id: string
           inspiration_links: string[] | null
           is_repeatable: boolean | null
@@ -876,6 +877,7 @@ export type Database = {
           content_formats?: string[] | null
           created_at?: string | null
           description: string
+          expires_at?: string | null
           id?: string
           inspiration_links?: string[] | null
           is_repeatable?: boolean | null
@@ -893,6 +895,7 @@ export type Database = {
           content_formats?: string[] | null
           created_at?: string | null
           description?: string
+          expires_at?: string | null
           id?: string
           inspiration_links?: string[] | null
           is_repeatable?: boolean | null
@@ -1078,6 +1081,7 @@ export type Database = {
           business_name_snapshot: string | null
           code: string
           created_at: string
+          expires_at: string | null
           id: string
           influencer_id: string
           redeemed_at: string | null
@@ -1094,6 +1098,7 @@ export type Database = {
           business_name_snapshot?: string | null
           code: string
           created_at?: string
+          expires_at?: string | null
           id?: string
           influencer_id: string
           redeemed_at?: string | null
@@ -1110,6 +1115,7 @@ export type Database = {
           business_name_snapshot?: string | null
           code?: string
           created_at?: string
+          expires_at?: string | null
           id?: string
           influencer_id?: string
           redeemed_at?: string | null
