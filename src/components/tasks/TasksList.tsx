@@ -10,6 +10,7 @@ interface Task {
   platform: string;
   quantity: number;
   is_repeatable: boolean;
+  expires_at?: string | null;
 }
 
 interface TasksListProps {
