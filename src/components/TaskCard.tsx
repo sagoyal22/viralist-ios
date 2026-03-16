@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { ChevronDown, ChevronUp, Clock, Users, Link2 } from 'lucide-react';
+import { ChevronDown, ChevronUp, Clock, Users, ExternalLink, Clapperboard, FileText, Music2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { linkifyText } from '@/utils/linkifyText';
 import { differenceInDays, differenceInHours } from 'date-fns';
@@ -16,6 +16,7 @@ interface Task {
   is_repeatable: boolean;
   expires_at?: string | null;
   inspiration_links?: string[] | null;
+  content_formats?: string[] | null;
 }
 
 interface TaskCardProps {
