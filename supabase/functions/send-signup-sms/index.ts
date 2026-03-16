@@ -45,11 +45,17 @@ serve(async (req) => {
     // right after clicking the onboarding link without needing to verify email
     if (userId && SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY) {
       try {
-        const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY);
-        await adminClient.auth.admin.updateUser(userId, {
+        const adminClient = createClient(SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, {
+          auth: { autoRefreshToken: false, persistSession: false }
+        });
+        const { error: updateErr } = await adminClient.auth.admin.updateUser(userId, {
           email_confirm: true,
         });
-        console.log('Auto-confirmed email for user:', userId);
+        if (updateErr) {
+          console.warn('Could not auto-confirm email (non-fatal):', updateErr.message);
+        } else {
+          console.log('Auto-confirmed email for user:', userId);
+        }
       } catch (confirmErr) {
         console.warn('Could not auto-confirm email (non-fatal):', confirmErr);
       }
