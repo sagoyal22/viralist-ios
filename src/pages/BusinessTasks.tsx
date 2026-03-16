@@ -48,7 +48,7 @@ const BusinessTasks = () => {
   return (
     <div className="min-h-screen bg-[#F7F7F9]">
       {/* ── HEADER ───────────────────────────────────── */}
-      <div className="bg-white border-b border-border/40">
+      <div className="bg-[#F7F7F9] border-b border-border/30">
         <div className="max-w-[640px] mx-auto px-5 pt-12 pb-8">
           {/* Back button */}
           <button
