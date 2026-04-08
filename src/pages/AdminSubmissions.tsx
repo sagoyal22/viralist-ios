@@ -208,45 +208,45 @@ const AdminSubmissions = () => {
         throw error;
       }
 
-      // Send approval email (non-blocking)
-      supabase.functions.invoke('send-approval-email', {
-        body: {
+      // Send approval email
+      try {
+        console.log('Attempting to send approval email for:', {
           type: 'task_approved',
           influencerId: submission.influencer_id,
-          taskId: submission.task_id
-        }
-      }).then(({ error: emailError }) => {
-        if (emailError) console.error('Approval email failed (non-blocking):', emailError);
-      });
+          taskId: submission.task_id,
+          email: submission.influencers?.email
+        });
 
-      // Send reward SMS with voucher code (non-blocking)
-      // Fetch the voucher code that was just created by the DB trigger
-      supabase
-        .from('vouchers')
-        .select('code, task_title_snapshot, business_name_snapshot, tasks(reward_description)')
-        .eq('task_id', submission.task_id)
-        .eq('influencer_id', submission.influencer_id)
-        .eq('status', 'active')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle()
-        .then(({ data: voucher }) => {
-          if (voucher) {
-            supabase.functions.invoke('send-reward-sms', {
-              body: {
-                submission_id: submissionId,
-                influencer_id: submission.influencer_id,
-                voucher_code: voucher.code,
-                task_title: voucher.task_title_snapshot || submission.tasks?.title || 'your task',
-                business_name: voucher.business_name_snapshot || submission.tasks?.businesses?.business_name || 'the business',
-                reward_description: (voucher.tasks as any)?.reward_description || submission.tasks?.reward_description || 'your reward'
-              }
-            }).then(({ error: smsError }) => {
-              if (smsError) console.error('Reward SMS failed (non-blocking):', smsError);
-              else console.log('Reward SMS sent for submission:', submissionId);
-            });
+        const { data: emailResponse, error: emailError } = await supabase.functions.invoke('send-approval-email', {
+          body: {
+            type: 'task_approved',
+            influencerId: submission.influencer_id,
+            taskId: submission.task_id
           }
         });
+
+        if (emailError) {
+          console.error('Email sending failed with error:', emailError);
+          toast({
+            title: "Email Warning", 
+            description: `Task approved but email failed: ${emailError.message}`,
+            variant: "destructive"
+          });
+        } else {
+          console.log('Task approval email sent successfully:', emailResponse);
+          toast({
+            title: "Email Sent",
+            description: "Approval email has been sent to the influencer.",
+          });
+        }
+      } catch (emailError: any) {
+        console.error('Email function call failed:', emailError);
+        toast({
+          title: "Email Error",
+          description: `Task approved but email system error: ${emailError.message}`,
+          variant: "destructive"
+        });
+      }
 
       toast({
         title: "Submission Approved",

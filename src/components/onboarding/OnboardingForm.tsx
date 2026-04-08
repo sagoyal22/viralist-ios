@@ -20,7 +20,7 @@ export const OnboardingForm = () => {
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState<OnboardingFormData>({
     fullName: '',
-    phoneNumber: '',
+    email: user?.email || '',
     instagramHandle: '',
     tiktokHandle: '',
     followerCount: '',
@@ -103,7 +103,7 @@ export const OnboardingForm = () => {
           .update({
             username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
             full_name: formData.fullName,
-            phone_number: formData.phoneNumber,
+            email: formData.email,
             instagram_handle: formData.instagramHandle,
             tiktok_handle: formData.tiktokHandle,
             follower_count: followerCount,
@@ -130,8 +130,7 @@ export const OnboardingForm = () => {
             user_id: user.id,
             username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
             full_name: formData.fullName,
-            email: user.email,
-            phone_number: formData.phoneNumber,
+            email: formData.email,
             instagram_handle: formData.instagramHandle,
             tiktok_handle: formData.tiktokHandle,
             follower_count: followerCount,

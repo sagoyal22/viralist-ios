@@ -23,16 +23,14 @@ export const PersonalInfoSection = ({ formData, updateFormData }: PersonalInfoSe
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="phoneNumber">Phone Number *</Label>
+        <Label htmlFor="email">Email Address *</Label>
         <Input
-          id="phoneNumber"
-          type="tel"
-          value={formData.phoneNumber}
-          onChange={(e) => updateFormData({ phoneNumber: e.target.value })}
-          placeholder="e.g. (555) 123-4567"
+          id="email"
+          type="email"
+          value={formData.email}
+          onChange={(e) => updateFormData({ email: e.target.value })}
           required
         />
-        <p className="text-xs text-muted-foreground">We'll send you a confirmation text and reward alerts here.</p>
       </div>
     </>
   );

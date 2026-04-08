@@ -20,7 +20,6 @@ const InfluencerSignup = () => {
   
   const [formData, setFormData] = useState({
     fullName: '',
-    phoneNumber: localStorage.getItem('influencer_signup_phone') || '',
     instagramHandle: '',
     tiktokHandle: '',
     followerCount: '',
@@ -36,6 +35,7 @@ const InfluencerSignup = () => {
         return;
       }
 
+      // Check if influencer profile already exists
       const { data: influencerData } = await supabase
         .from('influencers')
         .select('id, verification_status')
@@ -43,6 +43,7 @@ const InfluencerSignup = () => {
         .maybeSingle();
 
       if (influencerData && isMounted) {
+        // Influencer profile exists - check verification status
         if (influencerData.verification_status === 'approved') {
           navigate('/businesses');
         } else {
@@ -72,22 +73,16 @@ const InfluencerSignup = () => {
     setLoading(true);
     setError('');
 
-    // Basic phone validation
-    const rawPhone = formData.phoneNumber.replace(/\D/g, '');
-    if (rawPhone.length < 10) {
-      setError('Please enter a valid phone number (at least 10 digits).');
-      setLoading(false);
-      return;
-    }
-
     try {
       const followerCount = parseInt(formData.followerCount) || 0;
       
+      // Generate viral username
       const { data: viralUsername, error: usernameError } = await supabase
         .rpc('generate_viral_username');
 
       if (usernameError) throw usernameError;
       
+      // Create influencer profile
       const { error: influencerError } = await supabase
         .from('influencers')
         .insert({
@@ -95,7 +90,6 @@ const InfluencerSignup = () => {
           username: formData.instagramHandle || formData.tiktokHandle || formData.fullName,
           full_name: formData.fullName,
           email: user!.email,
-          phone_number: formData.phoneNumber.trim(),
           instagram_handle: formData.instagramHandle,
           tiktok_handle: formData.tiktokHandle,
           follower_count: followerCount,
@@ -109,25 +103,9 @@ const InfluencerSignup = () => {
 
       if (influencerError) throw influencerError;
 
-      // Send SMS confirmation with onboarding link
-      try {
-        const confirmationLink = `${window.location.origin}/verification`;
-        await supabase.functions.invoke('send-influencer-sms', {
-          body: {
-            to: formData.phoneNumber.trim(),
-            message: `Welcome to Viralist, ${formData.fullName.split(' ')[0]}! 🎉 Your profile is under review. We'll text you once you're approved.\n\nCheck your status here: ${confirmationLink}\n\nMake sure to follow @viralist.live on Instagram!`
-          }
-        });
-      } catch (smsErr) {
-        // Non-blocking: profile is created even if SMS fails
-        console.warn('SMS send failed (non-blocking):', smsErr);
-      }
-
-      localStorage.removeItem('influencer_signup_phone');
-
       toast({
         title: "Profile Created",
-        description: "Your influencer profile has been created! Check your phone for a confirmation text.",
+        description: "Your influencer profile has been created successfully!",
       });
       
       navigate('/businesses');
@@ -166,22 +144,6 @@ const InfluencerSignup = () => {
                 aria-label="Full name"
                 required
               />
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="phoneNumber" className="text-sm font-medium text-gray-700">Phone Number *</Label>
-              <Input
-                id="phoneNumber"
-                name="phoneNumber"
-                type="tel"
-                value={formData.phoneNumber}
-                onChange={handleChange}
-                placeholder="e.g. (555) 123-4567"
-                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
-                aria-label="Phone number"
-                required
-              />
-              <p className="text-xs text-gray-500">We'll send you a confirmation text and reward alerts here.</p>
             </div>
 
             <div className="space-y-2">

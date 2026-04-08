@@ -26,7 +26,6 @@ const UnifiedSignup = () => {
   const [formData, setFormData] = useState({
     fullName: '',
     email: '',
-    phoneNumber: '',
     password: '',
     businessName: '',
     location: '',
@@ -62,23 +61,10 @@ const UnifiedSignup = () => {
     setError('');
 
     try {
-      let emailToUse = formData.email;
-
-      if (accountType === 'influencer') {
-        const rawPhone = formData.phoneNumber.replace(/\D/g, '');
-        if (rawPhone.length < 10) {
-          setError('Please enter a valid phone number (at least 10 digits).');
-          setLoading(false);
-          return;
-        }
-        emailToUse = `${rawPhone}@viralist.app`;
-        localStorage.setItem('influencer_signup_phone', formData.phoneNumber.trim());
-      }
-
-      console.log('Starting signup process for:', accountType);
+      console.log('Starting signup process for:', accountType, formData.email);
       
       // Sign up the user
-      const { data: signUpData, error: signUpError } = await signUp(emailToUse, formData.password);
+      const { data: signUpData, error: signUpError } = await signUp(formData.email, formData.password);
       
       if (signUpError) {
         console.error('Signup error:', signUpError);
@@ -148,7 +134,7 @@ const UnifiedSignup = () => {
             user_id: newUser.id,
             username: formData.instagramHandle || formData.fullName,
             full_name: formData.fullName,
-            phone_number: formData.phoneNumber || undefined,
+            email: formData.email,
             instagram_handle: formData.instagramHandle,
             tiktok_handle: formData.tiktokHandle,
             platform: formData.primaryPlatform as any,
@@ -269,33 +255,17 @@ const UnifiedSignup = () => {
                 />
               </div>
 
-              {accountType === 'influencer' ? (
-                <div className="space-y-2">
-                  <Label htmlFor="phoneNumber">Phone Number *</Label>
-                  <Input
-                    id="phoneNumber"
-                    name="phoneNumber"
-                    type="tel"
-                    placeholder="e.g. (555) 123-4567"
-                    value={formData.phoneNumber}
-                    onChange={handleChange}
-                    required
-                  />
-                  <p className="text-xs text-muted-foreground">We'll text you a confirmation link and reward alerts here.</p>
-                </div>
-              ) : (
-                <div className="space-y-2">
-                  <Label htmlFor="email">Email Address *</Label>
-                  <Input
-                    id="email"
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    required
-                  />
-                </div>
-              )}
+              <div className="space-y-2">
+                <Label htmlFor="email">Email Address *</Label>
+                <Input
+                  id="email"
+                  name="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
               <div className="space-y-2">
                 <Label htmlFor="password">Password *</Label>
