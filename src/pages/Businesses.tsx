@@ -286,8 +286,8 @@ const Businesses = () => {
         )}
 
         {/* Footer caption */}
-        <p className="text-center text-xs font-bricolage text-foreground/50 mt-10 mb-8">
-          More businesses coming soon, stay tuned ✨
+        <p className="text-center text-sm font-bricolage text-foreground/50 mt-10 mb-8">
+          More businesses coming soon, stay tuned
         </p>
       </div>
     </div>
