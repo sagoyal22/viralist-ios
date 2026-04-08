@@ -17,7 +17,8 @@ import {
   Clock,
   ExternalLink,
   Trophy,
-  Info
+  Info,
+  Gift
 } from 'lucide-react';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
@@ -49,6 +50,20 @@ const Profile = () => {
   const [loadingSubmissions, setLoadingSubmissions] = useState(true);
   const [selectedSubmission, setSelectedSubmission] = useState<any>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
+  const [activeVoucherCount, setActiveVoucherCount] = useState(0);
+
+  useEffect(() => {
+    const fetchActiveVouchers = async () => {
+      if (!user) return;
+      const { count } = await supabase
+        .from('vouchers')
+        .select('*', { count: 'exact', head: true })
+        .eq('influencer_id', user.id)
+        .eq('status', 'active');
+      setActiveVoucherCount(count || 0);
+    };
+    fetchActiveVouchers();
+  }, [user]);
 
   useEffect(() => {
     if (!user) {
@@ -293,6 +308,30 @@ const Profile = () => {
               </div>
             </CardContent>
           </Card>
+
+          {/* Rewards Alert - only show when active vouchers exist */}
+          {activeVoucherCount > 0 && (
+            <Card className="rounded-2xl md:rounded-xl border border-purple-200/60 bg-gradient-to-br from-purple-50/80 via-pink-50/50 to-orange-50/40 shadow-sm lg:col-span-2 transition-all hover:shadow-md">
+              <CardContent className="flex items-center gap-4 py-4 px-4 sm:px-6">
+                <div className="w-10 h-10 shrink-0 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center shadow-sm">
+                  <Gift className="w-5 h-5 text-white" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-sm font-semibold text-black">
+                    You have <span className="text-purple-600">{activeVoucherCount}</span> approved reward{activeVoucherCount !== 1 ? 's' : ''} waiting 🎉
+                  </p>
+                  <p className="text-xs text-black/50 mt-0.5">Go to your rewards to redeem {activeVoucherCount === 1 ? 'it' : 'them'}</p>
+                </div>
+                <Button
+                  onClick={() => navigate('/rewards')}
+                  size="sm"
+                  className="shrink-0 rounded-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white text-xs px-4"
+                >
+                  View Rewards
+                </Button>
+              </CardContent>
+            </Card>
+          )}
 
           {/* Account Status */}
           <Card className="rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
