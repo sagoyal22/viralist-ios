@@ -469,6 +469,7 @@ export type Database = {
           is_verified: boolean | null
           last_active: string | null
           pending_reason: string | null
+          phone_number: string | null
           platform: Database["public"]["Enums"]["platform_type"]
           profile_image_url: string | null
           terms_accepted: boolean | null
@@ -494,6 +495,7 @@ export type Database = {
           is_verified?: boolean | null
           last_active?: string | null
           pending_reason?: string | null
+          phone_number?: string | null
           platform: Database["public"]["Enums"]["platform_type"]
           profile_image_url?: string | null
           terms_accepted?: boolean | null
@@ -519,6 +521,7 @@ export type Database = {
           is_verified?: boolean | null
           last_active?: string | null
           pending_reason?: string | null
+          phone_number?: string | null
           platform?: Database["public"]["Enums"]["platform_type"]
           profile_image_url?: string | null
           terms_accepted?: boolean | null
