@@ -16,6 +16,7 @@ const Businesses = () => {
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [firstName, setFirstName] = useState<string>('');
+  const [activeRewardCount, setActiveRewardCount] = useState(0);
 
   useEffect(() => {
     if (!user) {
@@ -24,7 +25,7 @@ const Businesses = () => {
     }
 
     const fetchData = async () => {
-      const [businessesRes, influencerRes] = await Promise.all([
+      const [businessesRes, influencerRes, vouchersRes] = await Promise.all([
         supabase
           .from('businesses')
           .select(`*, tasks!inner(id, title, status, reward, description, reward_description)`)
@@ -34,7 +35,12 @@ const Businesses = () => {
           .from('influencers')
           .select('full_name')
           .eq('user_id', user.id)
-          .maybeSingle()
+          .maybeSingle(),
+        supabase
+          .from('vouchers')
+          .select('*', { count: 'exact', head: true })
+          .eq('influencer_id', user.id)
+          .eq('status', 'active')
       ]);
 
       if (businessesRes.data) {
@@ -44,6 +50,7 @@ const Businesses = () => {
       if (influencerRes.data?.full_name) {
         setFirstName(influencerRes.data.full_name.split(' ')[0]);
       }
+      setActiveRewardCount(vouchersRes.count || 0);
       setLoading(false);
     };
 
@@ -115,10 +122,15 @@ const Businesses = () => {
           <div className="flex items-center gap-1.5">
             <button
               onClick={handleProfileClick}
-              className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
+              className="relative w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
               aria-label="Go to profile"
             >
               <User className="w-4 h-4 text-white" />
+              {activeRewardCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold border-2 border-purple-600 animate-bounce-once">
+                  {activeRewardCount}
+                </span>
+              )}
             </button>
             <button
               onClick={handleSignOut}
