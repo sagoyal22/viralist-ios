@@ -37,6 +37,8 @@ const Auth = () => {
     email: '',
     password: ''
   });
+  const [showSignInPassword, setShowSignInPassword] = useState(false);
+  const [showSignUpPassword, setShowSignUpPassword] = useState(false);
 
   // Set signup intent when URL type is provided
   useEffect(() => {
