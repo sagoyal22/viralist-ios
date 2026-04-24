@@ -634,10 +634,20 @@ const Auth = () => {
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Password</Label>
-                    <Input id="signup-password" type="password" value={signUpData.password} onChange={e => setSignUpData({
-                    ...signUpData,
-                    password: e.target.value
-                  })} required />
+                    <div className="relative">
+                      <Input id="signup-password" type={showSignUpPassword ? "text" : "password"} value={signUpData.password} onChange={e => setSignUpData({
+                        ...signUpData,
+                        password: e.target.value
+                      })} required className="pr-10" />
+                      <button
+                        type="button"
+                        onClick={() => setShowSignUpPassword(!showSignUpPassword)}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+                        aria-label={showSignUpPassword ? "Hide password" : "Show password"}
+                      >
+                        {showSignUpPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                      </button>
+                    </div>
                   </div>
 
                   {(error || success) && <>
