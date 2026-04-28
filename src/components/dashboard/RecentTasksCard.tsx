@@ -22,8 +22,8 @@ const RecentTasksCard = ({ tasks, businessId }: RecentTasksCardProps) => {
   return (
     <Card className="rounded-2xl border border-black/10 bg-white shadow-md transition-all">
       <CardHeader>
-        <CardTitle className="text-black font-bold">Recent Tasks</CardTitle>
-        <CardDescription className="text-gray-600">Your latest task activities</CardDescription>
+        <CardTitle className="text-black font-bold">Recent Campaigns</CardTitle>
+        <CardDescription className="text-gray-600">Your latest campaign activities</CardDescription>
       </CardHeader>
       <CardContent>
         {tasks.length > 0 ? (
@@ -56,15 +56,15 @@ const RecentTasksCard = ({ tasks, businessId }: RecentTasksCardProps) => {
           </div>
         ) : (
           <div className="text-center py-12">
-            <h3 className="text-xl font-bold text-black mb-4">No Tasks Yet</h3>
-            <p className="text-gray-600 mb-6">Create your first task to start working with influencers!</p>
+            <h3 className="text-xl font-bold text-black mb-4">No Campaigns Yet</h3>
+            <p className="text-gray-600 mb-6">Create your first campaign to start working with influencers!</p>
             <Button 
               asChild 
               className="rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white px-8"
             >
               <Link to={`/business/${businessId}/create-task`}>
                 <Plus className="w-4 h-4 mr-2" />
-                Create Your First Task
+                Create Your First Campaign
               </Link>
             </Button>
           </div>

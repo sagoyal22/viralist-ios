@@ -21,7 +21,7 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
         >
           <Link to={`/business/${businessId}/create-task`}>
             <Plus className="w-4 h-4 mr-2" />
-            Create New Task
+            Create New Campaign
           </Link>
         </Button>
         <Button 
@@ -43,7 +43,7 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
         >
           <Link to={`/business/${businessId}/tasks-manage`}>
             <Settings className="w-4 h-4 mr-2" />
-            Manage Tasks
+            Manage Campaigns
           </Link>
         </Button>
         <Button 

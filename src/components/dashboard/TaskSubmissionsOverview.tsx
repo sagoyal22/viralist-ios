@@ -118,7 +118,7 @@ export const TaskSubmissionsOverview = ({ businessId }: TaskSubmissionsOverviewP
     return (
       <Card>
         <CardHeader>
-          <CardTitle>Task Submissions Overview</CardTitle>
+          <CardTitle>Campaign Submissions Overview</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="flex items-center justify-center py-8">
@@ -132,8 +132,8 @@ export const TaskSubmissionsOverview = ({ businessId }: TaskSubmissionsOverviewP
   return (
     <Card>
       <CardHeader>
-        <CardTitle>Task Submissions Overview</CardTitle>
-        <CardDescription>Monitor task submissions for your business</CardDescription>
+        <CardTitle>Campaign Submissions Overview</CardTitle>
+        <CardDescription>Monitor campaign submissions for your business</CardDescription>
       </CardHeader>
       <CardContent>
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-4">
@@ -173,7 +173,7 @@ export const TaskSubmissionsOverview = ({ businessId }: TaskSubmissionsOverviewP
                   <Card key={submission.id} className="border-l-4 border-l-primary/20">
                     <CardHeader className="pb-3">
                       <div className="flex items-center justify-between">
-                        <CardTitle className="text-lg">{submission.tasks?.title || 'Unknown Task'}</CardTitle>
+                        <CardTitle className="text-lg">{submission.tasks?.title || 'Unknown Campaign'}</CardTitle>
                         <Badge variant={submission.status === 'pending' ? 'secondary' : 'default'}>
                           {submission.status === 'pending' && <Clock className="w-3 h-3 mr-1" />}
                           {submission.status === 'approved' && <CheckCircle className="w-3 h-3 mr-1" />}
