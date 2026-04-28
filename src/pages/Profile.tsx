@@ -293,38 +293,48 @@ const Profile = () => {
               <h3 className="text-sm sm:text-base font-semibold text-black">Profile Information</h3>
             </div>
             <CardContent className="pt-3 sm:pt-6 px-3 sm:px-6">
-              {/* Mobile: compact 2-col info rows */}
+              {/* Mobile: icon rows (secondary info) */}
               <div className="md:hidden">
-                <div className="grid grid-cols-1 divide-y divide-black/5">
-                  <div className="py-2">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Full Name</p>
-                    <p className="text-sm font-medium text-black">{influencerData.full_name || 'Not provided'}</p>
-                  </div>
-                  <div className="py-2">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Email</p>
-                    <p className="text-sm font-medium text-black truncate">{influencerData.email || user?.email}</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {influencerData.instagram_handle && (
-                      <div className="py-2">
-                        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Instagram</p>
-                        <p className="text-sm font-medium text-black">@{influencerData.instagram_handle}</p>
-                      </div>
-                    )}
-                    <div className="py-2">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Followers</p>
-                      <p className="text-sm font-medium text-black">{influencerData.follower_count?.toLocaleString() || 0}</p>
+                <div className="divide-y divide-black/5">
+                  <div className="flex items-center gap-3 py-2.5">
+                    <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+                      <Mail className="w-4 h-4 text-gray-500" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400">Email</p>
+                      <p className="text-sm font-medium text-black truncate">{influencerData.email || user?.email}</p>
                     </div>
                   </div>
-                  {influencerData.tiktok_handle && (
-                    <div className="py-2">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">TikTok</p>
-                      <p className="text-sm font-medium text-black">@{influencerData.tiktok_handle}</p>
+                  {influencerData.instagram_handle && (
+                    <div className="flex items-center gap-3 py-2.5">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center shrink-0">
+                        <Instagram className="w-4 h-4 text-pink-500" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] uppercase tracking-wider text-gray-400">Instagram</p>
+                        <p className="text-sm font-medium text-black truncate">@{influencerData.instagram_handle}</p>
+                      </div>
                     </div>
                   )}
-                  <div className="py-2">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Member Since</p>
-                    <p className="text-sm font-medium text-black">{new Date(influencerData.created_at).toLocaleDateString()}</p>
+                  {influencerData.tiktok_handle && (
+                    <div className="flex items-center gap-3 py-2.5">
+                      <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center shrink-0">
+                        <Music2 className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] uppercase tracking-wider text-gray-400">TikTok</p>
+                        <p className="text-sm font-medium text-black truncate">@{influencerData.tiktok_handle}</p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3 py-2.5">
+                    <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+                      <Calendar className="w-4 h-4 text-gray-500" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400">Member Since</p>
+                      <p className="text-sm font-medium text-black">{new Date(influencerData.created_at).toLocaleDateString()}</p>
+                    </div>
                   </div>
                 </div>
               </div>
