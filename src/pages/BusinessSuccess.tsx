@@ -121,22 +121,35 @@ const BusinessSuccess = () => {
           </Card>
 
           {/* Get Started Card */}
-          <Card className="shadow-xl">
-            <CardHeader className="text-center">
-              <CardTitle>Get Started</CardTitle>
-              <CardDescription>
-                Start setting up your business and launching campaigns
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="flex flex-col items-center text-center pt-2">
+          <Card className="shadow-xl flex flex-col overflow-hidden relative bg-gradient-to-br from-pink-50 via-white to-purple-50">
+            {/* Decorative background blobs */}
+            <div className="absolute -top-16 -right-16 w-48 h-48 bg-gradient-to-br from-pink-300/30 to-purple-300/30 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-gradient-to-br from-orange-300/30 to-pink-300/30 rounded-full blur-3xl pointer-events-none" />
+
+            <CardContent className="flex-1 flex flex-col items-center justify-center text-center p-8 md:p-10 relative z-10">
+              <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-pink-500 via-purple-500 to-orange-500 flex items-center justify-center shadow-lg mb-5">
+                <Rocket className="w-8 h-8 text-white" />
+              </div>
+
+              <h3 className="text-2xl md:text-3xl font-bold text-gray-900 mb-3">
+                Get Started
+              </h3>
+              <p className="text-gray-600 max-w-xs mb-8 leading-relaxed">
+                Set up your business profile, create your first campaign, and start working with influencers.
+              </p>
+
               <Button
-                className="w-full sm:w-auto bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-semibold rounded-full mt-4 px-10"
+                className="w-full sm:w-auto bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-semibold rounded-full px-10 shadow-lg active:scale-95 transition-transform"
                 size="lg"
                 onClick={() => navigate('/get-started')}
               >
                 Get Started
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
+
+              <p className="text-xs text-gray-500 mt-4">
+                Takes less than 2 minutes
+              </p>
             </CardContent>
           </Card>
         </div>
