@@ -398,7 +398,7 @@ const Profile = () => {
           )}
 
           {/* Account Status */}
-          <Card className="rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
+          <Card className="hidden sm:block rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
             <div className="rounded-t-2xl md:rounded-t-xl bg-gray-50/70 border-b border-black/5 md:border-black/10 px-4 py-2.5 sm:py-3 hover:bg-gray-100 transition-colors">
               <h3 className="text-sm sm:text-base font-semibold text-black">Account Status</h3>
             </div>
