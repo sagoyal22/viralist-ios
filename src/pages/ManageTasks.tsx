@@ -72,8 +72,8 @@ const ManageTasks = () => {
 
       setTasks(prev => prev.filter(task => task.id !== taskId));
       toast({
-        title: "Task Deleted",
-        description: "Task has been successfully deleted",
+        title: "Campaign Deleted",
+        description: "Campaign has been successfully deleted",
       });
     } catch (error: any) {
       toast({
@@ -102,8 +102,8 @@ const ManageTasks = () => {
       ));
 
       toast({
-        title: `Task ${newStatus === 'live' ? 'Resumed' : 'Paused'}`,
-        description: `Task has been ${newStatus === 'live' ? 'resumed' : 'paused'} successfully`,
+        title: `Campaign ${newStatus === 'live' ? 'Resumed' : 'Paused'}`,
+        description: `Campaign has been ${newStatus === 'live' ? 'resumed' : 'paused'} successfully`,
       });
     } catch (error: any) {
       toast({
@@ -159,7 +159,7 @@ const ManageTasks = () => {
                 Back to Dashboard
               </Button>
               <div>
-                <h1 className="text-xl md:text-2xl font-semibold text-black">Manage Tasks</h1>
+                <h1 className="text-xl md:text-2xl font-semibold text-black">Manage Campaigns</h1>
                 {business && <p className="text-gray-500">{business.business_name}</p>}
               </div>
             </div>
@@ -168,7 +168,7 @@ const ManageTasks = () => {
               className="rounded-full px-4 py-2 font-semibold text-white bg-gradient-to-r from-fuchsia-500 via-violet-500 to-orange-400 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-fuchsia-300/50"
             >
               <Plus className="w-4 h-4 mr-2" />
-              Create Task
+              Create Campaign
             </Button>
           </div>
 
@@ -178,13 +178,13 @@ const ManageTasks = () => {
                 <div className="w-16 h-16 rounded-full bg-gray-100 flex items-center justify-center mx-auto mb-4">
                   <Plus className="w-8 h-8 text-gray-400" />
                 </div>
-                <h3 className="text-xl font-bold text-black mb-2">You haven't created any tasks yet</h3>
-                <p className="text-gray-500 mb-6">Create your first task to start working with influencers!</p>
+                <h3 className="text-xl font-bold text-black mb-2">You haven't created any campaigns yet</h3>
+                <p className="text-gray-500 mb-6">Create your first campaign to start working with influencers!</p>
                 <Button
                   onClick={() => navigate(`/business/${businessId}/create-task`)}
                   className="rounded-full px-4 py-2 font-semibold text-white bg-gradient-to-r from-fuchsia-500 via-violet-500 to-orange-400 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-fuchsia-300/50"
                 >
-                  Create Task
+                  Create Campaign
                 </Button>
               </div>
             </div>
@@ -216,13 +216,13 @@ const ManageTasks = () => {
                             size="sm"
                             onClick={() => handleEditTask(task)}
                             className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-                            aria-label="Edit task"
+                            aria-label="Edit campaign"
                           >
                             <Edit className="w-4 h-4" aria-hidden="true" />
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>Edit task</p>
+                          <p>Edit campaign</p>
                         </TooltipContent>
                       </Tooltip>
                       
@@ -233,7 +233,7 @@ const ManageTasks = () => {
                             size="sm"
                             onClick={() => handleToggleTaskStatus(task.id, task.status)}
                             className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-                            aria-label={task.status === 'live' ? 'Pause task' : 'Resume task'}
+                            aria-label={task.status === 'live' ? 'Pause campaign' : 'Resume campaign'}
                           >
                             {task.status === 'live' ? (
                               <Pause className="w-4 h-4" aria-hidden="true" />
@@ -243,7 +243,7 @@ const ManageTasks = () => {
                           </Button>
                         </TooltipTrigger>
                         <TooltipContent>
-                          <p>{task.status === 'live' ? 'Pause task' : 'Resume task'}</p>
+                          <p>{task.status === 'live' ? 'Pause campaign' : 'Resume campaign'}</p>
                         </TooltipContent>
                       </Tooltip>
                       
@@ -256,19 +256,19 @@ const ManageTasks = () => {
                                 size="sm"
                                 disabled={deleting === task.id}
                                 className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-                                aria-label="Delete task"
+                                aria-label="Delete campaign"
                               >
                                 <Trash2 className="w-4 h-4" aria-hidden="true" />
                               </Button>
                             </AlertDialogTrigger>
                           </TooltipTrigger>
                           <TooltipContent>
-                            <p>Delete task</p>
+                            <p>Delete campaign</p>
                           </TooltipContent>
                         </Tooltip>
                         <AlertDialogContent className="rounded-2xl">
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Task</AlertDialogTitle>
+                            <AlertDialogTitle>Delete Campaign</AlertDialogTitle>
                             <AlertDialogDescription>
                               Are you sure you want to delete "{task.title}"? This action cannot be undone.
                             </AlertDialogDescription>
