@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Settings, Eye, Gift, Users, Ticket } from 'lucide-react';
+import { Plus, Settings, Eye, Gift, Users, Ticket, Rocket } from 'lucide-react';
 
 interface QuickActionsCardProps {
   businessId: string;
@@ -66,6 +66,17 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
           <Link to={`/business/${businessId}/staff`}>
             <Users className="w-4 h-4 mr-2" />
             Manage Staff
+          </Link>
+        </Button>
+        <Button
+          asChild 
+          size="lg"
+          variant="outline"
+          className="w-full rounded-full font-bold border-gray-300 text-gray-700 bg-white hover:bg-gray-50 px-8 py-4 transition-all hover:scale-105 hover:shadow-lg"
+        >
+          <Link to="/get-started">
+            <Rocket className="w-4 h-4 mr-2" />
+            Get Started
           </Link>
         </Button>
       </CardContent>

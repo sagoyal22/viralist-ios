@@ -1,0 +1,9 @@
+const GetStarted = () => {
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <h1 className="text-4xl font-bold text-foreground">Welcome</h1>
+    </div>
+  );
+};
+
+export default GetStarted;
