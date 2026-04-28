@@ -49,6 +49,7 @@ import StaffManagement from "./pages/StaffManagement";
 import StaffSetup from "./pages/StaffSetup";
 import StaffRedeem from "./pages/StaffRedeem";
 import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
+import GetStarted from "./pages/GetStarted";
 
 const queryClient = new QueryClient();
 
@@ -106,6 +107,7 @@ const App = () => (
             <Route path="/staff/redeem" element={<StaffRedeem />} />
             <Route path="/help" element={<Help />} />
             <Route path="/contact" element={<Contact />} />
+            <Route path="/get-started" element={<GetStarted />} />
             {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
             <Route path="*" element={<NotFound />} />
           </Routes>

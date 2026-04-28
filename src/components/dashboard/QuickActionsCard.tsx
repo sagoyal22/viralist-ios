@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Plus, Settings, Eye, Gift, Users, Ticket } from 'lucide-react';
+import { Plus, Settings, Eye, Gift, Users, Ticket, Rocket } from 'lucide-react';
 
 interface QuickActionsCardProps {
   businessId: string;
