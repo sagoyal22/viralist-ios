@@ -135,7 +135,7 @@ const QRLanding = () => {
           <CardHeader>
             <CardTitle className="text-2xl font-bricolage font-bold text-black">Welcome to Viralist! 🎉</CardTitle>
             <CardDescription className="text-muted-foreground">
-              You've discovered {business.business_name}! Complete social media tasks to earn rewards and help local businesses grow.
+              You've discovered {business.business_name}! Complete social media campaigns to earn rewards and help local businesses grow.
             </CardDescription>
           </CardHeader>
           <CardContent>
@@ -150,7 +150,7 @@ const QRLanding = () => {
               <div className="flex items-start space-x-4">
                 <div className="w-8 h-8 bg-gradient-to-r from-purple-500 to-orange-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">2</div>
                 <div>
-                  <h4 className="font-semibold text-black mb-1">Complete Tasks</h4>
+                  <h4 className="font-semibold text-black mb-1">Complete Campaigns</h4>
                   <p className="text-sm text-muted-foreground">Post about local businesses and earn rewards</p>
                 </div>
               </div>
@@ -158,7 +158,7 @@ const QRLanding = () => {
                 <div className="w-8 h-8 bg-gradient-to-r from-orange-500 to-pink-500 rounded-full flex items-center justify-center text-white font-bold text-sm shrink-0">3</div>
                 <div>
                   <h4 className="font-semibold text-black mb-1">Claim Rewards</h4>
-                  <p className="text-sm text-muted-foreground">Show your approved tasks in-store to get free stuff!</p>
+                  <p className="text-sm text-muted-foreground">Show your approved campaigns in-store to get free stuff!</p>
                 </div>
               </div>
             </div>
@@ -175,12 +175,12 @@ const QRLanding = () => {
           </CardContent>
         </Card>
 
-        {/* Available Tasks Section */}
+        {/* Available Campaigns Section */}
         {tasks.length > 0 ? (
           <div className="mb-8">
             <div className="mb-6">
-              <h2 className="text-2xl font-bricolage font-bold text-black mb-2">Currently Available Tasks</h2>
-              <p className="text-muted-foreground">Complete these tasks to earn rewards from {business.business_name}.</p>
+              <h2 className="text-2xl font-bricolage font-bold text-black mb-2">Currently Available Campaigns</h2>
+              <p className="text-muted-foreground">Complete these campaigns to earn rewards from {business.business_name}.</p>
             </div>
             
             <div className="grid gap-4 md:gap-6">
@@ -223,7 +223,7 @@ const QRLanding = () => {
         ) : (
           <Card className="border border-border/60 rounded-2xl shadow-sm text-center">
             <CardContent className="p-8">
-              <h3 className="text-xl font-bricolage font-bold text-black mb-2">No tasks available right now</h3>
+              <h3 className="text-xl font-bricolage font-bold text-black mb-2">No campaigns available right now</h3>
               <p className="text-muted-foreground mb-6">Check back soon or browse other businesses.</p>
               <Button
                 onClick={() => navigate('/businesses')}
