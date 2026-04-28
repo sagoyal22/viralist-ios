@@ -64,7 +64,7 @@ const RecentContentSection = ({ content }: { content: AnalyticsData['recent_cont
         <div className="relative w-full sm:w-64">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
           <Input
-            placeholder="Search by task, influencer..."
+            placeholder="Search by campaign, influencer..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             className="pl-9 rounded-full text-sm h-9"
@@ -313,13 +313,13 @@ const BusinessAnalytics = () => {
     const csvData = [
       ['Metric', 'Value'],
       ['Total QR Scans (30 days)', totalStats.totalQRScans],
-      ['Total Tasks Completed (30 days)', totalStats.totalTasksCompleted],
+      ['Total Campaigns Completed (30 days)', totalStats.totalTasksCompleted],
       ['Total Products Distributed', totalStats.totalProductsDistributed],
       
       ['Current Month QR Scans', analytics.growth_metrics?.qr_scans?.current || 0],
-      ['Current Month Tasks', analytics.growth_metrics?.tasks_completed?.current || 0],
+      ['Current Month Campaigns', analytics.growth_metrics?.tasks_completed?.current || 0],
       ['QR Scans Growth %', analytics.growth_metrics?.qr_scans?.growth || 0],
-      ['Tasks Growth %', analytics.growth_metrics?.tasks_completed?.growth || 0]
+      ['Campaigns Growth %', analytics.growth_metrics?.tasks_completed?.growth || 0]
     ];
 
     const csvContent = csvData.map(row => row.join(',')).join('\n');
@@ -348,7 +348,7 @@ const BusinessAnalytics = () => {
       color: "hsl(var(--primary))",
     },
     tasks: {
-      label: "Tasks Completed",
+      label: "Campaigns Completed",
       color: "hsl(var(--secondary))",
     },
   };
@@ -443,7 +443,7 @@ const BusinessAnalytics = () => {
 
           <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-5 min-w-0">
             <div className="flex items-center justify-between mb-3">
-              <span className="text-xs sm:text-sm text-gray-500 truncate">Tasks Completed</span>
+              <span className="text-xs sm:text-sm text-gray-500 truncate">Campaigns Completed</span>
               <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0" aria-hidden="true">
                 <Target className="w-3 h-3 sm:w-4 sm:h-4 text-gray-500" />
               </div>
@@ -541,11 +541,11 @@ const BusinessAnalytics = () => {
             </div>
           </div>
 
-          {/* Tasks Completed Chart */}
+          {/* Campaigns Completed Chart */}
           <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-3 sm:p-4 md:p-6 min-w-0">
             <div className="mb-3 sm:mb-4">
-              <h3 className="text-base sm:text-lg md:text-xl font-bold text-black">Tasks Completed Over Time</h3>
-              <p className="text-xs sm:text-sm text-gray-500">Daily task completions for the past 30 days</p>
+              <h3 className="text-base sm:text-lg md:text-xl font-bold text-black">Campaigns Completed Over Time</h3>
+              <p className="text-xs sm:text-sm text-gray-500">Daily campaign completions for the past 30 days</p>
             </div>
             <div className="h-40 sm:h-48 md:h-64 w-full">
               <ChartContainer config={chartConfig} className="h-full w-full">
@@ -596,8 +596,8 @@ const BusinessAnalytics = () => {
                 </ResponsiveContainer>
               </ChartContainer>
             </div>
-            <div className="sr-only" aria-label={`${totalStats.totalTasksCompleted} tasks completed in last 30 days`}>
-              Analytics chart showing task completion activity over time
+            <div className="sr-only" aria-label={`${totalStats.totalTasksCompleted} campaigns completed in last 30 days`}>
+              Analytics chart showing campaign completion activity over time
             </div>
           </div>
 
@@ -606,8 +606,8 @@ const BusinessAnalytics = () => {
             {/* Platform Performance Pie Chart */}
             <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-3 sm:p-4 md:p-6 min-w-0">
               <div className="mb-3 sm:mb-4">
-                <h3 className="text-base sm:text-lg md:text-xl font-bold text-black">Task Performance by Platform</h3>
-                <p className="text-xs sm:text-sm text-gray-500">Distribution of tasks across platforms</p>
+                <h3 className="text-base sm:text-lg md:text-xl font-bold text-black">Campaign Performance by Platform</h3>
+                <p className="text-xs sm:text-sm text-gray-500">Distribution of campaigns across platforms</p>
               </div>
               <div className="h-40 sm:h-48 md:h-64 w-full overflow-hidden">
                 {platformDistribution && platformDistribution.length > 0 ? (
@@ -705,7 +705,7 @@ const BusinessAnalytics = () => {
                 <div className="rounded-xl border border-black/10 bg-gray-50 p-3 min-w-0">
                   <div className="flex flex-col space-y-2">
                     <div className="flex items-center justify-between">
-                      <p className="text-xs sm:text-sm text-gray-600 font-medium">Tasks Completed</p>
+                      <p className="text-xs sm:text-sm text-gray-600 font-medium">Campaigns Completed</p>
                       <div className="flex items-center space-x-1">
                         {analytics?.growth_metrics?.tasks_completed && analytics.growth_metrics.tasks_completed.growth >= 0 ? (
                           <ArrowUp className="w-3 h-3 text-green-600" />
@@ -738,13 +738,13 @@ const BusinessAnalytics = () => {
           </div>
         </div>
 
-        {/* Top Influencers and Tasks */}
+        {/* Top Influencers and Campaigns */}
         <div className="space-y-4 sm:space-y-6 mb-6 sm:mb-8">
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
             <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
               <div className="mb-4">
                 <h3 className="text-lg sm:text-xl font-bold text-black">Top Influencers</h3>
-                <p className="text-xs sm:text-sm text-gray-500">Highest performing influencers by task completion</p>
+                <p className="text-xs sm:text-sm text-gray-500">Highest performing influencers by campaign completion</p>
               </div>
               <div className="space-y-3 sm:space-y-4">
                 {analytics?.top_influencers && analytics.top_influencers.length > 0 ? (
@@ -781,7 +781,7 @@ const BusinessAnalytics = () => {
                       size="sm"
                       className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-3 py-1 text-xs"
                     >
-                      <a href={`/business/${businessId}/create-task`}>Create New Task</a>
+                      <a href={`/business/${businessId}/create-task`}>Create New Campaign</a>
                     </Button>
                   </div>
                 )}
@@ -790,8 +790,8 @@ const BusinessAnalytics = () => {
 
             <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-4 sm:p-6 min-w-0">
               <div className="mb-4">
-                <h3 className="text-lg sm:text-xl font-bold text-black">Top Performing Tasks</h3>
-                <p className="text-xs sm:text-sm text-gray-500">Tasks with highest engagement and approval rates</p>
+                <h3 className="text-lg sm:text-xl font-bold text-black">Top Performing Campaigns</h3>
+                <p className="text-xs sm:text-sm text-gray-500">Campaigns with highest engagement and approval rates</p>
               </div>
               <div className="space-y-3 sm:space-y-4">
                 {analytics?.top_tasks && analytics.top_tasks.length > 0 ? (
@@ -816,13 +816,13 @@ const BusinessAnalytics = () => {
                   ))
                 ) : (
                   <div className="text-center py-6 sm:py-8 text-gray-500">
-                    <p className="mb-2 text-sm">No task data available yet</p>
+                    <p className="mb-2 text-sm">No campaign data available yet</p>
                     <Button 
                       asChild 
                       size="sm"
                       className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white px-3 py-1 text-xs"
                     >
-                      <a href={`/business/${businessId}/create-task`}>Create New Task</a>
+                      <a href={`/business/${businessId}/create-task`}>Create New Campaign</a>
                     </Button>
                   </div>
                 )}
