@@ -554,11 +554,18 @@ const Profile = () => {
                   
                   {approvedSubmissions.length === 0 ? (
                     <div className="text-center py-8 sm:py-16">
-                      <div className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-6 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
-                        <CheckCircle className="w-7 h-7 sm:w-10 sm:h-10 text-green-400" />
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
+                        <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-green-500" />
                       </div>
-                      <p className="text-sm sm:text-lg font-medium font-sans text-black">No tasks approved today</p>
-                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60">Approved tasks will appear here!</p>
+                      <p className="text-base sm:text-lg font-semibold font-sans text-black">No approvals yet today</p>
+                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60 max-w-xs mx-auto">Submit more tasks to grow your approved posts</p>
+                      <Button
+                        onClick={() => navigate('/businesses')}
+                        className="mt-5 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 hover:opacity-90 text-white px-6 shadow-md active:scale-95 transition"
+                      >
+                        Browse Tasks
+                        <ArrowRight className="w-4 h-4 ml-1" />
+                      </Button>
                     </div>
                   ) : (
                     <div className="grid gap-2.5 sm:gap-4">
