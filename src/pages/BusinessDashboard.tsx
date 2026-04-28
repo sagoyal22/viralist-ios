@@ -12,7 +12,8 @@ import QuickActionsCard from '@/components/dashboard/QuickActionsCard';
 import RecentTasksCard from '@/components/dashboard/RecentTasksCard';
 import { TaskSubmissionsOverview } from '@/components/dashboard/TaskSubmissionsOverview';
 import { Link } from 'react-router-dom';
-import { Eye, BarChart3, LogOut } from 'lucide-react';
+import { Eye, BarChart3, LogOut, Pencil } from 'lucide-react';
+import { LogoUploadModal } from '@/components/LogoUploadModal';
 
 const BusinessDashboard = () => {
   const { businessId } = useParams();
@@ -21,6 +22,7 @@ const BusinessDashboard = () => {
   const [business, setBusiness] = useState<any>(null);
   const [tasks, setTasks] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
+  const [showLogoModal, setShowLogoModal] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -104,21 +106,23 @@ const BusinessDashboard = () => {
                 alt={`${business.business_name} banner`}
                 className="w-full h-full object-cover"
               />
-              {/* Edit Logo Button for authorized users */}
-              <button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/20 hover:bg-black/30 backdrop-blur-sm text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-white/50">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
+              <button
+                onClick={() => setShowLogoModal(true)}
+                aria-label="Edit business logo"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-white/50 active:scale-95"
+              >
+                <Pencil className="w-4 h-4" />
               </button>
             </div>
           ) : (
             <div className="relative h-48 md:h-56 bg-gradient-to-r from-gray-100 to-gray-200 flex items-center justify-center">
               <span className="text-gray-400 text-lg">Upload your business banner</span>
-              {/* Edit Logo Button for authorized users */}
-              <button className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/20 hover:bg-black/30 backdrop-blur-sm text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-white/50">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
-                </svg>
+              <button
+                onClick={() => setShowLogoModal(true)}
+                aria-label="Upload business logo"
+                className="absolute top-4 right-4 w-10 h-10 rounded-full bg-black/40 hover:bg-black/60 backdrop-blur-sm text-white flex items-center justify-center transition-all focus:outline-none focus:ring-2 focus:ring-white/50 active:scale-95"
+              >
+                <Pencil className="w-4 h-4" />
               </button>
             </div>
           )}
@@ -177,6 +181,15 @@ const BusinessDashboard = () => {
           <TaskSubmissionsOverview businessId={business.id} />
         </div>
       </div>
+
+      {showLogoModal && (
+        <LogoUploadModal
+          businessId={business.id}
+          currentLogoUrl={business.logo_url}
+          onClose={() => setShowLogoModal(false)}
+          onLogoUpdate={(logoUrl) => setBusiness({ ...business, logo_url: logoUrl })}
+        />
+      )}
     </div>
   );
 };
