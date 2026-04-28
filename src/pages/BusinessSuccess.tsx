@@ -103,7 +103,7 @@ const BusinessSuccess = () => {
               <div className="space-y-3">
                 <Button 
                   onClick={handleDownloadQR}
-                  className="w-full bg-gradient-primary hover:opacity-90"
+                  className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white"
                 >
                   <Download className="w-4 h-4 mr-2" />
                   Download QR Code
@@ -130,7 +130,7 @@ const BusinessSuccess = () => {
             </CardHeader>
             <CardContent className="flex flex-col items-center text-center pt-2">
               <Button
-                className="w-full sm:w-auto bg-gradient-primary hover:opacity-90 mt-4 px-8"
+                className="w-full sm:w-auto bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-semibold rounded-full mt-4 px-10"
                 size="lg"
                 onClick={() => navigate('/get-started')}
               >
