@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { QrCode, Download, Share2, ArrowRight, CheckCircle } from 'lucide-react';
+import { QrCode, Download, Share2, ArrowRight, CheckCircle, Rocket } from 'lucide-react';
 
 const BusinessSuccess = () => {
   const { businessId } = useParams();
