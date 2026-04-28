@@ -256,19 +256,19 @@ const ManageTasks = () => {
                                 size="sm"
                                 disabled={deleting === task.id}
                                 className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-                                aria-label="Delete task"
+                                aria-label="Delete campaign"
                               >
                                 <Trash2 className="w-4 h-4" aria-hidden="true" />
                               </Button>
                             </AlertDialogTrigger>
                           </TooltipTrigger>
                           <TooltipContent>
-                            <p>Delete task</p>
+                            <p>Delete campaign</p>
                           </TooltipContent>
                         </Tooltip>
                         <AlertDialogContent className="rounded-2xl">
                           <AlertDialogHeader>
-                            <AlertDialogTitle>Delete Task</AlertDialogTitle>
+                            <AlertDialogTitle>Delete Campaign</AlertDialogTitle>
                             <AlertDialogDescription>
                               Are you sure you want to delete "{task.title}"? This action cannot be undone.
                             </AlertDialogDescription>
