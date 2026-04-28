@@ -85,9 +85,3 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
 };
 
 export default QuickActionsCard;
-      </CardContent>
-    </Card>
-  );
-};
-
-export default QuickActionsCard;
