@@ -18,12 +18,12 @@ const QuickStatsCard = ({ activeTasks, totalTasks, isActive }: QuickStatsCardPro
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-2">
             <div className="w-2 h-2 rounded-full bg-green-500"></div>
-            <span className="text-gray-600">Active Tasks</span>
+            <span className="text-gray-600">Active Campaigns</span>
           </div>
           <span className="font-bold text-lg text-black">{activeTasks}</span>
         </div>
         <div className="flex items-center justify-between">
-          <span className="text-gray-600">Total Tasks</span>
+          <span className="text-gray-600">Total Campaigns</span>
           <span className="font-bold text-lg text-black">{totalTasks}</span>
         </div>
         <div className="flex items-center justify-between">
