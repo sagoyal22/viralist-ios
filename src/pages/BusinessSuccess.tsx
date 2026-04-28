@@ -120,65 +120,21 @@ const BusinessSuccess = () => {
             </CardContent>
           </Card>
 
-          {/* Next Steps Card */}
+          {/* Get Started Card */}
           <Card className="shadow-xl">
             <CardHeader>
-              <CardTitle>Next Steps</CardTitle>
+              <CardTitle>Get Started</CardTitle>
               <CardDescription>
-                Get the most out of your Viralist business account
+                Start setting up your business and launching campaigns
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="space-y-4">
-                <div className="flex items-start space-x-3 p-4 bg-blue-50 rounded-lg">
-                  <Badge className="bg-blue-600">1</Badge>
-                  <div>
-                    <h4 className="font-semibold">Create Your First Task</h4>
-                    <p className="text-sm text-gray-600 mb-2">
-                      Set up campaigns for influencers to promote your business
-                    </p>
-                    <Button 
-                      size="sm" 
-                      onClick={() => navigate(`/business/${businessId}/create-task`)}
-                    >
-                      Create Task
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3 p-4 bg-purple-50 rounded-lg">
-                  <Badge className="bg-purple-600">2</Badge>
-                  <div>
-                    <h4 className="font-semibold">Print & Display QR Code</h4>
-                    <p className="text-sm text-gray-600">
-                      Place your QR code where customers can easily scan it
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start space-x-3 p-4 bg-green-50 rounded-lg">
-                  <Badge className="bg-green-600">3</Badge>
-                  <div>
-                    <h4 className="font-semibold">Monitor Analytics</h4>
-                    <p className="text-sm text-gray-600 mb-2">
-                      Track QR scans, tasks completed, and business growth
-                    </p>
-                    <Button 
-                      size="sm" 
-                      variant="outline"
-                      onClick={() => navigate(`/business/${businessId}/analytics`)}
-                    >
-                      View Analytics
-                    </Button>
-                  </div>
-                </div>
-              </div>
-
-              <Button 
-                className="w-full bg-gradient-primary hover:opacity-90 mt-6"
-                onClick={() => navigate(`/business/${businessId}/dashboard`)}
+            <CardContent>
+              <Button
+                className="w-full bg-gradient-primary hover:opacity-90"
+                size="lg"
+                onClick={() => navigate('/get-started')}
               >
-                Go to Dashboard
+                Get Started
                 <ArrowRight className="w-4 h-4 ml-2" />
               </Button>
             </CardContent>
