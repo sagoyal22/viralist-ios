@@ -121,7 +121,7 @@ const BusinessSuccess = () => {
           </Card>
 
           {/* Get Started Card */}
-          <Card className="shadow-xl flex flex-col overflow-hidden relative bg-gradient-to-br from-pink-50 via-white to-purple-50">
+          <Card className="shadow-xl flex flex-col overflow-hidden relative bg-white">
             {/* Decorative background blobs */}
             <div className="absolute -top-16 -right-16 w-48 h-48 bg-gradient-to-br from-pink-300/30 to-purple-300/30 rounded-full blur-3xl pointer-events-none" />
             <div className="absolute -bottom-16 -left-16 w-48 h-48 bg-gradient-to-br from-orange-300/30 to-pink-300/30 rounded-full blur-3xl pointer-events-none" />
