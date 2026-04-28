@@ -184,16 +184,11 @@ const Profile = () => {
         onClose={() => setShowDetailModal(false)}
       />
 
-      {/* Mobile gradient header */}
-      <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
-        <div className="flex items-start justify-between mb-1">
-          <div>
-            <h1 className="text-2xl font-bricolage font-bold text-white leading-tight mb-0.5">
-              My Profile
-            </h1>
-            <p className="text-sm text-white/70 font-bricolage">Manage your influencer account</p>
-          </div>
-          <div className="flex gap-1.5 shrink-0">
+      {/* Mobile profile hero */}
+      <div className="sm:hidden">
+        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-20 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
+          {/* Top action buttons */}
+          <div className="flex justify-end gap-1.5 mb-4">
             <Link
               to="/businesses"
               className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
@@ -207,6 +202,59 @@ const Profile = () => {
               <Trophy className="w-3 h-3 mr-1" aria-hidden="true" />
               Rewards
             </Link>
+          </div>
+
+          {/* Avatar + name centered */}
+          <div className="flex flex-col items-center text-center">
+            <div className="relative">
+              {influencerData.profile_image_url ? (
+                <img
+                  src={influencerData.profile_image_url}
+                  alt={influencerData.full_name || 'Profile'}
+                  className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-xl"
+                />
+              ) : (
+                <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
+                  <span className="text-3xl font-bold bg-gradient-to-br from-purple-600 to-pink-500 bg-clip-text text-transparent">
+                    {(influencerData.full_name || influencerData.username || 'U')
+                      .split(' ')
+                      .map((n: string) => n[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </span>
+                </div>
+              )}
+            </div>
+            <h1 className="mt-3 text-2xl font-bricolage font-bold text-white leading-tight">
+              {influencerData.full_name || influencerData.username || 'Creator'}
+            </h1>
+            <p className="text-sm text-white/80 font-bricolage flex items-center gap-1 mt-0.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              Creator on Viralist
+            </p>
+          </div>
+        </div>
+
+        {/* Stats row - overlapping the hero */}
+        <div className="px-4 -mt-12 mb-4">
+          <div className="bg-white rounded-2xl shadow-lg border border-black/5 grid grid-cols-3 divide-x divide-black/5 overflow-hidden">
+            <div className="py-3 px-2 text-center">
+              <p className="text-lg font-bold text-black leading-none">
+                {(influencerData.follower_count || 0).toLocaleString()}
+              </p>
+              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Followers</p>
+            </div>
+            <div className="py-3 px-2 text-center">
+              <p className="text-lg font-bold text-black leading-none">{submissions.length}</p>
+              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Submissions</p>
+            </div>
+            <div className="py-3 px-2 text-center">
+              <p className="text-lg font-bold text-black leading-none">
+                {submissions.filter(s => s.status === 'approved').length}
+              </p>
+              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Approved</p>
+            </div>
           </div>
         </div>
       </div>
