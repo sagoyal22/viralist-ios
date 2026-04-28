@@ -122,15 +122,15 @@ const BusinessSuccess = () => {
 
           {/* Get Started Card */}
           <Card className="shadow-xl">
-            <CardHeader>
+            <CardHeader className="text-center">
               <CardTitle>Get Started</CardTitle>
               <CardDescription>
                 Start setting up your business and launching campaigns
               </CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex flex-col items-center text-center pt-2">
               <Button
-                className="w-full bg-gradient-primary hover:opacity-90"
+                className="w-full sm:w-auto bg-gradient-primary hover:opacity-90 mt-4 px-8"
                 size="lg"
                 onClick={() => navigate('/get-started')}
               >
