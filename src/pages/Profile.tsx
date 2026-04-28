@@ -459,11 +459,18 @@ const Profile = () => {
                 <TabsContent value="pending" className="space-y-4 sm:space-y-6 mt-4 sm:mt-8">
                   {pendingSubmissions.length === 0 ? (
                     <div className="text-center py-8 sm:py-16">
-                      <div className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-6 bg-gradient-to-r from-purple-100 to-pink-100 rounded-full flex items-center justify-center">
-                        <Clock className="w-7 h-7 sm:w-10 sm:h-10 text-purple-400" />
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center">
+                        <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-purple-500" />
                       </div>
-                      <p className="text-sm sm:text-lg font-medium font-sans text-black">No pending submissions</p>
-                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60">Complete a task to see it here!</p>
+                      <p className="text-base sm:text-lg font-semibold font-sans text-black">No submissions yet</p>
+                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60 max-w-xs mx-auto">Complete your first task to start earning rewards</p>
+                      <Button
+                        onClick={() => navigate('/businesses')}
+                        className="mt-5 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 hover:opacity-90 text-white px-6 shadow-md active:scale-95 transition"
+                      >
+                        Browse Tasks
+                        <ArrowRight className="w-4 h-4 ml-1" />
+                      </Button>
                     </div>
                   ) : (
                     <div className="grid gap-2.5 sm:gap-4">
