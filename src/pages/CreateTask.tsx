@@ -137,7 +137,7 @@ const CreateTask = () => {
 
       if (error) throw error;
 
-      toast({ title: "Task Created!", description: "Your task is now live and visible to influencers." });
+      toast({ title: "Campaign Created!", description: "Your campaign is now live and visible to influencers." });
       navigate(`/business/${businessId}/dashboard`);
     } catch (error: any) {
       toast({ title: "Error", description: error.message, variant: "destructive" });
@@ -161,7 +161,7 @@ const CreateTask = () => {
             <ArrowLeft className="w-4 h-4" />
           </Button>
           <div>
-            <h1 className="text-xl font-bold text-white">Create New Task</h1>
+            <h1 className="text-xl font-bold text-white">Create New Campaign</h1>
             <p className="text-xs text-white/75">Build a campaign for influencers</p>
           </div>
         </div>
@@ -173,7 +173,7 @@ const CreateTask = () => {
         <SectionCard step={1} title="Campaign Basics" description="Give your campaign a clear name and instructions.">
           <div className="space-y-3">
             <div className="space-y-1.5">
-              <Label htmlFor="title" className="text-sm font-medium">Task Title *</Label>
+              <Label htmlFor="title" className="text-sm font-medium">Campaign Title *</Label>
               <Input
                 id="title"
                 required
@@ -281,7 +281,7 @@ const CreateTask = () => {
                 onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
                 className="focus-visible:ring-pink-400"
               />
-              <p className="text-xs text-muted-foreground">This is what influencers see as their reward when browsing tasks.</p>
+              <p className="text-xs text-muted-foreground">This is what influencers see as their reward when browsing campaigns.</p>
             </div>
 
             {/* Custom Fixed Voucher Code */}
@@ -315,7 +315,7 @@ const CreateTask = () => {
                     maxLength={30}
                   />
                   <div className="flex items-start gap-2 px-1">
-                    <span className="text-xs text-muted-foreground mt-0.5">Every influencer approved for this task will receive this exact code.</span>
+                    <span className="text-xs text-muted-foreground mt-0.5">Every influencer approved for this campaign will receive this exact code.</span>
                   </div>
                   {formData.custom_voucher_prefix && (
                     <div className="flex items-center gap-2 px-1">
@@ -416,8 +416,8 @@ const CreateTask = () => {
           </div>
         </SectionCard>
 
-        {/* Step 6: Task Expiry */}
-        <SectionCard step={6} title="Task Expiration" description="When does this task close?">
+        {/* Step 6: Campaign Expiry */}
+        <SectionCard step={6} title="Campaign Expiration" description="When does this campaign close?">
           <div className="space-y-3">
             {/* Always-on default info */}
             <div className="flex items-start gap-3 p-3 rounded-xl bg-muted/50 border border-border">
@@ -425,7 +425,7 @@ const CreateTask = () => {
               <div>
                 <p className="text-sm font-medium text-foreground">Closes when max influencers is reached</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Once <span className="font-semibold text-foreground">{formData.quantity || '—'} influencer{parseInt(formData.quantity) !== 1 ? 's' : ''}</span> claim this task, it will automatically close. You can also set an earlier end date below.
+                  Once <span className="font-semibold text-foreground">{formData.quantity || '—'} influencer{parseInt(formData.quantity) !== 1 ? 's' : ''}</span> claim this campaign, it will automatically close. You can also set an earlier end date below.
                 </p>
               </div>
             </div>
@@ -477,7 +477,7 @@ const CreateTask = () => {
             className="w-full rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:brightness-110 text-white font-bold py-6 text-base transition-all shadow-md hover:shadow-lg hover:-translate-y-0.5"
             disabled={loading}
           >
-            {loading ? 'Creating Task...' : 'Launch Task →'}
+            {loading ? 'Creating Campaign...' : 'Launch Campaign →'}
           </Button>
           <Button
             type="button"
