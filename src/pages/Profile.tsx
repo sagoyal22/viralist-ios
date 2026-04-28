@@ -18,7 +18,13 @@ import {
   ExternalLink,
   Trophy,
   Info,
-  Gift
+  Gift,
+  Mail,
+  Instagram,
+  Music2,
+  Calendar,
+  Sparkles,
+  ArrowRight
 } from 'lucide-react';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
