@@ -18,7 +18,13 @@ import {
   ExternalLink,
   Trophy,
   Info,
-  Gift
+  Gift,
+  Mail,
+  Instagram,
+  Music2,
+  Calendar,
+  Sparkles,
+  ArrowRight
 } from 'lucide-react';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
@@ -178,16 +184,11 @@ const Profile = () => {
         onClose={() => setShowDetailModal(false)}
       />
 
-      {/* Mobile gradient header */}
-      <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
-        <div className="flex items-start justify-between mb-1">
-          <div>
-            <h1 className="text-2xl font-bricolage font-bold text-white leading-tight mb-0.5">
-              My Profile
-            </h1>
-            <p className="text-sm text-white/70 font-bricolage">Manage your influencer account</p>
-          </div>
-          <div className="flex gap-1.5 shrink-0">
+      {/* Mobile profile hero */}
+      <div className="sm:hidden">
+        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-20 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
+          {/* Top action buttons */}
+          <div className="flex justify-end gap-1.5 mb-4">
             <Link
               to="/businesses"
               className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
@@ -201,6 +202,59 @@ const Profile = () => {
               <Trophy className="w-3 h-3 mr-1" aria-hidden="true" />
               Rewards
             </Link>
+          </div>
+
+          {/* Avatar + name centered */}
+          <div className="flex flex-col items-center text-center">
+            <div className="relative">
+              {influencerData.profile_image_url ? (
+                <img
+                  src={influencerData.profile_image_url}
+                  alt={influencerData.full_name || 'Profile'}
+                  className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-xl"
+                />
+              ) : (
+                <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
+                  <span className="text-3xl font-bold bg-gradient-to-br from-purple-600 to-pink-500 bg-clip-text text-transparent">
+                    {(influencerData.full_name || influencerData.username || 'U')
+                      .split(' ')
+                      .map((n: string) => n[0])
+                      .join('')
+                      .slice(0, 2)
+                      .toUpperCase()}
+                  </span>
+                </div>
+              )}
+            </div>
+            <h1 className="mt-3 text-2xl font-bricolage font-bold text-white leading-tight">
+              {influencerData.full_name || influencerData.username || 'Creator'}
+            </h1>
+            <p className="text-sm text-white/80 font-bricolage flex items-center gap-1 mt-0.5">
+              <Sparkles className="w-3.5 h-3.5" />
+              Creator on Viralist
+            </p>
+          </div>
+        </div>
+
+        {/* Stats row - overlapping the hero */}
+        <div className="px-4 -mt-12 mb-4">
+          <div className="bg-white rounded-2xl shadow-lg border border-black/5 grid grid-cols-3 divide-x divide-black/5 overflow-hidden">
+            <div className="py-3 px-2 text-center">
+              <p className="text-lg font-bold text-black leading-none">
+                {(influencerData.follower_count || 0).toLocaleString()}
+              </p>
+              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Followers</p>
+            </div>
+            <div className="py-3 px-2 text-center">
+              <p className="text-lg font-bold text-black leading-none">{submissions.length}</p>
+              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Submissions</p>
+            </div>
+            <div className="py-3 px-2 text-center">
+              <p className="text-lg font-bold text-black leading-none">
+                {submissions.filter(s => s.status === 'approved').length}
+              </p>
+              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Approved</p>
+            </div>
           </div>
         </div>
       </div>
@@ -239,38 +293,48 @@ const Profile = () => {
               <h3 className="text-sm sm:text-base font-semibold text-black">Profile Information</h3>
             </div>
             <CardContent className="pt-3 sm:pt-6 px-3 sm:px-6">
-              {/* Mobile: compact 2-col info rows */}
+              {/* Mobile: icon rows (secondary info) */}
               <div className="md:hidden">
-                <div className="grid grid-cols-1 divide-y divide-black/5">
-                  <div className="py-2">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Full Name</p>
-                    <p className="text-sm font-medium text-black">{influencerData.full_name || 'Not provided'}</p>
-                  </div>
-                  <div className="py-2">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Email</p>
-                    <p className="text-sm font-medium text-black truncate">{influencerData.email || user?.email}</p>
-                  </div>
-                  <div className="grid grid-cols-2 gap-3">
-                    {influencerData.instagram_handle && (
-                      <div className="py-2">
-                        <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Instagram</p>
-                        <p className="text-sm font-medium text-black">@{influencerData.instagram_handle}</p>
-                      </div>
-                    )}
-                    <div className="py-2">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Followers</p>
-                      <p className="text-sm font-medium text-black">{influencerData.follower_count?.toLocaleString() || 0}</p>
+                <div className="divide-y divide-black/5">
+                  <div className="flex items-center gap-3 py-2.5">
+                    <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+                      <Mail className="w-4 h-4 text-gray-500" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400">Email</p>
+                      <p className="text-sm font-medium text-black truncate">{influencerData.email || user?.email}</p>
                     </div>
                   </div>
-                  {influencerData.tiktok_handle && (
-                    <div className="py-2">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">TikTok</p>
-                      <p className="text-sm font-medium text-black">@{influencerData.tiktok_handle}</p>
+                  {influencerData.instagram_handle && (
+                    <div className="flex items-center gap-3 py-2.5">
+                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center shrink-0">
+                        <Instagram className="w-4 h-4 text-pink-500" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] uppercase tracking-wider text-gray-400">Instagram</p>
+                        <p className="text-sm font-medium text-black truncate">@{influencerData.instagram_handle}</p>
+                      </div>
                     </div>
                   )}
-                  <div className="py-2">
-                    <p className="text-[10px] uppercase tracking-wider text-gray-400 mb-0.5">Member Since</p>
-                    <p className="text-sm font-medium text-black">{new Date(influencerData.created_at).toLocaleDateString()}</p>
+                  {influencerData.tiktok_handle && (
+                    <div className="flex items-center gap-3 py-2.5">
+                      <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center shrink-0">
+                        <Music2 className="w-4 h-4 text-white" />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[10px] uppercase tracking-wider text-gray-400">TikTok</p>
+                        <p className="text-sm font-medium text-black truncate">@{influencerData.tiktok_handle}</p>
+                      </div>
+                    </div>
+                  )}
+                  <div className="flex items-center gap-3 py-2.5">
+                    <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
+                      <Calendar className="w-4 h-4 text-gray-500" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400">Member Since</p>
+                      <p className="text-sm font-medium text-black">{new Date(influencerData.created_at).toLocaleDateString()}</p>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -334,7 +398,7 @@ const Profile = () => {
           )}
 
           {/* Account Status */}
-          <Card className="rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
+          <Card className="hidden sm:block rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
             <div className="rounded-t-2xl md:rounded-t-xl bg-gray-50/70 border-b border-black/5 md:border-black/10 px-4 py-2.5 sm:py-3 hover:bg-gray-100 transition-colors">
               <h3 className="text-sm sm:text-base font-semibold text-black">Account Status</h3>
             </div>
@@ -395,11 +459,18 @@ const Profile = () => {
                 <TabsContent value="pending" className="space-y-4 sm:space-y-6 mt-4 sm:mt-8">
                   {pendingSubmissions.length === 0 ? (
                     <div className="text-center py-8 sm:py-16">
-                      <div className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-6 bg-gradient-to-r from-purple-100 to-pink-100 rounded-full flex items-center justify-center">
-                        <Clock className="w-7 h-7 sm:w-10 sm:h-10 text-purple-400" />
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-purple-100 to-pink-100 rounded-full flex items-center justify-center">
+                        <Sparkles className="w-8 h-8 sm:w-10 sm:h-10 text-purple-500" />
                       </div>
-                      <p className="text-sm sm:text-lg font-medium font-sans text-black">No pending submissions</p>
-                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60">Complete a task to see it here!</p>
+                      <p className="text-base sm:text-lg font-semibold font-sans text-black">No submissions yet</p>
+                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60 max-w-xs mx-auto">Complete your first task to start earning rewards</p>
+                      <Button
+                        onClick={() => navigate('/businesses')}
+                        className="mt-5 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 hover:opacity-90 text-white px-6 shadow-md active:scale-95 transition"
+                      >
+                        Browse Tasks
+                        <ArrowRight className="w-4 h-4 ml-1" />
+                      </Button>
                     </div>
                   ) : (
                     <div className="grid gap-2.5 sm:gap-4">
@@ -483,11 +554,18 @@ const Profile = () => {
                   
                   {approvedSubmissions.length === 0 ? (
                     <div className="text-center py-8 sm:py-16">
-                      <div className="w-14 h-14 sm:w-20 sm:h-20 mx-auto mb-3 sm:mb-6 bg-gradient-to-r from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
-                        <CheckCircle className="w-7 h-7 sm:w-10 sm:h-10 text-green-400" />
+                      <div className="w-16 h-16 sm:w-20 sm:h-20 mx-auto mb-4 sm:mb-6 bg-gradient-to-br from-green-100 to-emerald-100 rounded-full flex items-center justify-center">
+                        <CheckCircle className="w-8 h-8 sm:w-10 sm:h-10 text-green-500" />
                       </div>
-                      <p className="text-sm sm:text-lg font-medium font-sans text-black">No tasks approved today</p>
-                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60">Approved tasks will appear here!</p>
+                      <p className="text-base sm:text-lg font-semibold font-sans text-black">No approvals yet today</p>
+                      <p className="text-xs sm:text-sm mt-1 sm:mt-2 font-sans text-black/60 max-w-xs mx-auto">Submit more tasks to grow your approved posts</p>
+                      <Button
+                        onClick={() => navigate('/businesses')}
+                        className="mt-5 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 hover:opacity-90 text-white px-6 shadow-md active:scale-95 transition"
+                      >
+                        Browse Tasks
+                        <ArrowRight className="w-4 h-4 ml-1" />
+                      </Button>
                     </div>
                   ) : (
                     <div className="grid gap-2.5 sm:gap-4">
