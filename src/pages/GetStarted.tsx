@@ -14,20 +14,46 @@ const formatTime = (s: number) => {
 };
 
 const NEXT_STEPS = [
-  { label: 'Create your campaign', Icon: Lightbulb },
-  { label: 'Pick a customer reward', Icon: Gift },
-  { label: 'Display your QR code', Icon: QrCode },
-  { label: 'Redeem rewards in-store', Icon: Store },
-  { label: 'Track growth in analytics', Icon: BarChart3 },
+  {
+    label: 'Start & come up with a campaign idea',
+    Icon: Lightbulb,
+    info: 'Brainstorm a simple ask — a story tag, a Reel, or a photo featuring your business — then create the campaign in just a few taps.',
+  },
+  {
+    label: 'Choose a reward customers will love',
+    Icon: Gift,
+    info: 'A free drink, discount, or exclusive perk gives customers a real reason to post. The better the reward, the more content you’ll get.',
+  },
+  {
+    label: 'Display your QR code',
+    Icon: QrCode,
+    info: 'Place it on tables, counters, or windows. Customers scan, see your campaign, and join in seconds — no app needed.',
+  },
+  {
+    label: 'Redeem rewards in-store',
+    Icon: Store,
+    info: 'When a customer posts, they get a voucher code. Your staff verifies and redeems it from the staff screen in one tap.',
+  },
+  {
+    label: 'Track growth in analytics',
+    Icon: BarChart3,
+    info: 'See campaign performance, total reach, and every piece of customer content in one dashboard so you know what’s working.',
+  },
 ];
 
 const NextStepsChecklist = () => {
   const [checked, setChecked] = useState<boolean[]>(() => NEXT_STEPS.map(() => false));
+  const [flipped, setFlipped] = useState<boolean[]>(() => NEXT_STEPS.map(() => false));
   const completed = checked.filter(Boolean).length;
   const progress = (completed / NEXT_STEPS.length) * 100;
 
-  const toggle = (i: number) =>
+  const toggleFlip = (i: number) =>
+    setFlipped((prev) => prev.map((v, idx) => (idx === i ? !v : v)));
+
+  const toggleCheck = (i: number, e: React.MouseEvent) => {
+    e.stopPropagation();
     setChecked((prev) => prev.map((v, idx) => (idx === i ? !v : v)));
+  };
 
   return (
     <div className="rounded-3xl border border-border bg-card shadow-lg p-4 sm:p-6">
@@ -45,46 +71,92 @@ const NextStepsChecklist = () => {
         />
       </div>
 
-      <ul className="space-y-2">
-        {NEXT_STEPS.map(({ label, Icon }, i) => {
+      <ul className="space-y-2.5">
+        {NEXT_STEPS.map(({ label, Icon, info }, i) => {
           const isChecked = checked[i];
+          const isFlipped = flipped[i];
           return (
-            <li key={i}>
-              <button
-                type="button"
-                onClick={() => toggle(i)}
-                className={`w-full flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-3 rounded-2xl border transition-all active:scale-[0.98] text-left ${
-                  isChecked
-                    ? 'bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-orange-400/10 border-purple-300/60'
-                    : 'bg-background border-border hover:border-purple-300/60 hover:bg-muted/40'
-                }`}
+            <li key={i} style={{ perspective: '1200px' }}>
+              <div
+                className="relative w-full transition-transform duration-500"
+                style={{
+                  transformStyle: 'preserve-3d',
+                  transform: isFlipped ? 'rotateX(180deg)' : 'rotateX(0deg)',
+                }}
               >
-                <span
-                  className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                {/* FRONT */}
+                <button
+                  type="button"
+                  onClick={() => toggleFlip(i)}
+                  aria-label={`Show details for ${label}`}
+                  className={`w-full flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-3 rounded-2xl border transition-colors active:scale-[0.98] text-left ${
                     isChecked
-                      ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white shadow-sm'
-                      : 'bg-muted text-muted-foreground'
+                      ? 'bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-orange-400/10 border-purple-300/60'
+                      : 'bg-background border-border hover:border-purple-300/60 hover:bg-muted/40'
                   }`}
+                  style={{ backfaceVisibility: 'hidden' }}
                 >
-                  <Icon className="w-4 h-4" />
-                </span>
-                <span
-                  className={`flex-1 text-sm sm:text-base font-medium transition-colors ${
-                    isChecked ? 'text-foreground line-through opacity-70' : 'text-foreground'
-                  }`}
+                  <span
+                    className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                      isChecked
+                        ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white shadow-sm'
+                        : 'bg-muted text-muted-foreground'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <span
+                    className={`flex-1 text-sm sm:text-base font-medium transition-colors ${
+                      isChecked ? 'text-foreground line-through opacity-70' : 'text-foreground'
+                    }`}
+                  >
+                    {label}
+                  </span>
+                  <span
+                    role="checkbox"
+                    aria-checked={isChecked}
+                    onClick={(e) => toggleCheck(i, e)}
+                    className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer hover:scale-110 ${
+                      isChecked
+                        ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 border-transparent'
+                        : 'border-muted-foreground/30 bg-transparent hover:border-purple-400'
+                    }`}
+                  >
+                    {isChecked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+                  </span>
+                </button>
+
+                {/* BACK */}
+                <button
+                  type="button"
+                  onClick={() => toggleFlip(i)}
+                  className="absolute inset-0 w-full flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-3 rounded-2xl border border-purple-300/60 bg-gradient-to-br from-pink-500/5 via-purple-500/5 to-orange-400/5 text-left"
+                  style={{
+                    backfaceVisibility: 'hidden',
+                    transform: 'rotateX(180deg)',
+                  }}
+                  aria-label={`Hide details for ${label}`}
                 >
-                  {label}
-                </span>
-                <span
-                  className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-                    isChecked
-                      ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 border-transparent'
-                      : 'border-muted-foreground/30 bg-transparent'
-                  }`}
-                >
-                  {isChecked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
-                </span>
-              </button>
+                  <span className="flex-shrink-0 w-9 h-9 rounded-xl bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white flex items-center justify-center shadow-sm">
+                    <Icon className="w-4 h-4" />
+                  </span>
+                  <p className="flex-1 text-xs sm:text-sm text-muted-foreground leading-snug">
+                    {info}
+                  </p>
+                  <span
+                    role="checkbox"
+                    aria-checked={isChecked}
+                    onClick={(e) => toggleCheck(i, e)}
+                    className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all cursor-pointer hover:scale-110 ${
+                      isChecked
+                        ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 border-transparent'
+                        : 'border-muted-foreground/30 bg-transparent hover:border-purple-400'
+                    }`}
+                  >
+                    {isChecked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+                  </span>
+                </button>
+              </div>
             </li>
           );
         })}
