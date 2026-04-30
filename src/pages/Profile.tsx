@@ -382,27 +382,6 @@ const Profile = () => {
           </div>
         </div>
 
-        {/* Stats row - overlapping the hero */}
-        <div className="px-4 -mt-12 mb-4">
-          <div className="bg-white rounded-2xl shadow-lg border border-black/5 grid grid-cols-3 divide-x divide-black/5 overflow-hidden">
-            <div className="py-3 px-2 text-center">
-              <p className="text-lg font-bold text-black leading-none">
-                {(influencerData.follower_count || 0).toLocaleString()}
-              </p>
-              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Followers</p>
-            </div>
-            <div className="py-3 px-2 text-center">
-              <p className="text-lg font-bold text-black leading-none">{submissions.length}</p>
-              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Submissions</p>
-            </div>
-            <div className="py-3 px-2 text-center">
-              <p className="text-lg font-bold text-black leading-none">
-                {submissions.filter(s => s.status === 'approved').length}
-              </p>
-              <p className="text-[10px] uppercase tracking-wider text-gray-500 mt-1">Approved</p>
-            </div>
-          </div>
-        </div>
       </div>
 
       {/* Desktop header */}
