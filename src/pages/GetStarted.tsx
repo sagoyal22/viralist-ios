@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Play, Pause, Maximize, Check, Lightbulb, Gift, QrCode, Store, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Maximize, Check, Lightbulb, Gift, QrCode, Store, BarChart3, Mail, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -373,6 +373,50 @@ const GetStarted = () => {
           </div>
 
           <NextStepsChecklist />
+        </div>
+
+        {/* Step 3 — Need help? */}
+        <div className="mt-14 sm:mt-16">
+          <div className="flex items-center justify-center gap-3 mb-6 sm:mb-8 text-center">
+            <span className="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white text-base sm:text-lg font-bold flex items-center justify-center shadow-md">
+              3
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-foreground">
+              Need help?
+            </h2>
+          </div>
+
+          <div className="rounded-3xl border border-border bg-card shadow-lg p-5 sm:p-7">
+            <p className="text-sm sm:text-base text-muted-foreground text-center mb-5">
+              We're here whenever you get stuck. Reach out and we'll get back to you fast.
+            </p>
+            <div className="grid sm:grid-cols-2 gap-3">
+              <a
+                href="mailto:viralist.llc@gmail.com"
+                className="flex items-center gap-3 px-4 py-3 rounded-2xl border border-border bg-background hover:border-purple-300/60 hover:bg-muted/40 transition-colors active:scale-[0.98]"
+              >
+                <span className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white flex items-center justify-center shadow-sm">
+                  <Mail className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">Email us</p>
+                  <p className="text-sm font-semibold text-foreground truncate">viralist.llc@gmail.com</p>
+                </div>
+              </a>
+              <a
+                href="sms:+12242797270"
+                className="flex items-center gap-3 px-4 py-3 rounded-2xl border border-border bg-background hover:border-purple-300/60 hover:bg-muted/40 transition-colors active:scale-[0.98]"
+              >
+                <span className="flex-shrink-0 w-10 h-10 rounded-xl bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white flex items-center justify-center shadow-sm">
+                  <MessageSquare className="w-4 h-4" />
+                </span>
+                <div className="min-w-0">
+                  <p className="text-xs text-muted-foreground">Text us</p>
+                  <p className="text-sm font-semibold text-foreground">(224) 279-7270</p>
+                </div>
+              </a>
+            </div>
+          </div>
         </div>
 
         <div className="mt-10 flex justify-center">
