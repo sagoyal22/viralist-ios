@@ -32,6 +32,7 @@ import {
   X
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
 interface TaskSubmission {
@@ -138,6 +139,59 @@ const Profile = () => {
       toast({ title: 'Save failed', description: err.message || 'Please try again.', variant: 'destructive' });
     } finally {
       setSavingBio(false);
+    }
+  };
+
+  // Inline editing for email / instagram / tiktok
+  type EditableField = 'email' | 'instagram_handle' | 'tiktok_handle';
+  const [editingField, setEditingField] = useState<EditableField | null>(null);
+  const [fieldDraft, setFieldDraft] = useState('');
+  const [savingField, setSavingField] = useState(false);
+
+  const startEditField = (field: EditableField, current: string) => {
+    setEditingField(field);
+    setFieldDraft(current || '');
+  };
+
+  const handleSaveField = async () => {
+    if (!user || !editingField) return;
+    setSavingField(true);
+    try {
+      let value: string | null = fieldDraft.trim();
+
+      if (editingField === 'email') {
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRe.test(value)) {
+          toast({ title: 'Invalid email', variant: 'destructive' });
+          setSavingField(false);
+          return;
+        }
+        if (value.length > 255) value = value.slice(0, 255);
+      } else {
+        value = value.replace(/^@+/, '').slice(0, 30);
+        if (value && !/^[A-Za-z0-9._]+$/.test(value)) {
+          toast({ title: 'Invalid handle', description: 'Use letters, numbers, dots or underscores.', variant: 'destructive' });
+          setSavingField(false);
+          return;
+        }
+        if (!value) value = null;
+      }
+
+      const { error } = await supabase
+        .from('influencers')
+        .update({ [editingField]: value } as any)
+        .eq('user_id', user.id);
+      if (error) throw error;
+
+      toast({ title: 'Updated' });
+      setEditingField(null);
+      // Optimistically update local view
+      (influencerData as any)[editingField] = value;
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: 'Save failed', description: err.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setSavingField(false);
     }
   };
 
@@ -421,44 +475,135 @@ const Profile = () => {
               {/* Mobile: icon rows (secondary info) */}
               <div className="md:hidden">
                 <div className="divide-y divide-black/5">
+                  {/* Email */}
                   <div className="flex items-center gap-3 py-2.5">
                     <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
                       <Mail className="w-4 h-4 text-gray-500" />
                     </div>
                     <div className="min-w-0 flex-1">
                       <p className="text-[10px] uppercase tracking-wider text-gray-400">Email</p>
-                      <p className="text-sm font-medium text-black truncate">{influencerData.email || user?.email}</p>
+                      {editingField === 'email' ? (
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <Input
+                            type="email"
+                            value={fieldDraft}
+                            onChange={(e) => setFieldDraft(e.target.value)}
+                            maxLength={255}
+                            className="h-8 text-sm"
+                            autoFocus
+                          />
+                          <button onClick={handleSaveField} disabled={savingField} className="p-1.5 rounded-full bg-purple-600 text-white active:scale-95 disabled:opacity-60">
+                            {savingField ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                          </button>
+                          <button onClick={() => setEditingField(null)} className="p-1.5 rounded-full bg-gray-100 text-gray-600 active:scale-95">
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="text-sm font-medium text-black truncate">{influencerData.email || user?.email}</p>
+                      )}
                     </div>
+                    {editingField !== 'email' && (
+                      <button
+                        onClick={() => startEditField('email', influencerData.email || user?.email || '')}
+                        className="p-1.5 rounded-full hover:bg-gray-100 active:scale-95 shrink-0"
+                        aria-label="Edit email"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                      </button>
+                    )}
                   </div>
-                  {influencerData.instagram_handle && (
-                    <div className="flex items-center gap-3 py-2.5">
-                      <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center shrink-0">
-                        <Instagram className="w-4 h-4 text-pink-500" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[10px] uppercase tracking-wider text-gray-400">Instagram</p>
-                        <p className="text-sm font-medium text-black truncate">@{influencerData.instagram_handle}</p>
-                      </div>
-                    </div>
-                  )}
-                  {influencerData.tiktok_handle && (
-                    <div className="flex items-center gap-3 py-2.5">
-                      <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center shrink-0">
-                        <Music2 className="w-4 h-4 text-white" />
-                      </div>
-                      <div className="min-w-0 flex-1">
-                        <p className="text-[10px] uppercase tracking-wider text-gray-400">TikTok</p>
-                        <p className="text-sm font-medium text-black truncate">@{influencerData.tiktok_handle}</p>
-                      </div>
-                    </div>
-                  )}
+
+                  {/* Instagram */}
                   <div className="flex items-center gap-3 py-2.5">
-                    <div className="w-8 h-8 rounded-full bg-gray-100 flex items-center justify-center shrink-0">
-                      <Calendar className="w-4 h-4 text-gray-500" />
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center shrink-0">
+                      <Instagram className="w-4 h-4 text-pink-500" />
                     </div>
                     <div className="min-w-0 flex-1">
-                      <p className="text-[10px] uppercase tracking-wider text-gray-400">Member Since</p>
-                      <p className="text-sm font-medium text-black">{new Date(influencerData.created_at).toLocaleDateString()}</p>
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400">Instagram</p>
+                      {editingField === 'instagram_handle' ? (
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <Input
+                            value={fieldDraft}
+                            onChange={(e) => setFieldDraft(e.target.value)}
+                            placeholder="username"
+                            maxLength={30}
+                            className="h-8 text-sm"
+                            autoFocus
+                          />
+                          <button onClick={handleSaveField} disabled={savingField} className="p-1.5 rounded-full bg-purple-600 text-white active:scale-95 disabled:opacity-60">
+                            {savingField ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                          </button>
+                          <button onClick={() => setEditingField(null)} className="p-1.5 rounded-full bg-gray-100 text-gray-600 active:scale-95">
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="text-sm font-medium text-black truncate">
+                          {influencerData.instagram_handle ? `@${influencerData.instagram_handle}` : <span className="text-gray-400">Add handle…</span>}
+                        </p>
+                      )}
+                    </div>
+                    {editingField !== 'instagram_handle' && (
+                      <button
+                        onClick={() => startEditField('instagram_handle', influencerData.instagram_handle || '')}
+                        className="p-1.5 rounded-full hover:bg-gray-100 active:scale-95 shrink-0"
+                        aria-label="Edit Instagram"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* TikTok */}
+                  <div className="flex items-center gap-3 py-2.5">
+                    <div className="w-8 h-8 rounded-full bg-gray-900 flex items-center justify-center shrink-0">
+                      <Music2 className="w-4 h-4 text-white" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400">TikTok</p>
+                      {editingField === 'tiktok_handle' ? (
+                        <div className="flex items-center gap-1.5 mt-1">
+                          <Input
+                            value={fieldDraft}
+                            onChange={(e) => setFieldDraft(e.target.value)}
+                            placeholder="username"
+                            maxLength={30}
+                            className="h-8 text-sm"
+                            autoFocus
+                          />
+                          <button onClick={handleSaveField} disabled={savingField} className="p-1.5 rounded-full bg-purple-600 text-white active:scale-95 disabled:opacity-60">
+                            {savingField ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                          </button>
+                          <button onClick={() => setEditingField(null)} className="p-1.5 rounded-full bg-gray-100 text-gray-600 active:scale-95">
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      ) : (
+                        <p className="text-sm font-medium text-black truncate">
+                          {influencerData.tiktok_handle ? `@${influencerData.tiktok_handle}` : <span className="text-gray-400">Add handle…</span>}
+                        </p>
+                      )}
+                    </div>
+                    {editingField !== 'tiktok_handle' && (
+                      <button
+                        onClick={() => startEditField('tiktok_handle', influencerData.tiktok_handle || '')}
+                        className="p-1.5 rounded-full hover:bg-gray-100 active:scale-95 shrink-0"
+                        aria-label="Edit TikTok"
+                      >
+                        <Pencil className="w-3.5 h-3.5 text-gray-400" />
+                      </button>
+                    )}
+                  </div>
+
+                  {/* Followers (replaces Member Since) */}
+                  <div className="flex items-center gap-3 py-2.5">
+                    <div className="w-8 h-8 rounded-full bg-gradient-to-br from-purple-100 to-pink-100 flex items-center justify-center shrink-0">
+                      <Sparkles className="w-4 h-4 text-purple-600" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="text-[10px] uppercase tracking-wider text-gray-400">Followers</p>
+                      <p className="text-sm font-medium text-black">{(influencerData.follower_count || 0).toLocaleString()}</p>
                     </div>
                   </div>
                 </div>
