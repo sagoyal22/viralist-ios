@@ -216,42 +216,7 @@ const GetStarted = () => {
             </h2>
           </div>
 
-          <div className="rounded-3xl border border-border bg-card shadow-lg p-5 sm:p-7">
-            <ul className="divide-y divide-border">
-              {[
-                {
-                  title: 'Come up with a campaign idea & create it',
-                  desc: 'Define what you want influencers to post about your business.',
-                },
-                {
-                  title: 'Pick a reward to give out to customers',
-                  desc: 'Offer a discount, freebie, or exclusive perk that excites creators.',
-                },
-                {
-                  title: 'Display your QR code out in the open',
-                  desc: 'Put it on tables, counters, or windows so customers can scan and join.',
-                },
-                {
-                  title: 'Redeem rewards as customers come in',
-                  desc: 'Use the staff redemption screen to verify and redeem voucher codes.',
-                },
-                {
-                  title: 'View growth & all customer content from analytics',
-                  desc: 'Track campaign performance and browse every UGC submission in one place.',
-                },
-              ].map((step, i) => (
-                <li key={i} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                  <span className="flex-shrink-0 mt-0.5 w-7 h-7 rounded-full bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white text-xs font-bold flex items-center justify-center shadow-sm">
-                    {i + 1}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-foreground leading-snug">{step.title}</p>
-                    <p className="text-sm text-muted-foreground mt-0.5">{step.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <NextStepsChecklist />
         </div>
 
         <div className="mt-10 flex justify-center">
