@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Play, Pause, Maximize, Check, Lightbulb, Gift, QrCode, Store, BarChart3 } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Maximize, Check, Lightbulb, Gift, QrCode, Store, BarChart3, Mail, MessageSquare } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
