@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Play, Pause, Maximize } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Maximize, Check, Lightbulb, Gift, QrCode, Store, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,6 +12,88 @@ const formatTime = (s: number) => {
   const sec = Math.floor(s % 60);
   return `${m}:${sec.toString().padStart(2, '0')}`;
 };
+
+const NEXT_STEPS = [
+  { label: 'Create your campaign', Icon: Lightbulb },
+  { label: 'Pick a customer reward', Icon: Gift },
+  { label: 'Display your QR code', Icon: QrCode },
+  { label: 'Redeem rewards in-store', Icon: Store },
+  { label: 'Track growth in analytics', Icon: BarChart3 },
+];
+
+const NextStepsChecklist = () => {
+  const [checked, setChecked] = useState<boolean[]>(() => NEXT_STEPS.map(() => false));
+  const completed = checked.filter(Boolean).length;
+  const progress = (completed / NEXT_STEPS.length) * 100;
+
+  const toggle = (i: number) =>
+    setChecked((prev) => prev.map((v, idx) => (idx === i ? !v : v)));
+
+  return (
+    <div className="rounded-3xl border border-border bg-card shadow-lg p-4 sm:p-6">
+      {/* Progress bar */}
+      <div className="flex items-center justify-between mb-4 px-1">
+        <span className="text-xs font-medium text-muted-foreground">
+          {completed} of {NEXT_STEPS.length} complete
+        </span>
+        <span className="text-xs font-bold text-foreground">{Math.round(progress)}%</span>
+      </div>
+      <div className="h-2 rounded-full bg-muted overflow-hidden mb-5">
+        <div
+          className="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 transition-all duration-500 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
+      <ul className="space-y-2">
+        {NEXT_STEPS.map(({ label, Icon }, i) => {
+          const isChecked = checked[i];
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                onClick={() => toggle(i)}
+                className={`w-full flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-3 rounded-2xl border transition-all active:scale-[0.98] text-left ${
+                  isChecked
+                    ? 'bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-orange-400/10 border-purple-300/60'
+                    : 'bg-background border-border hover:border-purple-300/60 hover:bg-muted/40'
+                }`}
+              >
+                <span
+                  className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                    isChecked
+                      ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white shadow-sm'
+                      : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+                <span
+                  className={`flex-1 text-sm sm:text-base font-medium transition-colors ${
+                    isChecked ? 'text-foreground line-through opacity-70' : 'text-foreground'
+                  }`}
+                >
+                  {label}
+                </span>
+                <span
+                  className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+                    isChecked
+                      ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 border-transparent'
+                      : 'border-muted-foreground/30 bg-transparent'
+                  }`}
+                >
+                  {isChecked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+};
+
+
 
 const GetStarted = () => {
   const navigate = useNavigate();
