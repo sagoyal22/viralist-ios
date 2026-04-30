@@ -457,6 +457,7 @@ export type Database = {
       }
       influencers: {
         Row: {
+          bio: string | null
           created_at: string | null
           email: string | null
           engagement_rate: number | null
@@ -483,6 +484,7 @@ export type Database = {
           viral_username: string | null
         }
         Insert: {
+          bio?: string | null
           created_at?: string | null
           email?: string | null
           engagement_rate?: number | null
@@ -509,6 +511,7 @@ export type Database = {
           viral_username?: string | null
         }
         Update: {
+          bio?: string | null
           created_at?: string | null
           email?: string | null
           engagement_rate?: number | null

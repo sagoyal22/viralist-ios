@@ -24,8 +24,14 @@ import {
   Music2,
   Calendar,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Pencil,
+  Camera,
+  Loader2,
+  Check,
+  X
 } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
 interface TaskSubmission {
@@ -57,6 +63,83 @@ const Profile = () => {
   const [selectedSubmission, setSelectedSubmission] = useState<any>(null);
   const [showDetailModal, setShowDetailModal] = useState(false);
   const [activeVoucherCount, setActiveVoucherCount] = useState(0);
+  const [uploadingAvatar, setUploadingAvatar] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
+  const [bio, setBio] = useState<string>('');
+  const [editingBio, setEditingBio] = useState(false);
+  const [bioDraft, setBioDraft] = useState('');
+  const [savingBio, setSavingBio] = useState(false);
+
+  // Sync local profile state from fetched data
+  useEffect(() => {
+    if (influencerData) {
+      setAvatarUrl(influencerData.profile_image_url || null);
+      setBio((influencerData as any).bio || '');
+    }
+  }, [influencerData]);
+
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+
+    if (!file.type.startsWith('image/')) {
+      toast({ title: 'Invalid file', description: 'Please choose an image.', variant: 'destructive' });
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      toast({ title: 'Too large', description: 'Max 5MB.', variant: 'destructive' });
+      return;
+    }
+
+    setUploadingAvatar(true);
+    try {
+      const ext = file.name.split('.').pop() || 'jpg';
+      const path = `${user.id}/avatar-${Date.now()}.${ext}`;
+      const { error: upErr } = await supabase.storage
+        .from('profile-images')
+        .upload(path, file, { upsert: true, cacheControl: '3600' });
+      if (upErr) throw upErr;
+
+      const { data: pub } = supabase.storage.from('profile-images').getPublicUrl(path);
+      const publicUrl = pub.publicUrl;
+
+      const { error: updErr } = await supabase
+        .from('influencers')
+        .update({ profile_image_url: publicUrl })
+        .eq('user_id', user.id);
+      if (updErr) throw updErr;
+
+      setAvatarUrl(publicUrl);
+      toast({ title: 'Profile photo updated' });
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: 'Upload failed', description: err.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setUploadingAvatar(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveBio = async () => {
+    if (!user) return;
+    setSavingBio(true);
+    try {
+      const trimmed = bioDraft.trim().slice(0, 150);
+      const { error } = await supabase
+        .from('influencers')
+        .update({ bio: trimmed } as any)
+        .eq('user_id', user.id);
+      if (error) throw error;
+      setBio(trimmed);
+      setEditingBio(false);
+      toast({ title: 'Bio updated' });
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: 'Save failed', description: err.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setSavingBio(false);
+    }
+  };
 
   useEffect(() => {
     const fetchActiveVouchers = async () => {
@@ -207,9 +290,9 @@ const Profile = () => {
           {/* Avatar + name centered */}
           <div className="flex flex-col items-center text-center">
             <div className="relative">
-              {influencerData.profile_image_url ? (
+              {avatarUrl ? (
                 <img
-                  src={influencerData.profile_image_url}
+                  src={avatarUrl}
                   alt={influencerData.full_name || 'Profile'}
                   className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-xl"
                 />
@@ -225,10 +308,77 @@ const Profile = () => {
                   </span>
                 </div>
               )}
+              <label
+                htmlFor="avatar-upload-mobile"
+                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-white shadow-md border border-black/5 flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition"
+                aria-label="Change profile photo"
+              >
+                {uploadingAvatar ? (
+                  <Loader2 className="w-4 h-4 text-purple-600 animate-spin" />
+                ) : (
+                  <Camera className="w-4 h-4 text-purple-600" />
+                )}
+                <input
+                  id="avatar-upload-mobile"
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={handleAvatarUpload}
+                  disabled={uploadingAvatar}
+                />
+              </label>
             </div>
             <h1 className="mt-3 text-2xl font-bricolage font-bold text-white leading-tight">
               {influencerData.full_name || influencerData.username || 'Creator'}
             </h1>
+
+            {/* Bio */}
+            <div className="mt-2 w-full max-w-xs">
+              {editingBio ? (
+                <div className="flex flex-col items-center gap-2">
+                  <Textarea
+                    value={bioDraft}
+                    onChange={(e) => setBioDraft(e.target.value.slice(0, 150))}
+                    placeholder="Tell people about yourself..."
+                    rows={2}
+                    maxLength={150}
+                    className="w-full text-sm bg-white/95 text-gray-900 border-0 rounded-xl resize-none focus-visible:ring-2 focus-visible:ring-white"
+                  />
+                  <div className="flex items-center justify-between w-full">
+                    <span className="text-[11px] text-white/80">{bioDraft.length}/150</span>
+                    <div className="flex gap-1.5">
+                      <button
+                        onClick={() => { setEditingBio(false); setBioDraft(bio); }}
+                        className="rounded-full px-3 py-1 text-xs font-semibold text-white bg-white/20 backdrop-blur-sm active:scale-95"
+                        type="button"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                      <button
+                        onClick={handleSaveBio}
+                        disabled={savingBio}
+                        className="rounded-full px-3 py-1 text-xs font-semibold text-purple-700 bg-white active:scale-95 disabled:opacity-60 flex items-center gap-1"
+                        type="button"
+                      >
+                        {savingBio ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
+                        Save
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => { setBioDraft(bio); setEditingBio(true); }}
+                  className="group inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white/90 hover:bg-white/25 active:scale-95 transition text-sm max-w-full"
+                >
+                  <span className="truncate font-bricolage">
+                    {bio ? bio : 'Add a bio…'}
+                  </span>
+                  <Pencil className="w-3 h-3 opacity-80 flex-shrink-0" />
+                </button>
+              )}
+            </div>
           </div>
         </div>
 
