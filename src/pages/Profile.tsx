@@ -32,6 +32,7 @@ import {
   X
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
 interface TaskSubmission {
