@@ -24,8 +24,14 @@ import {
   Music2,
   Calendar,
   Sparkles,
-  ArrowRight
+  ArrowRight,
+  Pencil,
+  Camera,
+  Loader2,
+  Check,
+  X
 } from 'lucide-react';
+import { Textarea } from '@/components/ui/textarea';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
 
 interface TaskSubmission {
