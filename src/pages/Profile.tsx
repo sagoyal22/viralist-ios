@@ -229,10 +229,6 @@ const Profile = () => {
             <h1 className="mt-3 text-2xl font-bricolage font-bold text-white leading-tight">
               {influencerData.full_name || influencerData.username || 'Creator'}
             </h1>
-            <p className="text-sm text-white/80 font-bricolage flex items-center gap-1 mt-0.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              Creator on Viralist
-            </p>
           </div>
         </div>
 
