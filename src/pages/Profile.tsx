@@ -195,6 +195,7 @@ const Profile = () => {
     }
   };
 
+  useEffect(() => {
     const fetchActiveVouchers = async () => {
       if (!user) return;
       const { count } = await supabase
