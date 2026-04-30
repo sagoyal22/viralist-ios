@@ -47,8 +47,10 @@ const NextStepsChecklist = () => {
   const completed = checked.filter(Boolean).length;
   const progress = (completed / NEXT_STEPS.length) * 100;
 
-  const toggleFlip = (i: number) =>
+  const toggleFlip = (i: number) => {
     setFlipped((prev) => prev.map((v, idx) => (idx === i ? !v : v)));
+    setChecked((prev) => (prev[i] ? prev : prev.map((v, idx) => (idx === i ? true : v))));
+  };
 
   const toggleCheck = (i: number, e: React.MouseEvent) => {
     e.stopPropagation();
