@@ -1,17 +1,27 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Play, Pause } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Maximize } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import introVideo from '@/assets/get-started-intro.mp4';
 
+const formatTime = (s: number) => {
+  if (!isFinite(s) || s < 0) s = 0;
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return `${m}:${sec.toString().padStart(2, '0')}`;
+};
+
 const GetStarted = () => {
   const navigate = useNavigate();
   const { user } = useAuth();
   const [businessId, setBusinessId] = useState<string | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
   const [isPlaying, setIsPlaying] = useState(true);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
 
   useEffect(() => {
     const fetchBusiness = async () => {
@@ -48,6 +58,26 @@ const GetStarted = () => {
     }
   };
 
+  const handleSeek = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const v = videoRef.current;
+    if (!v) return;
+    const t = Number(e.target.value);
+    v.currentTime = t;
+    setCurrentTime(t);
+  };
+
+  const toggleFullscreen = () => {
+    const el = containerRef.current;
+    if (!el) return;
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else {
+      el.requestFullscreen?.();
+    }
+  };
+
+  const progress = duration > 0 ? (currentTime / duration) * 100 : 0;
+
   return (
     <div className="min-h-screen bg-muted/30">
       {/* Gradient header bar — matches Create New Campaign */}
@@ -73,9 +103,14 @@ const GetStarted = () => {
       <div className="max-w-4xl mx-auto px-4 sm:px-6 py-12 sm:py-16">
         {/* Tutorial title above the video */}
         <div className="text-center mb-8 sm:mb-10">
-          <h2 className="text-2xl sm:text-4xl font-bold text-foreground mb-2">
-            Watch this quick tutorial
-          </h2>
+          <div className="flex items-center justify-center gap-3 mb-2">
+            <span className="flex-shrink-0 w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white text-base sm:text-lg font-bold flex items-center justify-center shadow-md">
+              1
+            </span>
+            <h2 className="text-2xl sm:text-4xl font-bold text-foreground">
+              Watch this quick tutorial
+            </h2>
+          </div>
           <p className="text-sm sm:text-base text-muted-foreground">
             Learn how to launch your first campaign in under 2 minutes.
           </p>
@@ -83,6 +118,7 @@ const GetStarted = () => {
 
         {/* Video card */}
         <div
+          ref={containerRef}
           className="relative rounded-3xl overflow-hidden border border-border bg-black group"
           style={{ boxShadow: '0 30px 80px -20px rgba(0,0,0,0.55), 0 10px 30px -10px rgba(0,0,0,0.4)' }}
         >
@@ -94,21 +130,21 @@ const GetStarted = () => {
             onPlay={() => setIsPlaying(true)}
             onPause={() => setIsPlaying(false)}
             onClick={togglePlay}
+            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+            onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
             className="w-full h-auto block bg-black cursor-pointer"
           />
 
-          {/* Play / Pause overlay button */}
+          {/* Center play / pause overlay */}
           <button
             type="button"
             onClick={togglePlay}
             aria-label={isPlaying ? 'Pause video' : 'Play video'}
-            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 ${
-              isPlaying
-                ? 'opacity-0 group-hover:opacity-100 bg-black/0 group-hover:bg-black/20'
-                : 'opacity-100 bg-black/30'
+            className={`absolute inset-0 flex items-center justify-center transition-opacity duration-200 pointer-events-none ${
+              isPlaying ? 'opacity-0 group-hover:opacity-100' : 'opacity-100 bg-black/30'
             }`}
           >
-            <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-2xl active:scale-95 transition-transform">
+            <span className="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-white/90 backdrop-blur flex items-center justify-center shadow-2xl pointer-events-auto active:scale-95 transition-transform">
               {isPlaying ? (
                 <Pause className="w-9 h-9 sm:w-10 sm:h-10 text-black" fill="currentColor" />
               ) : (
@@ -116,6 +152,57 @@ const GetStarted = () => {
               )}
             </span>
           </button>
+
+          {/* Bottom control bar */}
+          <div className="absolute bottom-0 left-0 right-0 px-4 sm:px-5 py-3 bg-gradient-to-t from-black/80 via-black/40 to-transparent">
+            <div className="flex items-center gap-3">
+              <button
+                type="button"
+                onClick={togglePlay}
+                aria-label={isPlaying ? 'Pause' : 'Play'}
+                className="text-white hover:opacity-80 active:scale-95 transition-transform"
+              >
+                {isPlaying ? (
+                  <Pause className="w-5 h-5" fill="currentColor" />
+                ) : (
+                  <Play className="w-5 h-5" fill="currentColor" />
+                )}
+              </button>
+
+              <span className="text-xs text-white/90 tabular-nums w-10 text-right">
+                {formatTime(currentTime)}
+              </span>
+
+              <input
+                type="range"
+                min={0}
+                max={duration || 0}
+                step={0.01}
+                value={currentTime}
+                onChange={handleSeek}
+                aria-label="Seek video"
+                className="viralist-scrubber flex-1 h-1.5 rounded-full appearance-none cursor-pointer"
+                style={{
+                  background: `linear-gradient(to right,
+                    #ec4899 0%, #a855f7 ${progress / 2}%, #fb923c ${progress}%,
+                    rgba(255,255,255,0.25) ${progress}%, rgba(255,255,255,0.25) 100%)`,
+                }}
+              />
+
+              <span className="text-xs text-white/90 tabular-nums w-10">
+                {formatTime(duration)}
+              </span>
+
+              <button
+                type="button"
+                onClick={toggleFullscreen}
+                aria-label="Toggle fullscreen"
+                className="text-white hover:opacity-80 active:scale-95 transition-transform"
+              >
+                <Maximize className="w-5 h-5" />
+              </button>
+            </div>
+          </div>
         </div>
 
         <div className="mt-8 flex justify-center">
@@ -128,6 +215,30 @@ const GetStarted = () => {
           </Button>
         </div>
       </div>
+
+      {/* Scrubber thumb styling */}
+      <style>{`
+        .viralist-scrubber::-webkit-slider-thumb {
+          -webkit-appearance: none;
+          appearance: none;
+          width: 16px;
+          height: 16px;
+          border-radius: 9999px;
+          background: #fff;
+          border: 2px solid #a855f7;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+          cursor: pointer;
+        }
+        .viralist-scrubber::-moz-range-thumb {
+          width: 16px;
+          height: 16px;
+          border-radius: 9999px;
+          background: #fff;
+          border: 2px solid #a855f7;
+          box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+          cursor: pointer;
+        }
+      `}</style>
     </div>
   );
 };
