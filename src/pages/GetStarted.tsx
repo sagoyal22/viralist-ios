@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Play, Pause, Maximize } from 'lucide-react';
+import { ArrowLeft, Play, Pause, Maximize, Check, Lightbulb, Gift, QrCode, Store, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,6 +12,88 @@ const formatTime = (s: number) => {
   const sec = Math.floor(s % 60);
   return `${m}:${sec.toString().padStart(2, '0')}`;
 };
+
+const NEXT_STEPS = [
+  { label: 'Create your campaign', Icon: Lightbulb },
+  { label: 'Pick a customer reward', Icon: Gift },
+  { label: 'Display your QR code', Icon: QrCode },
+  { label: 'Redeem rewards in-store', Icon: Store },
+  { label: 'Track growth in analytics', Icon: BarChart3 },
+];
+
+const NextStepsChecklist = () => {
+  const [checked, setChecked] = useState<boolean[]>(() => NEXT_STEPS.map(() => false));
+  const completed = checked.filter(Boolean).length;
+  const progress = (completed / NEXT_STEPS.length) * 100;
+
+  const toggle = (i: number) =>
+    setChecked((prev) => prev.map((v, idx) => (idx === i ? !v : v)));
+
+  return (
+    <div className="rounded-3xl border border-border bg-card shadow-lg p-4 sm:p-6">
+      {/* Progress bar */}
+      <div className="flex items-center justify-between mb-4 px-1">
+        <span className="text-xs font-medium text-muted-foreground">
+          {completed} of {NEXT_STEPS.length} complete
+        </span>
+        <span className="text-xs font-bold text-foreground">{Math.round(progress)}%</span>
+      </div>
+      <div className="h-2 rounded-full bg-muted overflow-hidden mb-5">
+        <div
+          className="h-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 transition-all duration-500 ease-out"
+          style={{ width: `${progress}%` }}
+        />
+      </div>
+
+      <ul className="space-y-2">
+        {NEXT_STEPS.map(({ label, Icon }, i) => {
+          const isChecked = checked[i];
+          return (
+            <li key={i}>
+              <button
+                type="button"
+                onClick={() => toggle(i)}
+                className={`w-full flex items-center gap-3 sm:gap-4 px-3 sm:px-4 py-3 rounded-2xl border transition-all active:scale-[0.98] text-left ${
+                  isChecked
+                    ? 'bg-gradient-to-r from-pink-500/10 via-purple-500/10 to-orange-400/10 border-purple-300/60'
+                    : 'bg-background border-border hover:border-purple-300/60 hover:bg-muted/40'
+                }`}
+              >
+                <span
+                  className={`flex-shrink-0 w-9 h-9 rounded-xl flex items-center justify-center transition-all ${
+                    isChecked
+                      ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white shadow-sm'
+                      : 'bg-muted text-muted-foreground'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+                <span
+                  className={`flex-1 text-sm sm:text-base font-medium transition-colors ${
+                    isChecked ? 'text-foreground line-through opacity-70' : 'text-foreground'
+                  }`}
+                >
+                  {label}
+                </span>
+                <span
+                  className={`flex-shrink-0 w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
+                    isChecked
+                      ? 'bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 border-transparent'
+                      : 'border-muted-foreground/30 bg-transparent'
+                  }`}
+                >
+                  {isChecked && <Check className="w-3.5 h-3.5 text-white" strokeWidth={3} />}
+                </span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+};
+
+
 
 const GetStarted = () => {
   const navigate = useNavigate();
@@ -216,42 +298,7 @@ const GetStarted = () => {
             </h2>
           </div>
 
-          <div className="rounded-3xl border border-border bg-card shadow-lg p-5 sm:p-7">
-            <ul className="divide-y divide-border">
-              {[
-                {
-                  title: 'Come up with a campaign idea & create it',
-                  desc: 'Define what you want influencers to post about your business.',
-                },
-                {
-                  title: 'Pick a reward to give out to customers',
-                  desc: 'Offer a discount, freebie, or exclusive perk that excites creators.',
-                },
-                {
-                  title: 'Display your QR code out in the open',
-                  desc: 'Put it on tables, counters, or windows so customers can scan and join.',
-                },
-                {
-                  title: 'Redeem rewards as customers come in',
-                  desc: 'Use the staff redemption screen to verify and redeem voucher codes.',
-                },
-                {
-                  title: 'View growth & all customer content from analytics',
-                  desc: 'Track campaign performance and browse every UGC submission in one place.',
-                },
-              ].map((step, i) => (
-                <li key={i} className="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
-                  <span className="flex-shrink-0 mt-0.5 w-7 h-7 rounded-full bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 text-white text-xs font-bold flex items-center justify-center shadow-sm">
-                    {i + 1}
-                  </span>
-                  <div className="flex-1 min-w-0">
-                    <p className="font-semibold text-foreground leading-snug">{step.title}</p>
-                    <p className="text-sm text-muted-foreground mt-0.5">{step.desc}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </div>
+          <NextStepsChecklist />
         </div>
 
         <div className="mt-10 flex justify-center">
