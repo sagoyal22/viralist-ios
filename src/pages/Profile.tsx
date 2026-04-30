@@ -142,7 +142,59 @@ const Profile = () => {
     }
   };
 
-  useEffect(() => {
+  // Inline editing for email / instagram / tiktok
+  type EditableField = 'email' | 'instagram_handle' | 'tiktok_handle';
+  const [editingField, setEditingField] = useState<EditableField | null>(null);
+  const [fieldDraft, setFieldDraft] = useState('');
+  const [savingField, setSavingField] = useState(false);
+
+  const startEditField = (field: EditableField, current: string) => {
+    setEditingField(field);
+    setFieldDraft(current || '');
+  };
+
+  const handleSaveField = async () => {
+    if (!user || !editingField) return;
+    setSavingField(true);
+    try {
+      let value: string | null = fieldDraft.trim();
+
+      if (editingField === 'email') {
+        const emailRe = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRe.test(value)) {
+          toast({ title: 'Invalid email', variant: 'destructive' });
+          setSavingField(false);
+          return;
+        }
+        if (value.length > 255) value = value.slice(0, 255);
+      } else {
+        value = value.replace(/^@+/, '').slice(0, 30);
+        if (value && !/^[A-Za-z0-9._]+$/.test(value)) {
+          toast({ title: 'Invalid handle', description: 'Use letters, numbers, dots or underscores.', variant: 'destructive' });
+          setSavingField(false);
+          return;
+        }
+        if (!value) value = null;
+      }
+
+      const { error } = await supabase
+        .from('influencers')
+        .update({ [editingField]: value } as any)
+        .eq('user_id', user.id);
+      if (error) throw error;
+
+      toast({ title: 'Updated' });
+      setEditingField(null);
+      // Optimistically update local view
+      (influencerData as any)[editingField] = value;
+    } catch (err: any) {
+      console.error(err);
+      toast({ title: 'Save failed', description: err.message || 'Please try again.', variant: 'destructive' });
+    } finally {
+      setSavingField(false);
+    }
+  };
+
     const fetchActiveVouchers = async () => {
       if (!user) return;
       const { count } = await supabase
