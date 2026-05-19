@@ -8,7 +8,7 @@ export const testApprovalEmail = async () => {
     const { data: response, error } = await supabase.functions.invoke('send-approval-email', {
       body: {
         type: 'task_approved',
-        influencerId: 'f806992f-070a-4a1e-b040-d9377dccb943', // Saniya's user ID
+        influencerId: 'f806992f-070a-4a1e-b040-d9377dccb943', // test user ID
         taskId: 'c7f03e5a-7afd-4bc3-913a-be5e9f403572' // Latest task ID
       }
     });
