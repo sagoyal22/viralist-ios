@@ -253,7 +253,6 @@ const PricingContact = () => {
               
               {[
                 { name: "Sundarram", email: "sdatla@wisc.edu", phone: "224-279-7270", color: "text-purple-500" },
-                { name: "Saniya", email: "sagoyal@wisc.edu", phone: "929-676-9417", color: "text-pink-500" },
               ].map((person) => (
                 <div key={person.name} className="bg-gray-50 rounded-xl p-3 md:p-5 border border-gray-200">
                   <div className="flex items-center gap-2 md:gap-3 mb-1.5 md:mb-2">
