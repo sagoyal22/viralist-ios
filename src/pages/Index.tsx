@@ -10,8 +10,10 @@ import Footer from '@/components/Footer';
 import PullToRefresh from '@/components/PullToRefresh';
 import StickyMobileCTA from '@/components/StickyMobileCTA';
 import { useScrollAnimation } from '@/hooks/useScrollAnimation';
+import { useScrollDepth } from '@/hooks/useScrollDepth';
 
 const Index = () => {
+  useScrollDepth('home');
   const whySection = useScrollAnimation({ threshold: 0.15 });
   const howSection = useScrollAnimation({ threshold: 0.15 });
   const insightsSection = useScrollAnimation({ threshold: 0.15 });

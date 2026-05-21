@@ -155,12 +155,19 @@ const RedeemRewards = () => {
 
       if (result.success) {
         try {
-          const { track } = await import('@/lib/analytics');
+          const { track, endTiming } = await import('@/lib/analytics');
           track('reward_redeemed', {
             business_id: businessId,
             code: code.trim().toUpperCase(),
             staff: staff.trim() || null,
+            redeemed_at: result.redeemed_at || null,
           });
+          // End cross-device timer (only fires if same browser viewed reward AND redeemed).
+          endTiming(
+            `reward_funnel:${code.trim().toUpperCase()}`,
+            'time_reward_viewed_to_redeemed',
+            { business_id: businessId, code: code.trim().toUpperCase() },
+          );
         } catch {}
         setCode('');
         setStaff('');
@@ -173,14 +180,34 @@ const RedeemRewards = () => {
           });
         }, 500);
       } else {
+        try {
+          const { track } = await import('@/lib/analytics');
+          track('reward_redemption_failed', {
+            business_id: businessId,
+            code: code.trim().toUpperCase(),
+            staff: staff.trim() || null,
+            outcome: result?.outcome || 'unknown',
+            reason: result?.message || null,
+          });
+        } catch {}
         toast({
           title: "Redemption Failed",
           description: result.message,
           variant: "destructive",
         });
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error redeeming voucher:', error);
+      try {
+        const { track } = await import('@/lib/analytics');
+        track('reward_redemption_failed', {
+          business_id: businessId,
+          code: code.trim().toUpperCase(),
+          staff: staff.trim() || null,
+          outcome: 'exception',
+          reason: error?.message || 'unknown',
+        });
+      } catch {}
       setResult({
         success: false,
         message: 'An error occurred while processing the voucher.'

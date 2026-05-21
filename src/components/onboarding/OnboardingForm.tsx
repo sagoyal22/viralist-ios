@@ -12,7 +12,7 @@ import { FollowerCountSection } from './FollowerCountSection';
 import { VerificationAlert } from './VerificationAlert';
 import { TermsCheckbox } from './TermsCheckbox';
 import { SubmitButton } from './SubmitButton';
-import { track } from '@/lib/analytics';
+import { track, endTiming } from '@/lib/analytics';
 
 export const OnboardingForm = () => {
   const { user } = useAuth();
@@ -267,6 +267,10 @@ export const OnboardingForm = () => {
         follower_count: followerCount,
         has_instagram: !!formData.instagramHandle,
         has_tiktok: !!formData.tiktokHandle,
+      });
+      // End funnel timer: signup_started → profile_completed
+      endTiming('signup_funnel', 'time_signup_to_profile_completed', {
+        platform: formData.primaryPlatform,
       });
       
       navigate('/verification');

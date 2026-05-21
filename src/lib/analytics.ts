@@ -17,6 +17,9 @@ export const UTM_KEYS = [
 ] as const;
 
 const UTM_STORAGE_KEY = 'viralist_attribution';
+const TIMER_PREFIX = 'viralist_timer:';
+const DEDUPE_PREFIX = 'viralist_dedupe:';
+const LANDING_KEY = 'viralist_landing_at';
 
 export type ViralistEvent =
   | 'page_viewed'
@@ -25,12 +28,19 @@ export type ViralistEvent =
   | 'signup_completed'
   | 'profile_completed'
   | 'task_viewed'
-  | 'task_started'
   | 'post_submitted'
+  | 'post_submission_failed'
   | 'post_approved'
+  | 'reward_viewed'
   | 'reward_redeemed'
+  | 'reward_redemption_failed'
   | 'verification_email_clicked'
-  | 'email_verified';
+  | 'homepage_scroll_depth'
+  | 'time_landing_to_signup'
+  | 'time_signup_to_profile_completed'
+  | 'time_task_viewed_to_post_submitted'
+  | 'time_post_submitted_to_reward_viewed'
+  | 'time_reward_viewed_to_redeemed';
 
 export function initAnalytics() {
   if (initialized || typeof window === 'undefined') return;
@@ -40,7 +50,7 @@ export function initAnalytics() {
   }
   posthog.init(POSTHOG_KEY, {
     api_host: POSTHOG_HOST,
-    capture_pageview: false, // we send page_viewed manually on route change
+    capture_pageview: false,
     capture_pageleave: true,
     autocapture: true,
     person_profiles: 'identified_only',
@@ -48,6 +58,15 @@ export function initAnalytics() {
   });
   initialized = true;
   captureUtmParams();
+  captureLandingTimestamp();
+}
+
+function captureLandingTimestamp() {
+  try {
+    if (!localStorage.getItem(LANDING_KEY)) {
+      localStorage.setItem(LANDING_KEY, String(Date.now()));
+    }
+  } catch {}
 }
 
 export function captureUtmParams() {
@@ -65,7 +84,7 @@ export function captureUtmParams() {
     attribution.captured_at = new Date().toISOString();
     localStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(attribution));
     if (initialized) {
-      posthog.register(attribution); // persist as super properties on every event
+      posthog.register(attribution);
       posthog.people?.set?.(attribution);
     }
   } catch (e) {
@@ -85,6 +104,67 @@ export function getStoredAttribution(): Record<string, string> {
 export function track(event: ViralistEvent, properties?: Record<string, any>) {
   if (!initialized) return;
   posthog.capture(event, { ...getStoredAttribution(), ...(properties || {}) });
+}
+
+/** Fires `event` once per `dedupeKey` (persists across sessions). */
+export function trackOnce(
+  dedupeKey: string,
+  event: ViralistEvent,
+  properties?: Record<string, any>,
+) {
+  try {
+    const k = DEDUPE_PREFIX + dedupeKey;
+    if (localStorage.getItem(k)) return;
+    localStorage.setItem(k, String(Date.now()));
+  } catch {}
+  track(event, properties);
+}
+
+/** Stores a timestamp keyed by `key`. Safe to call multiple times (overwrites only if missing). */
+export function startTiming(key: string, overwrite = false) {
+  try {
+    const k = TIMER_PREFIX + key;
+    if (!overwrite && localStorage.getItem(k)) return;
+    localStorage.setItem(k, String(Date.now()));
+  } catch {}
+}
+
+/** Computes elapsed ms since startTiming(key), fires `event` with `duration_ms`/`duration_seconds`, then clears the timer. */
+export function endTiming(
+  key: string,
+  event: ViralistEvent,
+  properties?: Record<string, any>,
+) {
+  try {
+    const k = TIMER_PREFIX + key;
+    const start = localStorage.getItem(k);
+    if (!start) return;
+    const startMs = parseInt(start, 10);
+    if (!Number.isFinite(startMs)) {
+      localStorage.removeItem(k);
+      return;
+    }
+    const durationMs = Date.now() - startMs;
+    localStorage.removeItem(k);
+    track(event, {
+      ...(properties || {}),
+      duration_ms: durationMs,
+      duration_seconds: Math.round(durationMs / 1000),
+    });
+  } catch {}
+}
+
+export function getLandingTimestamp(): number | null {
+  try {
+    const v = localStorage.getItem(LANDING_KEY);
+    return v ? parseInt(v, 10) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function clearLandingTimestamp() {
+  try { localStorage.removeItem(LANDING_KEY); } catch {}
 }
 
 export function identify(userId: string, traits?: Record<string, any>) {

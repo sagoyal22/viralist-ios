@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { track } from '@/lib/analytics';
+import { track, trackOnce } from '@/lib/analytics';
 
 const AuthCallback = () => {
   const navigate = useNavigate();
@@ -18,7 +18,14 @@ const AuthCallback = () => {
       try {
         // Get user type from URL parameter
         const userType = searchParams.get('type') || 'influencer';
-        track('verification_email_clicked', { user_type: userType });
+        // Dedupe per verification token so reloads/race re-mounts don't inflate the count.
+        const _hash = new URLSearchParams(window.location.hash.substring(1));
+        const _tok = _hash.get('access_token') || searchParams.get('code') || 'unknown';
+        trackOnce(
+          `verification_email_clicked:token:${_tok.slice(0, 24)}`,
+          'verification_email_clicked',
+          { user_type: userType },
+        );
         
         // First check if we already have a valid session (link already used)
         const { data: existingSession } = await supabase.auth.getSession();

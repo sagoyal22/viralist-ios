@@ -2,7 +2,7 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { identify, resetAnalytics, track } from '@/lib/analytics';
+import { identify, resetAnalytics, track, startTiming, getLandingTimestamp, clearLandingTimestamp } from '@/lib/analytics';
 
 interface AuthContextType {
   user: User | null;
@@ -34,9 +34,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
               email: session.user.email,
               provider: session.user.app_metadata?.provider,
             });
-            if (event === 'SIGNED_IN') {
-              track('email_verified', { user_id: session.user.id });
-            }
           } else if (event === 'SIGNED_OUT') {
             resetAnalytics();
           }
@@ -72,6 +69,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     console.log('Signup redirect URL:', redirectUrl);
     
     track('signup_started', { email, intent: signupIntent });
+
+    // Time from first landing → signup_started (fires once per landing session)
+    const landingAt = getLandingTimestamp();
+    if (landingAt) {
+      track('time_landing_to_signup', {
+        duration_ms: Date.now() - landingAt,
+        duration_seconds: Math.round((Date.now() - landingAt) / 1000),
+        intent: signupIntent,
+      });
+      clearLandingTimestamp();
+    }
+
+    // Start funnel timer: signup → profile completed
+    startTiming('signup_funnel', true);
+
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -79,8 +91,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         emailRedirectTo: redirectUrl
       }
     });
-    if (!error) {
+
+    // Supabase quirk: existing-email signup returns no error but an empty `identities` array.
+    // Real new signup with verification email dispatched ⇒ identities has >=1 entry.
+    const isNewSignup =
+      !error &&
+      !!data?.user &&
+      Array.isArray((data.user as any).identities) &&
+      (data.user as any).identities.length > 0;
+
+    if (isNewSignup) {
       track('signup_completed', { email, intent: signupIntent });
+    } else if (!error && data?.user) {
+      // Surfaces inflation source without polluting signup_completed
+      track('signup_started', {
+        email,
+        intent: signupIntent,
+        outcome: 'duplicate_email_or_smtp_silent_fail',
+      });
     }
     return { data, error };
   };
