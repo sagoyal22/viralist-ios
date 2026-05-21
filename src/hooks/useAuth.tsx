@@ -2,7 +2,7 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
-import { identify, resetAnalytics, track, startTiming, getLandingTimestamp, clearLandingTimestamp } from '@/lib/analytics';
+import { identify, resetAnalytics, track, startTiming, trackLandingToSignupIntent } from '@/lib/analytics';
 
 interface AuthContextType {
   user: User | null;
@@ -71,15 +71,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     track('signup_started', { email, intent: signupIntent });
 
     // Time from first landing → signup_started (fires once per landing session)
-    const landingAt = getLandingTimestamp();
-    if (landingAt) {
-      track('time_landing_to_signup', {
-        duration_ms: Date.now() - landingAt,
-        duration_seconds: Math.round((Date.now() - landingAt) / 1000),
-        intent: signupIntent,
-      });
-      clearLandingTimestamp();
-    }
+    trackLandingToSignupIntent({ intent: signupIntent, source: 'signup_submit' });
 
     // Start funnel timer: signup → profile completed
     startTiming('signup_funnel', true);
