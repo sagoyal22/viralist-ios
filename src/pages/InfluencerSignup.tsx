@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
+import { track, endTiming } from '@/lib/analytics';
 
 const InfluencerSignup = () => {
   const { user } = useAuth();
@@ -107,6 +108,17 @@ const InfluencerSignup = () => {
         title: "Profile Created",
         description: "Your influencer profile has been created successfully!",
       });
+      track('profile_completed', {
+        platform: formData.primaryPlatform,
+        follower_count: followerCount,
+        has_instagram: !!formData.instagramHandle,
+        has_tiktok: !!formData.tiktokHandle,
+        source: 'influencer_signup',
+      });
+      endTiming('signup_funnel', 'time_signup_to_profile_completed', {
+        platform: formData.primaryPlatform,
+        source: 'influencer_signup',
+      }, user!.created_at);
       
       navigate('/businesses');
 
