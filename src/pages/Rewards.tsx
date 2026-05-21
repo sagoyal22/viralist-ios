@@ -149,6 +149,30 @@ const Rewards = () => {
       );
 
       setVouchers(vouchersWithDetails);
+      vouchersWithDetails
+        .filter((voucher) => voucher.status === 'active')
+        .forEach((voucher) => {
+          trackOnce(`reward_viewed:${voucher.id}`, 'reward_viewed', {
+            voucher_id: voucher.id,
+            task_id: voucher.task_id,
+            business_id: voucher.business_id,
+            submission_id: voucher.submission?.id || null,
+            source: 'rewards_page',
+          });
+          endTimingOnce(
+            `time_post_submitted_to_reward_viewed:${voucher.submission?.id || voucher.id}`,
+            `submission_funnel:${voucher.submission?.id}`,
+            'time_post_submitted_to_reward_viewed',
+            {
+              voucher_id: voucher.id,
+              task_id: voucher.task_id,
+              business_id: voucher.business_id,
+              submission_id: voucher.submission?.id || null,
+              source: 'rewards_page',
+            },
+            voucher.submission?.submitted_at || voucher.approved_at,
+          );
+        });
     } catch (error: any) {
       console.error('Error fetching vouchers:', error);
       toast({
