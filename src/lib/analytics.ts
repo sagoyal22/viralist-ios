@@ -4,6 +4,8 @@ const POSTHOG_KEY = import.meta.env.VITE_POSTHOG_KEY as string | undefined;
 const POSTHOG_HOST =
   (import.meta.env.VITE_POSTHOG_HOST as string | undefined) ||
   'https://us.i.posthog.com';
+const SUPABASE_URL = import.meta.env.VITE_SUPABASE_URL as string | undefined;
+const SUPABASE_ANON_KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
 
 let initialized = false;
 
@@ -20,6 +22,7 @@ const UTM_STORAGE_KEY = 'viralist_attribution';
 const TIMER_PREFIX = 'viralist_timer:';
 const DEDUPE_PREFIX = 'viralist_dedupe:';
 const LANDING_KEY = 'viralist_landing_at';
+const DISTINCT_ID_KEY = 'viralist_analytics_distinct_id';
 
 export type ViralistEvent =
   | 'page_viewed'
@@ -41,6 +44,12 @@ export type ViralistEvent =
   | 'time_task_viewed_to_post_submitted'
   | 'time_post_submitted_to_reward_viewed'
   | 'time_reward_viewed_to_redeemed';
+
+const RELAYED_EVENTS = new Set<ViralistEvent>([
+  'post_submission_failed',
+  'reward_redemption_failed',
+  'time_reward_viewed_to_redeemed',
+]);
 
 export function initAnalytics() {
   if (initialized || typeof window === 'undefined') return;
