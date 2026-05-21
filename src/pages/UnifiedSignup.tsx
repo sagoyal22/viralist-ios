@@ -13,6 +13,7 @@ import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { track, endTiming } from '@/lib/analytics';
 
 const UnifiedSignup = () => {
   const { user, signUp } = useAuth();
@@ -152,6 +153,16 @@ const UnifiedSignup = () => {
         }
 
         console.log('Influencer profile created successfully');
+        track('profile_completed', {
+          platform: formData.primaryPlatform,
+          has_instagram: !!formData.instagramHandle,
+          has_tiktok: !!formData.tiktokHandle,
+          source: 'unified_signup',
+        });
+        endTiming('signup_funnel', 'time_signup_to_profile_completed', {
+          platform: formData.primaryPlatform,
+          source: 'unified_signup',
+        }, newUser.created_at);
         
         // Also add to admin verification queue
         const { error: adminQueueError } = await supabase

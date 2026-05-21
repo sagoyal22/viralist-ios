@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { trackOnce, endTimingOnce } from '@/lib/analytics';
 
 interface Voucher {
   id: string;
@@ -38,9 +39,16 @@ interface Voucher {
   approved_at: string;
   redeemed_at?: string;
   expires_at?: string | null;
+  reward_first_viewed_at?: string | null;
+  task_id: string;
+  business_id: string;
   business_name_snapshot?: string;
   business_city_snapshot?: string;
   task_title_snapshot?: string;
+  submission?: {
+    id: string;
+    submitted_at: string;
+  } | null;
   task: {
     id: string;
     title: string;
@@ -87,6 +95,7 @@ const Rewards = () => {
           approved_at,
           redeemed_at,
           expires_at,
+          reward_first_viewed_at,
           task_id,
           business_id,
           business_name_snapshot,
@@ -123,15 +132,49 @@ const Rewards = () => {
             effectiveStatus = 'expired';
           }
 
+          const { data: submissionData } = await supabase
+            .from('task_submissions')
+            .select('id, submitted_at')
+            .eq('task_id', voucher.task_id)
+            .eq('influencer_id', user?.id)
+            .order('submitted_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
           return {
             ...voucher,
             status: effectiveStatus,
+            submission: submissionData || null,
             task: taskData
           } as Voucher;
         })
       );
 
       setVouchers(vouchersWithDetails);
+      vouchersWithDetails
+        .filter((voucher) => voucher.status === 'active')
+        .forEach((voucher) => {
+          trackOnce(`reward_viewed:${voucher.id}`, 'reward_viewed', {
+            voucher_id: voucher.id,
+            task_id: voucher.task_id,
+            business_id: voucher.business_id,
+            submission_id: voucher.submission?.id || null,
+            source: 'rewards_page',
+          });
+          endTimingOnce(
+            `time_post_submitted_to_reward_viewed:${voucher.submission?.id || voucher.id}`,
+            `submission_funnel:${voucher.submission?.id}`,
+            'time_post_submitted_to_reward_viewed',
+            {
+              voucher_id: voucher.id,
+              task_id: voucher.task_id,
+              business_id: voucher.business_id,
+              submission_id: voucher.submission?.id || null,
+              source: 'rewards_page',
+            },
+            voucher.submission?.submitted_at || voucher.approved_at,
+          );
+        });
     } catch (error: any) {
       console.error('Error fetching vouchers:', error);
       toast({

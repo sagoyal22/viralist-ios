@@ -131,7 +131,7 @@ const TaskSubmission = () => {
         task_id: taskId,
         business_id: business?.id,
         submission_id: data?.id,
-      });
+      }, task?.created_at);
       // Start submission funnel timer (post_submitted → reward_viewed)
       if (data?.id) startTiming(`submission_funnel:${data.id}`, true);
       if (task && data) {

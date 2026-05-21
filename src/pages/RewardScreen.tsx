@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, DollarSign, Camera, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { trackOnce, endTiming } from '@/lib/analytics';
+import { trackOnce, endTimingOnce } from '@/lib/analytics';
 
 const RewardScreen = () => {
   const { submissionId } = useParams();
@@ -57,10 +57,12 @@ const RewardScreen = () => {
           },
         );
         // End funnel timer: post_submitted → reward_viewed
-        endTiming(
+        endTimingOnce(
+          `time_post_submitted_to_reward_viewed:${submissionData.id}`,
           `submission_funnel:${submissionData.id}`,
           'time_post_submitted_to_reward_viewed',
           { submission_id: submissionData.id, task_id: submissionData.task_id },
+          submissionData.submitted_at,
         );
         // Server-side stamp for cross-device timing (reward_viewed → reward_redeemed).
         // The DB function records the first view per voucher; redeem_voucher returns
