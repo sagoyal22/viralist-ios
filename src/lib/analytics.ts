@@ -124,6 +124,14 @@ function getFallbackDistinctId(): string {
   }
 }
 
+function newEventId(): string {
+  try {
+    return crypto.randomUUID();
+  } catch {
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+}
+
 function relayCriticalEvent(event: ViralistEvent, properties: Record<string, any>) {
   if (!RELAYED_EVENTS.has(event) || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
   try {
@@ -145,7 +153,7 @@ function relayCriticalEvent(event: ViralistEvent, properties: Record<string, any
 export function track(event: ViralistEvent, properties?: Record<string, any>): boolean {
   const payload = { ...getStoredAttribution(), ...(properties || {}) };
   if (RELAYED_EVENTS.has(event) && !payload.$insert_id) {
-    payload.$insert_id = `${event}:${crypto.randomUUID()}`;
+    payload.$insert_id = `${event}:${newEventId()}`;
   }
   if (!initialized) {
     console.warn(`[analytics] skipped ${event} — PostHog not initialized`);
