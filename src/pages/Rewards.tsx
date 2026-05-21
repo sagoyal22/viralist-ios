@@ -93,6 +93,7 @@ const Rewards = () => {
           approved_at,
           redeemed_at,
           expires_at,
+          reward_first_viewed_at,
           task_id,
           business_id,
           business_name_snapshot,
@@ -129,9 +130,19 @@ const Rewards = () => {
             effectiveStatus = 'expired';
           }
 
+          const { data: submissionData } = await supabase
+            .from('task_submissions')
+            .select('id, submitted_at')
+            .eq('task_id', voucher.task_id)
+            .eq('influencer_id', user?.id)
+            .order('submitted_at', { ascending: false })
+            .limit(1)
+            .maybeSingle();
+
           return {
             ...voucher,
             status: effectiveStatus,
+            submission: submissionData || null,
             task: taskData
           } as Voucher;
         })
