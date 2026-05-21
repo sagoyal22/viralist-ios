@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, DollarSign, Camera, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import { trackOnce, endTiming, startTiming } from '@/lib/analytics';
+import { trackOnce, endTiming } from '@/lib/analytics';
 
 const RewardScreen = () => {
   const { submissionId } = useParams();
@@ -62,9 +62,14 @@ const RewardScreen = () => {
           'time_post_submitted_to_reward_viewed',
           { submission_id: submissionData.id, task_id: submissionData.task_id },
         );
-        // Start cross-step timer: reward_viewed → reward_redeemed (per submission;
-        // only fires end if the same browser also performs the redemption).
-        startTiming(`reward_funnel:${submissionData.id}`);
+        // Server-side stamp for cross-device timing (reward_viewed → reward_redeemed).
+        // The DB function records the first view per voucher; redeem_voucher returns
+        // the elapsed seconds, so timing works even when staff redeems on another device.
+        try {
+          await supabase.rpc('mark_reward_viewed', { p_task_id: submissionData.task_id });
+        } catch (e) {
+          console.warn('[analytics] mark_reward_viewed failed', e);
+        }
       }
       setLoading(false);
     };

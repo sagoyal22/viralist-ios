@@ -155,19 +155,31 @@ const RedeemRewards = () => {
 
       if (result.success) {
         try {
-          const { track, endTiming } = await import('@/lib/analytics');
+          const { track } = await import('@/lib/analytics');
+          const normalizedCode = code.trim().toUpperCase();
           track('reward_redeemed', {
             business_id: businessId,
-            code: code.trim().toUpperCase(),
+            code: normalizedCode,
             staff: staff.trim() || null,
             redeemed_at: result.redeemed_at || null,
           });
-          // End cross-device timer (only fires if same browser viewed reward AND redeemed).
-          endTiming(
-            `reward_funnel:${code.trim().toUpperCase()}`,
-            'time_reward_viewed_to_redeemed',
-            { business_id: businessId, code: code.trim().toUpperCase() },
-          );
+          // Server-derived cross-device timing: redeem_voucher returns the
+          // elapsed seconds between the first reward view (any device) and now.
+          const secs: number | null =
+            typeof result.time_to_redeem_seconds === 'number'
+              ? result.time_to_redeem_seconds
+              : null;
+          if (secs !== null && Number.isFinite(secs) && secs >= 0) {
+            track('time_reward_viewed_to_redeemed', {
+              business_id: businessId,
+              code: normalizedCode,
+              voucher_id: result.voucher_id || null,
+              reward_first_viewed_at: result.reward_first_viewed_at || null,
+              redeemed_at: result.redeemed_at || null,
+              duration_seconds: secs,
+              duration_ms: secs * 1000,
+            });
+          }
         } catch {}
         setCode('');
         setStaff('');
