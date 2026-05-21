@@ -48,3 +48,6 @@ verify_jwt = false
 
 [functions.create-staff-account]
 verify_jwt = false
+
+[functions.posthog-relay]
+verify_jwt = false
