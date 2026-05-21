@@ -110,12 +110,49 @@ export function getStoredAttribution(): Record<string, string> {
   }
 }
 
+function getFallbackDistinctId(): string {
+  try {
+    const posthogId = posthog.get_distinct_id?.();
+    if (posthogId) return posthogId;
+    const stored = localStorage.getItem(DISTINCT_ID_KEY);
+    if (stored) return stored;
+    const generated = crypto.randomUUID();
+    localStorage.setItem(DISTINCT_ID_KEY, generated);
+    return generated;
+  } catch {
+    return `anonymous-${Date.now()}`;
+  }
+}
+
+function relayCriticalEvent(event: ViralistEvent, properties: Record<string, any>) {
+  if (!RELAYED_EVENTS.has(event) || !SUPABASE_URL || !SUPABASE_ANON_KEY) return;
+  try {
+    fetch(`${SUPABASE_URL}/functions/v1/posthog-relay`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+      body: JSON.stringify({ event, distinct_id: getFallbackDistinctId(), properties }),
+      keepalive: true,
+    }).catch((error) => console.warn(`[analytics] relay failed for ${event}`, error));
+  } catch (error) {
+    console.warn(`[analytics] relay failed for ${event}`, error);
+  }
+}
+
 export function track(event: ViralistEvent, properties?: Record<string, any>): boolean {
+  const payload = { ...getStoredAttribution(), ...(properties || {}) };
   if (!initialized) {
     console.warn(`[analytics] skipped ${event} — PostHog not initialized`);
+    relayCriticalEvent(event, { ...payload, relay_reason: 'posthog_not_initialized' });
     return false;
   }
-  posthog.capture(event, { ...getStoredAttribution(), ...(properties || {}) });
+  const result = posthog.capture(event, payload, { transport: 'sendBeacon' });
+  if (result === undefined) {
+    relayCriticalEvent(event, { ...payload, relay_reason: 'posthog_capture_returned_undefined' });
+  }
   return true;
 }
 
