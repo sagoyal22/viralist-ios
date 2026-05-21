@@ -216,6 +216,20 @@ export function clearLandingTimestamp() {
   try { localStorage.removeItem(LANDING_KEY); } catch {}
 }
 
+export function trackLandingToSignupIntent(properties?: Record<string, any>): boolean {
+  const landingAt = getLandingTimestamp();
+  if (!landingAt) return false;
+  const durationMs = Date.now() - landingAt;
+  if (!Number.isFinite(durationMs) || durationMs < 0) return false;
+  const captured = track('time_landing_to_signup', {
+    ...(properties || {}),
+    duration_ms: durationMs,
+    duration_seconds: Math.round(durationMs / 1000),
+  });
+  if (captured) clearLandingTimestamp();
+  return captured;
+}
+
 export function identify(userId: string, traits?: Record<string, any>) {
   if (!initialized) return;
   posthog.identify(userId, { ...getStoredAttribution(), ...(traits || {}) });
