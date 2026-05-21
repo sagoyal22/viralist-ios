@@ -268,10 +268,11 @@ export const OnboardingForm = () => {
         has_instagram: !!formData.instagramHandle,
         has_tiktok: !!formData.tiktokHandle,
       });
-      // End funnel timer: signup_started → profile_completed
+      // End funnel timer: signup_started → profile_completed. Fall back to auth creation time
+      // so the KPI still fires if the user completed onboarding in a later browser session.
       endTiming('signup_funnel', 'time_signup_to_profile_completed', {
         platform: formData.primaryPlatform,
-      });
+      }, user.created_at);
       
       navigate('/verification');
 
