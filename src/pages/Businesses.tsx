@@ -298,10 +298,22 @@ const Businesses = () => {
           </div>
         )}
 
+        {/* Request a business CTA */}
+        <div className="flex justify-center mt-8">
+          <RequestBusinessDialog
+            trigger={
+              <Button className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-bricolage font-medium px-6 py-2.5 rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]">
+                + Request business
+              </Button>
+            }
+          />
+        </div>
+
         {/* Footer caption */}
-        <p className="text-center text-sm font-bricolage text-foreground/50 mt-10 mb-8">
+        <p className="text-center text-sm font-bricolage text-foreground/50 mt-6 mb-8">
           More businesses coming soon, stay tuned
         </p>
+
       </div>
     </div>
   );
