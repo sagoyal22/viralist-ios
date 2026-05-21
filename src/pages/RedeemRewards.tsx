@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, AlertCircle, Gift, Clock, User, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import BusinessHeader from '@/components/BusinessHeader';
+import { track } from '@/lib/analytics';
 
 interface RedemptionRecord {
   id: string;
@@ -23,6 +24,11 @@ interface RedemptionRecord {
   instagram_handle: string | null;
   tiktok_handle: string | null;
 }
+
+const toFiniteSeconds = (value: unknown): number | null => {
+  const seconds = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+};
 
 const RedeemRewards = () => {
   const { businessId } = useParams();
@@ -154,33 +160,29 @@ const RedeemRewards = () => {
       setResult(result);
 
       if (result.success) {
-        try {
-          const { track } = await import('@/lib/analytics');
-          const normalizedCode = code.trim().toUpperCase();
-          track('reward_redeemed', {
+        const normalizedCode = code.trim().toUpperCase();
+        track('reward_redeemed', {
+          business_id: businessId,
+          code: normalizedCode,
+          staff: staff.trim() || null,
+          redeemed_at: result.redeemed_at || null,
+        });
+        // Server-derived cross-device timing: redeem_voucher returns the
+        // elapsed seconds between the first reward view (any device) and now.
+        const secs = toFiniteSeconds(result.time_to_redeem_seconds);
+        if (secs !== null) {
+          track('time_reward_viewed_to_redeemed', {
             business_id: businessId,
             code: normalizedCode,
-            staff: staff.trim() || null,
+            voucher_id: result.voucher_id || null,
+            reward_first_viewed_at: result.reward_first_viewed_at || null,
             redeemed_at: result.redeemed_at || null,
+            duration_seconds: secs,
+            duration_ms: secs * 1000,
           });
-          // Server-derived cross-device timing: redeem_voucher returns the
-          // elapsed seconds between the first reward view (any device) and now.
-          const secs: number | null =
-            typeof result.time_to_redeem_seconds === 'number'
-              ? result.time_to_redeem_seconds
-              : null;
-          if (secs !== null && Number.isFinite(secs) && secs >= 0) {
-            track('time_reward_viewed_to_redeemed', {
-              business_id: businessId,
-              code: normalizedCode,
-              voucher_id: result.voucher_id || null,
-              reward_first_viewed_at: result.reward_first_viewed_at || null,
-              redeemed_at: result.redeemed_at || null,
-              duration_seconds: secs,
-              duration_ms: secs * 1000,
-            });
-          }
-        } catch {}
+        } else {
+          console.warn('[analytics] time_reward_viewed_to_redeemed skipped: missing numeric time_to_redeem_seconds', result);
+        }
         setCode('');
         setStaff('');
         fetchRecentRedemptions();
@@ -192,16 +194,13 @@ const RedeemRewards = () => {
           });
         }, 500);
       } else {
-        try {
-          const { track } = await import('@/lib/analytics');
-          track('reward_redemption_failed', {
-            business_id: businessId,
-            code: code.trim().toUpperCase(),
-            staff: staff.trim() || null,
-            outcome: result?.outcome || 'unknown',
-            reason: result?.message || null,
-          });
-        } catch {}
+        track('reward_redemption_failed', {
+          business_id: businessId,
+          code: code.trim().toUpperCase(),
+          staff: staff.trim() || null,
+          outcome: result?.outcome || 'unknown',
+          reason: result?.message || null,
+        });
         toast({
           title: "Redemption Failed",
           description: result.message,
@@ -210,16 +209,13 @@ const RedeemRewards = () => {
       }
     } catch (error: any) {
       console.error('Error redeeming voucher:', error);
-      try {
-        const { track } = await import('@/lib/analytics');
-        track('reward_redemption_failed', {
-          business_id: businessId,
-          code: code.trim().toUpperCase(),
-          staff: staff.trim() || null,
-          outcome: 'exception',
-          reason: error?.message || 'unknown',
-        });
-      } catch {}
+      track('reward_redemption_failed', {
+        business_id: businessId,
+        code: code.trim().toUpperCase(),
+        staff: staff.trim() || null,
+        outcome: 'exception',
+        reason: error?.message || 'unknown',
+      });
       setResult({
         success: false,
         message: 'An error occurred while processing the voucher.'
