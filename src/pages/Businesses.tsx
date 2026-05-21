@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { MapPin, ChevronRight, Building2, User, Search, LogOut } from 'lucide-react';
 import { Input } from '@/components/ui/input';
+import { RequestBusinessDialog } from '@/components/businesses/RequestBusinessDialog';
 
 const Businesses = () => {
   const { user, signOut } = useAuth();
