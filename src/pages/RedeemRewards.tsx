@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { CheckCircle, XCircle, AlertCircle, Gift, Clock, User, Search } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import BusinessHeader from '@/components/BusinessHeader';
+import { track } from '@/lib/analytics';
 
 interface RedemptionRecord {
   id: string;
@@ -23,6 +24,11 @@ interface RedemptionRecord {
   instagram_handle: string | null;
   tiktok_handle: string | null;
 }
+
+const toFiniteSeconds = (value: unknown): number | null => {
+  const seconds = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+};
 
 const RedeemRewards = () => {
   const { businessId } = useParams();
