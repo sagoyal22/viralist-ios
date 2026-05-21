@@ -24,6 +24,11 @@ interface RedemptionRecord {
   tiktok_handle: string | null;
 }
 
+const toFiniteSeconds = (value: unknown): number | null => {
+  const seconds = typeof value === 'number' ? value : typeof value === 'string' ? Number(value) : NaN;
+  return Number.isFinite(seconds) && seconds >= 0 ? seconds : null;
+};
+
 const StaffRedeem = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -155,9 +160,8 @@ const StaffRedeem = () => {
           redeemed_at: res.redeemed_at || null,
           source: 'staff_redeem',
         });
-        const secs: number | null =
-          typeof res.time_to_redeem_seconds === 'number' ? res.time_to_redeem_seconds : null;
-        if (secs !== null && Number.isFinite(secs) && secs >= 0) {
+        const secs = toFiniteSeconds(res.time_to_redeem_seconds);
+        if (secs !== null) {
           track('time_reward_viewed_to_redeemed', {
             business_id: businessId,
             code: normalizedCode,
@@ -168,6 +172,8 @@ const StaffRedeem = () => {
             duration_ms: secs * 1000,
             source: 'staff_redeem',
           });
+        } else {
+          console.warn('[analytics] time_reward_viewed_to_redeemed skipped: missing numeric time_to_redeem_seconds', res);
         }
         setCode('');
         fetchRedemptions(businessId);
