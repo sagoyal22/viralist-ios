@@ -1128,6 +1128,7 @@ export type Database = {
           influencer_id: string
           redeemed_at: string | null
           redeemed_by: string | null
+          reward_first_viewed_at: string | null
           status: string
           task_id: string
           task_title_snapshot: string | null
@@ -1145,6 +1146,7 @@ export type Database = {
           influencer_id: string
           redeemed_at?: string | null
           redeemed_by?: string | null
+          reward_first_viewed_at?: string | null
           status?: string
           task_id: string
           task_title_snapshot?: string | null
@@ -1162,6 +1164,7 @@ export type Database = {
           influencer_id?: string
           redeemed_at?: string | null
           redeemed_by?: string | null
+          reward_first_viewed_at?: string | null
           status?: string
           task_id?: string
           task_title_snapshot?: string | null
@@ -1307,6 +1310,7 @@ export type Database = {
         Returns: boolean
       }
       is_user_admin: { Args: { _user_id: string }; Returns: boolean }
+      mark_reward_viewed: { Args: { p_task_id: string }; Returns: string }
       queue_admin_notification: {
         Args: {
           p_action: string
