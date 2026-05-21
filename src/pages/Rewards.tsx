@@ -40,6 +40,8 @@ interface Voucher {
   redeemed_at?: string;
   expires_at?: string | null;
   reward_first_viewed_at?: string | null;
+  task_id: string;
+  business_id: string;
   business_name_snapshot?: string;
   business_city_snapshot?: string;
   task_title_snapshot?: string;
