@@ -54,7 +54,6 @@ const RewardScreen = () => {
           {
             submission_id: submissionData.id,
             task_id: submissionData.task_id,
-            voucher_code: submissionData.voucher_code || null,
           },
         );
         // End funnel timer: post_submitted → reward_viewed
@@ -63,10 +62,9 @@ const RewardScreen = () => {
           'time_post_submitted_to_reward_viewed',
           { submission_id: submissionData.id, task_id: submissionData.task_id },
         );
-        // Start cross-step timer: reward_viewed → reward_redeemed (per voucher code)
-        if (submissionData.voucher_code) {
-          startTiming(`reward_funnel:${submissionData.voucher_code}`);
-        }
+        // Start cross-step timer: reward_viewed → reward_redeemed (per submission;
+        // only fires end if the same browser also performs the redemption).
+        startTiming(`reward_funnel:${submissionData.id}`);
       }
       setLoading(false);
     };
