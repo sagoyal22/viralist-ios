@@ -233,6 +233,39 @@ export type Database = {
           },
         ]
       }
+      business_requests: {
+        Row: {
+          business_name: string
+          created_at: string
+          id: string
+          note: string | null
+          requested_by: string
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          business_name: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          requested_by: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          business_name?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          requested_by?: string
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       business_staff: {
         Row: {
           activated_at: string | null

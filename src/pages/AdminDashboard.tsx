@@ -8,6 +8,7 @@ import { Shield, Users, Building, FileText } from 'lucide-react';
 import { useAdminStats } from '@/hooks/useAdminStats';
 import { useRecentActivity } from '@/hooks/useRecentActivity';
 import { MonthlyStatsChart } from '@/components/admin/MonthlyStatsChart';
+import { BusinessRequestsCard } from '@/components/admin/BusinessRequestsCard';
 
 const AdminDashboard = () => {
   const { user, loading } = useAuth();
@@ -143,6 +144,11 @@ const AdminDashboard = () => {
 
           <MonthlyStatsChart />
         </div>
+
+        <div className="mt-6">
+          <BusinessRequestsCard />
+        </div>
+
       </div>
     </div>
   );
