@@ -1306,7 +1306,7 @@ export type Database = {
         Args: { p_business_id: string; p_user_id: string }
         Returns: boolean
       }
-      is_user_admin: { Args: { user_id: string }; Returns: boolean }
+      is_user_admin: { Args: { _user_id: string }; Returns: boolean }
       queue_admin_notification: {
         Args: {
           p_action: string
