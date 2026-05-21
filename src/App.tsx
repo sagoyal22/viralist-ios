@@ -50,6 +50,7 @@ import StaffSetup from "./pages/StaffSetup";
 import StaffRedeem from "./pages/StaffRedeem";
 import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
 import GetStarted from "./pages/GetStarted";
+import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
 
 const queryClient = new QueryClient();
 
@@ -60,6 +61,7 @@ const App = () => (
       <Sonner />
       <AuthProvider>
         <BrowserRouter>
+          <AnalyticsRouteTracker />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />

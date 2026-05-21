@@ -2,6 +2,7 @@
 import { useState, useEffect, createContext, useContext } from 'react';
 import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
+import { identify, resetAnalytics, track } from '@/lib/analytics';
 
 interface AuthContextType {
   user: User | null;
@@ -27,6 +28,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setSession(session);
         setUser(session?.user ?? null);
         setLoading(false);
+        try {
+          if (session?.user) {
+            identify(session.user.id, {
+              email: session.user.email,
+              provider: session.user.app_metadata?.provider,
+            });
+            if (event === 'SIGNED_IN') {
+              track('email_verified', { user_id: session.user.id });
+            }
+          } else if (event === 'SIGNED_OUT') {
+            resetAnalytics();
+          }
+        } catch (e) {
+          console.warn('analytics auth hook failed', e);
+        }
       }
     );
 
@@ -55,6 +71,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     
     console.log('Signup redirect URL:', redirectUrl);
     
+    track('signup_started', { email, intent: signupIntent });
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
@@ -62,6 +79,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         emailRedirectTo: redirectUrl
       }
     });
+    if (!error) {
+      track('signup_completed', { email, intent: signupIntent });
+    }
     return { data, error };
   };
 

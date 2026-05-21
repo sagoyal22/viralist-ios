@@ -154,6 +154,14 @@ const RedeemRewards = () => {
       setResult(result);
 
       if (result.success) {
+        try {
+          const { track } = await import('@/lib/analytics');
+          track('reward_redeemed', {
+            business_id: businessId,
+            code: code.trim().toUpperCase(),
+            staff: staff.trim() || null,
+          });
+        } catch {}
         setCode('');
         setStaff('');
         fetchRecentRedemptions();

@@ -6,6 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ArrowLeft, Clock, Users, ExternalLink, Clapperboard, FileText, Music2, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { linkifyText } from '@/utils/linkifyText';
+import { track } from '@/lib/analytics';
 
 const SectionDivider = () => (
   <div className="h-px bg-border my-8" aria-hidden="true" />
@@ -78,6 +79,8 @@ const TaskSubmission = () => {
 
         setTask(taskData);
         setBusiness(taskData.businesses);
+        track('task_viewed', { task_id: taskData.id, business_id: taskData.businesses?.id });
+        track('task_started', { task_id: taskData.id, business_id: taskData.businesses?.id });
       } catch {
         toast({ title: "Error", description: "Failed to load task details", variant: "destructive" });
         navigate('/businesses');
@@ -110,6 +113,13 @@ const TaskSubmission = () => {
       };
       const { data, error } = await supabase.from('task_submissions').insert(submissionData).select().single();
       if (error) throw error;
+      track('post_submitted', {
+        task_id: taskId,
+        submission_id: data?.id,
+        business_id: business?.id,
+        platform: task?.platform,
+        proof_url: formData.proofUrl.trim(),
+      });
       if (task && data) {
         try {
           await supabase.from('post_monitoring').insert({

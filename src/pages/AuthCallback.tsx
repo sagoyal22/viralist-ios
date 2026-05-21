@@ -4,6 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { track } from '@/lib/analytics';
 
 const AuthCallback = () => {
   const navigate = useNavigate();
@@ -17,6 +18,7 @@ const AuthCallback = () => {
       try {
         // Get user type from URL parameter
         const userType = searchParams.get('type') || 'influencer';
+        track('verification_email_clicked', { user_type: userType });
         
         // First check if we already have a valid session (link already used)
         const { data: existingSession } = await supabase.auth.getSession();
