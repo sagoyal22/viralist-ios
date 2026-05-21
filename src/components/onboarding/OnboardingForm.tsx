@@ -12,6 +12,7 @@ import { FollowerCountSection } from './FollowerCountSection';
 import { VerificationAlert } from './VerificationAlert';
 import { TermsCheckbox } from './TermsCheckbox';
 import { SubmitButton } from './SubmitButton';
+import { track } from '@/lib/analytics';
 
 export const OnboardingForm = () => {
   const { user } = useAuth();
@@ -260,6 +261,12 @@ export const OnboardingForm = () => {
       toast({
         title: "Application Submitted",
         description: "Your application is under review. Please follow @viralist.live on Instagram. We'll notify you once your account is verified.",
+      });
+      track('profile_completed', {
+        platform: formData.primaryPlatform,
+        follower_count: followerCount,
+        has_instagram: !!formData.instagramHandle,
+        has_tiktok: !!formData.tiktokHandle,
       });
       
       navigate('/verification');

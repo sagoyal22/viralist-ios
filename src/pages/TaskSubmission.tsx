@@ -79,6 +79,8 @@ const TaskSubmission = () => {
 
         setTask(taskData);
         setBusiness(taskData.businesses);
+        track('task_viewed', { task_id: taskData.id, business_id: taskData.businesses?.id });
+        track('task_started', { task_id: taskData.id, business_id: taskData.businesses?.id });
       } catch {
         toast({ title: "Error", description: "Failed to load task details", variant: "destructive" });
         navigate('/businesses');

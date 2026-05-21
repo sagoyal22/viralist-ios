@@ -208,6 +208,15 @@ const AdminSubmissions = () => {
         throw error;
       }
 
+      try {
+        const { track } = await import('@/lib/analytics');
+        track('post_approved', {
+          submission_id: submissionId,
+          task_id: submission.task_id,
+          influencer_id: submission.influencer_id,
+        });
+      } catch {}
+
       // Send approval email
       try {
         console.log('Attempting to send approval email for:', {
