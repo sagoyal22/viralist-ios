@@ -101,9 +101,13 @@ export function getStoredAttribution(): Record<string, string> {
   }
 }
 
-export function track(event: ViralistEvent, properties?: Record<string, any>) {
-  if (!initialized) return;
+export function track(event: ViralistEvent, properties?: Record<string, any>): boolean {
+  if (!initialized) {
+    console.warn(`[analytics] skipped ${event} — PostHog not initialized`);
+    return false;
+  }
   posthog.capture(event, { ...getStoredAttribution(), ...(properties || {}) });
+  return true;
 }
 
 /** Fires `event` once per `dedupeKey` (persists across sessions). */
@@ -115,9 +119,11 @@ export function trackOnce(
   try {
     const k = DEDUPE_PREFIX + dedupeKey;
     if (localStorage.getItem(k)) return;
-    localStorage.setItem(k, String(Date.now()));
+    const captured = track(event, properties);
+    if (captured) localStorage.setItem(k, String(Date.now()));
+    return captured;
   } catch {}
-  track(event, properties);
+  return track(event, properties);
 }
 
 /** Stores a timestamp keyed by `key`. Safe to call multiple times (overwrites only if missing). */
@@ -134,24 +140,67 @@ export function endTiming(
   key: string,
   event: ViralistEvent,
   properties?: Record<string, any>,
-) {
+  fallbackStartedAt?: string | number | Date | null,
+): boolean {
   try {
     const k = TIMER_PREFIX + key;
     const start = localStorage.getItem(k);
-    if (!start) return;
+    if (!start) return trackDuration(event, fallbackStartedAt, properties);
     const startMs = parseInt(start, 10);
     if (!Number.isFinite(startMs)) {
       localStorage.removeItem(k);
-      return;
+      return trackDuration(event, fallbackStartedAt, properties);
     }
     const durationMs = Date.now() - startMs;
-    localStorage.removeItem(k);
-    track(event, {
+    const captured = track(event, {
       ...(properties || {}),
       duration_ms: durationMs,
       duration_seconds: Math.round(durationMs / 1000),
     });
+    if (captured) localStorage.removeItem(k);
+    return captured;
   } catch {}
+  return false;
+}
+
+function getTimestampMs(value?: string | number | Date | null): number | null {
+  if (!value) return null;
+  const ms = value instanceof Date ? value.getTime() : typeof value === 'number' ? value : new Date(value).getTime();
+  return Number.isFinite(ms) ? ms : null;
+}
+
+export function trackDuration(
+  event: ViralistEvent,
+  startedAt?: string | number | Date | null,
+  properties?: Record<string, any>,
+): boolean {
+  const startMs = getTimestampMs(startedAt);
+  if (!startMs) return false;
+  const durationMs = Date.now() - startMs;
+  if (!Number.isFinite(durationMs) || durationMs < 0) return false;
+  return track(event, {
+    ...(properties || {}),
+    duration_ms: durationMs,
+    duration_seconds: Math.round(durationMs / 1000),
+  });
+}
+
+export function endTimingOnce(
+  dedupeKey: string,
+  key: string,
+  event: ViralistEvent,
+  properties?: Record<string, any>,
+  fallbackStartedAt?: string | number | Date | null,
+): boolean {
+  try {
+    const k = DEDUPE_PREFIX + dedupeKey;
+    if (localStorage.getItem(k)) return false;
+    const captured = endTiming(key, event, properties, fallbackStartedAt);
+    if (captured) localStorage.setItem(k, String(Date.now()));
+    return captured;
+  } catch {
+    return endTiming(key, event, properties, fallbackStartedAt);
+  }
 }
 
 export function getLandingTimestamp(): number | null {
