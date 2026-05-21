@@ -151,9 +151,9 @@ const Rewards = () => {
       );
 
       setVouchers(vouchersWithDetails);
-      vouchersWithDetails
+      await Promise.all(vouchersWithDetails
         .filter((voucher) => voucher.status === 'active')
-        .forEach((voucher) => {
+        .map(async (voucher) => {
           trackOnce(`reward_viewed:${voucher.id}`, 'reward_viewed', {
             voucher_id: voucher.id,
             task_id: voucher.task_id,
@@ -174,7 +174,12 @@ const Rewards = () => {
             },
             voucher.submission?.submitted_at || voucher.approved_at,
           );
-        });
+          try {
+            await supabase.rpc('mark_reward_viewed', { p_task_id: voucher.task_id });
+          } catch (e) {
+            console.warn('[analytics] mark_reward_viewed from rewards page failed', e);
+          }
+        }));
     } catch (error: any) {
       console.error('Error fetching vouchers:', error);
       toast({

@@ -9,6 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/hooks/use-toast';
 import { Gift, CheckCircle, XCircle, AlertCircle, Clock, User, LogOut, Search } from 'lucide-react';
+import { track } from '@/lib/analytics';
 
 interface RedemptionRecord {
   id: string;
@@ -146,14 +147,52 @@ const StaffRedeem = () => {
       setResult(res);
 
       if (res.success) {
+        const normalizedCode = code.trim().toUpperCase();
+        track('reward_redeemed', {
+          business_id: businessId,
+          code: normalizedCode,
+          staff: staffName || null,
+          redeemed_at: res.redeemed_at || null,
+          source: 'staff_redeem',
+        });
+        const secs: number | null =
+          typeof res.time_to_redeem_seconds === 'number' ? res.time_to_redeem_seconds : null;
+        if (secs !== null && Number.isFinite(secs) && secs >= 0) {
+          track('time_reward_viewed_to_redeemed', {
+            business_id: businessId,
+            code: normalizedCode,
+            voucher_id: res.voucher_id || null,
+            reward_first_viewed_at: res.reward_first_viewed_at || null,
+            redeemed_at: res.redeemed_at || null,
+            duration_seconds: secs,
+            duration_ms: secs * 1000,
+            source: 'staff_redeem',
+          });
+        }
         setCode('');
         fetchRedemptions(businessId);
         toast({ title: "Voucher Redeemed! 🎉", description: res.message });
       } else {
+        track('reward_redemption_failed', {
+          business_id: businessId,
+          code: code.trim().toUpperCase(),
+          staff: staffName || null,
+          outcome: res?.outcome || 'unknown',
+          reason: res?.message || null,
+          source: 'staff_redeem',
+        });
         toast({ title: "Redemption Failed", description: res.message, variant: "destructive" });
       }
     } catch (error: any) {
       console.error('Redeem error:', error);
+      track('reward_redemption_failed', {
+        business_id: businessId,
+        code: code.trim().toUpperCase(),
+        staff: staffName || null,
+        outcome: 'exception',
+        reason: error?.message || 'unknown',
+        source: 'staff_redeem',
+      });
       setResult({ success: false, message: 'An error occurred.' });
       toast({ title: "Error", description: "An error occurred.", variant: "destructive" });
     } finally {
