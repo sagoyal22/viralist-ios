@@ -30,6 +30,7 @@ import {
 } from 'lucide-react';
 import { format, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
+import { trackOnce, endTimingOnce } from '@/lib/analytics';
 
 interface Voucher {
   id: string;
@@ -38,9 +39,14 @@ interface Voucher {
   approved_at: string;
   redeemed_at?: string;
   expires_at?: string | null;
+  reward_first_viewed_at?: string | null;
   business_name_snapshot?: string;
   business_city_snapshot?: string;
   task_title_snapshot?: string;
+  submission?: {
+    id: string;
+    submitted_at: string;
+  } | null;
   task: {
     id: string;
     title: string;
