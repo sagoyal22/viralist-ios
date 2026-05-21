@@ -10,6 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { CheckCircle, DollarSign, Camera, ArrowLeft } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { trackOnce, endTiming, startTiming } from '@/lib/analytics';
 
 const RewardScreen = () => {
   const { submissionId } = useParams();
@@ -46,6 +47,26 @@ const RewardScreen = () => {
           photoUrl: submissionData.reward_photo_url || '',
           tips: submissionData.tips_comments || ''
         });
+        // Fire once per submission to dedupe re-mounts
+        trackOnce(
+          `reward_viewed:${submissionData.id}`,
+          'reward_viewed',
+          {
+            submission_id: submissionData.id,
+            task_id: submissionData.task_id,
+            voucher_code: submissionData.voucher_code || null,
+          },
+        );
+        // End funnel timer: post_submitted → reward_viewed
+        endTiming(
+          `submission_funnel:${submissionData.id}`,
+          'time_post_submitted_to_reward_viewed',
+          { submission_id: submissionData.id, task_id: submissionData.task_id },
+        );
+        // Start cross-step timer: reward_viewed → reward_redeemed (per voucher code)
+        if (submissionData.voucher_code) {
+          startTiming(`reward_funnel:${submissionData.voucher_code}`);
+        }
       }
       setLoading(false);
     };
