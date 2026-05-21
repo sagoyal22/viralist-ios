@@ -144,6 +144,9 @@ function relayCriticalEvent(event: ViralistEvent, properties: Record<string, any
 
 export function track(event: ViralistEvent, properties?: Record<string, any>): boolean {
   const payload = { ...getStoredAttribution(), ...(properties || {}) };
+  if (RELAYED_EVENTS.has(event) && !payload.$insert_id) {
+    payload.$insert_id = `${event}:${crypto.randomUUID()}`;
+  }
   if (!initialized) {
     console.warn(`[analytics] skipped ${event} — PostHog not initialized`);
     relayCriticalEvent(event, { ...payload, relay_reason: 'posthog_not_initialized' });
@@ -152,6 +155,8 @@ export function track(event: ViralistEvent, properties?: Record<string, any>): b
   const result = posthog.capture(event, payload, { transport: 'sendBeacon' });
   if (result === undefined) {
     relayCriticalEvent(event, { ...payload, relay_reason: 'posthog_capture_returned_undefined' });
+  } else {
+    relayCriticalEvent(event, payload);
   }
   return true;
 }
