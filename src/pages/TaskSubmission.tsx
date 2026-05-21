@@ -6,7 +6,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { ArrowLeft, Clock, Users, ExternalLink, Clapperboard, FileText, Music2, MapPin } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { linkifyText } from '@/utils/linkifyText';
-import { track } from '@/lib/analytics';
+import { track, startTiming, endTiming } from '@/lib/analytics';
 
 const SectionDivider = () => (
   <div className="h-px bg-border my-8" aria-hidden="true" />
@@ -79,8 +79,13 @@ const TaskSubmission = () => {
 
         setTask(taskData);
         setBusiness(taskData.businesses);
-        track('task_viewed', { task_id: taskData.id, business_id: taskData.businesses?.id });
-        track('task_started', { task_id: taskData.id, business_id: taskData.businesses?.id });
+        track('task_viewed', {
+          task_id: taskData.id,
+          business_id: taskData.businesses?.id,
+          business_name: taskData.businesses?.business_name,
+        });
+        // Start funnel timer per task: task_viewed → post_submitted
+        startTiming(`task_funnel:${taskData.id}`, true);
       } catch {
         toast({ title: "Error", description: "Failed to load task details", variant: "destructive" });
         navigate('/businesses');
@@ -117,9 +122,18 @@ const TaskSubmission = () => {
         task_id: taskId,
         submission_id: data?.id,
         business_id: business?.id,
+        business_name: business?.business_name,
         platform: task?.platform,
         proof_url: formData.proofUrl.trim(),
       });
+      // End task funnel timer (task_viewed → post_submitted)
+      endTiming(`task_funnel:${taskId}`, 'time_task_viewed_to_post_submitted', {
+        task_id: taskId,
+        business_id: business?.id,
+        submission_id: data?.id,
+      });
+      // Start submission funnel timer (post_submitted → reward_viewed)
+      if (data?.id) startTiming(`submission_funnel:${data.id}`, true);
       if (task && data) {
         try {
           await supabase.from('post_monitoring').insert({
@@ -134,6 +148,13 @@ const TaskSubmission = () => {
       toast({ title: "Task Submitted Successfully!", description: "Your submission is being reviewed. You'll be notified once approved." });
       setSubmitted(true);
     } catch (error: any) {
+      track('post_submission_failed', {
+        task_id: taskId,
+        business_id: business?.id,
+        platform: task?.platform,
+        error_message: error?.message || 'unknown',
+        error_code: error?.code || null,
+      });
       toast({ title: "Submission Failed", description: error.message || "Failed to submit task. Please try again.", variant: "destructive" });
     } finally {
       setSubmitting(false);

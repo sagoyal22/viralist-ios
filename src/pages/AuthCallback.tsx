@@ -4,7 +4,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { CheckCircle, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { track } from '@/lib/analytics';
+import { track, trackOnce } from '@/lib/analytics';
 
 const AuthCallback = () => {
   const navigate = useNavigate();
