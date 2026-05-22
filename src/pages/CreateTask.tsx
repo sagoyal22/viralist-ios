@@ -129,30 +129,56 @@ const CreateTask = () => {
       return;
     }
 
+    const qtyNum = parseInt(formData.quantity);
+
+    // Validate pool codes when in pool mode
+    let cleanedPool: string[] = [];
+    if (codeMode === 'pool') {
+      cleanedPool = poolCodes.map(c => c.trim().toUpperCase()).filter(Boolean);
+      if (cleanedPool.length !== qtyNum) {
+        toast({ title: "Code count mismatch", description: `You must enter exactly ${qtyNum} codes (one per influencer spot).`, variant: "destructive" });
+        return;
+      }
+      const dupe = new Set();
+      for (const c of cleanedPool) {
+        if (dupe.has(c)) {
+          toast({ title: "Duplicate code", description: `Code "${c}" is listed more than once. All codes must be unique.`, variant: "destructive" });
+          return;
+        }
+        dupe.add(c);
+      }
+    }
+
     setLoading(true);
     try {
       const filledLinks = formData.inspiration_links.filter(l => l.trim() !== '');
-      const customPrefix = useCustomCode && formData.custom_voucher_prefix.trim()
+      const customPrefix = codeMode === 'fixed' && formData.custom_voucher_prefix.trim()
         ? formData.custom_voucher_prefix.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
         : null;
 
-      const { error } = await (supabase.from('tasks').insert({
+      const { data: insertedTask, error } = await (supabase.from('tasks').insert({
         business_id: businessId,
         title: formData.title,
         description: formData.description,
         platform: formData.platform,
         reward: 0,
         reward_description: formData.reward_description,
-        quantity: parseInt(formData.quantity),
+        quantity: qtyNum,
         repeat_allowed: false,
         status: 'live',
         content_formats: formData.content_formats,
         inspiration_links: filledLinks,
         expires_at: indefinite ? null : expiresAt?.toISOString(),
         custom_voucher_prefix: customPrefix,
-      } as any));
+      } as any).select('id').single());
 
       if (error) throw error;
+
+      if (codeMode === 'pool' && insertedTask?.id) {
+        const rows = cleanedPool.map(code => ({ task_id: insertedTask.id, code }));
+        const { error: poolErr } = await (supabase.from('task_code_pool' as any).insert(rows));
+        if (poolErr) throw poolErr;
+      }
 
       toast({ title: "Campaign Created!", description: "Your campaign is now live and visible to influencers." });
       navigate(`/business/${businessId}/dashboard`);
