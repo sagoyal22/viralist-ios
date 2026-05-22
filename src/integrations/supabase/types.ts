@@ -838,6 +838,51 @@ export type Database = {
         }
         Relationships: []
       }
+      task_code_pool: {
+        Row: {
+          assigned_at: string | null
+          assigned_influencer_id: string | null
+          assigned_voucher_id: string | null
+          code: string
+          created_at: string
+          id: string
+          task_id: string
+        }
+        Insert: {
+          assigned_at?: string | null
+          assigned_influencer_id?: string | null
+          assigned_voucher_id?: string | null
+          code: string
+          created_at?: string
+          id?: string
+          task_id: string
+        }
+        Update: {
+          assigned_at?: string | null
+          assigned_influencer_id?: string | null
+          assigned_voucher_id?: string | null
+          code?: string
+          created_at?: string
+          id?: string
+          task_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "task_code_pool_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "public_tasks"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "task_code_pool_task_id_fkey"
+            columns: ["task_id"]
+            isOneToOne: false
+            referencedRelation: "tasks"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       task_submissions: {
         Row: {
           id: string
