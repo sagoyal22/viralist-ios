@@ -151,7 +151,19 @@ const Rewards = () => {
         })
       );
 
-      setVouchers(vouchersWithDetails);
+      // Detect which vouchers came from a code pool (for ban warning display)
+      const voucherIds = vouchersWithDetails.map(v => v.id);
+      let poolVoucherIds = new Set<string>();
+      if (voucherIds.length > 0) {
+        const { data: poolRows } = await (supabase as any)
+          .from('task_code_pool')
+          .select('assigned_voucher_id')
+          .in('assigned_voucher_id', voucherIds);
+        poolVoucherIds = new Set((poolRows || []).map((r: any) => r.assigned_voucher_id));
+      }
+      const enriched = vouchersWithDetails.map(v => ({ ...v, is_pool_code: poolVoucherIds.has(v.id) }));
+
+      setVouchers(enriched);
       await Promise.all(vouchersWithDetails
         .filter((voucher) => voucher.status === 'active')
         .map(async (voucher) => {
