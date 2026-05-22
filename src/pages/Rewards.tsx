@@ -61,6 +61,7 @@ interface Voucher {
       logo_url?: string;
     };
   } | null;
+  is_pool_code?: boolean;
 }
 
 const Rewards = () => {
