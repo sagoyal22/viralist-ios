@@ -61,6 +61,7 @@ interface Voucher {
       logo_url?: string;
     };
   } | null;
+  is_pool_code?: boolean;
 }
 
 const Rewards = () => {
@@ -150,7 +151,19 @@ const Rewards = () => {
         })
       );
 
-      setVouchers(vouchersWithDetails);
+      // Detect which vouchers came from a code pool (for ban warning display)
+      const voucherIds = vouchersWithDetails.map(v => v.id);
+      let poolVoucherIds = new Set<string>();
+      if (voucherIds.length > 0) {
+        const { data: poolRows } = await (supabase as any)
+          .from('task_code_pool')
+          .select('assigned_voucher_id')
+          .in('assigned_voucher_id', voucherIds);
+        poolVoucherIds = new Set((poolRows || []).map((r: any) => r.assigned_voucher_id));
+      }
+      const enriched = vouchersWithDetails.map(v => ({ ...v, is_pool_code: poolVoucherIds.has(v.id) }));
+
+      setVouchers(enriched);
       await Promise.all(vouchersWithDetails
         .filter((voucher) => voucher.status === 'active')
         .map(async (voucher) => {
@@ -405,6 +418,15 @@ const Rewards = () => {
               <p className="text-[11px] text-black/40 md:hidden">Show this code in-store to redeem</p>
               <p className="text-sm text-[#111318] mb-2 hidden md:block">
                 Show this code at the business to redeem your reward
+              </p>
+            </div>
+          )}
+
+          {voucher.is_pool_code && voucher.status === 'active' && (
+            <div className="flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 p-2.5 mt-2">
+              <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+              <p className="text-[11px] sm:text-xs text-red-900 leading-snug text-left">
+                <span className="font-semibold">This code is uniquely tied to you.</span> If the business reports it was shared or used by anyone else, you and your social media accounts will be permanently banned from Viralist.
               </p>
             </div>
           )}

@@ -2,7 +2,7 @@
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Link, useLocation } from 'react-router-dom';
-import { Shield, FileText, Building } from 'lucide-react';
+import { Shield, FileText, Building, Ticket } from 'lucide-react';
 
 export const AdminHeader = () => {
   const { signOut } = useAuth();
@@ -12,6 +12,7 @@ export const AdminHeader = () => {
     { path: '/admin', label: 'Dashboard', icon: Shield },
     { path: '/admin/submissions', label: 'Task Submissions', icon: FileText },
     { path: '/admin/businesses', label: 'Business Management', icon: Building },
+    { path: '/admin/code-pools', label: 'Code Pools', icon: Ticket },
   ];
 
   return (

@@ -45,6 +45,7 @@ import TaskDetails from "./pages/TaskDetails";
 import EditTask from "./pages/EditTask";
 import RedeemRewards from "./pages/RedeemRewards";
 import AdminManualVerify from "./pages/AdminManualVerify";
+import AdminCodePools from "./pages/AdminCodePools";
 import StaffManagement from "./pages/StaffManagement";
 import StaffSetup from "./pages/StaffSetup";
 import StaffRedeem from "./pages/StaffRedeem";
@@ -103,6 +104,7 @@ const App = () => (
             <Route path="/admin/submissions" element={<AdminSubmissions />} />
             <Route path="/admin/businesses" element={<AdminBusinesses />} />
             <Route path="/admin/manual-verify" element={<AdminManualVerify />} />
+            <Route path="/admin/code-pools" element={<AdminCodePools />} />
             <Route path="/business/:businessId/staff" element={<StaffManagement />} />
             <Route path="/business/:businessId/vouchers" element={<BusinessVoucherManagement />} />
             <Route path="/staff/setup" element={<StaffSetup />} />
