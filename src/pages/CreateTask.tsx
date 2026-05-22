@@ -330,26 +330,47 @@ const CreateTask = () => {
               <p className="text-xs text-muted-foreground">This is what influencers see as their reward when browsing campaigns.</p>
             </div>
 
-            {/* Custom Fixed Voucher Code */}
+            {/* Reward Code Mode Selector */}
             <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <Tag className="w-4 h-4 text-muted-foreground" />
-                  <div>
-                    <p className="text-sm font-medium text-foreground">Fixed Custom Code</p>
-                    <p className="text-xs text-muted-foreground">Use a specific code from your POS or system instead of a VRL code</p>
-                  </div>
+              <div className="flex items-center gap-2">
+                <Tag className="w-4 h-4 text-muted-foreground" />
+                <div>
+                  <p className="text-sm font-medium text-foreground">Reward Code Type</p>
+                  <p className="text-xs text-muted-foreground">How approved influencers receive their redemption code</p>
                 </div>
-                <Switch
-                  checked={useCustomCode}
-                  onCheckedChange={(checked) => {
-                    setUseCustomCode(checked);
-                    if (!checked) setFormData(prev => ({ ...prev, custom_voucher_prefix: '' }));
-                  }}
-                />
               </div>
-              {useCustomCode && (
-                <div className="space-y-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {[
+                  { value: 'auto', label: 'Auto VRL Codes', desc: 'Unique VRL-XXXX per influencer' },
+                  { value: 'fixed', label: 'Fixed Custom Code', desc: 'Same code for everyone' },
+                  { value: 'pool', label: 'Code Pool', desc: 'Unique POS codes, one per influencer' },
+                ].map(opt => {
+                  const selected = codeMode === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => {
+                        setCodeMode(opt.value as any);
+                        if (opt.value === 'pool') resizePoolForQuantity(formData.quantity);
+                        if (opt.value !== 'fixed') setFormData(prev => ({ ...prev, custom_voucher_prefix: '' }));
+                      }}
+                      className={cn(
+                        'text-left p-3 rounded-lg border text-xs transition-all',
+                        selected
+                          ? 'bg-gradient-to-br from-pink-500/10 via-purple-500/10 to-orange-400/10 border-pink-400 shadow-sm'
+                          : 'bg-background border-border hover:border-pink-400/60'
+                      )}
+                    >
+                      <p className="font-semibold text-foreground">{opt.label}</p>
+                      <p className="text-muted-foreground mt-0.5">{opt.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {codeMode === 'fixed' && (
+                <div className="space-y-2 pt-2">
                   <Input
                     placeholder="e.g. SUMMER2024, FREEBOBA, POS-1234"
                     value={formData.custom_voucher_prefix}
@@ -360,17 +381,40 @@ const CreateTask = () => {
                     className="focus-visible:ring-pink-400 font-mono uppercase tracking-widest"
                     maxLength={30}
                   />
-                  <div className="flex items-start gap-2 px-1">
-                    <span className="text-xs text-muted-foreground mt-0.5">Every influencer approved for this campaign will receive this exact code.</span>
-                  </div>
-                  {formData.custom_voucher_prefix && (
-                    <div className="flex items-center gap-2 px-1">
-                      <span className="text-xs text-muted-foreground">Code issued:</span>
-                      <span className="text-xs font-mono font-semibold text-foreground bg-muted px-2 py-0.5 rounded border border-border">
-                        {formData.custom_voucher_prefix}
-                      </span>
+                  <p className="text-xs text-muted-foreground px-1">Every influencer approved for this campaign will receive this exact code.</p>
+                </div>
+              )}
+
+              {codeMode === 'pool' && (
+                <div className="space-y-3 pt-2">
+                  <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3">
+                    <ShieldAlert className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                    <div className="text-xs text-amber-900 space-y-1">
+                      <p className="font-semibold">Enter {Math.max(1, parseInt(formData.quantity) || 0)} unique codes — one per influencer spot.</p>
+                      <p>Each approved influencer is randomly assigned one unused code. No two influencers receive the same code.</p>
                     </div>
-                  )}
+                  </div>
+                  <div className="space-y-2 max-h-[320px] overflow-y-auto pr-1">
+                    {poolCodes.map((code, i) => (
+                      <div key={i} className="flex items-center gap-2">
+                        <span className="text-xs text-muted-foreground w-6 text-right">{i + 1}.</span>
+                        <Input
+                          placeholder={`CODE${String(i + 1).padStart(3, '0')}`}
+                          value={code}
+                          onChange={(e) => updatePoolCode(i, e.target.value)}
+                          className="focus-visible:ring-pink-400 font-mono uppercase tracking-widest text-sm"
+                          maxLength={30}
+                        />
+                      </div>
+                    ))}
+                  </div>
+                  <div className="flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 p-3">
+                    <ShieldAlert className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+                    <p className="text-xs text-red-900">
+                      <span className="font-semibold">Influencer warning shown at redemption:</span> Each code is uniquely tied to one influencer.
+                      If a business reports that a code was shared or attempted to be used by another person, that influencer and their social media accounts will be permanently banned from Viralist.
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
