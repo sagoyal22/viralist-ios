@@ -304,7 +304,10 @@ const CreateTask = () => {
                 required
                 placeholder="10"
                 value={formData.quantity}
-                onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
+                onChange={(e) => {
+                  setFormData(prev => ({ ...prev, quantity: e.target.value }));
+                  if (codeMode === 'pool') resizePoolForQuantity(e.target.value);
+                }}
                 className="max-w-[160px] focus-visible:ring-pink-400"
               />
             </div>
