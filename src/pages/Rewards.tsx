@@ -422,6 +422,15 @@ const Rewards = () => {
             </div>
           )}
 
+          {voucher.is_pool_code && voucher.status === 'active' && (
+            <div className="flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 p-2.5 mt-2">
+              <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 flex-shrink-0" />
+              <p className="text-[11px] sm:text-xs text-red-900 leading-snug text-left">
+                <span className="font-semibold">This code is uniquely tied to you.</span> If the business reports it was shared or used by anyone else, you and your social media accounts will be permanently banned from Viralist.
+              </p>
+            </div>
+          )}
+
           {isExpired && (
             <div className="text-center text-red-600">
               <div className="flex items-center justify-center">
