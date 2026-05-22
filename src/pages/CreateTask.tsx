@@ -53,7 +53,8 @@ const CreateTask = () => {
   const [loading, setLoading] = useState(false);
   const [indefinite, setIndefinite] = useState(true);
   const [rewardIndefinite, setRewardIndefinite] = useState(true);
-  const [useCustomCode, setUseCustomCode] = useState(false);
+  const [codeMode, setCodeMode] = useState<'auto' | 'fixed' | 'pool'>('auto');
+  const [poolCodes, setPoolCodes] = useState<string[]>(['']);
   const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
   const [rewardExpiresAt, setRewardExpiresAt] = useState<Date | undefined>(undefined);
   const [formData, setFormData] = useState({
@@ -66,6 +67,22 @@ const CreateTask = () => {
     content_formats: [] as string[],
     inspiration_links: [''] as string[],
   });
+
+  const sanitizeCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9\-_]/g, '').slice(0, 30);
+
+  const updatePoolCode = (i: number, v: string) => {
+    setPoolCodes(prev => prev.map((c, idx) => (idx === i ? sanitizeCode(v) : c)));
+  };
+
+  // Resize pool codes when quantity changes (only in pool mode)
+  const resizePoolForQuantity = (qtyStr: string) => {
+    const qty = Math.max(1, parseInt(qtyStr) || 0);
+    setPoolCodes(prev => {
+      if (prev.length === qty) return prev;
+      if (prev.length < qty) return [...prev, ...Array(qty - prev.length).fill('')];
+      return prev.slice(0, qty);
+    });
+  };
 
   const toggleFormat = (fmt: string) => {
     setFormData(prev => ({
