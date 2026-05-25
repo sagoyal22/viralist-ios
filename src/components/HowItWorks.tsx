@@ -178,6 +178,7 @@ const HowItWorks = () => {
               {mobileSteps.map((step, index) => (
                 <div
                   key={index}
+                  data-step-index={index}
                   className={`snap-center flex-shrink-1 w-[85%] px-2 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-1' : 'opacity-0 translate-y-10'}`}
                   style={{ transitionDelay: `${step.delay + 200}ms` }}
                 >
