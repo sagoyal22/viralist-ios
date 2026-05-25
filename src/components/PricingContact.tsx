@@ -216,7 +216,7 @@ const PricingContact = () => {
           <div className="bg-white rounded-xl md:rounded-2xl p-4 md:p-12 shadow-md md:shadow-2xl border border-gray-200 md:hover:shadow-3xl transition-all duration-500 md:transform md:hover:scale-105">
             <div className="mb-5 md:mb-12">
               <h3 className="font-bricolage font-medium text-gray-900 mb-1 md:mb-3 text-lg md:text-3xl">Don't want to wait?</h3>
-              <p className="text-gray-600 text-sm md:text-xl">Write to us directly!</p>
+              <p className="text-gray-600 text-sm md:text-xl">Reach out to us directly!</p>
             </div>
 
             <div className="space-y-3 md:space-y-4">
