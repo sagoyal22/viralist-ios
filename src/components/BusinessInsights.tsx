@@ -123,7 +123,7 @@ const BusinessInsights = () => {
             {/* Top row: 2 stat cards */}
             <div className="grid grid-cols-2 gap-4">
               <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-100/80 flex flex-col justify-between min-h-[150px]">
-                <Smartphone className="w-5 h-5 text-purple-400" />
+                <Smartphone className="w-5 h-5 text-purple-400 -mt-1" />
                 <div>
                   <div className="text-5xl font-bold bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent leading-none tracking-tight">
                     57%
