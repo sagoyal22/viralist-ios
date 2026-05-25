@@ -118,54 +118,66 @@ const BusinessInsights = () => {
             </p>
           </div>
 
-          {/* Cards */}
-          <div className="space-y-5">
-            {mobileCards.map((item, index) => (
-              <div
-                key={index}
-                className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-100/80"
-              >
-                <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500/10 to-pink-500/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                    <item.icon className="w-5 h-5 text-purple-500" />
+          {/* Infographic Grid */}
+          <div className="space-y-4">
+            {/* Top row: 2 stat cards */}
+            <div className="grid grid-cols-2 gap-4">
+              <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-100/80 flex flex-col justify-between min-h-[150px]">
+                <Smartphone className="w-5 h-5 text-purple-400" />
+                <div>
+                  <div className="text-5xl font-bold bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent leading-none tracking-tight">
+                    57%
                   </div>
-                  <div className="flex-1 min-w-4">
-                    {item.percent && (
-                      <div className="text-2xl font-bold bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent mb-1">
-                        {item.percent}
-                      </div>
-                    )}
-                    {index === 2 ? (
-                      <div className="text-gray-700 text-[15px] font-medium leading-snug">
-                        <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent font-semibold">
-                          Small businesses
-                        </span>{" "}
-                        are{" "}
-                        <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent font-semibold">
-                          shutting down
-                        </span>{" "}
-                        every day
-                      </div>
-                    ) : (
-                      <div className="text-gray-700 text-[15px] font-medium leading-snug">
-                        {item.title}
-                      </div>
-                    )}
-                    {item.caption && (
-                      <div className="text-gray-400 text-[13px] mt-1.5 leading-snug">
-                        {item.caption}
-                      </div>
-                    )}
-                    {item.emphasis && (
-                      <div className="text-gray-500 text-[13px] mt-1.5 leading-snug italic">
-                        {item.emphasis}
-                      </div>
-                    )}
+                  <div className="text-gray-500 text-[12px] mt-2 leading-snug">
+                    of Gen Z want <span className="text-gray-800 font-semibold">online influence</span>
                   </div>
                 </div>
               </div>
-            ))}
+
+              <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-100/80 flex flex-col justify-between min-h-[150px]">
+                <Users className="w-5 h-5 text-pink-400" />
+                <div>
+                  <div className="text-5xl font-bold bg-gradient-to-br from-pink-500 via-orange-400 to-purple-500 bg-clip-text text-transparent leading-none tracking-tight">
+                    86%
+                  </div>
+                  <div className="text-gray-500 text-[12px] mt-2 leading-snug">
+                    discover brands through <span className="text-gray-800 font-semibold">creators</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Featured wide emotional card */}
+            <div className="bg-gradient-to-br from-white to-purple-50/40 rounded-2xl p-6 shadow-[0_4px_24px_rgba(168,85,247,0.08)] border border-purple-100/60">
+              <Store className="w-6 h-6 text-purple-400 mb-4" />
+              <h3 className="font-bricolage font-semibold text-gray-900 text-[26px] leading-[1.15] tracking-tight">
+                Local businesses are{" "}
+                <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
+                  disappearing.
+                </span>
+              </h3>
+              <p className="text-gray-500 text-[13px] mt-3 leading-snug">
+                while big brands dominate attention online.
+              </p>
+            </div>
+
+            {/* Compact impact card */}
+            <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-100/80">
+              <div className="flex items-center gap-3 mb-2">
+                <Heart className="w-5 h-5 text-pink-500" />
+                <h3 className="font-bricolage font-semibold text-gray-900 text-[20px] leading-tight tracking-tight">
+                  Your posts ={" "}
+                  <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent">
+                    real impact.
+                  </span>
+                </h3>
+              </div>
+              <p className="text-gray-500 text-[13px] leading-snug">
+                Support local while earning <span className="text-gray-800 font-semibold">rewards</span>.
+              </p>
+            </div>
           </div>
+
         </div>
       </section>
     </>
