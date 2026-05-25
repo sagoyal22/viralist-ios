@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { Building2, Users, Gift, Sparkles, TrendingUp, Heart } from "lucide-react";
+import { Building2, Users, Gift, Sparkles, TrendingUp, Heart, MapPin, Zap } from "lucide-react";
 
 const WhyVirualistWorks = () => {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -188,58 +188,61 @@ const WhyVirualistWorks = () => {
         </section>
       </div>
 
-      {/* Mobile: horizontal swipe cards */}
-      <section id="why-viralist-works-mobile" className="md:hidden py-10 bg-white">
-        <div className="px-4">
-          <h2 className="text-xl font-bricolage font-semibold leading-tight text-center mb-5">
-            Why Viralist Works for{" "}
-            <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent">
-              Everyone
+      {/* Mobile: creator-focused single card */}
+      <section id="why-viralist-works-mobile" className="md:hidden py-12 bg-gradient-to-b from-white via-gray-50/50 to-white">
+        <div className="px-5">
+          <h2 className="text-2xl font-bricolage font-semibold leading-tight text-center mb-8">
+            Why Creators{" "}
+            <span className="relative inline-block">
+              <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent animate-gradient bg-[length:200%_200%]">
+                Love
+              </span>
+              <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-12 h-0.5 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 rounded-full opacity-60" />
             </span>
+            {" "}Viralist
           </h2>
 
-          <div className="flex gap-3 overflow-x-auto snap-x snap-mandatory pb-3 -mx-4 px-4 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
-            {cards.map((card, index) => (
-              <div
-                key={index}
-                className="snap-center flex-shrink-0 w-[85vw] max-w-[340px]"
-              >
-                <div className={`relative rounded-2xl p-4 overflow-hidden border border-gray-100 bg-white shadow-md`}>
-                  {/* Gradient accent strip */}
-                  <div className={`absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r ${card.gradient}`} />
-                  
-                  <h3 className="text-lg font-bold text-foreground mt-1 mb-1">
-                    {card.title}
-                  </h3>
-                  <p className="text-xs text-muted-foreground mb-3">
-                    {card.subtitle}
-                  </p>
-                  
-                  <div className="space-y-2">
-                    {card.features.map((feature, featureIndex) => (
-                      <div 
-                        key={featureIndex}
-                        className="flex items-center gap-2.5 bg-gray-50 rounded-xl p-2.5"
-                      >
-                        <div className={`w-8 h-8 bg-gradient-to-br ${card.gradient} rounded-lg flex items-center justify-center flex-shrink-0`}>
-                          <feature.icon className="w-4 h-4 text-white" />
-                        </div>
-                        <span className="text-sm text-foreground font-medium">
-                          {feature.text}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+          <div className="relative rounded-3xl p-6 overflow-hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 shadow-xl">
+            {/* Decorative circles */}
+            <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3" />
+            <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/3" />
+            
+            {/* Sparkle decorations */}
+            <div className="absolute top-5 right-5 animate-pulse">
+              <Sparkles className="w-5 h-5 text-white/30" />
+            </div>
 
-          {/* Scroll indicator dots */}
-          <div className="flex justify-center gap-2 mt-2">
-            {cards.map((_, i) => (
-              <div key={i} className="w-2 h-2 rounded-full bg-gray-300" />
-            ))}
+            <div className="relative z-10">
+              <h3 className="text-xl font-bold text-white mb-1">
+                For Creators
+              </h3>
+              <p className="text-sm text-white/80 mb-6">
+                Turn your everyday posts into real rewards
+              </p>
+              
+              <div className="space-y-3">
+                {[
+                  { icon: Sparkles, text: "Earn rewards for everyday posts" },
+                  { icon: MapPin, text: "Discover local hidden gems" },
+                  { icon: Heart, text: "Post what you already love" },
+                  { icon: Gift, text: "Free food, products & experiences" },
+                  { icon: Zap, text: "Fun low-effort tasks" },
+                  { icon: TrendingUp, text: "Build your social presence" },
+                ].map((feature, featureIndex) => (
+                  <div 
+                    key={featureIndex}
+                    className="flex items-center gap-3.5 bg-white/15 backdrop-blur-sm rounded-2xl p-3.5"
+                  >
+                    <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
+                      <feature.icon className="w-5 h-5 text-white" />
+                    </div>
+                    <span className="text-base text-white font-medium">
+                      {feature.text}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       </section>
