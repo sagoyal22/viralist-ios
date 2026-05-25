@@ -111,7 +111,7 @@ const BusinessInsights = () => {
 
           {/* Description */}
           <div className="mb-10">
-            <p className="text-gray-600 text-[15px] leading-relaxed text-center whitespace-pre-line">
+            <p className="text-gray-600 leading-relaxed text-center whitespace-pre-line text-sm">
               Local businesses are struggling to compete while big brands dominate online attention. At the same time, Gen Z already influences where people eat, shop, and spend through social media every day.
 
               Viralist helps turn everyday posting into real support for local businesses, while rewarding creators for sharing what they already love.
