@@ -34,15 +34,27 @@ const HowItWorks = () => {
     const scrollEl = mobileScrollRef.current;
     if (!scrollEl) return;
 
-    const handleScroll = () => {
-      const scrollLeft = scrollEl.scrollLeft;
-      const cardWidth = scrollEl.scrollWidth / mobileSteps.length;
-      const newIndex = Math.round(scrollLeft / cardWidth);
-      setActiveStep(Math.min(Math.max(newIndex, 1), mobileSteps.length - 1));
-    };
+    const cards = scrollEl.querySelectorAll('[data-step-index]');
+    if (!cards.length) return;
 
-    scrollEl.addEventListener('scroll', handleScroll, { passive: true });
-    return () => scrollEl.removeEventListener('scroll', handleScroll);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 1) {
+          const idx = Number(visible[1].getAttribute('data-step-index'));
+          setActiveStep(idx);
+        } else if (visible.length === 1) {
+          const idx = Number(visible[0].getAttribute('data-step-index'));
+          setActiveStep(idx);
+        }
+      },
+      { root: scrollEl, threshold: 0.5 }
+    );
+
+    cards.forEach((card) => observer.observe(card));
+    return () => observer.disconnect();
   }, []);
 
   const steps = [
