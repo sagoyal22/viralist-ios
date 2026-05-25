@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { ArrowRight, QrCode, Camera, Gift, Sparkles, Facebook } from 'lucide-react';
+import { ArrowRight, QrCode, Camera, Gift, Sparkles, Facebook, User, ClipboardList, Link2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import instagramIcon from '@/assets/instagram-icon.png';
@@ -9,7 +9,9 @@ import youtubeIcon from '@/assets/youtube-icon.png';
 
 const HowItWorks = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const [activeStep, setActiveStep] = useState(0);
   const sectionRef = useRef<HTMLElement>(null);
+  const mobileScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -25,6 +27,30 @@ const HowItWorks = () => {
       observer.observe(sectionRef.current);
     }
 
+    return () => observer.disconnect();
+  }, []);
+
+  useEffect(() => {
+    const scrollEl = mobileScrollRef.current;
+    if (!scrollEl) return;
+
+    const cards = scrollEl.querySelectorAll('[data-step-index]');
+    if (!cards.length) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+        if (visible.length > 0) {
+          const idx = Number(visible[0].target.getAttribute('data-step-index'));
+          if (!isNaN(idx)) setActiveStep(idx);
+        }
+      },
+      { root: scrollEl, threshold: 0.5 }
+    );
+
+    cards.forEach((card) => observer.observe(card));
     return () => observer.disconnect();
   }, []);
 
@@ -52,6 +78,49 @@ const HowItWorks = () => {
       description: "Earn free products, discounts, or special perks instantly!",
       color: "from-orange-500 to-orange-700",
       delay: 300
+    }
+  ];
+
+  const mobileSteps = [
+    {
+      step: "01",
+      icon: User,
+      title: "Sign Up On Viralist",
+      description: "Create your free Viralist account and explore local businesses, rewards, and creator opportunities around you.",
+      color: "from-purple-500 to-purple-700",
+      delay: 0
+    },
+    {
+      step: "02",
+      icon: ClipboardList,
+      title: "Pick A Task & Reward",
+      description: "Browse tasks from your favorite local spots and choose rewards you actually want — free food, products, discounts, experiences, and more.",
+      color: "from-pink-500 to-pink-700",
+      delay: 100
+    },
+    {
+      step: "03",
+      icon: Camera,
+      title: "Post Your Content",
+      description: "Complete the task by posting a story, reel, TikTok, or photo naturally on your social media.",
+      color: "from-orange-500 to-orange-700",
+      delay: 200
+    },
+    {
+      step: "04",
+      icon: Link2,
+      title: "Share Your Post With Us",
+      description: "Submit the link to your post directly through Viralist so businesses can review and approve your content.",
+      color: "from-amber-500 to-amber-700",
+      delay: 300
+    },
+    {
+      step: "05",
+      icon: Gift,
+      title: "Get Rewarded",
+      description: "Once approved, redeem your reward instantly and keep discovering new businesses and experiences.",
+      color: "from-rose-500 to-rose-700",
+      delay: 400
     }
   ];
 
@@ -99,38 +168,78 @@ const HowItWorks = () => {
             </svg>
           </div>
 
-          {/* Mobile: horizontal scroll */}
+          {/* Mobile: TikTok-style swipeable cards */}
           <div className="md:hidden">
-            <div className="flex overflow-x-auto snap-x snap-mandatory pb-3 scrollbar-hide" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}>
-              {steps.map((step, index) => (
-                <div 
-                  key={index} 
-                  className={`snap-center flex-shrink-0 w-full px-6 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+            <div
+              ref={mobileScrollRef}
+              className="flex overflow-x-auto snap-x snap-mandatory pb-5 scrollbar-hide"
+              style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
+            >
+              {mobileSteps.map((step, index) => (
+                <div
+                  key={index}
+                  data-step-index={index}
+                  className={`snap-center flex-shrink-0 w-[85%] px-2 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-1' : 'opacity-0 translate-y-10'}`}
                   style={{ transitionDelay: `${step.delay + 200}ms` }}
                 >
-                  <div className="bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 rounded-xl p-4 shadow-lg shadow-pink-500/20 relative overflow-hidden">
-                    <div className="flex items-center gap-3 mb-2 mt-0.5">
-                      <div className="w-10 h-10 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center flex-shrink-0">
-                        <step.icon className="w-5 h-5 text-white" />
-                      </div>
-                      <h3 className="text-base font-bold text-white">
-                        {step.title}
-                      </h3>
+                  <div
+                    className={`bg-gradient-to-br from-purple-600 via-pink-500 to-orange-500 rounded-3xl p-5 pt-6 pb-6 shadow-xl shadow-pink-500/20 relative overflow-hidden h-full transition-all duration-300 ${activeStep === index ? 'scale-[1.02] ring-2 ring-white/40' : 'scale-100 opacity-90'}`}
+                  >
+                    {/* Decorative step number */}
+                    <div className="absolute -top-1 -right-1 w-14 h-14 bg-white/10 backdrop-blur-sm rounded-bl-3xl rounded-tr-3xl flex items-center justify-center">
+                      <span className="text-white/60 font-bold text-lg">{step.step}</span>
                     </div>
 
-                    <p className="text-xs text-white/80 leading-relaxed text-center mt-1">
-                      {step.description}
-                    </p>
+                    {/* Decorative circles */}
+                    <div className="absolute top-1/2 right-0 w-32 h-32 bg-white/10 rounded-full translate-x-1/2 -translate-y-1/2" />
+                    <div className="absolute -bottom-4 -left-4 w-24 h-24 bg-white/5 rounded-full" />
+
+                    <div className="relative z-10 flex flex-col h-full">
+                      {/* Icon */}
+                      <div className="w-14 h-14 bg-white/20 backdrop-blur-sm rounded-2xl flex items-center justify-center mb-5">
+                        <step.icon className="w-7 h-7 text-white" strokeWidth={1.8} />
+                      </div>
+
+                      {/* Title */}
+                      <h3 className="text-lg font-bold text-white mb-3 leading-tight">
+                        {step.title}
+                      </h3>
+
+                      {/* Description */}
+                      <p className="text-[15px] text-white/85 leading-relaxed">
+                        {step.description}
+                      </p>
+                    </div>
                   </div>
                 </div>
               ))}
             </div>
-            {/* Progress dots */}
-            <div className="flex justify-center gap-2 mt-1">
-              {steps.map((step, i) => (
-                <div key={i} className={`w-6 h-1 rounded-full bg-gradient-to-r ${step.color}`} />
+
+            {/* Active step indicator */}
+            <div className="flex justify-center items-center gap-2.5 mt-2">
+              {mobileSteps.map((_, i) => (
+                <button
+                  key={i}
+                  onClick={() => {
+                    setActiveStep(i);
+                    mobileScrollRef.current?.scrollTo({
+                      left: mobileScrollRef.current.scrollWidth * (i / mobileSteps.length),
+                      behavior: 'smooth',
+                    });
+                  }}
+                  className={`rounded-full transition-all duration-300 ${
+                    activeStep === i
+                      ? 'w-8 h-2.5 bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500'
+                      : 'w-2.5 h-2.5 bg-gray-300 hover:bg-gray-400'
+                  }`}
+                />
               ))}
             </div>
+
+            {/* Swipe hint */}
+            <p className="text-center text-xs text-gray-400 mt-2.5 font-medium">
+              Swipe to explore
+            </p>
           </div>
 
           {/* Desktop: grid */}
