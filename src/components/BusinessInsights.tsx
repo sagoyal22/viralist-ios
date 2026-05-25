@@ -97,7 +97,7 @@ const BusinessInsights = () => {
         <div className="px-6">
           {/* Heading */}
           <div className="text-center mb-8">
-            <h2 className="font-bricolage font-semibold leading-[1.15] text-gray-900 tracking-tight text-2xl mb-3">
+            <h2 className="font-bricolage leading-[1.15] text-gray-900 tracking-tight mb-3 font-bold text-2xl">
               Support The Local Spots
               <br />
               You Love.{" "}
