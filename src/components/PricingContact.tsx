@@ -236,7 +236,7 @@ const PricingContact = () => {
               <h4 className="text-gray-700 font-medium text-xs md:text-base text-center mb-2 md:mb-3">​</h4>
               
               {[
-                { name: "​Sundarram", email: "sdatla@wisc.edu", phone: "224-279-7270", color: "text-purple-500" },
+                { name: "​", email: "sdatla@wisc.edu", phone: "224-279-7270", color: "text-purple-500" },
               ].map((person) => (
                 <div key={person.name} className="bg-gray-50 rounded-xl p-3 md:p-5 border border-gray-200">
                   <div className="flex items-center gap-2 md:gap-3 mb-1.5 md:mb-2">
