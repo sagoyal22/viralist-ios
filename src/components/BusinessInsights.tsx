@@ -132,9 +132,9 @@ const BusinessInsights = () => {
                     of Gen Z want <span className="text-gray-800 font-semibold">online influence</span>
                   </div>
                 </div>
-              </div>
+              </button>
 
-              <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-100/80 flex flex-col justify-between min-h-[150px]">
+              <button type="button" className="text-left bg-white rounded-2xl p-5 shadow-[0_8px_28px_rgba(236,72,153,0.12)] border border-gray-100/80 flex flex-col justify-between min-h-[150px] transition-all duration-200 active:scale-[0.96] hover:shadow-[0_12px_32px_rgba(251,146,60,0.18)] hover:-translate-y-0.5 cursor-pointer">
                 <Users className="w-5 h-5 text-pink-400" />
                 <div>
                   <div className="text-5xl font-bold bg-gradient-to-br from-pink-500 via-orange-400 to-purple-500 bg-clip-text text-transparent leading-none tracking-tight">
@@ -144,11 +144,11 @@ const BusinessInsights = () => {
                     discover brands through <span className="text-gray-800 font-semibold">creators</span>
                   </div>
                 </div>
-              </div>
+              </button>
             </div>
 
             {/* Featured wide emotional card */}
-            <div className="bg-gradient-to-br from-white to-purple-50/40 rounded-2xl p-6 shadow-[0_4px_24px_rgba(168,85,247,0.08)] border border-purple-100/60">
+            <button type="button" className="text-left w-full bg-gradient-to-br from-white to-purple-50/40 rounded-2xl p-6 shadow-[0_10px_32px_rgba(168,85,247,0.15)] border border-purple-100/60 transition-all duration-200 active:scale-[0.97] hover:shadow-[0_14px_40px_rgba(168,85,247,0.22)] hover:-translate-y-0.5 cursor-pointer">
               <Store className="w-6 h-6 text-purple-400 mb-4" />
               <h3 className="font-bricolage font-semibold text-gray-900 text-[26px] leading-[1.15] tracking-tight">
                 Local businesses are{" "}
@@ -159,10 +159,10 @@ const BusinessInsights = () => {
               <p className="text-gray-500 text-[13px] mt-3 leading-snug">
                 while big brands dominate attention online.
               </p>
-            </div>
+            </button>
 
             {/* Compact impact card */}
-            <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-100/80">
+            <button type="button" className="text-left w-full bg-white rounded-2xl p-5 shadow-[0_8px_28px_rgba(236,72,153,0.12)] border border-gray-100/80 transition-all duration-200 active:scale-[0.97] hover:shadow-[0_12px_32px_rgba(236,72,153,0.18)] hover:-translate-y-0.5 cursor-pointer">
               <div className="flex items-center gap-3 mb-2">
                 <Heart className="w-5 h-5 text-pink-500" />
                 <h3 className="font-bricolage font-semibold text-gray-900 text-[20px] leading-tight tracking-tight">
@@ -175,7 +175,7 @@ const BusinessInsights = () => {
               <p className="text-gray-500 text-[13px] leading-snug">
                 Support local while earning <span className="text-gray-800 font-semibold">rewards</span>.
               </p>
-            </div>
+            </button>
           </div>
 
         </div>
