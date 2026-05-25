@@ -172,7 +172,7 @@ const HowItWorks = () => {
           <div className="md:hidden">
             <div
               ref={mobileScrollRef}
-              className="flex overflow-x-auto snap-x snap-mandatory snap-center pb-5 scrollbar-hide"
+              className="flex overflow-x-auto snap-x snap-mandatory pb-5 scrollbar-hide"
               style={{ scrollbarWidth: 'none', msOverflowStyle: 'none', WebkitOverflowScrolling: 'touch' }}
             >
               {mobileSteps.map((step, index) => (
