@@ -135,9 +135,32 @@ const BusinessInsights = () => {
                         {item.percent}
                       </div>
                     )}
-                    <div className="text-gray-700 text-[15px] font-medium leading-snug">
-                      {item.title}
-                    </div>
+                    {index === 2 ? (
+                      <div className="text-gray-700 text-[15px] font-medium leading-snug">
+                        <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent font-semibold">
+                          Small businesses
+                        </span>{" "}
+                        are{" "}
+                        <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent font-semibold">
+                          shutting down
+                        </span>{" "}
+                        every day
+                      </div>
+                    ) : (
+                      <div className="text-gray-700 text-[15px] font-medium leading-snug">
+                        {item.title}
+                      </div>
+                    )}
+                    {item.caption && (
+                      <div className="text-gray-400 text-[13px] mt-1.5 leading-snug">
+                        {item.caption}
+                      </div>
+                    )}
+                    {item.emphasis && (
+                      <div className="text-gray-500 text-[13px] mt-1.5 leading-snug italic">
+                        {item.emphasis}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
