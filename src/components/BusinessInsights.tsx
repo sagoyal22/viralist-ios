@@ -107,14 +107,10 @@ const BusinessInsights = () => {
 
           {/* Description */}
           <div className="mb-10">
-            <p className="text-gray-600 text-[15px] leading-relaxed text-center">
-              Have you ever seen one of your favorite local spots suddenly shut down? The truth is, so many small businesses are struggling to survive while big corporate brands dominate with massive marketing budgets. The places that make communities feel unique are disappearing every day.
-            </p>
-            <p className="text-gray-600 text-[15px] leading-relaxed text-center mt-4">
-              But the good news is: you can help with something you already do every day — posting on social media. Gen Z already influences where people eat, shop, and spend just by sharing what they love online.
-            </p>
-            <p className="text-gray-600 text-[15px] leading-relaxed text-center mt-4 font-medium">
-              Viralist helps turn everyday posting into real support for local businesses and real rewards for creators.
+            <p className="text-gray-600 text-[15px] leading-relaxed text-center whitespace-pre-line">
+              Local businesses are struggling to compete while big brands dominate online attention. At the same time, Gen Z already influences where people eat, shop, and spend through social media every day.
+
+              Viralist helps turn everyday posting into real support for local businesses, while rewarding creators for sharing what they already love.
             </p>
           </div>
 
