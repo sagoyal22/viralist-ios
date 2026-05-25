@@ -1,5 +1,5 @@
 import { Button } from '@/components/ui/button';
-import { ArrowRight, QrCode, Camera, Gift, Sparkles, Facebook } from 'lucide-react';
+import { ArrowRight, QrCode, Camera, Gift, Sparkles, Facebook, User, ClipboardList, Link2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { useState, useEffect, useRef } from 'react';
 import instagramIcon from '@/assets/instagram-icon.png';
