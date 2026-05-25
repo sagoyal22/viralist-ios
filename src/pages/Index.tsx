@@ -31,18 +31,28 @@ const Index = () => {
       <div className="min-h-screen overflow-x-hidden scroll-smooth">
         <Navigation />
         <Hero />
-        <div 
-          ref={whySection.ref} 
-          className={`transition-all duration-700 ${whySection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
-          <WhyVirualistWorks />
+        {/* Desktop: Why → How (unchanged) */}
+        <div className="hidden md:block">
+          <div 
+            ref={whySection.ref} 
+            className={`transition-all duration-700 ${whySection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          >
+            <WhyVirualistWorks />
+          </div>
+          <div className="h-4 md:h-0" />
+          <div 
+            ref={howSection.ref} 
+            className={`transition-all duration-700 ${howSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
+          >
+            <HowItWorks />
+          </div>
         </div>
-        <div className="h-4 md:h-0" />
-        <div 
-          ref={howSection.ref} 
-          className={`transition-all duration-700 ${howSection.isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}
-        >
+
+        {/* Mobile: How → Why (reversed for better onboarding flow) */}
+        <div className="md:hidden">
           <HowItWorks />
+          <div className="h-4" />
+          <WhyVirualistWorks />
         </div>
         <div className="h-4 md:h-0" />
         <div 
