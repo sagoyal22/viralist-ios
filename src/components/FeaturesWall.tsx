@@ -358,11 +358,11 @@ const FeaturesWall = () => {
                 onClick={() => toggleFaq(index)}
                 className="w-full text-left p-5 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform duration-150"
               >
-                <span className="font-bricolage font-semibold text-gray-900 text-[15px] leading-snug">
+                <span className="font-bricolage font-semibold bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent text-[15px] leading-snug">
                   {faq.question}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-purple-400 flex-shrink-0 transition-transform duration-300 ${
+                  className={`w-5 h-5 text-purple-500 flex-shrink-0 transition-transform duration-300 ${
                     openIndex === index ? 'rotate-180' : ''
                   }`}
                 />
