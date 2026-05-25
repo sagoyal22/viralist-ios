@@ -10,14 +10,12 @@ import { Link } from "react-router-dom";
 interface FormData {
   name: string;
   email: string;
-  brand_name: string;
   message: string;
 }
 
 interface FormErrors {
   name?: string;
   email?: string;
-  brand_name?: string;
   message?: string;
 }
 
@@ -27,7 +25,6 @@ const PricingContact = () => {
   const [formData, setFormData] = useState<FormData>({
     name: "",
     email: "",
-    brand_name: "",
     message: ""
   });
   const [errors, setErrors] = useState<FormErrors>({});
@@ -75,7 +72,6 @@ const PricingContact = () => {
         .insert({
           name: formData.name,
           email: formData.email,
-          brand_name: formData.brand_name,
           message: formData.message,
           user_agent: navigator.userAgent
         });
@@ -89,7 +85,6 @@ const PricingContact = () => {
         body: {
           name: formData.name,
           email: formData.email,
-          brand_name: formData.brand_name,
           message: formData.message,
           user_agent: navigator.userAgent
         }
@@ -107,7 +102,6 @@ const PricingContact = () => {
       setFormData({
         name: "",
         email: "",
-        brand_name: "",
         message: ""
       });
       setErrors({});
@@ -156,7 +150,7 @@ const PricingContact = () => {
         {/* Contact Section */}
         <div className="mb-5 md:mb-16 text-center lg:text-left">
           <h2 className="font-bricolage font-bold text-gray-900 mb-6 md:mb-20 tracking-tight text-xl md:text-5xl xl:text-6xl">
-            Ready for launch?
+            Questions?
           </h2>
         </div>
 
@@ -191,18 +185,8 @@ const PricingContact = () => {
               </div>
               
               <div>
-                <Input 
-                  placeholder="Your brand name" 
-                  value={formData.brand_name}
-                  onChange={(e) => handleInputChange('brand_name', e.target.value)}
-                  className={`w-full rounded-xl border border-gray-200 p-3 md:p-4 text-sm md:text-lg placeholder:text-gray-400 ${errors.brand_name ? 'border-red-500' : 'focus:border-purple-500'} focus:ring-0`}
-                />
-                {errors.brand_name && <p className="text-red-500 text-xs md:text-sm mt-1">{errors.brand_name}</p>}
-              </div>
-              
-              <div>
                 <Textarea 
-                  placeholder="Tell us about your brand or product" 
+                  placeholder="Type your message here..." 
                   value={formData.message}
                   onChange={(e) => handleInputChange('message', e.target.value)}
                   className={`w-full rounded-xl border border-gray-200 p-3 md:p-4 min-h-[60px] md:min-h-[120px] resize-none text-sm md:text-lg placeholder:text-gray-400 ${errors.message ? 'border-red-500' : 'focus:border-purple-500'} focus:ring-0`}
