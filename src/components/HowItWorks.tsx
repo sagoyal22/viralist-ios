@@ -94,7 +94,7 @@ const HowItWorks = () => {
       step: "02",
       icon: ClipboardList,
       title: "Pick A Task & Reward",
-      description: "Browse tasks from your favorite local spots and choose rewards you actually want — free food, products, discounts, experiences, and more.",
+      description: "Browse tasks from your favorite local spots and choose rewards you actually want ; free food, products, discounts, experiences, and more.",
       color: "from-pink-500 to-pink-700",
       delay: 100
     },
