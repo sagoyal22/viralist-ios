@@ -347,22 +347,26 @@ const FeaturesWall = () => {
         </div>
 
         {/* FAQ Accordion Cards */}
-        <div className="space-y-3">
+        <div className="space-y-4">
           {faqs.map((faq, index) => (
             <div
               key={index}
-              className="bg-white rounded-2xl border border-gray-100/80 shadow-[0_4px_20px_rgba(0,0,0,0.06)] overflow-hidden transition-all duration-300"
+              className={`rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(124,58,237,0.25)] transition-all duration-300 ${
+                openIndex === index
+                  ? 'bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 shadow-[0_12px_40px_rgba(124,58,237,0.35)]'
+                  : 'bg-gradient-to-br from-purple-500/95 via-pink-500/95 to-orange-500/95'
+              }`}
             >
               <button
                 type="button"
                 onClick={() => toggleFaq(index)}
-                className="w-full text-left p-5 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform duration-150"
+                className="w-full text-left p-6 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform duration-150"
               >
-                <span className="font-bricolage font-semibold bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent text-[15px] leading-snug">
+                <span className="font-bricolage font-semibold text-white text-[15px] leading-snug">
                   {faq.question}
                 </span>
                 <ChevronDown
-                  className={`w-5 h-5 text-purple-500 flex-shrink-0 transition-transform duration-300 ${
+                  className={`w-5 h-5 text-white flex-shrink-0 transition-transform duration-300 ${
                     openIndex === index ? 'rotate-180' : ''
                   }`}
                 />
@@ -373,9 +377,9 @@ const FeaturesWall = () => {
                   openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
                 }`}
               >
-                <div className="px-5 pb-5 pt-0">
-                  <div className="w-8 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full mb-3" />
-                  <p className="text-gray-600 text-[14px] leading-relaxed">
+                <div className="px-6 pb-6 pt-0">
+                  <div className="w-8 h-0.5 bg-white/40 rounded-full mb-3" />
+                  <p className="text-white/85 text-[14px] leading-relaxed">
                     {faq.answer}
                   </p>
                 </div>
