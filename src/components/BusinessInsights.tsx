@@ -122,7 +122,7 @@ const BusinessInsights = () => {
           <div className="space-y-4">
             {/* Top row: 2 stat cards */}
             <div className="grid grid-cols-2 gap-4">
-              <div className="bg-white rounded-2xl p-5 shadow-[0_2px_16px_rgba(0,0,0,0.06)] border border-gray-100/80 flex flex-col justify-between min-h-[150px]">
+              <button type="button" className="text-left bg-white rounded-2xl p-5 shadow-[0_8px_28px_rgba(168,85,247,0.12)] border border-gray-100/80 flex flex-col justify-between min-h-[150px] transition-all duration-200 active:scale-[0.96] hover:shadow-[0_12px_32px_rgba(236,72,153,0.18)] hover:-translate-y-0.5 cursor-pointer">
                 <Smartphone className="w-5 h-5 text-purple-400 -mt-1" />
                 <div>
                   <div className="text-5xl font-bold bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent leading-none tracking-tight">
