@@ -9,7 +9,9 @@ import youtubeIcon from '@/assets/youtube-icon.png';
 
 const HowItWorks = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const [activeStep, setActiveStep] = useState(1);
   const sectionRef = useRef<HTMLElement>(null);
+  const mobileScrollRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const observer = new IntersectionObserver(
