@@ -189,9 +189,9 @@ const WhyVirualistWorks = () => {
       </div>
 
       {/* Mobile: creator-focused single card */}
-      <section id="why-viralist-works-mobile" className="md:hidden py-12 bg-gradient-to-b from-white via-gray-50/50 to-white">
-        <div className="px-5">
-          <h2 className="text-2xl font-bricolage font-semibold leading-tight text-center mb-8">
+      <section id="why-viralist-works-mobile" className="md:hidden py-16 bg-gradient-to-b from-white via-gray-50/50 to-white">
+        <div className="px-6">
+          <h2 className="text-2xl font-bricolage font-semibold leading-tight text-center mb-10">
             Why Creators{" "}
             <span className="relative inline-block">
               <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent animate-gradient bg-[length:200%_200%]">
@@ -202,41 +202,39 @@ const WhyVirualistWorks = () => {
             {" "}Viralist
           </h2>
 
-          <div className="relative rounded-3xl p-6 overflow-hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 shadow-xl">
+          <div className="relative rounded-[2rem] p-7 overflow-hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 shadow-xl">
             {/* Decorative circles */}
-            <div className="absolute top-0 right-0 w-48 h-48 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3" />
-            <div className="absolute bottom-0 left-0 w-32 h-32 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/3" />
+            <div className="absolute top-0 right-0 w-40 h-40 bg-white/10 rounded-full -translate-y-1/2 translate-x-1/3" />
+            <div className="absolute bottom-0 left-0 w-28 h-28 bg-white/10 rounded-full translate-y-1/2 -translate-x-1/3" />
             
             {/* Sparkle decorations */}
-            <div className="absolute top-5 right-5 animate-pulse">
-              <Sparkles className="w-5 h-5 text-white/30" />
+            <div className="absolute top-4 right-4 animate-pulse">
+              <Sparkles className="w-4 h-4 text-white/25" />
             </div>
 
             <div className="relative z-10">
-              <h3 className="text-xl font-bold text-white mb-1">
+              <h3 className="text-lg font-bold text-white mb-1">
                 For Creators
               </h3>
-              <p className="text-sm text-white/80 mb-6">
+              <p className="text-sm text-white/70 mb-6">
                 Turn your everyday posts into real rewards
               </p>
               
-              <div className="space-y-3">
+              <div className="space-y-4">
                 {[
-                  { icon: Sparkles, text: "Earn rewards for everyday posts" },
+                  { icon: Heart, text: "Support local businesses" },
+                  { icon: Gift, text: "Earn rewards, free food, products & experiences" },
                   { icon: MapPin, text: "Discover local hidden gems" },
-                  { icon: Heart, text: "Post what you already love" },
-                  { icon: Gift, text: "Free food, products & experiences" },
-                  { icon: Zap, text: "Fun low-effort tasks" },
                   { icon: TrendingUp, text: "Build your social presence" },
                 ].map((feature, featureIndex) => (
                   <div 
                     key={featureIndex}
-                    className="flex items-center gap-3.5 bg-white/15 backdrop-blur-sm rounded-2xl p-3.5"
+                    className="flex items-center gap-3.5 bg-white/10 rounded-2xl p-4"
                   >
-                    <div className="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center flex-shrink-0">
-                      <feature.icon className="w-5 h-5 text-white" />
+                    <div className="w-9 h-9 bg-white/15 rounded-xl flex items-center justify-center flex-shrink-1">
+                      <feature.icon className="w-4 h-4 text-white" />
                     </div>
-                    <span className="text-base text-white font-medium">
+                    <span className="text-[15px] text-white font-medium leading-snug">
                       {feature.text}
                     </span>
                   </div>
