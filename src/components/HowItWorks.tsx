@@ -30,6 +30,21 @@ const HowItWorks = () => {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    const scrollEl = mobileScrollRef.current;
+    if (!scrollEl) return;
+
+    const handleScroll = () => {
+      const scrollLeft = scrollEl.scrollLeft;
+      const cardWidth = scrollEl.scrollWidth / mobileSteps.length;
+      const newIndex = Math.round(scrollLeft / cardWidth);
+      setActiveStep(Math.min(Math.max(newIndex, 1), mobileSteps.length - 1));
+    };
+
+    scrollEl.addEventListener('scroll', handleScroll, { passive: true });
+    return () => scrollEl.removeEventListener('scroll', handleScroll);
+  }, []);
+
   const steps = [
     {
       step: "01",
