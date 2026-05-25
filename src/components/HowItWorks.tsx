@@ -55,6 +55,49 @@ const HowItWorks = () => {
     }
   ];
 
+  const mobileSteps = [
+    {
+      step: "01",
+      icon: User,
+      title: "Sign Up On Viralist",
+      description: "Create your free Viralist account and explore local businesses, rewards, and creator opportunities around you.",
+      color: "from-purple-500 to-purple-700",
+      delay: 0
+    },
+    {
+      step: "02",
+      icon: ClipboardList,
+      title: "Pick A Task & Reward",
+      description: "Browse tasks from your favorite local spots and choose rewards you actually want — free food, products, discounts, experiences, and more.",
+      color: "from-pink-500 to-pink-700",
+      delay: 100
+    },
+    {
+      step: "03",
+      icon: Camera,
+      title: "Post Your Content",
+      description: "Complete the task by posting a story, reel, TikTok, or photo naturally on your social media.",
+      color: "from-orange-500 to-orange-700",
+      delay: 200
+    },
+    {
+      step: "04",
+      icon: Link2,
+      title: "Share Your Post With Us",
+      description: "Submit the link to your post directly through Viralist so businesses can review and approve your content.",
+      color: "from-amber-500 to-amber-700",
+      delay: 300
+    },
+    {
+      step: "05",
+      icon: Gift,
+      title: "Get Rewarded",
+      description: "Once approved, redeem your reward instantly and keep discovering new businesses and experiences.",
+      color: "from-rose-500 to-rose-700",
+      delay: 400
+    }
+  ];
+
   return (
     <section ref={sectionRef} id="how-it-works" className="py-10 pb-14 md:py-24 bg-gradient-to-b from-white via-gray-50/30 to-white relative overflow-hidden">
       {/* Background decorations - reduced on mobile */}
