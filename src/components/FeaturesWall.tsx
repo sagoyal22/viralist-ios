@@ -1,8 +1,9 @@
-import { Clock, Users, TrendingUp, Lightbulb, Sparkles } from "lucide-react";
+import { Clock, Users, TrendingUp, Lightbulb, Sparkles, ChevronDown } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 
 const FeaturesWall = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const [openIndex, setOpenIndex] = useState<number | null>(null);
   const sectionRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -74,6 +75,41 @@ const FeaturesWall = () => {
     },
   ];
 
+  const faqs = [
+    {
+      question: "Do I need a public account?",
+      answer: "No! Private accounts are totally fine as long as you follow @viralist.live so we can verify your posts.",
+    },
+    {
+      question: "Is there a follower requirement?",
+      answer: "Most tasks require at least 150+ followers, but some businesses may have different requirements listed in the task description.",
+    },
+    {
+      question: "I couldn't log in — what should I do?",
+      answer: "Some Wisconsin student emails may not work properly right now. Try signing up again using a personal email instead.",
+    },
+    {
+      question: "Can I request businesses to join Viralist?",
+      answer: "Yes! We love hearing what spots people want to see on the platform. You'll be able to request your favorite local businesses directly through Viralist.",
+    },
+    {
+      question: "What kind of content can I post?",
+      answer: "Stories, reels, TikToks, photo dumps, casual vlogs, food posts, shopping hauls, and more.",
+    },
+    {
+      question: "How do rewards work?",
+      answer: "Complete a task, submit your post link, get approved, and redeem your reward.",
+    },
+    {
+      question: "How fast do I get rewards?",
+      answer: "Most rewards can be redeemed immediately after your content is approved.",
+    },
+  ];
+
+  const toggleFaq = (index: number) => {
+    setOpenIndex(openIndex === index ? null : index);
+  };
+
   return (
     <section ref={sectionRef} id="why-us" className="pt-12 pb-8 md:py-20 bg-gradient-to-b from-white via-gray-50/30 to-white relative overflow-hidden">
       {/* Background decorations - lighter on mobile */}
@@ -82,7 +118,8 @@ const FeaturesWall = () => {
         <div className="absolute bottom-0 left-0 w-40 md:w-80 h-40 md:h-80 bg-orange-100/15 md:bg-orange-100/30 rounded-full blur-3xl" />
       </div>
 
-      <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative">
+      {/* DESKTOP: keep original bento grid unchanged */}
+      <div className="hidden md:block mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative">
         <h2 className={`font-bricolage font-semibold leading-[1.2] md:leading-tight text-black mb-6 md:mb-12 text-center tracking-tight text-xl md:text-4xl lg:text-5xl py-1 transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
           Tap into the new world of marketing - 
           <span className="relative inline-block ml-1 md:ml-2">
@@ -294,6 +331,57 @@ const FeaturesWall = () => {
               </div>
             </div>
           </article>
+        </div>
+      </div>
+
+      {/* MOBILE: FAQ accordion section */}
+      <div className="md:hidden px-5 relative">
+        {/* Heading */}
+        <div className="text-center mb-8">
+          <h2 className="font-bricolage font-semibold text-[#1a1a1a] text-2xl leading-[1.15] tracking-tight mb-3">
+            Questions? We Got You.
+          </h2>
+          <p className="text-gray-500 text-[15px] leading-relaxed">
+            Everything you need to know before posting.
+          </p>
+        </div>
+
+        {/* FAQ Accordion Cards */}
+        <div className="space-y-3">
+          {faqs.map((faq, index) => (
+            <div
+              key={index}
+              className="bg-white rounded-2xl border border-gray-100/80 shadow-[0_4px_20px_rgba(0,0,0,0.06)] overflow-hidden transition-all duration-300"
+            >
+              <button
+                type="button"
+                onClick={() => toggleFaq(index)}
+                className="w-full text-left p-5 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform duration-150"
+              >
+                <span className="font-bricolage font-semibold text-gray-900 text-[15px] leading-snug">
+                  {faq.question}
+                </span>
+                <ChevronDown
+                  className={`w-5 h-5 text-purple-400 flex-shrink-0 transition-transform duration-300 ${
+                    openIndex === index ? 'rotate-180' : ''
+                  }`}
+                />
+              </button>
+
+              <div
+                className={`overflow-hidden transition-all duration-300 ease-out ${
+                  openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                }`}
+              >
+                <div className="px-5 pb-5 pt-0">
+                  <div className="w-8 h-0.5 bg-gradient-to-r from-purple-400 to-pink-400 rounded-full mb-3" />
+                  <p className="text-gray-600 text-[14px] leading-relaxed">
+                    {faq.answer}
+                  </p>
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
     </section>
