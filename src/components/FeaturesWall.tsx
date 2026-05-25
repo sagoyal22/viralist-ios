@@ -85,7 +85,7 @@ const FeaturesWall = () => {
       answer: "Most tasks require at least 150+ followers, but some businesses may have different requirements listed in the task description.",
     },
     {
-      question: "I couldn't log in — what should I do?",
+      question: "I couldn't log in , what should I do?",
       answer: "Some Wisconsin student emails may not work properly right now. Try signing up again using a personal email instead.",
     },
     {
