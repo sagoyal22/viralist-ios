@@ -347,7 +347,7 @@ const FeaturesWall = () => {
         </div>
 
         {/* FAQ Unified Gradient Card */}
-        <div className="rounded-3xl bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 shadow-[0_20px_50px_rgba(0,0,0,0.25)] p-2">
+        <div className="rounded-3xl bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 p-2">
           <div className="divide-y divide-white/15">
             {faqs.map((faq, index) => (
               <div key={index} className="px-2">
