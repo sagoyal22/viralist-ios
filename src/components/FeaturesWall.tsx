@@ -338,7 +338,7 @@ const FeaturesWall = () => {
       <div className="md:hidden px-5 relative">
         {/* Heading */}
         <div className="text-center mb-8">
-          <h2 className="font-bricolage font-semibold text-[#1a1a1a] text-2xl leading-[1.15] tracking-tight mb-3">
+          <h2 className="font-bricolage font-semibold text-[#1a1a1a] leading-[1.15] tracking-tight mb-3 text-3xl">
             Creator FAQs
           </h2>
           <p className="text-gray-500 text-[15px] leading-relaxed">
