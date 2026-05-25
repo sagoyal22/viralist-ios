@@ -346,46 +346,38 @@ const FeaturesWall = () => {
           </p>
         </div>
 
-        {/* FAQ Accordion Cards */}
-        <div className="space-y-4">
-          {faqs.map((faq, index) => (
-            <div
-              key={index}
-              className={`rounded-2xl overflow-hidden shadow-[0_8px_32px_rgba(124,58,237,0.25)] transition-all duration-300 ${
-                openIndex === index
-                  ? 'bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 shadow-[0_12px_40px_rgba(124,58,237,0.35)]'
-                  : 'bg-gradient-to-br from-purple-500/95 via-pink-500/95 to-orange-500/95'
-              }`}
-            >
-              <button
-                type="button"
-                onClick={() => toggleFaq(index)}
-                className="w-full text-left p-6 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform duration-150"
-              >
-                <span className="font-bricolage font-semibold text-white text-[15px] leading-snug">
-                  {faq.question}
-                </span>
-                <ChevronDown
-                  className={`w-5 h-5 text-white flex-shrink-0 transition-transform duration-300 ${
-                    openIndex === index ? 'rotate-180' : ''
-                  }`}
-                />
-              </button>
+        {/* FAQ Unified Gradient Card */}
+        <div className="rounded-3xl bg-gradient-to-br from-purple-500 via-pink-500 to-orange-500 shadow-[0_20px_50px_rgba(0,0,0,0.25)] p-2">
+          <div className="divide-y divide-white/15">
+            {faqs.map((faq, index) => (
+              <div key={index} className="px-2">
+                <button
+                  type="button"
+                  onClick={() => toggleFaq(index)}
+                  className="w-full text-left py-5 px-3 flex items-center justify-between gap-3 active:scale-[0.98] transition-transform duration-150"
+                >
+                  <span className="font-bricolage font-medium text-white text-[14px] leading-snug">
+                    {faq.question}
+                  </span>
+                  <ChevronDown
+                    className={`w-5 h-5 text-white flex-shrink-0 transition-transform duration-300 ${
+                      openIndex === index ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
 
-              <div
-                className={`overflow-hidden transition-all duration-300 ease-out ${
-                  openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
-                }`}
-              >
-                <div className="px-6 pb-6 pt-0">
-                  <div className="w-8 h-0.5 bg-white/40 rounded-full mb-3" />
-                  <p className="text-white/85 text-[14px] leading-relaxed">
+                <div
+                  className={`overflow-hidden transition-all duration-300 ease-out ${
+                    openIndex === index ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+                  }`}
+                >
+                  <p className="text-white/85 text-[13px] leading-relaxed px-3 pb-5 -mt-1">
                     {faq.answer}
                   </p>
                 </div>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </div>
       </div>
     </section>
