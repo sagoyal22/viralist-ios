@@ -42,12 +42,9 @@ const HowItWorks = () => {
         const visible = entries
           .filter((e) => e.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 1) {
-          const idx = Number(visible[1].getAttribute('data-step-index'));
-          setActiveStep(idx);
-        } else if (visible.length === 1) {
-          const idx = Number(visible[0].getAttribute('data-step-index'));
-          setActiveStep(idx);
+        if (visible.length > 0) {
+          const idx = Number(visible[0].target.getAttribute('data-step-index'));
+          if (!isNaN(idx)) setActiveStep(idx);
         }
       },
       { root: scrollEl, threshold: 0.5 }
