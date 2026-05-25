@@ -134,7 +134,7 @@ const HowItWorks = () => {
 
       <div className="mx-auto max-w-screen-xl px-4 sm:px-6 lg:px-8 relative text-center">
         <div className="text-center mb-5 md:mb-16">
-          <h2 className={`font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-2 md:mb-6 tracking-tight text-xl md:text-4xl lg:text-5xl transition-all duration-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
+          <h2 className="font-bricolage font-semibold text-[#2a2a2a] leading-tight mb-2 md:mb-6 tracking-tight md:text-4xl lg:text-5xl transition-all duration-700 opacity-100 translate-y-0 text-5xl">
             How It <span className="relative inline-block">
               <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-500 bg-clip-text text-transparent">Works</span>
               <Sparkles className="absolute -top-2 -right-6 w-5 h-5 text-yellow-400 animate-pulse hidden md:block" />
