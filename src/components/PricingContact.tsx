@@ -219,65 +219,37 @@ const PricingContact = () => {
               <p className="text-gray-600 text-sm md:text-xl">Write to us directly!</p>
             </div>
 
-            {/* General Email Contact */}
-            <div className="mb-4 md:mb-8">
-              <a 
-                href="mailto:viralist.llc@gmail.com" 
+            <div className="space-y-3 md:space-y-4">
+              <a
+                href="mailto:viralist.llc@gmail.com"
                 className="bg-gray-100 rounded-xl p-3.5 md:p-6 flex items-center justify-center space-x-2 md:space-x-3 min-h-[48px] hover:bg-gray-200 transition-colors"
                 aria-label="Email Viralist"
               >
                 <Mail className="w-4 h-4 md:w-6 md:h-6 text-gray-600" />
                 <span className="text-gray-900 font-medium text-sm md:text-xl">viralist.llc@gmail.com</span>
               </a>
+
+              <a
+                href="tel:+12242797270"
+                className="bg-gray-100 rounded-xl p-3.5 md:p-6 flex items-center justify-center space-x-2 md:space-x-3 min-h-[48px] hover:bg-gray-200 transition-colors"
+                aria-label="Call Viralist"
+              >
+                <Phone className="w-4 h-4 md:w-6 md:h-6 text-gray-600" />
+                <span className="text-gray-900 font-medium text-sm md:text-xl">224-279-7270</span>
+              </a>
+
+              <a
+                href="https://www.instagram.com/viralist.live/?utm_source=ig_web_button_share_sheet"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Follow Viralist on Instagram"
+                className="bg-gray-100 rounded-xl p-3.5 md:p-6 flex items-center justify-center space-x-2 md:space-x-3 min-h-[48px] hover:bg-gray-200 transition-colors"
+              >
+                <Instagram className="w-4 h-4 md:w-6 md:h-6 text-gray-600" />
+                <span className="text-gray-900 font-medium text-sm md:text-xl">Instagram</span>
+              </a>
             </div>
 
-            {/* Personal Contacts */}
-            <div className="mb-4 md:mb-8 space-y-3 md:space-y-4">
-              <h4 className="text-gray-700 font-medium text-xs md:text-base text-center mb-2 md:mb-3">​</h4>
-              
-              {[
-                { name: "​", email: "sdatla@wisc.edu", phone: "224-279-7270", color: "text-purple-500" },
-              ].map((person) => (
-                <div key={person.name} className="bg-gray-50 rounded-xl p-3 md:p-5 border border-gray-200">
-                  <div className="flex items-center gap-2 md:gap-3 mb-1.5 md:mb-2">
-                    <User className={`w-3.5 h-3.5 md:w-5 md:h-5 ${person.color}`} />
-                    <span className="text-gray-900 font-semibold text-sm md:text-lg">{person.name}</span>
-                  </div>
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 md:gap-4 ml-5 md:ml-8">
-                    <a href={`mailto:${person.email}`} className="flex items-center gap-1.5 md:gap-2 text-gray-700 hover:text-purple-600 transition-colors text-xs md:text-base min-h-[36px] md:min-h-0">
-                      <Mail className="w-3.5 h-3.5 md:w-4 md:h-4 text-gray-500" />
-                      {person.email}
-                    </a>
-                    <a href={`tel:+1${person.phone.replace(/-/g, '')}`} className="flex items-center gap-1.5 md:gap-2 text-gray-700 hover:text-purple-600 transition-colors text-xs md:text-base min-h-[36px] md:min-h-0">
-                      <Phone className="w-3.5 h-3.5 md:w-4 md:h-4 text-gray-500" />
-                      {person.phone}
-                    </a>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            {/* Social Links */}
-            <div className="space-y-3 md:space-y-4">
-              <div className="flex justify-center">
-                <Button 
-                  variant="outline" 
-                  className="bg-gray-100 rounded-xl p-3 md:p-8 text-center w-full border-gray-300 hover:border-gray-400 bg-white hover:bg-gray-50 transition-all duration-200 min-h-[44px] md:min-h-0"
-                  asChild
-                >
-                  <a 
-                    href="https://www.instagram.com/viralist.live/?utm_source=ig_web_button_share_sheet" 
-                    target="_blank" 
-                    rel="noopener noreferrer"
-                    aria-label="Follow Viralist on Instagram"
-                    className="flex items-center justify-center space-x-2 md:space-x-3"
-                  >
-                    <Instagram className="w-4 h-4 md:w-6 md:h-6 text-gray-600" />
-                    <span className="text-gray-900 font-medium text-sm md:text-xl">Instagram</span>
-                  </a>
-                </Button>
-              </div>
-            </div>
           </div>
         </div>
       </div>
