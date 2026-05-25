@@ -27,22 +27,26 @@ const BusinessInsights = () => {
   const mobileCards = [
     {
       percent: "57%",
-      title: "of Gen Z believe having a strong online presence will be important for future success",
+      title: "Gen Z wants a strong online presence",
+      caption: "Creator culture is becoming the new normal.",
       icon: Smartphone,
     },
     {
-      percent: "",
-      title: "Small businesses are closing every day because traditional marketing is too expensive",
-      icon: Store,
-    },
-    {
-      percent: "",
-      title: "Most people discover new spots through social media, not traditional ads",
+      percent: "86%",
+      title: "of Gen Z discover brands through social media",
+      caption: "People trust creators more than ads.",
       icon: Users,
     },
     {
       percent: "",
-      title: "Your posts can directly support local businesses while earning rewards and perks",
+      title: "Small businesses are shutting down every day",
+      emphasis: "while big brands dominate attention online.",
+      icon: Store,
+    },
+    {
+      percent: "",
+      title: "Your posts can directly support local businesses",
+      caption: "while earning rewards, perks, and free experiences.",
       icon: Heart,
     },
   ];
@@ -131,9 +135,32 @@ const BusinessInsights = () => {
                         {item.percent}
                       </div>
                     )}
-                    <div className="text-gray-700 text-[15px] font-medium leading-snug">
-                      {item.title}
-                    </div>
+                    {index === 2 ? (
+                      <div className="text-gray-700 text-[15px] font-medium leading-snug">
+                        <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent font-semibold">
+                          Small businesses
+                        </span>{" "}
+                        are{" "}
+                        <span className="bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 bg-clip-text text-transparent font-semibold">
+                          shutting down
+                        </span>{" "}
+                        every day
+                      </div>
+                    ) : (
+                      <div className="text-gray-700 text-[15px] font-medium leading-snug">
+                        {item.title}
+                      </div>
+                    )}
+                    {item.caption && (
+                      <div className="text-gray-400 text-[13px] mt-1.5 leading-snug">
+                        {item.caption}
+                      </div>
+                    )}
+                    {item.emphasis && (
+                      <div className="text-gray-500 text-[13px] mt-1.5 leading-snug italic">
+                        {item.emphasis}
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
