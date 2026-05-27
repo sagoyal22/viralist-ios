@@ -141,7 +141,7 @@ const HowItWorks = () => {
             </span>
           </h2>
           <p className={`text-sm md:text-lg text-gray-600 max-w-2xl mx-auto transition-all duration-700 delay-100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
-            Turn your social media into rewards in 3 simple steps!
+            Turn your social media into rewards with a few simple steps!
           </p>
         </div>
 
