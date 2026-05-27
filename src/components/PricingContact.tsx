@@ -149,7 +149,7 @@ const PricingContact = () => {
 
         {/* Contact Section */}
         <div className="mb-5 md:mb-16 text-center lg:text-left">
-          <h2 className="font-bricolage font-bold text-gray-900 mb-6 md:mb-20 tracking-tight md:text-5xl xl:text-6xl text-3xl">
+          <h2 className="font-bricolage font-bold text-gray-900 mb-6 md:mb-20 tracking-tight md:text-5xl xl:text-6xl text-4xl">
             Questions?
           </h2>
         </div>
