@@ -171,6 +171,7 @@ const CreateTask = () => {
         inspiration_links: filledLinks,
         expires_at: indefinite ? null : expiresAt?.toISOString(),
         custom_voucher_prefix: customPrefix,
+        redemption_method: redemptionMethod,
       } as any).select('id').single());
 
       if (error) throw error;
