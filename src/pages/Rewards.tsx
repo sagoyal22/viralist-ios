@@ -54,6 +54,7 @@ interface Voucher {
     title: string;
     reward: number;
     reward_description: string;
+    redemption_method?: 'code' | 'swipe';
     business: {
       id: string;
       business_name: string;
