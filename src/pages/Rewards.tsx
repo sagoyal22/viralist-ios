@@ -1,4 +1,5 @@
 
+import SwipeToRedeem from '@/components/SwipeToRedeem';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
