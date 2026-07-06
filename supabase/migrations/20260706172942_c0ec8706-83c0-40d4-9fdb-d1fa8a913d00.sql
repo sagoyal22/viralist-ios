@@ -1,0 +1,1 @@
+ALTER TABLE public.tasks ADD COLUMN IF NOT EXISTS redemption_method text NOT NULL DEFAULT 'code'; ALTER TABLE public.tasks DROP CONSTRAINT IF EXISTS tasks_redemption_method_chk; ALTER TABLE public.tasks ADD CONSTRAINT tasks_redemption_method_chk CHECK (redemption_method IN ('code','swipe'));

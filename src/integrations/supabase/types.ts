@@ -950,6 +950,7 @@ export type Database = {
           is_repeatable: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           quantity: number
+          redemption_method: string
           repeat_allowed: boolean | null
           reward: number
           reward_description: string
@@ -969,6 +970,7 @@ export type Database = {
           is_repeatable?: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
           quantity?: number
+          redemption_method?: string
           repeat_allowed?: boolean | null
           reward: number
           reward_description: string
@@ -988,6 +990,7 @@ export type Database = {
           is_repeatable?: boolean | null
           platform?: Database["public"]["Enums"]["platform_type"]
           quantity?: number
+          redemption_method?: string
           repeat_allowed?: boolean | null
           reward?: number
           reward_description?: string

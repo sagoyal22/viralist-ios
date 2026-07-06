@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { Link2, Plus, X, CalendarIcon, Infinity, Music2, Users, FileText, Clapperboard, ArrowLeft, Instagram, Tag, ShieldAlert, ListOrdered } from 'lucide-react';
+import { Link2, Plus, X, CalendarIcon, Infinity, Music2, Users, FileText, Clapperboard, ArrowLeft, Instagram, Tag, ShieldAlert, ListOrdered, KeyRound, ChevronsRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
@@ -54,6 +54,7 @@ const CreateTask = () => {
   const [indefinite, setIndefinite] = useState(true);
   const [rewardIndefinite, setRewardIndefinite] = useState(true);
   const [codeMode, setCodeMode] = useState<'auto' | 'fixed' | 'pool'>('auto');
+  const [redemptionMethod, setRedemptionMethod] = useState<'code' | 'swipe'>('code');
   const [poolCodes, setPoolCodes] = useState<string[]>(['']);
   const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
   const [rewardExpiresAt, setRewardExpiresAt] = useState<Date | undefined>(undefined);
@@ -170,6 +171,7 @@ const CreateTask = () => {
         inspiration_links: filledLinks,
         expires_at: indefinite ? null : expiresAt?.toISOString(),
         custom_voucher_prefix: customPrefix,
+        redemption_method: redemptionMethod,
       } as any).select('id').single());
 
       if (error) throw error;
@@ -419,9 +421,56 @@ const CreateTask = () => {
               )}
             </div>
 
+            {/* Redemption Method */}
+            <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
+              <div className="flex items-center gap-2">
+                <KeyRound className="w-4 h-4 text-muted-foreground" />
+                <div>
+                  <p className="text-sm font-medium text-foreground">How Customers Redeem</p>
+                  <p className="text-xs text-muted-foreground">Choose how the reward is marked as used in-store.</p>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {[
+                  { value: 'code', label: 'Show Code to Staff', desc: 'Staff reads the code from the customer\'s screen and enters it in the redemption portal.', icon: <Tag className="w-4 h-4" /> },
+                  { value: 'swipe', label: 'Swipe to Redeem', desc: 'Customer swipes the reward on their own phone in front of staff. Code is instantly marked used.', icon: <ChevronsRight className="w-4 h-4" /> },
+                ].map(opt => {
+                  const selected = redemptionMethod === opt.value;
+                  return (
+                    <button
+                      key={opt.value}
+                      type="button"
+                      onClick={() => setRedemptionMethod(opt.value as 'code' | 'swipe')}
+                      className={cn(
+                        'text-left p-3 rounded-lg border text-xs transition-all',
+                        selected
+                          ? 'bg-gradient-to-br from-pink-500/10 via-purple-500/10 to-orange-400/10 border-pink-400 shadow-sm'
+                          : 'bg-background border-border hover:border-pink-400/60'
+                      )}
+                    >
+                      <div className="flex items-center gap-1.5 font-semibold text-foreground">
+                        {opt.icon}
+                        {opt.label}
+                      </div>
+                      <p className="text-muted-foreground mt-1">{opt.desc}</p>
+                    </button>
+                  );
+                })}
+              </div>
+              {redemptionMethod === 'swipe' && (
+                <div className="flex items-start gap-2 rounded-lg bg-amber-50 border border-amber-200 p-3">
+                  <ShieldAlert className="w-4 h-4 text-amber-600 mt-0.5 flex-shrink-0" />
+                  <p className="text-xs text-amber-900">
+                    Swipe-to-redeem should be done <span className="font-semibold">in front of your staff</span>. Once the customer swipes, the reward is permanently marked as used and cannot be reused.
+                  </p>
+                </div>
+              )}
+            </div>
+
             {/* Reward Expiry */}
             <div className="rounded-xl border border-border bg-muted/30 p-4 space-y-3">
               <div className="flex items-center justify-between">
+
                 <div className="flex items-center gap-2">
                   <Infinity className="w-4 h-4 text-muted-foreground" />
                   <div>
