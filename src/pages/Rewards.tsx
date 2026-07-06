@@ -208,6 +208,28 @@ const Rewards = () => {
     }
   };
 
+  const handleSwipeRedeem = async (voucher: Voucher) => {
+    const { data, error } = await supabase.rpc('redeem_voucher', {
+      p_business_id: voucher.business_id,
+      p_code: voucher.code,
+      p_redeemed_by: 'CUSTOMER_SWIPE',
+    });
+    if (error || !(data as any)?.success) {
+      toast({
+        title: 'Could not redeem',
+        description: (data as any)?.message || error?.message || 'Try again.',
+        variant: 'destructive',
+      });
+      throw new Error('redeem failed');
+    }
+    toast({ title: 'Reward redeemed!', description: 'Enjoy — this code has been marked as used.' });
+    setVouchers(prev => prev.map(v =>
+      v.id === voucher.id
+        ? { ...v, status: 'redeemed', redeemed_at: new Date().toISOString() }
+        : v
+    ));
+  };
+
   const copyToClipboard = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
     setCopiedId(id);
