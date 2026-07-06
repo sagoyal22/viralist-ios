@@ -378,52 +378,80 @@ const Rewards = () => {
             )}
           </div>
 
-          {/* Voucher Code Display */}
-          <div className={cn(
-            "rounded-xl p-2.5 sm:p-4 mb-2 sm:mb-4",
-            isExpired
-              ? "bg-gray-100"
-              : "bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50"
-          )}>
-            <div className="flex items-center justify-between mb-1">
-              <span className="text-[10px] sm:text-xs font-medium text-[#111318]">VOUCHER CODE</span>
-              {!isExpired && !isRedeemed && (
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  onClick={() => copyToClipboard(voucher.id, voucher.code)}
-                  className="h-7 px-2 text-xs hover:bg-white/50 min-w-[60px]"
-                >
-                  {isCopied ? (
-                    <>
-                      <Check className="w-3 h-3 mr-1 text-green-600" />
-                      <span className="text-green-600">Copied!</span>
-                    </>
-                  ) : (
-                    <>
-                      <Copy className="w-3 h-3 mr-1" />
-                      Copy
-                    </>
-                  )}
-                </Button>
-              )}
-            </div>
-            <div className={cn(
-              "text-xl sm:text-2xl font-mono font-bold text-center py-1 sm:py-2 rounded-lg",
-              isExpired ? "bg-white/60 text-gray-400 line-through" : "bg-white"
-            )}>
-              {voucher.code}
-            </div>
-          </div>
+          {(() => {
+            const isSwipe = voucher.task?.redemption_method === 'swipe';
+            // For swipe-redeem tasks, hide the code entirely while active — the code
+            // only lives server-side and never becomes visible to the customer.
+            if (isSwipe && voucher.status === 'active') {
+              return (
+                <div className="rounded-xl p-3 sm:p-4 mb-2 sm:mb-4 bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 space-y-3">
+                  <p className="text-[11px] sm:text-xs font-medium text-[#111318] text-center">
+                    Swipe in front of staff to redeem your reward
+                  </p>
+                  <SwipeToRedeem
+                    label="Swipe to redeem"
+                    confirmedLabel="Redeemed!"
+                    onConfirm={() => handleSwipeRedeem(voucher)}
+                  />
+                  <p className="text-[10px] sm:text-xs text-center text-black/50">
+                    Once swiped, this reward is permanently marked as used.
+                  </p>
+                </div>
+              );
+            }
+            return (
+              <>
+                {/* Voucher Code Display */}
+                <div className={cn(
+                  "rounded-xl p-2.5 sm:p-4 mb-2 sm:mb-4",
+                  isExpired
+                    ? "bg-gray-100"
+                    : "bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50"
+                )}>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] sm:text-xs font-medium text-[#111318]">VOUCHER CODE</span>
+                    {!isExpired && !isRedeemed && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => copyToClipboard(voucher.id, voucher.code)}
+                        className="h-7 px-2 text-xs hover:bg-white/50 min-w-[60px]"
+                      >
+                        {isCopied ? (
+                          <>
+                            <Check className="w-3 h-3 mr-1 text-green-600" />
+                            <span className="text-green-600">Copied!</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3 mr-1" />
+                            Copy
+                          </>
+                        )}
+                      </Button>
+                    )}
+                  </div>
+                  <div className={cn(
+                    "text-xl sm:text-2xl font-mono font-bold text-center py-1 sm:py-2 rounded-lg",
+                    isExpired ? "bg-white/60 text-gray-400 line-through" : "bg-white"
+                  )}>
+                    {isSwipe && isRedeemed ? '••••••' : voucher.code}
+                  </div>
+                </div>
 
-          {voucher.status === 'active' && (
-            <div className="text-center">
-              <p className="text-[11px] text-black/40 md:hidden">Show this code in-store to redeem</p>
-              <p className="text-sm text-[#111318] mb-2 hidden md:block">
-                Show this code at the business to redeem your reward
-              </p>
-            </div>
-          )}
+                {voucher.status === 'active' && (
+                  <div className="text-center">
+                    <p className="text-[11px] text-black/40 md:hidden">Show this code in-store to redeem</p>
+                    <p className="text-sm text-[#111318] mb-2 hidden md:block">
+                      Show this code at the business to redeem your reward
+                    </p>
+                  </div>
+                )}
+              </>
+            );
+          })()}
+
+
 
           {voucher.is_pool_code && voucher.status === 'active' && (
             <div className="flex items-start gap-2 rounded-lg bg-red-50 border border-red-200 p-2.5 mt-2">
