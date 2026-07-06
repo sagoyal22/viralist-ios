@@ -111,13 +111,14 @@ const Rewards = () => {
 
       const vouchersWithDetails = await Promise.all(
         (voucherData || []).map(async (voucher) => {
-          const { data: taskData } = await supabase
+          const { data: taskData } = await (supabase as any)
             .from('tasks')
             .select(`
               id,
               title,
               reward,
               reward_description,
+              redemption_method,
               business:businesses (
                 id,
                 business_name,
