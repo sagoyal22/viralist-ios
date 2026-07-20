@@ -419,19 +419,46 @@ const Rewards = () => {
             // For swipe-redeem tasks, hide the code entirely while active — the code
             // only lives server-side and never becomes visible to the customer.
             if (isSwipe && voucher.status === 'active') {
+              const acknowledged = acknowledgedIds.has(voucher.id);
               return (
                 <div className="rounded-xl p-3 sm:p-4 mb-2 sm:mb-4 bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 space-y-3">
-                  <p className="text-[11px] sm:text-xs font-medium text-[#111318] text-center">
-                    Swipe in front of staff to redeem your reward
-                  </p>
-                  <SwipeToRedeem
-                    label="Swipe to redeem"
-                    confirmedLabel="Redeemed!"
-                    onConfirm={() => handleSwipeRedeem(voucher)}
-                  />
-                  <p className="text-[10px] sm:text-xs text-center text-black/50">
-                    Once swiped, this reward is permanently marked as used.
-                  </p>
+                  {!acknowledged ? (
+                    <>
+                      <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-[11px] sm:text-xs text-red-800 leading-relaxed">
+                        <p className="font-semibold mb-1 flex items-center gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5" /> Important — read before redeeming
+                        </p>
+                        <ul className="list-disc pl-4 space-y-0.5">
+                          <li>Swiping is a <strong>one-time action</strong> and <strong>cannot be undone</strong>.</li>
+                          <li>Only swipe <strong>in front of the cashier</strong> so they can verify your reward.</li>
+                          <li>Once swiped, this reward is permanently marked as used.</li>
+                        </ul>
+                      </div>
+                      <Button
+                        onClick={() => {
+                          setPendingAckVoucher(voucher);
+                          setAckChecked(false);
+                        }}
+                        className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 text-white font-semibold rounded-full h-11"
+                      >
+                        I'm ready to redeem
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[11px] sm:text-xs font-medium text-[#111318] text-center">
+                        Swipe in front of staff to redeem your reward
+                      </p>
+                      <SwipeToRedeem
+                        label="Swipe to redeem"
+                        confirmedLabel="Redeemed!"
+                        onConfirm={() => handleSwipeRedeem(voucher)}
+                      />
+                      <p className="text-[10px] sm:text-xs text-center text-black/50">
+                        Once swiped, this reward is permanently marked as used.
+                      </p>
+                    </>
+                  )}
                 </div>
               );
             }
