@@ -694,6 +694,58 @@ const Rewards = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      <AlertDialog
+        open={!!pendingAckVoucher}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPendingAckVoucher(null);
+            setAckChecked(false);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Redeem in front of the cashier</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm">
+                <p>Please confirm before continuing:</p>
+                <ul className="list-disc pl-5 space-y-1 text-foreground">
+                  <li>You are currently <strong>in front of the cashier</strong>.</li>
+                  <li>Swiping is a <strong>one-time action</strong> and <strong>cannot be undone</strong>.</li>
+                  <li>Once swiped, the reward is <strong>permanently marked as used</strong> and cannot be redeemed again.</li>
+                </ul>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <label className="flex items-start gap-2 rounded-lg border border-border p-3 cursor-pointer">
+            <Checkbox
+              checked={ackChecked}
+              onCheckedChange={(v) => setAckChecked(v === true)}
+              className="mt-0.5"
+            />
+            <span className="text-sm text-foreground">
+              I understand and I'm redeeming in front of the cashier now.
+            </span>
+          </label>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!ackChecked}
+              onClick={() => {
+                if (pendingAckVoucher) {
+                  setAcknowledgedIds((prev) => new Set(prev).add(pendingAckVoucher.id));
+                }
+                setPendingAckVoucher(null);
+                setAckChecked(false);
+              }}
+              className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400"
+            >
+              Continue to swipe
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
