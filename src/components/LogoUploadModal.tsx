@@ -1,62 +1,62 @@
 import { useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Upload, X, Trash2 } from 'lucide-react';
+import { Upload, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface LogoUploadModalProps {
   businessId: string;
   currentLogoUrl?: string | null;
+  currentBusinessName?: string;
   onClose: () => void;
   onLogoUpdate: (logoUrl: string) => void;
+  onNameUpdate?: (name: string) => void;
 }
 
-export const LogoUploadModal = ({ businessId, currentLogoUrl, onClose, onLogoUpdate }: LogoUploadModalProps) => {
+export const LogoUploadModal = ({
+  businessId,
+  currentLogoUrl,
+  currentBusinessName = '',
+  onClose,
+  onLogoUpdate,
+  onNameUpdate,
+}: LogoUploadModalProps) => {
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [uploading, setUploading] = useState(false);
+  const [name, setName] = useState<string>(currentBusinessName);
+  const [saving, setSaving] = useState(false);
   const [dragActive, setDragActive] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileSelect = (file: File) => {
-    // Validate file type
     if (!file.type.match(/^image\/(jpeg|jpg|png|webp)$/)) {
       toast.error('Please select a valid image file (JPEG, PNG, or WebP)');
       return;
     }
-
-    // Validate file size (5MB)
     if (file.size > 5 * 1024 * 1024) {
       toast.error('File size must be less than 5MB');
       return;
     }
-
     setSelectedFile(file);
-    
-    // Create preview
     const reader = new FileReader();
-    reader.onload = (e) => {
-      setPreviewUrl(e.target?.result as string);
-    };
+    reader.onload = (e) => setPreviewUrl(e.target?.result as string);
     reader.readAsDataURL(file);
   };
 
   const handleDrag = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (e.type === 'dragenter' || e.type === 'dragover') {
-      setDragActive(true);
-    } else if (e.type === 'dragleave') {
-      setDragActive(false);
-    }
+    if (e.type === 'dragenter' || e.type === 'dragover') setDragActive(true);
+    else if (e.type === 'dragleave') setDragActive(false);
   };
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     e.stopPropagation();
     setDragActive(false);
-    
     if (e.dataTransfer.files && e.dataTransfer.files[0]) {
       handleFileSelect(e.dataTransfer.files[0]);
     }
@@ -68,92 +68,94 @@ export const LogoUploadModal = ({ businessId, currentLogoUrl, onClose, onLogoUpd
     }
   };
 
-  const uploadLogo = async () => {
-    if (!selectedFile) return;
+  const handleSave = async () => {
+    const trimmedName = name.trim();
+    if (!trimmedName) {
+      toast.error('Business name cannot be empty');
+      return;
+    }
 
-    setUploading(true);
+    setSaving(true);
     try {
-      // Generate unique filename
-      const fileExt = selectedFile.name.split('.').pop();
-      const fileName = `${businessId}/${crypto.randomUUID()}.${fileExt}`;
+      const updates: { business_name?: string; logo_url?: string } = {};
+      let newLogoUrl: string | null = null;
 
-      // Upload to Supabase storage
-      const { data: uploadData, error: uploadError } = await supabase.storage
-        .from('business-logos')
-        .upload(fileName, selectedFile, {
-          cacheControl: '3600',
-          upsert: false
-        });
+      // Upload new logo if selected
+      if (selectedFile) {
+        const fileExt = selectedFile.name.split('.').pop();
+        const fileName = `${businessId}/${crypto.randomUUID()}.${fileExt}`;
+        const { error: uploadError } = await supabase.storage
+          .from('business-logos')
+          .upload(fileName, selectedFile, { cacheControl: '3600', upsert: false });
+        if (uploadError) throw uploadError;
 
-      if (uploadError) {
-        throw uploadError;
+        const { data: { publicUrl } } = supabase.storage
+          .from('business-logos')
+          .getPublicUrl(fileName);
+        newLogoUrl = publicUrl;
+        updates.logo_url = publicUrl;
       }
 
-      // Get public URL
-      const { data: { publicUrl } } = supabase.storage
-        .from('business-logos')
-        .getPublicUrl(fileName);
+      if (trimmedName !== currentBusinessName) {
+        updates.business_name = trimmedName;
+      }
 
-      // Update business record
+      if (Object.keys(updates).length === 0) {
+        toast.info('No changes to save');
+        setSaving(false);
+        return;
+      }
+
       const { error: updateError } = await supabase
         .from('businesses')
-        .update({ logo_url: publicUrl })
+        .update(updates)
         .eq('id', businessId);
+      if (updateError) throw updateError;
 
-      if (updateError) {
-        throw updateError;
-      }
-
-      // Clean up old logo if it exists
-      if (currentLogoUrl) {
+      // Cleanup old logo
+      if (newLogoUrl && currentLogoUrl) {
         const oldPath = currentLogoUrl.split('/').pop();
         if (oldPath) {
-          await supabase.storage
-            .from('business-logos')
-            .remove([`${businessId}/${oldPath}`]);
+          await supabase.storage.from('business-logos').remove([`${businessId}/${oldPath}`]);
         }
       }
 
-      onLogoUpdate(publicUrl);
-      toast.success('Logo updated successfully!');
+      if (newLogoUrl) onLogoUpdate(newLogoUrl);
+      if (updates.business_name && onNameUpdate) onNameUpdate(trimmedName);
+      toast.success('Business profile updated!');
+      onClose();
     } catch (error) {
-      console.error('Error uploading logo:', error);
-      toast.error('Failed to upload logo. Please try again.');
+      console.error('Error updating business:', error);
+      toast.error('Failed to update. Please try again.');
     } finally {
-      setUploading(false);
+      setSaving(false);
     }
   };
 
   const removeLogo = async () => {
     if (!currentLogoUrl) return;
-
-    setUploading(true);
+    setSaving(true);
     try {
-      // Update business record to remove logo
       const { error: updateError } = await supabase
         .from('businesses')
         .update({ logo_url: null })
         .eq('id', businessId);
+      if (updateError) throw updateError;
 
-      if (updateError) {
-        throw updateError;
-      }
-
-      // Remove file from storage
       const oldPath = currentLogoUrl.split('/').pop();
       if (oldPath) {
-        await supabase.storage
-          .from('business-logos')
-          .remove([`${businessId}/${oldPath}`]);
+        await supabase.storage.from('business-logos').remove([`${businessId}/${oldPath}`]);
       }
 
       onLogoUpdate('');
-      toast.success('Logo removed successfully!');
+      setPreviewUrl(null);
+      setSelectedFile(null);
+      toast.success('Logo removed');
     } catch (error) {
       console.error('Error removing logo:', error);
-      toast.error('Failed to remove logo. Please try again.');
+      toast.error('Failed to remove logo.');
     } finally {
-      setUploading(false);
+      setSaving(false);
     }
   };
 
@@ -163,20 +165,35 @@ export const LogoUploadModal = ({ businessId, currentLogoUrl, onClose, onLogoUpd
     }
   };
 
+  const hasChanges = !!selectedFile || name.trim() !== currentBusinessName;
+
   return (
     <Dialog open={true} onOpenChange={onClose}>
-      <DialogContent className="sm:max-w-md" aria-describedby="logo-upload-description">
+      <DialogContent className="sm:max-w-md" aria-describedby="business-edit-description">
         <DialogHeader>
-          <DialogTitle>Edit Business Logo</DialogTitle>
+          <DialogTitle>Edit Business Profile</DialogTitle>
         </DialogHeader>
-        
-        <div id="logo-upload-description" className="space-y-6">
-          {/* Current Logo Preview */}
+
+        <div id="business-edit-description" className="space-y-6">
+          {/* Business Name */}
+          <div className="space-y-2">
+            <Label htmlFor="business-name">Business Name</Label>
+            <Input
+              id="business-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Your business name"
+              maxLength={80}
+            />
+            <p className="text-xs text-gray-500">
+              This name is visible to customers and influencers.
+            </p>
+          </div>
+
+          {/* Current / New Logo Preview */}
           {(currentLogoUrl || previewUrl) && (
             <div className="space-y-2">
-              <label className="text-sm font-medium text-gray-700">
-                {previewUrl ? 'New Logo Preview' : 'Current Logo'}
-              </label>
+              <Label>{previewUrl ? 'New Logo Preview' : 'Current Logo'}</Label>
               <div className="relative w-full h-32 bg-gray-50 rounded-lg overflow-hidden border">
                 <img
                   src={previewUrl || currentLogoUrl || ''}
@@ -189,14 +206,10 @@ export const LogoUploadModal = ({ businessId, currentLogoUrl, onClose, onLogoUpd
 
           {/* Upload Area */}
           <div className="space-y-2">
-            <label className="text-sm font-medium text-gray-700">
-              Upload New Logo
-            </label>
+            <Label>Upload New Logo</Label>
             <div
               className={`relative border-2 border-dashed rounded-lg p-6 text-center transition-colors ${
-                dragActive 
-                  ? 'border-primary bg-primary/5' 
-                  : 'border-gray-300 hover:border-gray-400'
+                dragActive ? 'border-primary bg-primary/5' : 'border-gray-300 hover:border-gray-400'
               }`}
               onDragEnter={handleDrag}
               onDragLeave={handleDrag}
@@ -215,9 +228,7 @@ export const LogoUploadModal = ({ businessId, currentLogoUrl, onClose, onLogoUpd
                   </button>
                   {' '}or drag and drop
                 </div>
-                <p className="text-xs text-gray-500">
-                  PNG, JPG, or WebP up to 5MB
-                </p>
+                <p className="text-xs text-gray-500">PNG, JPG, or WebP up to 5MB</p>
               </div>
               <input
                 ref={fileInputRef}
@@ -237,7 +248,7 @@ export const LogoUploadModal = ({ businessId, currentLogoUrl, onClose, onLogoUpd
                   variant="ghost"
                   size="sm"
                   onClick={handleConfirmRemove}
-                  disabled={uploading}
+                  disabled={saving}
                   className="text-red-600 hover:text-red-700 hover:bg-red-50"
                 >
                   <Trash2 className="w-4 h-4 mr-2" />
@@ -245,21 +256,17 @@ export const LogoUploadModal = ({ businessId, currentLogoUrl, onClose, onLogoUpd
                 </Button>
               )}
             </div>
-            
+
             <div className="space-x-2">
-              <Button
-                variant="outline"
-                onClick={onClose}
-                disabled={uploading}
-              >
+              <Button variant="outline" onClick={onClose} disabled={saving}>
                 Cancel
               </Button>
               <Button
-                onClick={uploadLogo}
-                disabled={!selectedFile || uploading}
+                onClick={handleSave}
+                disabled={!hasChanges || saving}
                 className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium transition-opacity"
               >
-                {uploading ? 'Uploading...' : 'Save Logo'}
+                {saving ? 'Saving...' : 'Save Changes'}
               </Button>
             </div>
           </div>

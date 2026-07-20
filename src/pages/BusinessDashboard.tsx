@@ -186,8 +186,10 @@ const BusinessDashboard = () => {
         <LogoUploadModal
           businessId={business.id}
           currentLogoUrl={business.logo_url}
+          currentBusinessName={business.business_name}
           onClose={() => setShowLogoModal(false)}
           onLogoUpdate={(logoUrl) => setBusiness({ ...business, logo_url: logoUrl })}
+          onNameUpdate={(name) => setBusiness({ ...business, business_name: name })}
         />
       )}
     </div>
