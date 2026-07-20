@@ -86,6 +86,9 @@ const Rewards = () => {
   const [activeTab, setActiveTab] = useState('active');
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [acknowledgedIds, setAcknowledgedIds] = useState<Set<string>>(new Set());
+  const [pendingAckVoucher, setPendingAckVoucher] = useState<Voucher | null>(null);
+  const [ackChecked, setAckChecked] = useState(false);
 
   useEffect(() => {
     if (!user) {
