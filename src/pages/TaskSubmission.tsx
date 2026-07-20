@@ -145,6 +145,32 @@ const TaskSubmission = () => {
           });
         } catch {}
       }
+      // Notify admin (viralist.llc@gmail.com) of new pending submission
+      try {
+        const { data: inf } = await supabase
+          .from('influencers')
+          .select('full_name, email, instagram_handle, follower_count')
+          .eq('user_id', user.id)
+          .maybeSingle();
+        supabase.functions.invoke('send-task-submission-notification', {
+          body: {
+            submission_data: {
+              submission_id: data?.id,
+              task_title: task?.title || 'Task',
+              task_description: task?.description || '',
+              reward: task?.reward || 0,
+              proof_url: formData.proofUrl.trim(),
+              status: 'pending',
+              submitted_at: new Date().toISOString(),
+              influencer_name: inf?.full_name || 'Unknown',
+              influencer_email: inf?.email || '',
+              instagram_handle: inf?.instagram_handle || '',
+              follower_count: inf?.follower_count || 0,
+              business_name: business?.business_name || '',
+            },
+          },
+        }).catch((e) => console.log('Admin notification error:', e));
+      } catch (e) { console.log('Admin notification skipped:', e); }
       toast({ title: "Task Submitted Successfully!", description: "Your submission is being reviewed. You'll be notified once approved." });
       setSubmitted(true);
     } catch (error: any) {
