@@ -704,32 +704,51 @@ const Rewards = () => {
           }
         }}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Redeem in front of the cashier</AlertDialogTitle>
-            <AlertDialogDescription asChild>
-              <div className="space-y-2 text-sm">
-                <p>Please confirm before continuing:</p>
-                <ul className="list-disc pl-5 space-y-1 text-foreground">
-                  <li>You are currently <strong>in front of the cashier</strong>.</li>
-                  <li>Swiping is a <strong>one-time action</strong> and <strong>cannot be undone</strong>.</li>
-                  <li>Once swiped, the reward is <strong>permanently marked as used</strong> and cannot be redeemed again.</li>
-                </ul>
+        <AlertDialogContent className="w-[calc(100%-2rem)] max-w-sm sm:max-w-md rounded-3xl p-0 overflow-hidden border-0 shadow-2xl">
+          <div className="bg-gradient-to-br from-pink-500 via-purple-500 to-orange-400 px-5 pt-6 pb-5 text-white">
+            <div className="w-12 h-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center mb-3">
+              <AlertCircle className="w-6 h-6 text-white" />
+            </div>
+            <AlertDialogHeader className="space-y-1 text-left">
+              <AlertDialogTitle className="text-white text-xl font-bold leading-tight">
+                Redeem at the cashier
+              </AlertDialogTitle>
+              <AlertDialogDescription className="text-white/90 text-sm">
+                Confirm you're ready — this can't be undone.
+              </AlertDialogDescription>
+            </AlertDialogHeader>
+          </div>
+
+          <div className="px-5 py-4 space-y-3 bg-background">
+            <div className="space-y-2.5">
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">1</div>
+                <p className="text-sm text-foreground leading-snug">You are <strong>in front of the cashier</strong> right now.</p>
               </div>
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <label className="flex items-start gap-2 rounded-lg border border-border p-3 cursor-pointer">
-            <Checkbox
-              checked={ackChecked}
-              onCheckedChange={(v) => setAckChecked(v === true)}
-              className="mt-0.5"
-            />
-            <span className="text-sm text-foreground">
-              I understand and I'm redeeming in front of the cashier now.
-            </span>
-          </label>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">2</div>
+                <p className="text-sm text-foreground leading-snug">Swiping is a <strong>one-time action</strong> that cannot be undone.</p>
+              </div>
+              <div className="flex items-start gap-3">
+                <div className="w-6 h-6 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center flex-shrink-0 text-xs font-bold">3</div>
+                <p className="text-sm text-foreground leading-snug">Once swiped, the reward is <strong>permanently used</strong>.</p>
+              </div>
+            </div>
+
+            <label className="flex items-start gap-2.5 rounded-2xl border-2 border-border p-3 cursor-pointer active:scale-[0.98] transition-transform">
+              <Checkbox
+                checked={ackChecked}
+                onCheckedChange={(v) => setAckChecked(v === true)}
+                className="mt-0.5"
+              />
+              <span className="text-sm text-foreground leading-snug">
+                I understand and I'm redeeming in front of the cashier now.
+              </span>
+            </label>
+          </div>
+
+          <AlertDialogFooter className="flex-col-reverse gap-2 sm:flex-row px-5 pb-5 pt-0 bg-background">
+            <AlertDialogCancel className="mt-0 rounded-full h-11 w-full sm:w-auto">Cancel</AlertDialogCancel>
             <AlertDialogAction
               disabled={!ackChecked}
               onClick={() => {
@@ -739,7 +758,7 @@ const Rewards = () => {
                 setPendingAckVoucher(null);
                 setAckChecked(false);
               }}
-              className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400"
+              className="w-full sm:w-auto rounded-full h-11 font-semibold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 hover:opacity-90 disabled:opacity-50"
             >
               Continue to swipe
             </AlertDialogAction>
