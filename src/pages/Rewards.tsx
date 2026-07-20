@@ -1,5 +1,16 @@
 
 import SwipeToRedeem from '@/components/SwipeToRedeem';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import { Checkbox } from '@/components/ui/checkbox';
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
@@ -75,6 +86,9 @@ const Rewards = () => {
   const [activeTab, setActiveTab] = useState('active');
   const [expandedCards, setExpandedCards] = useState<Set<string>>(new Set());
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [acknowledgedIds, setAcknowledgedIds] = useState<Set<string>>(new Set());
+  const [pendingAckVoucher, setPendingAckVoucher] = useState<Voucher | null>(null);
+  const [ackChecked, setAckChecked] = useState(false);
 
   useEffect(() => {
     if (!user) {
@@ -405,19 +419,46 @@ const Rewards = () => {
             // For swipe-redeem tasks, hide the code entirely while active — the code
             // only lives server-side and never becomes visible to the customer.
             if (isSwipe && voucher.status === 'active') {
+              const acknowledged = acknowledgedIds.has(voucher.id);
               return (
                 <div className="rounded-xl p-3 sm:p-4 mb-2 sm:mb-4 bg-gradient-to-r from-purple-50 via-pink-50 to-orange-50 space-y-3">
-                  <p className="text-[11px] sm:text-xs font-medium text-[#111318] text-center">
-                    Swipe in front of staff to redeem your reward
-                  </p>
-                  <SwipeToRedeem
-                    label="Swipe to redeem"
-                    confirmedLabel="Redeemed!"
-                    onConfirm={() => handleSwipeRedeem(voucher)}
-                  />
-                  <p className="text-[10px] sm:text-xs text-center text-black/50">
-                    Once swiped, this reward is permanently marked as used.
-                  </p>
+                  {!acknowledged ? (
+                    <>
+                      <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-[11px] sm:text-xs text-red-800 leading-relaxed">
+                        <p className="font-semibold mb-1 flex items-center gap-1.5">
+                          <AlertCircle className="w-3.5 h-3.5" /> Important — read before redeeming
+                        </p>
+                        <ul className="list-disc pl-4 space-y-0.5">
+                          <li>Swiping is a <strong>one-time action</strong> and <strong>cannot be undone</strong>.</li>
+                          <li>Only swipe <strong>in front of the cashier</strong> so they can verify your reward.</li>
+                          <li>Once swiped, this reward is permanently marked as used.</li>
+                        </ul>
+                      </div>
+                      <Button
+                        onClick={() => {
+                          setPendingAckVoucher(voucher);
+                          setAckChecked(false);
+                        }}
+                        className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400 text-white font-semibold rounded-full h-11"
+                      >
+                        I'm ready to redeem
+                      </Button>
+                    </>
+                  ) : (
+                    <>
+                      <p className="text-[11px] sm:text-xs font-medium text-[#111318] text-center">
+                        Swipe in front of staff to redeem your reward
+                      </p>
+                      <SwipeToRedeem
+                        label="Swipe to redeem"
+                        confirmedLabel="Redeemed!"
+                        onConfirm={() => handleSwipeRedeem(voucher)}
+                      />
+                      <p className="text-[10px] sm:text-xs text-center text-black/50">
+                        Once swiped, this reward is permanently marked as used.
+                      </p>
+                    </>
+                  )}
                 </div>
               );
             }
@@ -653,6 +694,58 @@ const Rewards = () => {
           </TabsContent>
         </Tabs>
       </div>
+
+      <AlertDialog
+        open={!!pendingAckVoucher}
+        onOpenChange={(open) => {
+          if (!open) {
+            setPendingAckVoucher(null);
+            setAckChecked(false);
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Redeem in front of the cashier</AlertDialogTitle>
+            <AlertDialogDescription asChild>
+              <div className="space-y-2 text-sm">
+                <p>Please confirm before continuing:</p>
+                <ul className="list-disc pl-5 space-y-1 text-foreground">
+                  <li>You are currently <strong>in front of the cashier</strong>.</li>
+                  <li>Swiping is a <strong>one-time action</strong> and <strong>cannot be undone</strong>.</li>
+                  <li>Once swiped, the reward is <strong>permanently marked as used</strong> and cannot be redeemed again.</li>
+                </ul>
+              </div>
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <label className="flex items-start gap-2 rounded-lg border border-border p-3 cursor-pointer">
+            <Checkbox
+              checked={ackChecked}
+              onCheckedChange={(v) => setAckChecked(v === true)}
+              className="mt-0.5"
+            />
+            <span className="text-sm text-foreground">
+              I understand and I'm redeeming in front of the cashier now.
+            </span>
+          </label>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={!ackChecked}
+              onClick={() => {
+                if (pendingAckVoucher) {
+                  setAcknowledgedIds((prev) => new Set(prev).add(pendingAckVoucher.id));
+                }
+                setPendingAckVoucher(null);
+                setAckChecked(false);
+              }}
+              className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400"
+            >
+              Continue to swipe
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 };
