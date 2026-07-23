@@ -137,10 +137,14 @@ const BusinessSignup = () => {
       navigate(`/business/${data.id}/success`);
     } catch (error: any) {
       console.error('Business signup error:', error);
-      setError(error.message || 'Failed to create business profile');
+      const isLimit = typeof error?.message === 'string' && error.message.includes('STORE_LIMIT_REACHED');
+      const friendly = isLimit
+        ? 'You already have 3 stores. Remove one to add another.'
+        : error.message || 'Failed to create business profile';
+      setError(friendly);
       toast({
-        title: "Error",
-        description: error.message || 'Failed to create business profile',
+        title: isLimit ? 'Store limit reached' : 'Error',
+        description: friendly,
         variant: "destructive",
       })
     } finally {
