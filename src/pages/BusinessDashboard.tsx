@@ -14,6 +14,7 @@ import { TaskSubmissionsOverview } from '@/components/dashboard/TaskSubmissionsO
 import { Link } from 'react-router-dom';
 import { Eye, BarChart3, LogOut, Pencil } from 'lucide-react';
 import { LogoUploadModal } from '@/components/LogoUploadModal';
+import StoreSwitcher, { StoreOption } from '@/components/dashboard/StoreSwitcher';
 
 const BusinessDashboard = () => {
   const { businessId } = useParams();
@@ -21,6 +22,7 @@ const BusinessDashboard = () => {
   const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
   const [tasks, setTasks] = useState<any[]>([]);
+  const [stores, setStores] = useState<StoreOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [showLogoModal, setShowLogoModal] = useState(false);
 
