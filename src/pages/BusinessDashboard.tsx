@@ -142,17 +142,21 @@ const BusinessDashboard = () => {
                 <h1 className="text-3xl font-bold text-black mb-1">{business.business_name}</h1>
                 <p className="text-gray-600 text-lg">{business.location}</p>
               </div>
-              <button
-                onClick={() => setShowLogoModal(true)}
-                aria-label="Edit business profile"
-                className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-black px-3 py-1.5 rounded-full border border-gray-300 hover:border-gray-400 bg-white active:scale-95 transition-all"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                Edit
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <StoreSwitcher stores={stores} activeId={business.id} />
+                <button
+                  onClick={() => setShowLogoModal(true)}
+                  aria-label="Edit business profile"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-black px-3 py-1.5 rounded-full border border-gray-300 hover:border-gray-400 bg-white active:scale-95 transition-all"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit
+                </button>
+              </div>
             </div>
           </div>
         </div>
+
 
         {/* Top Bar Actions */}
         <div className="flex flex-wrap gap-3 justify-end mb-8">
