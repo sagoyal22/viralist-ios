@@ -241,11 +241,12 @@ const Auth = () => {
       console.log('Current user ID:', currentUserId);
 
       if (currentUserId) {
-        const { data: businessData } = await supabase
+        const { data: businessRows } = await supabase
           .from('businesses')
           .select('id')
           .eq('user_id', currentUserId)
-          .maybeSingle();
+          .limit(1);
+        const businessData = businessRows && businessRows[0];
 
         console.log('Business data check:', businessData);
 
