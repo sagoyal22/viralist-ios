@@ -14,6 +14,7 @@ import { TaskSubmissionsOverview } from '@/components/dashboard/TaskSubmissionsO
 import { Link } from 'react-router-dom';
 import { Eye, BarChart3, LogOut, Pencil } from 'lucide-react';
 import { LogoUploadModal } from '@/components/LogoUploadModal';
+import StoreSwitcher, { StoreOption } from '@/components/dashboard/StoreSwitcher';
 
 const BusinessDashboard = () => {
   const { businessId } = useParams();
@@ -21,6 +22,7 @@ const BusinessDashboard = () => {
   const navigate = useNavigate();
   const [business, setBusiness] = useState<any>(null);
   const [tasks, setTasks] = useState<any[]>([]);
+  const [stores, setStores] = useState<StoreOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [showLogoModal, setShowLogoModal] = useState(false);
 
@@ -43,15 +45,23 @@ const BusinessDashboard = () => {
         if (businessError) throw businessError;
         setBusiness(businessData);
 
-        // Fetch tasks
-        const { data: tasksData, error: tasksError } = await supabase
-          .from('tasks')
-          .select('*')
-          .eq('business_id', businessId)
-          .order('created_at', { ascending: false });
+        // Fetch tasks + all stores owned by this user
+        const [tasksRes, storesRes] = await Promise.all([
+          supabase
+            .from('tasks')
+            .select('*')
+            .eq('business_id', businessId)
+            .order('created_at', { ascending: false }),
+          supabase
+            .from('businesses')
+            .select('id, business_name, logo_url')
+            .eq('user_id', user.id)
+            .order('created_at', { ascending: true }),
+        ]);
 
-        if (tasksError) throw tasksError;
-        setTasks(tasksData || []);
+        if (tasksRes.error) throw tasksRes.error;
+        setTasks(tasksRes.data || []);
+        setStores((storesRes.data as StoreOption[]) || []);
       } catch (error: any) {
         console.error('Error fetching data:', error);
         navigate('/businesses');
@@ -132,17 +142,21 @@ const BusinessDashboard = () => {
                 <h1 className="text-3xl font-bold text-black mb-1">{business.business_name}</h1>
                 <p className="text-gray-600 text-lg">{business.location}</p>
               </div>
-              <button
-                onClick={() => setShowLogoModal(true)}
-                aria-label="Edit business profile"
-                className="shrink-0 inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-black px-3 py-1.5 rounded-full border border-gray-300 hover:border-gray-400 bg-white active:scale-95 transition-all"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                Edit
-              </button>
+              <div className="flex items-center gap-2 shrink-0">
+                <StoreSwitcher stores={stores} activeId={business.id} />
+                <button
+                  onClick={() => setShowLogoModal(true)}
+                  aria-label="Edit business profile"
+                  className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-black px-3 py-1.5 rounded-full border border-gray-300 hover:border-gray-400 bg-white active:scale-95 transition-all"
+                >
+                  <Pencil className="w-3.5 h-3.5" />
+                  Edit
+                </button>
+              </div>
             </div>
           </div>
         </div>
+
 
         {/* Top Bar Actions */}
         <div className="flex flex-wrap gap-3 justify-end mb-8">

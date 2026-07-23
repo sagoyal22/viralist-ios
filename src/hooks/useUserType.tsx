@@ -41,12 +41,14 @@ export const useUserType = (): UserTypeData => {
           return;
         }
 
-        // Check if user is a business
-        const { data: business } = await supabase
+        // Check if user is a business (may own up to 3 stores — use the oldest)
+        const { data: businessRows } = await supabase
           .from('businesses')
           .select('*')
           .eq('user_id', user.id)
-          .single();
+          .order('created_at', { ascending: true })
+          .limit(1);
+        const business = businessRows && businessRows[0];
 
         if (business) {
           setUserType('business');

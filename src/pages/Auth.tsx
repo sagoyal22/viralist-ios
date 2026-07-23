@@ -95,16 +95,23 @@ const Auth = () => {
       }
 
       try {
-        // Check if user is a business
+        // Check if user is a business (pick oldest store as default)
         const {
-          data: businessData
-        } = await supabase.from('businesses').select('id').eq('user_id', user.id).maybeSingle();
+          data: businessList
+        } = await supabase
+          .from('businesses')
+          .select('id')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: true })
+          .limit(1);
+        const businessData = businessList && businessList[0];
         console.log('Business check:', businessData);
         if (businessData) {
           console.log('Redirecting to business dashboard:', businessData.id);
           navigate(`/business/${businessData.id}/dashboard`);
           return;
         }
+
 
         // Check if user is staff
         const { data: staffData } = await supabase
@@ -234,11 +241,12 @@ const Auth = () => {
       console.log('Current user ID:', currentUserId);
 
       if (currentUserId) {
-        const { data: businessData } = await supabase
+        const { data: businessRows } = await supabase
           .from('businesses')
           .select('id')
           .eq('user_id', currentUserId)
-          .maybeSingle();
+          .limit(1);
+        const businessData = businessRows && businessRows[0];
 
         console.log('Business data check:', businessData);
 
