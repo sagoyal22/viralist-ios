@@ -46,26 +46,30 @@ const BusinessSignup = () => {
   useEffect(() => {
     let isMounted = true;
 
-    const checkExistingProfile = async () => {
+    const checkAuth = async () => {
       if (!user) {
         if (isMounted) navigate('/auth?type=business');
         return;
       }
 
-      // Check if business profile already exists
-      const { data: businessData } = await supabase
+      // Enforce 3-store cap client-side: if user already owns 3 stores, bounce to first dashboard
+      const { data: existing } = await supabase
         .from('businesses')
-        .select('id')
+        .select('id, created_at')
         .eq('user_id', user.id)
-        .maybeSingle();
+        .order('created_at', { ascending: true });
 
-      if (businessData && isMounted) {
-        // Business profile exists, redirect to success page
-        navigate(`/business/${businessData.id}/success`);
+      if (existing && existing.length >= 3 && isMounted) {
+        toast({
+          title: 'Store limit reached',
+          description: 'You can have a maximum of 3 stores per account.',
+          variant: 'destructive',
+        });
+        navigate(`/business/${existing[0].id}/dashboard`);
       }
     };
 
-    checkExistingProfile();
+    checkAuth();
 
     return () => {
       isMounted = false;
