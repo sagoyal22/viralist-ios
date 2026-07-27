@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
@@ -10,13 +10,31 @@ import { MapPin, ChevronRight, Building2, User, Search, LogOut, Bookmark } from 
 import { Input } from '@/components/ui/input';
 import { RequestBusinessDialog } from '@/components/businesses/RequestBusinessDialog';
 import { useSavedBusinesses } from '@/hooks/useSavedBusinesses';
+import { FilterChips, FilterChipOption } from '@/components/businesses/FilterChips';
+
+const TASK_FILTERS: FilterChipOption[] = [
+  { id: 'all', label: 'All' },
+  { id: 'story', label: 'Story' },
+  { id: 'reel', label: 'Reel' },
+  { id: 'tiktok', label: 'TikTok' },
+];
+
+const matchesTaskFilter = (task: any, filter: string) => {
+  if (filter === 'all') return true;
+  const formats: string[] = (task?.content_formats || []).map((f: string) => f.toLowerCase());
+  if (filter === 'tiktok') return task?.platform === 'tiktok';
+  if (filter === 'story') return formats.some((f) => f.startsWith('stor'));
+  if (filter === 'reel') return formats.some((f) => f.startsWith('reel'));
+  return true;
+};
 
 const Businesses = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
   const { isSaved, toggleSaved } = useSavedBusinesses();
   const [businesses, setBusinesses] = useState<any[]>([]);
-  const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [taskFilter, setTaskFilter] = useState('all');
   const [loading, setLoading] = useState(true);
   const [firstName, setFirstName] = useState<string>('');
   const [activeRewardCount, setActiveRewardCount] = useState(0);
@@ -31,7 +49,7 @@ const Businesses = () => {
       const [businessesRes, influencerRes, vouchersRes] = await Promise.all([
         supabase
           .from('businesses')
-          .select(`*, tasks!inner(id, title, status, reward, description, reward_description)`)
+          .select(`*, tasks!inner(id, title, status, reward, description, reward_description, platform, content_formats)`)
           .eq('is_active', true)
           .eq('tasks.status', 'live'),
         supabase
@@ -48,7 +66,6 @@ const Businesses = () => {
 
       if (businessesRes.data) {
         setBusinesses(businessesRes.data);
-        setFilteredBusinesses(businessesRes.data);
       }
       if (influencerRes.data?.full_name) {
         setFirstName(influencerRes.data.full_name.split(' ')[0]);
@@ -60,22 +77,28 @@ const Businesses = () => {
     fetchData();
   }, [user, navigate]);
 
-  const handleSearch = (query: string) => {
-    if (!query.trim()) {
-      setFilteredBusinesses(businesses);
-      return;
-    }
+  const filteredBusinesses = useMemo(() => {
+    const byType = taskFilter === 'all'
+      ? businesses
+      : businesses.filter((business) =>
+          (business.tasks || []).some((task: any) => matchesTaskFilter(task, taskFilter))
+        );
 
-    const filtered = businesses.filter(business =>
-      business.business_name.toLowerCase().includes(query.toLowerCase()) ||
-      business.location.toLowerCase().includes(query.toLowerCase()) ||
-      business.description?.toLowerCase().includes(query.toLowerCase())
+    const query = searchQuery.trim().toLowerCase();
+    if (!query) return byType;
+
+    return byType.filter((business) =>
+      business.business_name?.toLowerCase().includes(query) ||
+      business.location?.toLowerCase().includes(query) ||
+      business.description?.toLowerCase().includes(query)
     );
-    setFilteredBusinesses(filtered);
-  };
+  }, [businesses, taskFilter, searchQuery]);
+
+  const handleSearch = (query: string) => setSearchQuery(query);
 
   const handleClearFilters = () => {
-    setFilteredBusinesses(businesses);
+    setTaskFilter('all');
+    setSearchQuery('');
   };
 
   const handleProfileClick = () => {
@@ -149,10 +172,21 @@ const Businesses = () => {
           <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-purple-300 w-4 h-4" />
           <Input
             placeholder="Search businesses..."
+            value={searchQuery}
             className="pl-10 pr-4 py-2.5 text-sm font-bricolage border-0 bg-white/20 backdrop-blur-sm text-white placeholder:text-white/60 focus:ring-2 focus:ring-white/40 focus:outline-none rounded-xl"
             onChange={(e) => handleSearch(e.target.value)}
           />
         </div>
+      </div>
+
+      {/* Task type filters (mobile) */}
+      <div className="sm:hidden px-4 mt-3.5">
+        <FilterChips
+          options={TASK_FILTERS}
+          value={taskFilter}
+          onChange={setTaskFilter}
+          ariaLabel="Filter by task type"
+        />
       </div>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-4 sm:pt-12">
@@ -193,10 +227,20 @@ const Businesses = () => {
               <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
               <Input
                 placeholder="Search businesses..."
+                value={searchQuery}
                 className="pl-10 pr-4 py-3 text-sm font-bricolage border-0 bg-transparent focus:ring-2 focus:ring-purple-500 focus:outline-none rounded-lg"
                 onChange={(e) => handleSearch(e.target.value)}
               />
             </div>
+          </div>
+          <div className="mt-3.5 flex justify-center">
+            <FilterChips
+              options={TASK_FILTERS}
+              value={taskFilter}
+              onChange={setTaskFilter}
+              ariaLabel="Filter by task type"
+              className="justify-center"
+            />
           </div>
         </div>
 
@@ -289,8 +333,12 @@ const Businesses = () => {
               <div className="w-16 h-16 bg-gradient-to-r from-purple-500 to-pink-500 rounded-2xl flex items-center justify-center mx-auto mb-6">
                 <Search className="w-8 h-8 text-white" />
               </div>
-              <h3 className="text-xl font-bricolage font-bold text-[#2a2a2a] mb-3">No businesses found</h3>
-              <p className="text-gray-600 mb-6 font-bricolage text-sm">Try adjusting your search or explore all available businesses</p>
+              <h3 className="text-xl font-bricolage font-bold text-[#2a2a2a] mb-3">
+                {taskFilter === 'all'
+                  ? 'No businesses found'
+                  : `No ${TASK_FILTERS.find((f) => f.id === taskFilter)?.label} tasks available`}
+              </h3>
+              <p className="text-gray-600 mb-6 font-bricolage text-sm">Try another filter or check back later for new opportunities.</p>
               <Button 
                 onClick={handleClearFilters} 
                 className="bg-gradient-to-r from-purple-500 to-orange-500 hover:from-purple-600 hover:to-orange-600 text-white font-medium px-6 py-2.5 text-base rounded-full shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.02]"
