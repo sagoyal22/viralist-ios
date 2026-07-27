@@ -55,6 +55,7 @@ import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
 import GetStarted from "./pages/GetStarted";
 import SavedBusinesses from "./pages/SavedBusinesses";
 import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
+import RequireProfile from "./components/auth/RequireProfile";
 
 const queryClient = new QueryClient();
 
