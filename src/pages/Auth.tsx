@@ -12,11 +12,13 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2, Shield, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { trackLandingToSignupIntent } from '@/lib/analytics';
+import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 const Auth = () => {
   const {
     user,
     signIn,
-    signUp
+    signUp,
+    signInWithGoogle
   } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
