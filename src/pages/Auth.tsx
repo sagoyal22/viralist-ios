@@ -12,17 +12,20 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { User, Building2, Shield, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { trackLandingToSignupIntent } from '@/lib/analytics';
+import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 const Auth = () => {
   const {
     user,
     signIn,
-    signUp
+    signUp,
+    signInWithGoogle
   } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [success, setSuccess] = useState('');
   const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
@@ -436,6 +439,20 @@ const Auth = () => {
     }
     setLoading(false);
   };
+  const handleGoogleAuth = async (type: 'influencer' | 'business') => {
+    setError('');
+    setSuccess('');
+    setGoogleLoading(true);
+    // Clear stale email/password 2FA flags so Google flow isn't blocked
+    localStorage.removeItem('business_verification_in_progress');
+    localStorage.removeItem('business_verification_email');
+    localStorage.removeItem('business_verification_check');
+    const { error } = await signInWithGoogle(type);
+    if (error) {
+      setError(error.message || 'Google sign-in failed. Please try again.');
+      setGoogleLoading(false);
+    }
+  };
   return <div className="min-h-screen bg-white flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
@@ -543,7 +560,8 @@ const Auth = () => {
                     Enter your credentials to access your account
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
+                  <GoogleSignInButton onClick={() => handleGoogleAuth(accountType)} loading={googleLoading} />
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="signin-email">Email</Label>
@@ -630,6 +648,10 @@ const Auth = () => {
                       </div>
                     </RadioGroup>
                   </div>
+
+                  <GoogleSignInButton onClick={() => handleGoogleAuth(accountType)} loading={googleLoading} />
+
+
 
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>

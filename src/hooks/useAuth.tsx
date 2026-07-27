@@ -103,6 +103,28 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return { error };
   };
 
+  const signInWithGoogle = async (accountType?: 'influencer' | 'business') => {
+    const intent = accountType || localStorage.getItem('signupUserType') || 'influencer';
+    localStorage.setItem('signupUserType', intent);
+
+    const redirectUrl = `${window.location.origin}/auth/callback?type=${intent}`;
+
+    try {
+      track('signup_started', { intent, provider: 'google' });
+    } catch (e) {
+      console.warn('analytics google signin failed', e);
+    }
+
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: redirectUrl,
+        queryParams: { access_type: 'offline', prompt: 'select_account' },
+      },
+    });
+    return { error };
+  };
+
   const signOut = async () => {
     try {
       console.log('Starting sign out process...');
@@ -150,6 +172,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       loading,
       signUp,
       signIn,
+      signInWithGoogle,
       signOut
     }}>
       {children}
