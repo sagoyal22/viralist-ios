@@ -15,8 +15,6 @@ import { useSavedBusinesses } from '@/hooks/useSavedBusinesses';
 const Businesses = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const { user, signOut } = useAuth();
-  const navigate = useNavigate();
   const { isSaved, toggleSaved } = useSavedBusinesses();
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
