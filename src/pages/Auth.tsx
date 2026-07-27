@@ -582,7 +582,8 @@ const Auth = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <GoogleSignInButton onClick={() => handleGoogleAuth(accountType)} loading={googleLoading} />
+                  <GoogleSignInButton onClick={() => handleGoogleAuth('sign_in')} loading={googleLoading} />
+
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="signin-email">Email</Label>
@@ -670,7 +671,13 @@ const Auth = () => {
                     </RadioGroup>
                   </div>
 
-                  <GoogleSignInButton onClick={() => handleGoogleAuth(accountType)} loading={googleLoading} />
+                  <GoogleSignInButton onClick={() => handleGoogleAuth('sign_up')} loading={googleLoading || !accountType} />
+                  {!accountType && (
+                    <p className="-mt-2 text-xs text-muted-foreground text-center">
+                      Please choose whether you are joining as an Influencer or Business.
+                    </p>
+                  )}
+
 
 
 
