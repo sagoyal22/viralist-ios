@@ -7,6 +7,7 @@ export interface AuthContextType {
   loading: boolean;
   signUp: (email: string, password: string) => Promise<{ data: any; error: any }>;
   signIn: (email: string, password: string) => Promise<{ error: any }>;
+  signInWithGoogle: (accountType?: 'influencer' | 'business') => Promise<{ error: any }>;
   signOut: () => Promise<void>;
 }
 
