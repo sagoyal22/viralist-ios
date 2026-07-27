@@ -81,7 +81,7 @@ export const useUserType = (): UserTypeData => {
     };
 
     fetchUserType();
-  }, [user]);
+  }, [user?.id]);
 
   return { userType, influencerData, businessData, staffData, loading };
 };
