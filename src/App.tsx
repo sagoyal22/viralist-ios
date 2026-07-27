@@ -86,7 +86,7 @@ const App = () => (
             <Route path="/pending-verification" element={<PendingVerification />} />
             <Route path="/businesses" element={<Businesses />} />
             <Route path="/saved" element={<RequireProfile><SavedBusinesses /></RequireProfile>} />
-            <Route path="/tasks/:taskId/submit" element={<TaskSubmission />} />
+            <Route path="/tasks/:taskId/submit" element={<RequireProfile><TaskSubmission /></RequireProfile>} />
             <Route path="/qr/:businessId" element={<QRLanding />} />
             <Route path="/q/:token" element={<QRRedirect />} />
             <Route path="/business/:businessId/tasks" element={<BusinessTasks />} />
