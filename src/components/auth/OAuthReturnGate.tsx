@@ -37,7 +37,7 @@ const OAuthReturnGate = () => {
       user?.app_metadata?.provider === 'google' ||
       user?.identities?.some((identity) => identity.provider === 'google') === true;
 
-    if (!intent && !hasTokens && !hasGoogleIdentity) return;
+    if (!intent && !hasTokens) return;
 
     const accountType = localStorage.getItem('google_auth_account_type');
     const params = new URLSearchParams({ mode: intent || 'sign_in' });
