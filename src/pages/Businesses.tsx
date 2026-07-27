@@ -242,7 +242,7 @@ const Businesses = () => {
               
               <CardContent className="p-2.5 sm:p-4 flex flex-col flex-1 min-w-0 justify-center">
                 {/* Business name + task count row on mobile */}
-                <div className="flex items-start justify-between gap-2 sm:block">
+                <div className="flex items-start justify-between gap-2 pr-9 sm:pr-0 sm:block">
                   <h3 className="font-bricolage font-bold text-[15px] sm:text-xl text-foreground leading-tight truncate">{business.business_name}</h3>
                   <span className="sm:hidden text-[11px] font-bold text-muted-foreground whitespace-nowrap bg-muted px-2.5 py-1 rounded-full flex-shrink-0">
                     {business.tasks?.length || 0} {business.tasks?.length === 1 ? 'task' : 'tasks'}
