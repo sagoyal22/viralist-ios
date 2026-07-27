@@ -108,7 +108,7 @@ const Businesses = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-28 sm:pb-0 overflow-x-hidden">
       {/* Mobile gradient hero header */}
       <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
         <div className="flex items-start justify-between mb-3">
@@ -331,6 +331,8 @@ const Businesses = () => {
         </p>
 
       </div>
+
+      <MobileBottomNavigation />
     </div>
   );
 };
