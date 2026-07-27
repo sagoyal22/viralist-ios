@@ -57,13 +57,13 @@ export const useUserType = (): UserTypeData => {
           return;
         }
 
-        // Check if user is staff
+        // Check if user is staff (zero rows is a valid result)
         const { data: staff } = await supabase
           .from('business_staff')
           .select('*, businesses(id, business_name)')
           .eq('user_id', user.id)
           .eq('status', 'active')
-          .single();
+          .maybeSingle();
 
         if (staff) {
           setUserType('staff');
