@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { discardOrphanSession } from '@/lib/authCleanup';
+
 
 /**
  * Guards routes that require a real Viralist account. A Supabase session alone is
