@@ -27,12 +27,12 @@ export const useUserType = (): UserTypeData => {
       }
 
       try {
-        // Check if user is an influencer
+        // Check if user is an influencer (zero rows is a valid result)
         const { data: influencer } = await supabase
           .from('influencers')
           .select('*')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (influencer) {
           setUserType('influencer');
