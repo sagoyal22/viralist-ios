@@ -6,6 +6,7 @@ import { CheckCircle, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { track, trackOnce } from '@/lib/analytics';
 import { discardOrphanSession } from '@/lib/authCleanup';
+import { clearGoogleOAuthIntent, getGoogleOAuthAccountType, getGoogleOAuthIntent } from '@/lib/oauthIntent';
 
 
 const AuthCallback = () => {
@@ -28,17 +29,12 @@ const AuthCallback = () => {
       // auth.users row for brand-new emails. Only an application profile counts.
       const storedIntent =
         searchParams.get('mode') ||
-        localStorage.getItem('google_auth_intent') ||
-        sessionStorage.getItem('googleAuthMode');
+        getGoogleOAuthIntent();
       // Email/password confirmation links have no OAuth intent — keep their behaviour.
       const isGoogleFlow = !!storedIntent;
       const intent = storedIntent || 'sign_up';
 
-      const clearIntent = () => {
-        sessionStorage.removeItem('googleAuthMode');
-        localStorage.removeItem('google_auth_intent');
-        localStorage.removeItem('google_auth_account_type');
-      };
+      const clearIntent = clearGoogleOAuthIntent;
 
       try {
         const { data: businessList } = await supabase
@@ -81,8 +77,7 @@ const AuthCallback = () => {
 
       // No Viralist profile exists for this authenticated user.
       const selectedType =
-        localStorage.getItem('google_auth_account_type') ||
-        localStorage.getItem('signupUserType') ||
+        getGoogleOAuthAccountType() ||
         (searchParams.get('type') === 'business' || searchParams.get('type') === 'influencer'
           ? searchParams.get('type')
           : null);

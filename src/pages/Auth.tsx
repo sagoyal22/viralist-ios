@@ -14,6 +14,7 @@ import { useToast } from '@/hooks/use-toast';
 import { trackLandingToSignupIntent } from '@/lib/analytics';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
 import { discardOrphanSession } from '@/lib/authCleanup';
+import { clearGoogleOAuthIntent, getGoogleOAuthAccountType, getGoogleOAuthIntent } from '@/lib/oauthIntent';
 
 const Auth = () => {
   const {
@@ -154,9 +155,8 @@ const Auth = () => {
         }
 
         // No Viralist profile exists for this authenticated user.
-        const googleIntent = localStorage.getItem('google_auth_intent');
-        const savedUserType =
-          localStorage.getItem('google_auth_account_type') || localStorage.getItem('signupUserType');
+        const googleIntent = getGoogleOAuthIntent();
+        const savedUserType = getGoogleOAuthAccountType();
         console.log('No profile found, saved user type:', savedUserType, 'intent:', googleIntent);
 
         if (googleIntent === 'sign_in' || !savedUserType) {
@@ -167,8 +167,7 @@ const Auth = () => {
         }
 
 
-        localStorage.removeItem('google_auth_intent');
-        localStorage.removeItem('google_auth_account_type');
+        clearGoogleOAuthIntent();
         localStorage.removeItem('signupUserType');
         if (savedUserType === 'business') {
           navigate('/business-signup');

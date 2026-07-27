@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
+import { getGoogleOAuthAccountType, getGoogleOAuthIntent } from '@/lib/oauthIntent';
 
 /**
  * Supabase sends the OAuth user back to the project's configured Site URL when the
@@ -21,7 +22,7 @@ const OAuthReturnGate = () => {
 
   useEffect(() => {
     if (forwardedRef.current) return;
-    const intent = localStorage.getItem('google_auth_intent');
+    const intent = getGoogleOAuthIntent();
 
     // Already on a flow page that knows how to handle the return.
     if (location.pathname.startsWith('/auth/callback')) return;
@@ -33,13 +34,14 @@ const OAuthReturnGate = () => {
     const search = new URLSearchParams(window.location.search);
 
     const hasTokens = !!hashParams.get('access_token') || !!search.get('code');
+    const hasFallbackHash = window.location.href.endsWith('#');
     const hasGoogleIdentity =
       user?.app_metadata?.provider === 'google' ||
       user?.identities?.some((identity) => identity.provider === 'google') === true;
 
-    if (!intent && !hasTokens) return;
+    if (!intent && !hasTokens && !(hasFallbackHash && hasGoogleIdentity)) return;
 
-    const accountType = localStorage.getItem('google_auth_account_type');
+    const accountType = getGoogleOAuthAccountType();
     const params = new URLSearchParams({ mode: intent || 'sign_in' });
     if (accountType) params.set('type', accountType);
     const code = search.get('code');
