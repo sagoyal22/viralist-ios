@@ -56,6 +56,7 @@ import GetStarted from "./pages/GetStarted";
 import SavedBusinesses from "./pages/SavedBusinesses";
 import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
 import RequireProfile from "./components/auth/RequireProfile";
+import OAuthReturnGate from "./components/auth/OAuthReturnGate";
 
 const queryClient = new QueryClient();
 
@@ -67,6 +68,7 @@ const App = () => (
       <AuthProvider>
         <BrowserRouter>
           <AnalyticsRouteTracker />
+          <OAuthReturnGate />
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/auth" element={<Auth />} />
