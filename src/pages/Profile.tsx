@@ -499,8 +499,8 @@ const Profile = () => {
               <div className="mt-3 divide-y divide-black/[0.035]">
                 {/* Instagram */}
                 <div className="flex items-center gap-3.5 py-3">
-                  <div className="w-10 h-10 rounded-[14px] bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm">
-                    <Instagram className="w-5 h-5 text-white" strokeWidth={2} />
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm">
+                    <Instagram className="w-[18px] h-[18px] text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-bold text-black tracking-tight">Instagram</p>
@@ -518,8 +518,8 @@ const Profile = () => {
 
                 {/* TikTok */}
                 <div className="flex items-center gap-3.5 py-3">
-                  <div className="w-10 h-10 rounded-[14px] bg-black flex items-center justify-center shrink-0 shadow-sm">
-                    <Music2 className="w-5 h-5 text-[#25F4EE]" strokeWidth={2} />
+                  <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shrink-0 shadow-sm">
+                    <Music2 className="w-[18px] h-[18px] text-[#25F4EE]" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-bold text-black tracking-tight">TikTok</p>
@@ -537,8 +537,8 @@ const Profile = () => {
 
                 {/* Email */}
                 <div className="flex items-center gap-3.5 py-3">
-                  <div className="w-10 h-10 rounded-[14px] bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-sm">
-                    <Mail className="w-5 h-5 text-white" strokeWidth={2} />
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-sm">
+                    <Mail className="w-[18px] h-[18px] text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-bold text-black tracking-tight">Email</p>
@@ -549,8 +549,8 @@ const Profile = () => {
 
                 {/* Tasks Completed */}
                 <div className="flex items-center gap-3.5 py-3">
-                  <div className="w-10 h-10 rounded-[14px] bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow-sm">
-                    <ClipboardCheck className="w-5 h-5 text-white" strokeWidth={2} />
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow-sm">
+                    <ClipboardCheck className="w-[18px] h-[18px] text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-bold text-black tracking-tight">Tasks Completed</p>
