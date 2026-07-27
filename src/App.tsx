@@ -55,6 +55,7 @@ import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
 import GetStarted from "./pages/GetStarted";
 import SavedBusinesses from "./pages/SavedBusinesses";
 import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
+import RequireProfile from "./components/auth/RequireProfile";
 
 const queryClient = new QueryClient();
 
@@ -77,14 +78,14 @@ const App = () => (
             <Route path="/unified-signup" element={<UnifiedSignup />} />
             
             <Route path="/verification" element={<Verification />} />
-            <Route path="/profile" element={<Profile />} />
+            <Route path="/profile" element={<RequireProfile><Profile /></RequireProfile>} />
             <Route path="/business-profile" element={<BusinessProfile />} />
-            <Route path="/rewards" element={<Rewards />} />
+            <Route path="/rewards" element={<RequireProfile><Rewards /></RequireProfile>} />
             <Route path="/influencer-signup" element={<InfluencerSignup />} />
             <Route path="/signup/influencer" element={<InfluencerSignup />} />
             <Route path="/pending-verification" element={<PendingVerification />} />
             <Route path="/businesses" element={<Businesses />} />
-            <Route path="/saved" element={<SavedBusinesses />} />
+            <Route path="/saved" element={<RequireProfile><SavedBusinesses /></RequireProfile>} />
             <Route path="/tasks/:taskId/submit" element={<TaskSubmission />} />
             <Route path="/qr/:businessId" element={<QRLanding />} />
             <Route path="/q/:token" element={<QRRedirect />} />

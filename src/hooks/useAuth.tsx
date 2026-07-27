@@ -117,7 +117,15 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       localStorage.removeItem('signupUserType');
     }
 
+    // Persist the intent across the OAuth round-trip. localStorage is used because
+    // some browsers open the OAuth return in a context where sessionStorage is lost.
     sessionStorage.setItem('googleAuthMode', mode);
+    localStorage.setItem('google_auth_intent', mode);
+    if (mode === 'sign_up' && intent) {
+      localStorage.setItem('google_auth_account_type', intent);
+    } else {
+      localStorage.removeItem('google_auth_account_type');
+    }
 
     const params = new URLSearchParams({ mode });
     if (intent) params.set('type', intent);
