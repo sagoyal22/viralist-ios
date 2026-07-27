@@ -331,9 +331,9 @@ const Profile = () => {
 
       {/* Mobile profile hero */}
       <div className="sm:hidden">
-        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-5 pb-9 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
-          {/* Top action buttons */}
-          <div className="flex justify-end gap-1.5">
+        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-4 pb-6 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
+          {/* Top action button */}
+          <div className="flex justify-end">
             <Link
               to="/rewards"
               className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
@@ -343,17 +343,17 @@ const Profile = () => {
             </Link>
           </div>
 
-          {/* Avatar + name centered */}
-          <div className="flex flex-col items-center text-center -mt-1">
-            <div className="relative">
+          {/* Avatar left, info right */}
+          <div className="flex items-center gap-4 mt-1">
+            <div className="relative shrink-0">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
                   alt={influencerData.full_name || 'Profile'}
-                  className="w-[80px] h-[80px] rounded-full object-cover border-4 border-white shadow-xl"
+                  className="w-[76px] h-[76px] rounded-full object-cover border-4 border-white shadow-xl"
                 />
               ) : (
-                <div className="w-[80px] h-[80px] rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
+                <div className="w-[76px] h-[76px] rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
                   <span className="text-2xl font-bold bg-gradient-to-br from-purple-600 to-pink-500 bg-clip-text text-transparent">
                     {(influencerData.full_name || influencerData.username || 'U')
                       .split(' ')
@@ -385,34 +385,37 @@ const Profile = () => {
               </label>
             </div>
 
-            <h1 className="mt-2.5 text-[22px] font-bricolage font-bold text-white leading-tight">
-              {influencerData.full_name || influencerData.username || 'Creator'}
-            </h1>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[20px] font-bricolage font-bold text-white leading-tight truncate">
+                {influencerData.full_name || influencerData.username || 'Creator'}
+              </h1>
 
-            {creatorLocation && (
-              <p className="mt-1 inline-flex items-center gap-1 text-[13px] text-white/85">
-                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                {creatorLocation}
-              </p>
-            )}
+              {creatorLocation && (
+                <p className="mt-0.5 inline-flex items-center gap-1 text-[13px] text-white/85">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{creatorLocation}</span>
+                </p>
+              )}
 
-            {bio && (
-              <p className="mt-1.5 max-w-[19rem] text-[13px] leading-snug text-white/90">
-                {bio}
-              </p>
-            )}
+              {bio && (
+                <p className="mt-1 text-[13px] leading-snug text-white/90 line-clamp-2">
+                  {bio}
+                </p>
+              )}
 
-            <button
-              type="button"
-              onClick={() => { setBioDraft(bio); setEditingBio(true); }}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-white/30 active:scale-95 transition min-h-[36px]"
-            >
-              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-              Edit Profile
-            </button>
+              <button
+                type="button"
+                onClick={() => { setBioDraft(bio); setEditingBio(true); }}
+                className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-white/30 active:scale-95 transition min-h-[36px]"
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                Edit Profile
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
 
       {/* Edit profile dialog */}
       <Dialog open={editingBio} onOpenChange={(o) => { if (!o) setEditingBio(false); }}>
