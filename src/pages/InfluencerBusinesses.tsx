@@ -68,7 +68,7 @@ const InfluencerBusinesses = () => {
           .from('influencers')
           .select('*')
           .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (influencerData) {
           setInfluencer(influencerData);

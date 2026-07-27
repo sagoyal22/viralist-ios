@@ -41,7 +41,7 @@ const StaffSetup = () => {
         .select('*, businesses(business_name)')
         .eq('invite_token', token!)
         .eq('status', 'invited')
-        .single();
+        .maybeSingle();
 
       if (fetchErr || !data) {
         setError('This invite link is invalid or has already been used.');

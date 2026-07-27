@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 
@@ -15,7 +15,10 @@ const OAuthReturnGate = () => {
   const navigate = useNavigate();
   const location = useLocation();
 
+  const forwardedRef = useRef(false);
+
   useEffect(() => {
+    if (forwardedRef.current) return;
     const intent = localStorage.getItem('google_auth_intent');
     if (!intent) return;
 
@@ -35,10 +38,12 @@ const OAuthReturnGate = () => {
     if (accountType) params.set('type', accountType);
     if (search.get('code')) params.set('code', search.get('code')!);
 
-    const forward = () =>
+    const forward = () => {
+      forwardedRef.current = true;
       navigate(`/auth/callback?${params.toString()}${hash ? `#${hash}` : ''}`, {
         replace: true,
       });
+    };
 
     if (hasTokens) {
       forward();
