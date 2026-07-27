@@ -6,7 +6,6 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Bookmark, MapPin } from 'lucide-react';
-import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 import { useSavedBusinesses } from '@/hooks/useSavedBusinesses';
 
 const SavedBusinesses = () => {
@@ -136,7 +135,6 @@ const SavedBusinesses = () => {
         )}
       </div>
 
-      <MobileBottomNavigation />
     </div>
   );
 };
