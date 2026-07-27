@@ -51,6 +51,7 @@ import StaffSetup from "./pages/StaffSetup";
 import StaffRedeem from "./pages/StaffRedeem";
 import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
 import GetStarted from "./pages/GetStarted";
+import SavedBusinesses from "./pages/SavedBusinesses";
 import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
 
 const queryClient = new QueryClient();
@@ -81,6 +82,7 @@ const App = () => (
             <Route path="/signup/influencer" element={<InfluencerSignup />} />
             <Route path="/pending-verification" element={<PendingVerification />} />
             <Route path="/businesses" element={<Businesses />} />
+            <Route path="/saved" element={<SavedBusinesses />} />
             <Route path="/tasks/:taskId/submit" element={<TaskSubmission />} />
             <Route path="/qr/:businessId" element={<QRLanding />} />
             <Route path="/q/:token" element={<QRRedirect />} />
