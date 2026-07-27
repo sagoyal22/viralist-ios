@@ -671,7 +671,7 @@ const Auth = () => {
                     </RadioGroup>
                   </div>
 
-                  <GoogleSignInButton onClick={() => handleGoogleAuth('sign_up')} loading={googleLoading || !accountType} />
+                  <GoogleSignInButton onClick={() => handleGoogleAuth('sign_up')} loading={googleLoading} disabled={!accountType} />
                   {!accountType && (
                     <p className="-mt-2 text-xs text-muted-foreground text-center">
                       Please choose whether you are joining as an Influencer or Business.
