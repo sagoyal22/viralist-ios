@@ -39,7 +39,11 @@ const OAuthReturnGate = () => {
       user?.app_metadata?.provider === 'google' ||
       user?.identities?.some((identity) => identity.provider === 'google') === true;
 
-    if (!intent && !hasTokens && !(hasFallbackHash && hasGoogleIdentity)) return;
+    // If Supabase dropped a signed-in Google user on a non-auth page, forward even with
+    // no stored intent: storage/cookies are origin-scoped and are lost whenever Supabase
+    // returns to the Site URL instead of the origin the user started on.
+    const strandedGoogleUser = hasGoogleIdentity && !location.pathname.startsWith('/auth');
+    if (!intent && !hasTokens && !strandedGoogleUser) return;
 
     const accountType = getGoogleOAuthAccountType();
     const params = new URLSearchParams({ mode: intent || 'sign_in' });
