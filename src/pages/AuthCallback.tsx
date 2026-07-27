@@ -106,10 +106,8 @@ const AuthCallback = () => {
             console.log('Auth callback success (hash) for user:', data.user.id, 'type:', userType);
             setSuccess(true);
             setLoading(false);
-            setTimeout(() => {
-              if (userType === 'business') navigate('/business-signup', { replace: true });
-              else navigate('/influencer-signup', { replace: true });
-            }, 400);
+            setTimeout(() => routeAfterAuth(data.user!.id, userType), 400);
+
             return;
           }
         }
