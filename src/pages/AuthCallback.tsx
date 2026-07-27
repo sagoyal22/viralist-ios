@@ -27,12 +27,20 @@ const AuthCallback = () => {
     const routeAfterAuth = async (userId: string, userType: string) => {
       // A Supabase session is NOT proof of a Viralist account: Google OAuth creates an
       // auth.users row for brand-new emails. Only an application profile counts.
+      // URL params win over storage: they survive an origin switch, storage does not.
       const storedIntent =
         searchParams.get('mode') ||
         getGoogleOAuthIntent();
       // Email/password confirmation links have no OAuth intent — keep their behaviour.
       const isGoogleFlow = !!storedIntent;
       const intent = storedIntent || 'sign_up';
+      console.log('[AuthCallback] resolving route', {
+        userId,
+        intentFromUrl: searchParams.get('mode'),
+        intentFromStorage: getGoogleOAuthIntent(),
+        typeFromUrl: searchParams.get('type'),
+        typeFromStorage: getGoogleOAuthAccountType(),
+      });
 
       const clearIntent = clearGoogleOAuthIntent;
 
