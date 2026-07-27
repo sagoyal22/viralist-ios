@@ -50,11 +50,9 @@ const RequireProfile = ({ children }: { children: React.ReactNode }) => {
         }
 
         // Authenticated but not a Viralist account — drop the session.
-        localStorage.removeItem('google_auth_intent');
-        localStorage.removeItem('google_auth_account_type');
-        localStorage.removeItem('signupUserType');
-        await supabase.auth.signOut();
+        await discardOrphanSession();
         navigate('/auth?tab=signup&reason=no_account', { replace: true });
+
       } catch (e) {
         console.error('Profile guard check failed:', e);
         if (!cancelled) {
