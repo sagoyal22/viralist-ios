@@ -103,17 +103,34 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return { error };
   };
 
-  const signInWithGoogle = async (accountType?: 'influencer' | 'business') => {
-    const intent = accountType || localStorage.getItem('signupUserType') || 'influencer';
-    localStorage.setItem('signupUserType', intent);
+  const signInWithGoogle = async (
+    accountType?: 'influencer' | 'business',
+    mode: 'sign_in' | 'sign_up' = 'sign_up'
+  ) => {
+    // Only a Google *sign up* carries an account-type intent. A Google *sign in*
+    // must resolve the account type from the user's existing profile.
+    let intent: string | null = null;
+    if (mode === 'sign_up') {
+      intent = accountType || localStorage.getItem('signupUserType') || 'influencer';
+      localStorage.setItem('signupUserType', intent);
+    } else {
+      localStorage.removeItem('signupUserType');
+    }
 
-    const redirectUrl = `${window.location.origin}/auth/callback?type=${intent}`;
+    sessionStorage.setItem('googleAuthMode', mode);
+
+    const params = new URLSearchParams({ mode });
+    if (intent) params.set('type', intent);
+    const redirectUrl = `${window.location.origin}/auth/callback?${params.toString()}`;
 
     try {
-      track('signup_started', { intent, provider: 'google' });
+      if (mode === 'sign_up') {
+        track('signup_started', { intent: intent || 'unknown', provider: 'google' });
+      }
     } catch (e) {
       console.warn('analytics google signin failed', e);
     }
+
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
@@ -124,6 +141,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     });
     return { error };
   };
+
 
   const signOut = async () => {
     try {

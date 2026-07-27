@@ -14,22 +14,24 @@ const GoogleIcon = () => (
 interface GoogleSignInButtonProps {
   onClick: () => void;
   loading?: boolean;
+  disabled?: boolean;
   label?: string;
 }
 
-const GoogleSignInButton = ({ onClick, loading, label = 'Continue with Google' }: GoogleSignInButtonProps) => {
+const GoogleSignInButton = ({ onClick, loading, disabled, label = 'Continue with Google' }: GoogleSignInButtonProps) => {
   return (
     <div className="space-y-4">
       <Button
         type="button"
         variant="outline"
         onClick={onClick}
-        disabled={loading}
-        className="w-full h-10 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-md flex items-center justify-center gap-2"
+        disabled={loading || disabled}
+        className="w-full h-10 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 font-medium rounded-md flex items-center justify-center gap-2 disabled:opacity-60"
       >
         {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
         <span>{loading ? 'Connecting...' : label}</span>
       </Button>
+
       <div className="relative">
         <div className="absolute inset-0 flex items-center">
           <span className="w-full border-t border-gray-200" />

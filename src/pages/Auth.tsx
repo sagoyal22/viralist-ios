@@ -32,7 +32,9 @@ const Auth = () => {
   const [awaitingVerification, setAwaitingVerification] = useState(false);
   const [awaitingBusinessVerification, setAwaitingBusinessVerification] = useState(false);
   const urlUserType = searchParams.get('type') as 'influencer' | 'business';
-  const [accountType, setAccountType] = useState<'influencer' | 'business'>(urlUserType || 'influencer');
+  const [accountType, setAccountType] = useState<'influencer' | 'business' | null>(urlUserType || null);
+  const [activeTab, setActiveTab] = useState<string>(searchParams.get('tab') === 'signup' ? 'signup' : 'signin');
+
   const [signInData, setSignInData] = useState({
     email: '',
     password: ''
@@ -50,6 +52,15 @@ const Auth = () => {
       localStorage.setItem('signupUserType', urlUserType);
     }
   }, [urlUserType]);
+
+  // Google sign-in with no matching Viralist account bounces back here
+  useEffect(() => {
+    if (searchParams.get('reason') === 'no_account') {
+      setActiveTab('signup');
+      setError('No Viralist account was found for this Google email. Please choose Influencer or Business and create an account first.');
+    }
+  }, [searchParams]);
+
 
   // Restore business verification state on mount
   useEffect(() => {
@@ -409,12 +420,17 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!accountType) {
+      setError('Please choose whether you are joining as an Influencer or Business.');
+      return;
+    }
     setLoading(true);
     setError('');
 
     // Save user type and onboarding step to localStorage before signup
     localStorage.setItem('signupUserType', accountType);
     localStorage.setItem('signupStep', 'step1');
+
 
     // Both business and influencer accounts use the same Supabase confirmation email flow
     const { error } = await signUp(signUpData.email, signUpData.password);
@@ -439,34 +455,45 @@ const Auth = () => {
     }
     setLoading(false);
   };
-  const handleGoogleAuth = async (type: 'influencer' | 'business') => {
+  const handleGoogleAuth = async (mode: 'sign_in' | 'sign_up') => {
     setError('');
     setSuccess('');
+    if (mode === 'sign_up' && !accountType) {
+      setError('Please choose whether you are joining as an Influencer or Business.');
+      return;
+    }
     setGoogleLoading(true);
     // Clear stale email/password 2FA flags so Google flow isn't blocked
     localStorage.removeItem('business_verification_in_progress');
     localStorage.removeItem('business_verification_email');
     localStorage.removeItem('business_verification_check');
-    const { error } = await signInWithGoogle(type);
+    const { error } = await signInWithGoogle(mode === 'sign_up' ? accountType! : undefined, mode);
     if (error) {
       setError(error.message || 'Google sign-in failed. Please try again.');
       setGoogleLoading(false);
     }
   };
+
   return <div className="min-h-screen bg-white flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">Welcome to Viralist</h1>
           <p className="text-gray-600">
-            {accountType === 'business' ? 'Join as a business and connect with influencers' : 'Start as an influencer and earn rewards'}
+            {accountType === 'business'
+              ? 'Join as a business and connect with influencers'
+              : accountType === 'influencer'
+                ? 'Start as an influencer and earn rewards'
+                : 'Sign in to your account or create a new one'}
           </p>
+
         </div>
 
-        <Tabs defaultValue="signin" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-white/80 backdrop-blur-sm">
             <TabsTrigger value="signin" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign In</TabsTrigger>
-            <TabsTrigger value="signup" onClick={() => trackLandingToSignupIntent({ intent: accountType, source: 'auth_tab_click' })} className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign Up</TabsTrigger>
+            <TabsTrigger value="signup" onClick={() => trackLandingToSignupIntent({ intent: accountType || 'unknown', source: 'auth_tab_click' })} className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign Up</TabsTrigger>
+
           </TabsList>
           
           {/* Verification flows or regular signin */}
@@ -561,7 +588,8 @@ const Auth = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <GoogleSignInButton onClick={() => handleGoogleAuth(accountType)} loading={googleLoading} />
+                  <GoogleSignInButton onClick={() => handleGoogleAuth('sign_in')} loading={googleLoading} />
+
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="signin-email">Email</Label>
@@ -625,7 +653,7 @@ const Auth = () => {
                   {/* Account Type Selection */}
                   <div className="space-y-3">
                     <Label>I want to join as:</Label>
-                    <RadioGroup value={accountType} onValueChange={value => setAccountType(value as 'influencer' | 'business')} className="flex flex-col space-y-2">
+                    <RadioGroup value={accountType ?? ''} onValueChange={value => { setAccountType(value as 'influencer' | 'business'); setError(''); }} className="flex flex-col space-y-2">
                       <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
                         <RadioGroupItem value="influencer" id="influencer" />
                         <div className="flex items-center space-x-2">
@@ -649,7 +677,13 @@ const Auth = () => {
                     </RadioGroup>
                   </div>
 
-                  <GoogleSignInButton onClick={() => handleGoogleAuth(accountType)} loading={googleLoading} />
+                  <GoogleSignInButton onClick={() => handleGoogleAuth('sign_up')} loading={googleLoading} disabled={!accountType} />
+                  {!accountType && (
+                    <p className="-mt-2 text-xs text-muted-foreground text-center">
+                      Please choose whether you are joining as an Influencer or Business.
+                    </p>
+                  )}
+
 
 
 
@@ -689,9 +723,10 @@ const Auth = () => {
                       <AlertDescription className="text-green-800">{success}</AlertDescription>
                     </Alert>}
                   </>}
-                  <Button type="submit" size="lg" className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading}>
-                    {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
+                  <Button type="submit" size="lg" className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full disabled:opacity-60" disabled={loading || !accountType}>
+                    {loading ? 'Creating Account...' : !accountType ? 'Create Account' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
                   </Button>
+
                 </form>
               </CardContent>
             </Card>
