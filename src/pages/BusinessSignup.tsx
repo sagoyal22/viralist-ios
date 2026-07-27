@@ -79,7 +79,7 @@ const BusinessSignup = () => {
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [user, authLoading]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
