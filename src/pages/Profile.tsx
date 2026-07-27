@@ -29,11 +29,16 @@ import {
   Camera,
   Loader2,
   Check,
-  X
+  X,
+  ChevronRight,
+  MapPin
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
+import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
+
 
 interface TaskSubmission {
   id: string;
