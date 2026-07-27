@@ -17,10 +17,19 @@ const AuthCallback = () => {
     // Route the user based on any existing profile so returning users (e.g. Google
     // sign-in) never restart onboarding. New users fall back to the signup flows.
     const routeAfterAuth = async (userId: string, userType: string) => {
-      // 'sign_in' means the user came from the Sign In tab via Google: they must
-      // already have a Viralist profile, otherwise we refuse to create one.
-      const mode =
-        searchParams.get('mode') || sessionStorage.getItem('googleAuthMode') || 'sign_up';
+      // A Supabase session is NOT proof of a Viralist account: Google OAuth creates an
+      // auth.users row for brand-new emails. Only an application profile counts.
+      const intent =
+        searchParams.get('mode') ||
+        localStorage.getItem('google_auth_intent') ||
+        sessionStorage.getItem('googleAuthMode') ||
+        'sign_in';
+
+      const clearIntent = () => {
+        sessionStorage.removeItem('googleAuthMode');
+        localStorage.removeItem('google_auth_intent');
+        localStorage.removeItem('google_auth_account_type');
+      };
 
       try {
         const { data: businessList } = await supabase
@@ -30,7 +39,7 @@ const AuthCallback = () => {
           .order('created_at', { ascending: true })
           .limit(1);
         if (businessList && businessList[0]) {
-          sessionStorage.removeItem('googleAuthMode');
+          clearIntent();
           navigate(`/business/${businessList[0].id}/dashboard`, { replace: true });
           return;
         }
@@ -42,7 +51,7 @@ const AuthCallback = () => {
           .eq('status', 'active')
           .maybeSingle();
         if (staffData) {
-          sessionStorage.removeItem('googleAuthMode');
+          clearIntent();
           navigate('/staff/redeem', { replace: true });
           return;
         }
@@ -53,7 +62,7 @@ const AuthCallback = () => {
           .eq('user_id', userId)
           .maybeSingle();
         if (influencerData) {
-          sessionStorage.removeItem('googleAuthMode');
+          clearIntent();
           navigate('/businesses', { replace: true });
           return;
         }
@@ -61,12 +70,20 @@ const AuthCallback = () => {
         console.error('Error resolving profile after auth callback:', e);
       }
 
-      sessionStorage.removeItem('googleAuthMode');
+      // No Viralist profile exists for this authenticated user.
+      const selectedType =
+        localStorage.getItem('google_auth_account_type') ||
+        localStorage.getItem('signupUserType') ||
+        (searchParams.get('type') === 'business' || searchParams.get('type') === 'influencer'
+          ? searchParams.get('type')
+          : null);
 
-      // No profile yet
-      if (mode === 'sign_in') {
-        // Never start onboarding from the Sign In tab — drop the temp session and
-        // send the user back to Sign Up to pick an account type.
+      const isExplicitSignUp = intent === 'sign_up' && !!selectedType;
+
+      if (!isExplicitSignUp) {
+        // Sign-in (or ambiguous) with no profile: never onboard, never default to
+        // influencer. Drop the temporary session and bounce to Sign Up.
+        clearIntent();
         localStorage.removeItem('signupUserType');
         try {
           await supabase.auth.signOut();
@@ -77,10 +94,12 @@ const AuthCallback = () => {
         return;
       }
 
-      // Sign-up flow -> existing onboarding
-      if (userType === 'business') navigate('/business-signup', { replace: true });
+      // Explicit sign-up with a chosen role -> existing onboarding
+      clearIntent();
+      if (selectedType === 'business') navigate('/business-signup', { replace: true });
       else navigate('/influencer-signup', { replace: true });
     };
+
 
 
     const handleAuthCallback = async () => {
