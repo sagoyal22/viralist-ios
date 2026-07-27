@@ -207,10 +207,23 @@ const Businesses = () => {
             <Card 
               key={business.id} 
               onClick={() => navigate(`/business/${business.id}/tasks`)}
-              className="group overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 cursor-pointer
+              className="group relative overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 cursor-pointer
                 flex flex-row sm:flex-col max-w-[380px] mx-auto w-full"
             >
+              <button
+                onClick={(e) => { e.stopPropagation(); toggleSaved(business.id); }}
+                aria-label={isSaved(business.id) ? 'Remove from saved' : 'Save business'}
+                aria-pressed={isSaved(business.id)}
+                className="absolute top-2 right-2 z-10 w-9 h-9 min-w-[36px] rounded-full bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center active:scale-95 transition-transform"
+              >
+                <Bookmark
+                  className={isSaved(business.id) ? 'w-[18px] h-[18px] text-purple-600' : 'w-[18px] h-[18px] text-gray-500'}
+                  fill={isSaved(business.id) ? 'currentColor' : 'none'}
+                />
+              </button>
+
               {/* Image — square thumbnail on mobile, banner on desktop */}
+
               <div className="w-[110px] h-[110px] sm:w-full sm:h-36 lg:h-44 overflow-hidden bg-gray-50 flex-shrink-0 rounded-l-2xl sm:rounded-l-none sm:rounded-t-2xl">
                 {business.logo_url ? (
                   <img 
