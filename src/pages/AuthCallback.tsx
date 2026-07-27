@@ -82,7 +82,9 @@ const AuthCallback = () => {
 
       const isExplicitSignUp = intent === 'sign_up' && !!selectedType;
 
-      if (!isExplicitSignUp) {
+      const isExplicitSignUp = intent === 'sign_up' && (!isGoogleFlow || !!selectedType);
+
+      if (isGoogleFlow && !isExplicitSignUp) {
         // Sign-in (or ambiguous) with no profile: never onboard, never default to
         // influencer. Drop the temporary session and bounce to Sign Up.
         clearIntent();
