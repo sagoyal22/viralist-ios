@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { CheckCircle, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { track, trackOnce } from '@/lib/analytics';
+import { discardOrphanSession } from '@/lib/authCleanup';
+
 
 const AuthCallback = () => {
   const navigate = useNavigate();
@@ -85,17 +87,12 @@ const AuthCallback = () => {
 
       if (isGoogleFlow && !isExplicitSignUp) {
         // Sign-in (or ambiguous) with no profile: never onboard, never default to
-        // influencer. Drop the temporary session and bounce to Sign Up.
-        clearIntent();
-        localStorage.removeItem('signupUserType');
-        try {
-          await supabase.auth.signOut();
-        } catch (e) {
-          console.warn('Sign out of unregistered Google session failed', e);
-        }
+        // influencer. Delete the orphan auth user and bounce to Sign Up.
+        await discardOrphanSession();
         navigate('/auth?tab=signup&reason=no_account', { replace: true });
         return;
       }
+
 
       // Explicit sign-up with a chosen role -> existing onboarding
       clearIntent();

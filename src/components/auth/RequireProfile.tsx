@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import { Loader2 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { discardOrphanSession } from '@/lib/authCleanup';
+
 
 /**
  * Guards routes that require a real Viralist account. A Supabase session alone is
@@ -50,11 +52,9 @@ const RequireProfile = ({ children }: { children: React.ReactNode }) => {
         }
 
         // Authenticated but not a Viralist account — drop the session.
-        localStorage.removeItem('google_auth_intent');
-        localStorage.removeItem('google_auth_account_type');
-        localStorage.removeItem('signupUserType');
-        await supabase.auth.signOut();
+        await discardOrphanSession();
         navigate('/auth?tab=signup&reason=no_account', { replace: true });
+
       } catch (e) {
         console.error('Profile guard check failed:', e);
         if (!cancelled) {

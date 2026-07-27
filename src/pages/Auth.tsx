@@ -13,6 +13,8 @@ import { User, Building2, Shield, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { trackLandingToSignupIntent } from '@/lib/analytics';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
+import { discardOrphanSession } from '@/lib/authCleanup';
+
 const Auth = () => {
   const {
     user,
@@ -159,13 +161,11 @@ const Auth = () => {
 
         if (googleIntent === 'sign_in' || !savedUserType) {
           // Never onboard automatically and never default to Influencer.
-          localStorage.removeItem('google_auth_intent');
-          localStorage.removeItem('google_auth_account_type');
-          localStorage.removeItem('signupUserType');
-          await supabase.auth.signOut();
+          await discardOrphanSession();
           navigate('/auth?tab=signup&reason=no_account', { replace: true });
           return;
         }
+
 
         localStorage.removeItem('google_auth_intent');
         localStorage.removeItem('google_auth_account_type');
