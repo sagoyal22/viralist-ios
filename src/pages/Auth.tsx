@@ -25,6 +25,7 @@ const Auth = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [success, setSuccess] = useState('');
   const [isAdminLogin, setIsAdminLogin] = useState(false);
   const [verificationCode, setVerificationCode] = useState('');
