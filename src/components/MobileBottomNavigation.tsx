@@ -42,11 +42,14 @@ const MobileBottomNavigation = () => {
           return (
             <button
               key={item.key}
-              onClick={() => navigate(item.path)}
+              onClick={() => {
+                if (!active) navigate(item.path);
+              }}
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
-              className="flex-1 basis-0 min-w-[44px] min-h-[64px] px-1 py-1 touch-manipulation flex flex-col items-center justify-end gap-1 transition-transform duration-150 active:scale-95"
+              className="flex-1 basis-0 min-w-[44px] min-h-[64px] px-1 py-1 touch-manipulation select-none outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] flex flex-col items-center justify-end gap-1 transition-transform duration-150 active:scale-95"
             >
+
 
               <span
                 className={cn(
