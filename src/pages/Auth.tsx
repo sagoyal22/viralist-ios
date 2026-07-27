@@ -439,6 +439,20 @@ const Auth = () => {
     }
     setLoading(false);
   };
+  const handleGoogleAuth = async (type: 'influencer' | 'business') => {
+    setError('');
+    setSuccess('');
+    setGoogleLoading(true);
+    // Clear stale email/password 2FA flags so Google flow isn't blocked
+    localStorage.removeItem('business_verification_in_progress');
+    localStorage.removeItem('business_verification_email');
+    localStorage.removeItem('business_verification_check');
+    const { error } = await signInWithGoogle(type);
+    if (error) {
+      setError(error.message || 'Google sign-in failed. Please try again.');
+      setGoogleLoading(false);
+    }
+  };
   return <div className="min-h-screen bg-white flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
