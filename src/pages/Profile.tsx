@@ -331,9 +331,9 @@ const Profile = () => {
 
       {/* Mobile profile hero */}
       <div className="sm:hidden">
-        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-20 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
+        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-5 pb-9 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
           {/* Top action buttons */}
-          <div className="flex justify-end gap-1.5 mb-4">
+          <div className="flex justify-end gap-1.5">
             <Link
               to="/businesses"
               className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
@@ -350,17 +350,17 @@ const Profile = () => {
           </div>
 
           {/* Avatar + name centered */}
-          <div className="flex flex-col items-center text-center">
+          <div className="flex flex-col items-center text-center -mt-1">
             <div className="relative">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
                   alt={influencerData.full_name || 'Profile'}
-                  className="w-24 h-24 rounded-full object-cover border-4 border-white shadow-xl"
+                  className="w-[80px] h-[80px] rounded-full object-cover border-4 border-white shadow-xl"
                 />
               ) : (
-                <div className="w-24 h-24 rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
-                  <span className="text-3xl font-bold bg-gradient-to-br from-purple-600 to-pink-500 bg-clip-text text-transparent">
+                <div className="w-[80px] h-[80px] rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
+                  <span className="text-2xl font-bold bg-gradient-to-br from-purple-600 to-pink-500 bg-clip-text text-transparent">
                     {(influencerData.full_name || influencerData.username || 'U')
                       .split(' ')
                       .map((n: string) => n[0])
@@ -372,13 +372,13 @@ const Profile = () => {
               )}
               <label
                 htmlFor="avatar-upload-mobile"
-                className="absolute bottom-0 right-0 w-8 h-8 rounded-full bg-white shadow-md border border-black/5 flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition"
+                className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-white shadow-md border border-black/5 flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition"
                 aria-label="Change profile photo"
               >
                 {uploadingAvatar ? (
-                  <Loader2 className="w-4 h-4 text-purple-600 animate-spin" />
+                  <Loader2 className="w-3.5 h-3.5 text-purple-600 animate-spin" />
                 ) : (
-                  <Camera className="w-4 h-4 text-purple-600" />
+                  <Camera className="w-3.5 h-3.5 text-purple-600" />
                 )}
                 <input
                   id="avatar-upload-mobile"
@@ -390,61 +390,75 @@ const Profile = () => {
                 />
               </label>
             </div>
-            <h1 className="mt-3 text-2xl font-bricolage font-bold text-white leading-tight">
+
+            <h1 className="mt-2.5 text-[22px] font-bricolage font-bold text-white leading-tight">
               {influencerData.full_name || influencerData.username || 'Creator'}
             </h1>
 
-            {/* Bio */}
-            <div className="mt-2 w-full max-w-xs">
-              {editingBio ? (
-                <div className="flex flex-col items-center gap-2">
-                  <Textarea
-                    value={bioDraft}
-                    onChange={(e) => setBioDraft(e.target.value.slice(0, 150))}
-                    placeholder="Tell people about yourself..."
-                    rows={2}
-                    maxLength={150}
-                    className="w-full text-sm bg-white/95 text-gray-900 border-0 rounded-xl resize-none focus-visible:ring-2 focus-visible:ring-white"
-                  />
-                  <div className="flex items-center justify-between w-full">
-                    <span className="text-[11px] text-white/80">{bioDraft.length}/150</span>
-                    <div className="flex gap-1.5">
-                      <button
-                        onClick={() => { setEditingBio(false); setBioDraft(bio); }}
-                        className="rounded-full px-3 py-1 text-xs font-semibold text-white bg-white/20 backdrop-blur-sm active:scale-95"
-                        type="button"
-                      >
-                        <X className="w-3.5 h-3.5" />
-                      </button>
-                      <button
-                        onClick={handleSaveBio}
-                        disabled={savingBio}
-                        className="rounded-full px-3 py-1 text-xs font-semibold text-purple-700 bg-white active:scale-95 disabled:opacity-60 flex items-center gap-1"
-                        type="button"
-                      >
-                        {savingBio ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Check className="w-3.5 h-3.5" />}
-                        Save
-                      </button>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                <button
-                  type="button"
-                  onClick={() => { setBioDraft(bio); setEditingBio(true); }}
-                  className="group inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/15 backdrop-blur-sm text-white/90 hover:bg-white/25 active:scale-95 transition text-sm max-w-full"
-                >
-                  <span className="truncate font-bricolage">
-                    {bio ? bio : 'Add a bio…'}
-                  </span>
-                  <Pencil className="w-3 h-3 opacity-80 flex-shrink-0" />
-                </button>
-              )}
-            </div>
+            {creatorLocation && (
+              <p className="mt-1 inline-flex items-center gap-1 text-[13px] text-white/85">
+                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
+                {creatorLocation}
+              </p>
+            )}
+
+            {bio && (
+              <p className="mt-1.5 max-w-[19rem] text-[13px] leading-snug text-white/90">
+                {bio}
+              </p>
+            )}
+
+            <button
+              type="button"
+              onClick={() => { setBioDraft(bio); setEditingBio(true); }}
+              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-white/30 active:scale-95 transition min-h-[36px]"
+            >
+              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+              Edit Profile
+            </button>
           </div>
         </div>
-
       </div>
+
+      {/* Edit profile dialog */}
+      <Dialog open={editingBio} onOpenChange={(o) => { if (!o) setEditingBio(false); }}>
+        <DialogContent className="max-w-[calc(100vw-2.5rem)] sm:max-w-md rounded-3xl">
+          <DialogHeader>
+            <DialogTitle className="font-bricolage">Edit Profile</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <Label htmlFor="bio-input" className="text-sm">Bio</Label>
+            <Textarea
+              id="bio-input"
+              value={bioDraft}
+              onChange={(e) => setBioDraft(e.target.value.slice(0, 150))}
+              placeholder="Tell people about yourself..."
+              rows={3}
+              maxLength={150}
+              className="resize-none rounded-2xl"
+            />
+            <p className="text-[11px] text-black/40 text-right">{bioDraft.length}/150</p>
+          </div>
+          <div className="flex gap-2">
+            <Button
+              variant="outline"
+              className="flex-1 rounded-full"
+              onClick={() => { setEditingBio(false); setBioDraft(bio); }}
+            >
+              Cancel
+            </Button>
+            <Button
+              onClick={handleSaveBio}
+              disabled={savingBio}
+              className="flex-1 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white"
+            >
+              {savingBio ? <Loader2 className="w-4 h-4 animate-spin" /> : 'Save'}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+
 
       {/* Desktop header */}
       <div className="hidden sm:block max-w-6xl mx-auto px-4 pt-12">
