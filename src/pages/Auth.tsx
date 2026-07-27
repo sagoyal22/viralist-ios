@@ -159,13 +159,11 @@ const Auth = () => {
 
         if (googleIntent === 'sign_in' || !savedUserType) {
           // Never onboard automatically and never default to Influencer.
-          localStorage.removeItem('google_auth_intent');
-          localStorage.removeItem('google_auth_account_type');
-          localStorage.removeItem('signupUserType');
-          await supabase.auth.signOut();
+          await discardOrphanSession();
           navigate('/auth?tab=signup&reason=no_account', { replace: true });
           return;
         }
+
 
         localStorage.removeItem('google_auth_intent');
         localStorage.removeItem('google_auth_account_type');
