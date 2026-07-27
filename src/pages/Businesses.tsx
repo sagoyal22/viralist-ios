@@ -16,7 +16,7 @@ const TASK_FILTERS: FilterChipOption[] = [
   { id: 'all', label: 'All' },
   { id: 'story', label: 'Story' },
   { id: 'reel', label: 'Reel' },
-  { id: 'tiktok', label: 'TikTok' },
+  
 ];
 
 const matchesTaskFilter = (task: any, filter: string) => {
