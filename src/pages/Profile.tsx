@@ -31,7 +31,9 @@ import {
   Check,
   X,
   ChevronRight,
-  MapPin
+  MapPin,
+  ClipboardCheck
+
 } from 'lucide-react';
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
@@ -331,9 +333,9 @@ const Profile = () => {
 
       {/* Mobile profile hero */}
       <div className="sm:hidden">
-        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-5 pb-9 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
-          {/* Top action buttons */}
-          <div className="flex justify-end gap-1.5">
+        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-4 pb-6 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
+          {/* Top action button */}
+          <div className="flex justify-end">
             <Link
               to="/rewards"
               className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
@@ -343,17 +345,17 @@ const Profile = () => {
             </Link>
           </div>
 
-          {/* Avatar + name centered */}
-          <div className="flex flex-col items-center text-center -mt-1">
-            <div className="relative">
+          {/* Avatar left, info right */}
+          <div className="flex items-center gap-4 mt-1">
+            <div className="relative shrink-0">
               {avatarUrl ? (
                 <img
                   src={avatarUrl}
                   alt={influencerData.full_name || 'Profile'}
-                  className="w-[80px] h-[80px] rounded-full object-cover border-4 border-white shadow-xl"
+                  className="w-[76px] h-[76px] rounded-full object-cover border-4 border-white shadow-xl"
                 />
               ) : (
-                <div className="w-[80px] h-[80px] rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
+                <div className="w-[76px] h-[76px] rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
                   <span className="text-2xl font-bold bg-gradient-to-br from-purple-600 to-pink-500 bg-clip-text text-transparent">
                     {(influencerData.full_name || influencerData.username || 'U')
                       .split(' ')
@@ -385,34 +387,37 @@ const Profile = () => {
               </label>
             </div>
 
-            <h1 className="mt-2.5 text-[22px] font-bricolage font-bold text-white leading-tight">
-              {influencerData.full_name || influencerData.username || 'Creator'}
-            </h1>
+            <div className="min-w-0 flex-1">
+              <h1 className="text-[20px] font-bricolage font-bold text-white leading-tight truncate">
+                {influencerData.full_name || influencerData.username || 'Creator'}
+              </h1>
 
-            {creatorLocation && (
-              <p className="mt-1 inline-flex items-center gap-1 text-[13px] text-white/85">
-                <MapPin className="w-3.5 h-3.5" aria-hidden="true" />
-                {creatorLocation}
-              </p>
-            )}
+              {creatorLocation && (
+                <p className="mt-0.5 inline-flex items-center gap-1 text-[13px] text-white/85">
+                  <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span className="truncate">{creatorLocation}</span>
+                </p>
+              )}
 
-            {bio && (
-              <p className="mt-1.5 max-w-[19rem] text-[13px] leading-snug text-white/90">
-                {bio}
-              </p>
-            )}
+              {bio && (
+                <p className="mt-1 text-[13px] leading-snug text-white/90 line-clamp-2">
+                  {bio}
+                </p>
+              )}
 
-            <button
-              type="button"
-              onClick={() => { setBioDraft(bio); setEditingBio(true); }}
-              className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-white/30 active:scale-95 transition min-h-[36px]"
-            >
-              <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-              Edit Profile
-            </button>
+              <button
+                type="button"
+                onClick={() => { setBioDraft(bio); setEditingBio(true); }}
+                className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-white/30 active:scale-95 transition min-h-[36px]"
+              >
+                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
+                Edit Profile
+              </button>
+            </div>
           </div>
         </div>
       </div>
+
 
       {/* Edit profile dialog */}
       <Dialog open={editingBio} onOpenChange={(o) => { if (!o) setEditingBio(false); }}>
@@ -491,70 +496,71 @@ const Profile = () => {
                 Manage the social accounts connected to your creator profile.
               </p>
 
-              <div className="mt-5 divide-y divide-black/[0.04]">
+              <div className="mt-5 divide-y divide-black/[0.035]">
                 {/* Instagram */}
-                <div className="flex items-center gap-4 py-4">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-pink-100 to-purple-100 flex items-center justify-center shrink-0">
-                    <Instagram className="w-[18px] h-[18px] text-pink-500" />
+                <div className="flex items-center gap-5 py-[18px]">
+                  <div className="w-12 h-12 rounded-[18px] bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm">
+                    <Instagram className="w-6 h-6 text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-black">Instagram</p>
-                    <p className="text-sm text-black/50 truncate">
+                    <p className="text-[15px] font-bold text-black tracking-tight">Instagram</p>
+                    <p className="text-sm text-black/40 truncate mt-0.5">
                       {influencerData.instagram_handle ? `@${influencerData.instagram_handle}` : 'Not connected'}
                     </p>
                   </div>
                   {influencerData.instagram_handle && (
-                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2.5 py-1">
-                      Connected <Check className="w-3 h-3" />
+                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-600 text-[11px] font-semibold px-3 py-1.5">
+                      <Check className="w-3 h-3" strokeWidth={3} /> Connected
                     </span>
                   )}
-                  <ChevronRight className="w-4 h-4 text-black/20 shrink-0" />
+                  <ChevronRight className="w-[18px] h-[18px] text-black/15 shrink-0" strokeWidth={2.5} />
                 </div>
 
                 {/* TikTok */}
-                <div className="flex items-center gap-4 py-4">
-                  <div className="w-10 h-10 rounded-2xl bg-gray-900 flex items-center justify-center shrink-0">
-                    <Music2 className="w-[18px] h-[18px] text-white" />
+                <div className="flex items-center gap-5 py-[18px]">
+                  <div className="w-12 h-12 rounded-[18px] bg-black flex items-center justify-center shrink-0 shadow-sm">
+                    <Music2 className="w-6 h-6 text-[#25F4EE]" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-black">TikTok</p>
-                    <p className="text-sm text-black/50 truncate">
+                    <p className="text-[15px] font-bold text-black tracking-tight">TikTok</p>
+                    <p className="text-sm text-black/40 truncate mt-0.5">
                       {influencerData.tiktok_handle ? `@${influencerData.tiktok_handle}` : 'Not connected'}
                     </p>
                   </div>
                   {influencerData.tiktok_handle && (
-                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-50 text-emerald-700 text-[11px] font-semibold px-2.5 py-1">
-                      Connected <Check className="w-3 h-3" />
+                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-600 text-[11px] font-semibold px-3 py-1.5">
+                      <Check className="w-3 h-3" strokeWidth={3} /> Connected
                     </span>
                   )}
-                  <ChevronRight className="w-4 h-4 text-black/20 shrink-0" />
+                  <ChevronRight className="w-[18px] h-[18px] text-black/15 shrink-0" strokeWidth={2.5} />
                 </div>
 
                 {/* Email */}
-                <div className="flex items-center gap-4 py-4">
-                  <div className="w-10 h-10 rounded-2xl bg-gray-100 flex items-center justify-center shrink-0">
-                    <Mail className="w-[18px] h-[18px] text-gray-500" />
+                <div className="flex items-center gap-5 py-[18px]">
+                  <div className="w-12 h-12 rounded-[18px] bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-sm">
+                    <Mail className="w-6 h-6 text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-black">Email</p>
-                    <p className="text-sm text-black/50 truncate">{influencerData.email || user?.email}</p>
+                    <p className="text-[15px] font-bold text-black tracking-tight">Email</p>
+                    <p className="text-sm text-black/40 truncate mt-0.5">{influencerData.email || user?.email}</p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-black/20 shrink-0" />
+                  <ChevronRight className="w-[18px] h-[18px] text-black/15 shrink-0" strokeWidth={2.5} />
                 </div>
 
                 {/* Tasks Completed */}
-                <div className="flex items-center gap-4 py-4">
-                  <div className="w-10 h-10 rounded-2xl bg-gradient-to-br from-purple-100 to-orange-100 flex items-center justify-center shrink-0">
-                    <Sparkles className="w-[18px] h-[18px] text-purple-600" />
+                <div className="flex items-center gap-5 py-[18px]">
+                  <div className="w-12 h-12 rounded-[18px] bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow-sm">
+                    <ClipboardCheck className="w-6 h-6 text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-semibold text-black">Tasks Completed</p>
-                    <p className="text-sm text-black/50">
+                    <p className="text-[15px] font-bold text-black tracking-tight">Tasks Completed</p>
+                    <p className="text-sm text-black/40 mt-0.5">
                       {completedTaskCount} {completedTaskCount === 1 ? 'task' : 'tasks'}
                     </p>
                   </div>
                 </div>
               </div>
+
             </CardContent>
           </Card>
 
