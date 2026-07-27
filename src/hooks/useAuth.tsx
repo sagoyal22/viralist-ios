@@ -124,10 +124,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const redirectUrl = `${window.location.origin}/auth/callback?${params.toString()}`;
 
     try {
-      track(mode === 'sign_up' ? 'signup_started' : 'login_started', {
+      track('signup_started', {
         intent: intent || 'unknown',
         provider: 'google',
+        mode,
       });
+
     } catch (e) {
       console.warn('analytics google signin failed', e);
     }
