@@ -648,7 +648,7 @@ const Auth = () => {
                   {/* Account Type Selection */}
                   <div className="space-y-3">
                     <Label>I want to join as:</Label>
-                    <RadioGroup value={accountType} onValueChange={value => setAccountType(value as 'influencer' | 'business')} className="flex flex-col space-y-2">
+                    <RadioGroup value={accountType ?? ''} onValueChange={value => { setAccountType(value as 'influencer' | 'business'); setError(''); }} className="flex flex-col space-y-2">
                       <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
                         <RadioGroupItem value="influencer" id="influencer" />
                         <div className="flex items-center space-x-2">
@@ -718,9 +718,10 @@ const Auth = () => {
                       <AlertDescription className="text-green-800">{success}</AlertDescription>
                     </Alert>}
                   </>}
-                  <Button type="submit" size="lg" className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full" disabled={loading}>
-                    {loading ? 'Creating Account...' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
+                  <Button type="submit" size="lg" className="w-full bg-gradient-to-r from-purple-500 to-pink-500 hover:from-purple-600 hover:to-pink-600 text-white font-medium px-8 py-4 transition-all duration-300 shadow-lg hover:shadow-xl rounded-full disabled:opacity-60" disabled={loading || !accountType}>
+                    {loading ? 'Creating Account...' : !accountType ? 'Create Account' : `Create ${accountType === 'business' ? 'Business' : 'Influencer'} Account`}
                   </Button>
+
                 </form>
               </CardContent>
             </Card>
