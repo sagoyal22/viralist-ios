@@ -480,8 +480,13 @@ const Auth = () => {
           
           <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">Welcome to Viralist</h1>
           <p className="text-gray-600">
-            {accountType === 'business' ? 'Join as a business and connect with influencers' : 'Start as an influencer and earn rewards'}
+            {accountType === 'business'
+              ? 'Join as a business and connect with influencers'
+              : accountType === 'influencer'
+                ? 'Start as an influencer and earn rewards'
+                : 'Sign in to your account or create a new one'}
           </p>
+
         </div>
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
