@@ -122,10 +122,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // cookie, so the fallback still works if Supabase returns to `/` or `/#`.
     persistGoogleOAuthIntent(mode, intent as 'influencer' | 'business' | null);
 
-    // Keep the Supabase redirect allow-list simple and exact. The OAuth mode/type
-    // are already persisted in localStorage before leaving the app, so the callback
-    // does not need query params that can cause Supabase to fall back to Site URL.
-    const redirectUrl = `${window.location.origin}/auth/callback`;
+    // Carry the intent in the URL itself. localStorage/cookies are ORIGIN-scoped, so if
+    // Supabase bounces the user to the Site URL (a different origin than where they
+    // clicked), the stored intent is invisible and routing silently dies. Query params
+    // on redirectTo survive that because Supabase preserves them (allow-list entries
+    // match on prefix / wildcard).
+    const callbackParams = new URLSearchParams({ mode });
+    if (mode === 'sign_up' && intent) callbackParams.set('type', intent);
+    const redirectUrl = `${window.location.origin}/auth/callback?${callbackParams.toString()}`;
 
     // Diagnostic: this exact string must be whitelisted in Supabase → Auth → URL Configuration → Redirect URLs
     console.log('[GoogleOAuth] redirectTo:', redirectUrl);

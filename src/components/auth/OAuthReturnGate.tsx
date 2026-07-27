@@ -39,7 +39,20 @@ const OAuthReturnGate = () => {
       user?.app_metadata?.provider === 'google' ||
       user?.identities?.some((identity) => identity.provider === 'google') === true;
 
-    if (!intent && !hasTokens && !(hasFallbackHash && hasGoogleIdentity)) return;
+    // If Supabase dropped a signed-in Google user on the homepage with the bare `#`
+    // fallback, forward even when no intent is readable: storage/cookies are
+    // origin-scoped and get lost whenever Supabase returns to the Site URL instead of
+    // the origin the user started the flow on. Scoped to `/#` so normal browsing by a
+    // signed-in Google user is never hijacked.
+    const strandedGoogleUser =
+      hasGoogleIdentity && hasFallbackHash && location.pathname === '/';
+    if (!intent && !hasTokens && !strandedGoogleUser) return;
+    console.log('[OAuthReturnGate] detected OAuth return', {
+      intent,
+      hasTokens,
+      strandedGoogleUser,
+      pathname: location.pathname,
+    });
 
     const accountType = getGoogleOAuthAccountType();
     const params = new URLSearchParams({ mode: intent || 'sign_in' });
