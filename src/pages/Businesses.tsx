@@ -6,13 +6,18 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, ChevronRight, Building2, User, Search, LogOut } from 'lucide-react';
+import { MapPin, ChevronRight, Building2, User, Search, LogOut, Bookmark } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { RequestBusinessDialog } from '@/components/businesses/RequestBusinessDialog';
+import MobileBottomNavigation from '@/components/MobileBottomNavigation';
+import { useSavedBusinesses } from '@/hooks/useSavedBusinesses';
 
 const Businesses = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const { user, signOut } = useAuth();
+  const navigate = useNavigate();
+  const { isSaved, toggleSaved } = useSavedBusinesses();
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
