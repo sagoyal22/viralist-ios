@@ -22,7 +22,6 @@ const OAuthReturnGate = () => {
   useEffect(() => {
     if (forwardedRef.current) return;
     const intent = localStorage.getItem('google_auth_intent');
-    if (!intent) return;
 
     // Already on a flow page that knows how to handle the return.
     if (location.pathname.startsWith('/auth/callback')) return;
@@ -38,8 +37,10 @@ const OAuthReturnGate = () => {
       user?.app_metadata?.provider === 'google' ||
       user?.identities?.some((identity) => identity.provider === 'google') === true;
 
+    if (!intent && !hasTokens && !hasGoogleIdentity) return;
+
     const accountType = localStorage.getItem('google_auth_account_type');
-    const params = new URLSearchParams({ mode: intent });
+    const params = new URLSearchParams({ mode: intent || 'sign_in' });
     if (accountType) params.set('type', accountType);
     const code = search.get('code');
     if (code) params.set('code', code);
