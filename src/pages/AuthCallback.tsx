@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -14,8 +14,13 @@ const AuthCallback = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState(false);
+  // Guards against React StrictMode double-invoke and re-renders re-processing
+  // the same OAuth return (which caused duplicate profile lookups).
+  const processedRef = useRef(false);
 
   useEffect(() => {
+    if (processedRef.current) return;
+    processedRef.current = true;
     // Route the user based on any existing profile so returning users (e.g. Google
     // sign-in) never restart onboarding. New users fall back to the signup flows.
     const routeAfterAuth = async (userId: string, userType: string) => {
