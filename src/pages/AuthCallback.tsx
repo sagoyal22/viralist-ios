@@ -125,10 +125,9 @@ const AuthCallback = () => {
               console.warn('Link invalid but session exists; continuing.');
               setSuccess(true);
               setLoading(false);
-              setTimeout(() => {
-                if (userType === 'business') navigate('/business-signup', { replace: true });
-                else navigate('/influencer-signup', { replace: true });
-              }, 400);
+              const uid2 = sessionData.session.user.id;
+              setTimeout(() => routeAfterAuth(uid2, userType), 400);
+
               return;
             }
             setError('This verification link has expired or was already used. Please sign in or request a new verification email.');
