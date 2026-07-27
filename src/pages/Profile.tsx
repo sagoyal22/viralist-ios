@@ -316,6 +316,9 @@ const Profile = () => {
 
   const pendingSubmissions = submissions.filter(s => s.status === 'pending' && s.tasks !== null);
   const approvedSubmissions = submissions.filter(s => s.status === 'approved' && s.reviewed_at && isToday(s.reviewed_at) && s.tasks !== null);
+  const completedTaskCount = submissions.filter(s => s.status === 'approved').length;
+  const creatorLocation = (influencerData as any)?.location || '';
+
 
   return (
     <div className="min-h-screen bg-background pb-28 sm:pb-0 overflow-x-hidden">
