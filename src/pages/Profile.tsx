@@ -489,7 +489,7 @@ const Profile = () => {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
           {/* Profile Information */}
           {/* My Creator Profile */}
-          <Card className="rounded-3xl border border-black/[0.06] bg-white shadow-[0_2px_18px_rgba(17,17,26,0.05)]">
+          <Card className="rounded-3xl border border-black/[0.05] bg-white shadow-[0_10px_34px_-8px_rgba(88,28,135,0.18),0_2px_10px_rgba(17,17,26,0.06)] transition-all duration-300 hover:shadow-[0_18px_46px_-10px_rgba(88,28,135,0.26),0_4px_14px_rgba(17,17,26,0.08)] hover:-translate-y-0.5">
             <CardContent className="p-4 sm:p-6">
               <h3 className="text-base sm:text-lg font-bricolage font-bold text-black">My Creator Profile</h3>
               <p className="text-[13px] text-black/50 mt-0.5 leading-snug">
@@ -498,8 +498,8 @@ const Profile = () => {
 
               <div className="mt-3 divide-y divide-black/[0.035]">
                 {/* Instagram */}
-                <div className="flex items-center gap-3.5 py-3">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm">
+                <div className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
                     <Instagram className="w-[18px] h-[18px] text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -513,12 +513,12 @@ const Profile = () => {
                       <Check className="w-3 h-3" strokeWidth={3} /> Connected
                     </span>
                   )}
-                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0" strokeWidth={2.5} />
+                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0 transition-all duration-200 group-hover:text-black/40 group-hover:translate-x-0.5" strokeWidth={2.5} />
                 </div>
 
                 {/* TikTok */}
-                <div className="flex items-center gap-3.5 py-3">
-                  <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shrink-0 shadow-sm">
+                <div className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]">
+                  <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
                     <Music2 className="w-[18px] h-[18px] text-[#25F4EE]" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -532,24 +532,24 @@ const Profile = () => {
                       <Check className="w-3 h-3" strokeWidth={3} /> Connected
                     </span>
                   )}
-                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0" strokeWidth={2.5} />
+                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0 transition-all duration-200 group-hover:text-black/40 group-hover:translate-x-0.5" strokeWidth={2.5} />
                 </div>
 
                 {/* Email */}
-                <div className="flex items-center gap-3.5 py-3">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-sm">
+                <div className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
                     <Mail className="w-[18px] h-[18px] text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-bold text-black tracking-tight">Email</p>
                     <p className="text-[13px] text-black/40 truncate mt-0.5">{influencerData.email || user?.email}</p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0" strokeWidth={2.5} />
+                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0 transition-all duration-200 group-hover:text-black/40 group-hover:translate-x-0.5" strokeWidth={2.5} />
                 </div>
 
                 {/* Tasks Completed */}
-                <div className="flex items-center gap-3.5 py-3">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow-sm">
+                <div className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]">
+                  <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
                     <ClipboardCheck className="w-[18px] h-[18px] text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
