@@ -17,6 +17,11 @@ const AuthCallback = () => {
     // Route the user based on any existing profile so returning users (e.g. Google
     // sign-in) never restart onboarding. New users fall back to the signup flows.
     const routeAfterAuth = async (userId: string, userType: string) => {
+      // 'sign_in' means the user came from the Sign In tab via Google: they must
+      // already have a Viralist profile, otherwise we refuse to create one.
+      const mode =
+        searchParams.get('mode') || sessionStorage.getItem('googleAuthMode') || 'sign_up';
+
       try {
         const { data: businessList } = await supabase
           .from('businesses')
@@ -25,6 +30,7 @@ const AuthCallback = () => {
           .order('created_at', { ascending: true })
           .limit(1);
         if (businessList && businessList[0]) {
+          sessionStorage.removeItem('googleAuthMode');
           navigate(`/business/${businessList[0].id}/dashboard`, { replace: true });
           return;
         }
@@ -36,6 +42,7 @@ const AuthCallback = () => {
           .eq('status', 'active')
           .maybeSingle();
         if (staffData) {
+          sessionStorage.removeItem('googleAuthMode');
           navigate('/staff/redeem', { replace: true });
           return;
         }
@@ -46,6 +53,7 @@ const AuthCallback = () => {
           .eq('user_id', userId)
           .maybeSingle();
         if (influencerData) {
+          sessionStorage.removeItem('googleAuthMode');
           navigate('/businesses', { replace: true });
           return;
         }
@@ -53,10 +61,27 @@ const AuthCallback = () => {
         console.error('Error resolving profile after auth callback:', e);
       }
 
-      // No profile yet -> existing onboarding flow
+      sessionStorage.removeItem('googleAuthMode');
+
+      // No profile yet
+      if (mode === 'sign_in') {
+        // Never start onboarding from the Sign In tab — drop the temp session and
+        // send the user back to Sign Up to pick an account type.
+        localStorage.removeItem('signupUserType');
+        try {
+          await supabase.auth.signOut();
+        } catch (e) {
+          console.warn('Sign out of unregistered Google session failed', e);
+        }
+        navigate('/auth?tab=signup&reason=no_account', { replace: true });
+        return;
+      }
+
+      // Sign-up flow -> existing onboarding
       if (userType === 'business') navigate('/business-signup', { replace: true });
       else navigate('/influencer-signup', { replace: true });
     };
+
 
     const handleAuthCallback = async () => {
       try {
