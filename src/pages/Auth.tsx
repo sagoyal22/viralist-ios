@@ -57,7 +57,7 @@ const Auth = () => {
   useEffect(() => {
     if (searchParams.get('reason') === 'no_account') {
       setActiveTab('signup');
-      setError('No Viralist account was found for this Google email. Please choose Influencer or Business and create an account first.');
+      setError('No existing Viralist account was found for this Google email. Please choose Influencer or Business and sign up first.');
     }
   }, [searchParams]);
 
