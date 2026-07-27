@@ -335,12 +335,6 @@ const Profile = () => {
           {/* Top action buttons */}
           <div className="flex justify-end gap-1.5">
             <Link
-              to="/businesses"
-              className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
-            >
-              Browse
-            </Link>
-            <Link
               to="/rewards"
               className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
             >
