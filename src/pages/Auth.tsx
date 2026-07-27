@@ -13,6 +13,8 @@ import { User, Building2, Shield, Eye, EyeOff } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { trackLandingToSignupIntent } from '@/lib/analytics';
 import GoogleSignInButton from '@/components/auth/GoogleSignInButton';
+import { discardOrphanSession } from '@/lib/authCleanup';
+
 const Auth = () => {
   const {
     user,
