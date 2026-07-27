@@ -27,7 +27,7 @@ interface FormData {
 }
 
 const BusinessSignup = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState<FormData>({
     businessName: '',
@@ -47,10 +47,15 @@ const BusinessSignup = () => {
     let isMounted = true;
 
     const checkAuth = async () => {
+      // Wait for the Supabase session to hydrate (Google OAuth returns here before
+      // the auth state settles) so we never bounce a valid signup back to /auth.
+      if (authLoading) return;
+
       if (!user) {
         if (isMounted) navigate('/auth?type=business');
         return;
       }
+
 
       // Enforce 3-store cap client-side: if user already owns 3 stores, bounce to first dashboard
       const { data: existing } = await supabase
@@ -74,7 +79,7 @@ const BusinessSignup = () => {
     return () => {
       isMounted = false;
     };
-  }, [user]);
+  }, [user, authLoading]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value } = e.target;
