@@ -150,7 +150,7 @@ const AuthCallback = () => {
             console.log('Auth callback success (hash) for user:', data.user.id, 'type:', userType);
             setSuccess(true);
             setLoading(false);
-            setTimeout(() => routeAfterAuth(data.user!.id, userType), 400);
+            setTimeout(() => routeAfterAuth(data.user.id, userType), 400);
 
             return;
           }
@@ -183,7 +183,7 @@ const AuthCallback = () => {
             console.log('Auth callback success (PKCE) for user:', data.user.id, 'type:', userType);
             setSuccess(true);
             setLoading(false);
-            setTimeout(() => routeAfterAuth(data.user!.id, userType), 400);
+            setTimeout(() => routeAfterAuth(data.user.id, userType), 400);
 
             return;
           }

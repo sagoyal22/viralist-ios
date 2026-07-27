@@ -471,7 +471,8 @@ const Auth = () => {
   const handleGoogleAuth = async (mode: 'sign_in' | 'sign_up') => {
     setError('');
     setSuccess('');
-    if (mode === 'sign_up' && !accountType) {
+    const selectedAccountType = accountType;
+    if (mode === 'sign_up' && !selectedAccountType) {
       setError('Please choose whether you are joining as an Influencer or Business.');
       return;
     }
@@ -480,7 +481,7 @@ const Auth = () => {
     localStorage.removeItem('business_verification_in_progress');
     localStorage.removeItem('business_verification_email');
     localStorage.removeItem('business_verification_check');
-    const { error } = await signInWithGoogle(mode === 'sign_up' ? accountType! : undefined, mode);
+    const { error } = await signInWithGoogle(mode === 'sign_up' ? selectedAccountType : undefined, mode);
     if (error) {
       setError(error.message || 'Google sign-in failed. Please try again.');
       setGoogleLoading(false);
