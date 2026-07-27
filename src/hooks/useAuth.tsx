@@ -4,6 +4,7 @@ import { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/integrations/supabase/client';
 import { identify, resetAnalytics, track, startTiming, trackLandingToSignupIntent } from '@/lib/analytics';
 import { AuthContext } from './auth-context';
+import { clearGoogleOAuthIntent, persistGoogleOAuthIntent } from '@/lib/oauthIntent';
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -117,15 +118,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       localStorage.removeItem('signupUserType');
     }
 
-    // Persist the intent across the OAuth round-trip. localStorage is used because
-    // some browsers open the OAuth return in a context where sessionStorage is lost.
-    sessionStorage.setItem('googleAuthMode', mode);
-    localStorage.setItem('google_auth_intent', mode);
-    if (mode === 'sign_up' && intent) {
-      localStorage.setItem('google_auth_account_type', intent);
-    } else {
-      localStorage.removeItem('google_auth_account_type');
-    }
+    // Persist the intent across the OAuth round-trip using storage plus a short-lived
+    // cookie, so the fallback still works if Supabase returns to `/` or `/#`.
+    persistGoogleOAuthIntent(mode, intent as 'influencer' | 'business' | null);
 
     // Keep the Supabase redirect allow-list simple and exact. The OAuth mode/type
     // are already persisted in localStorage before leaving the app, so the callback
@@ -171,6 +166,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       // Clear signup intent and other temporary data
       localStorage.removeItem('signupUserType');
       localStorage.removeItem('signupStep');
+      clearGoogleOAuthIntent();
       localStorage.removeItem('admin_otp_verified');
       localStorage.removeItem('admin_verification_in_progress');
       
