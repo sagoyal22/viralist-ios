@@ -1,0 +1,46 @@
+import { useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
+
+/**
+ * Supabase sends the OAuth user back to the project's configured Site URL when the
+ * `redirectTo` we asked for isn't on the allow-list. That drops brand-new signups on
+ * the homepage instead of `/auth/callback`, so the account-type routing never runs.
+ *
+ * This gate detects a pending Google OAuth round-trip (intent stored before the
+ * redirect, plus tokens/code in the returned URL) and forwards to `/auth/callback`
+ * with the original params so the existing callback logic handles routing.
+ */
+const OAuthReturnGate = () => {
+  const navigate = useNavigate();
+  const location = useLocation();
+
+  useEffect(() => {
+    const intent = localStorage.getItem('google_auth_intent');
+    if (!intent) return;
+
+    // Already on a flow page that knows how to handle the return.
+    if (location.pathname.startsWith('/auth/callback')) return;
+
+    const hash = window.location.hash.startsWith('#')
+      ? window.location.hash.substring(1)
+      : '';
+    const hashParams = new URLSearchParams(hash);
+    const search = new URLSearchParams(window.location.search);
+
+    const hasTokens = !!hashParams.get('access_token') || !!search.get('code');
+    if (!hasTokens) return;
+
+    const accountType = localStorage.getItem('google_auth_account_type');
+    const params = new URLSearchParams({ mode: intent });
+    if (accountType) params.set('type', accountType);
+    if (search.get('code')) params.set('code', search.get('code')!);
+
+    navigate(`/auth/callback?${params.toString()}${hash ? `#${hash}` : ''}`, {
+      replace: true,
+    });
+  }, [location.pathname, navigate]);
+
+  return null;
+};
+
+export default OAuthReturnGate;
