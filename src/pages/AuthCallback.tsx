@@ -5,6 +5,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { CheckCircle, Loader2, XCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { track, trackOnce } from '@/lib/analytics';
+import { discardOrphanSession } from '@/lib/authCleanup';
+
 
 const AuthCallback = () => {
   const navigate = useNavigate();
