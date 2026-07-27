@@ -43,6 +43,7 @@ import {
 import { format, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { trackOnce, endTimingOnce } from '@/lib/analytics';
+import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 
 interface Voucher {
   id: string;
@@ -610,7 +611,7 @@ const Rewards = () => {
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50">
+    <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 pb-28 sm:pb-0 overflow-x-hidden">
       <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-4xl">
         {/* Header */}
         <div className="mb-4 sm:mb-8">
@@ -764,6 +765,7 @@ const Rewards = () => {
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
+      <MobileBottomNavigation />
       </AlertDialog>
     </div>
   );

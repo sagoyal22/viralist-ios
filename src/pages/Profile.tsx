@@ -34,6 +34,7 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
+import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 
 interface TaskSubmission {
   id: string;
@@ -313,7 +314,7 @@ const Profile = () => {
   const approvedSubmissions = submissions.filter(s => s.status === 'approved' && s.reviewed_at && isToday(s.reviewed_at) && s.tasks !== null);
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-28 sm:pb-0 overflow-x-hidden">
       {/* Submission Detail Modal */}
       <SubmissionDetailModal
         submission={selectedSubmission}
@@ -932,6 +933,7 @@ const Profile = () => {
               )}
             </CardContent>
           </div>
+      <MobileBottomNavigation />
         </Card>
       </div>
     </div>

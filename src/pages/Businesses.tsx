@@ -6,13 +6,16 @@ import { supabase } from '@/integrations/supabase/client';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { MapPin, ChevronRight, Building2, User, Search, LogOut } from 'lucide-react';
+import { MapPin, ChevronRight, Building2, User, Search, LogOut, Bookmark } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { RequestBusinessDialog } from '@/components/businesses/RequestBusinessDialog';
+import MobileBottomNavigation from '@/components/MobileBottomNavigation';
+import { useSavedBusinesses } from '@/hooks/useSavedBusinesses';
 
 const Businesses = () => {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const { isSaved, toggleSaved } = useSavedBusinesses();
   const [businesses, setBusinesses] = useState<any[]>([]);
   const [filteredBusinesses, setFilteredBusinesses] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
@@ -105,7 +108,7 @@ const Businesses = () => {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background pb-28 sm:pb-0 overflow-x-hidden">
       {/* Mobile gradient hero header */}
       <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-12 pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
         <div className="flex items-start justify-between mb-3">
@@ -204,10 +207,23 @@ const Businesses = () => {
             <Card 
               key={business.id} 
               onClick={() => navigate(`/business/${business.id}/tasks`)}
-              className="group overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 cursor-pointer
+              className="group relative overflow-hidden bg-white border border-black/6 rounded-2xl shadow-sm hover:shadow-lg transition-all duration-200 ease-out hover:-translate-y-0.5 hover:scale-[1.01] hover:border-black/8 cursor-pointer
                 flex flex-row sm:flex-col max-w-[380px] mx-auto w-full"
             >
+              <button
+                onClick={(e) => { e.stopPropagation(); toggleSaved(business.id); }}
+                aria-label={isSaved(business.id) ? 'Remove from saved' : 'Save business'}
+                aria-pressed={isSaved(business.id)}
+                className="absolute top-2 right-2 z-10 w-9 h-9 min-w-[36px] rounded-full bg-white/90 backdrop-blur-sm shadow-sm flex items-center justify-center active:scale-95 transition-transform"
+              >
+                <Bookmark
+                  className={isSaved(business.id) ? 'w-[18px] h-[18px] text-purple-600' : 'w-[18px] h-[18px] text-gray-500'}
+                  fill={isSaved(business.id) ? 'currentColor' : 'none'}
+                />
+              </button>
+
               {/* Image — square thumbnail on mobile, banner on desktop */}
+
               <div className="w-[110px] h-[110px] sm:w-full sm:h-36 lg:h-44 overflow-hidden bg-gray-50 flex-shrink-0 rounded-l-2xl sm:rounded-l-none sm:rounded-t-2xl">
                 {business.logo_url ? (
                   <img 
@@ -226,7 +242,7 @@ const Businesses = () => {
               
               <CardContent className="p-2.5 sm:p-4 flex flex-col flex-1 min-w-0 justify-center">
                 {/* Business name + task count row on mobile */}
-                <div className="flex items-start justify-between gap-2 sm:block">
+                <div className="flex items-start justify-between gap-2 pr-9 sm:pr-0 sm:block">
                   <h3 className="font-bricolage font-bold text-[15px] sm:text-xl text-foreground leading-tight truncate">{business.business_name}</h3>
                   <span className="sm:hidden text-[11px] font-bold text-muted-foreground whitespace-nowrap bg-muted px-2.5 py-1 rounded-full flex-shrink-0">
                     {business.tasks?.length || 0} {business.tasks?.length === 1 ? 'task' : 'tasks'}
@@ -315,6 +331,8 @@ const Businesses = () => {
         </p>
 
       </div>
+
+      <MobileBottomNavigation />
     </div>
   );
 };
