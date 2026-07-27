@@ -40,7 +40,7 @@ const MobileBottomNavigation = () => {
 
               <span
                 className={cn(
-                  'w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ease-out',
+                  'w-11 h-11 shrink-0 rounded-full flex items-center justify-center transition-all duration-200 ease-out',
                   active
                     ? 'bg-gradient-to-br from-purple-600 to-pink-500 shadow-lg shadow-purple-500/30 -translate-y-2'
                     : 'bg-transparent translate-y-0'
