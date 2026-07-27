@@ -25,7 +25,7 @@ const MobileBottomNavigation = () => {
       className="sm:hidden fixed bottom-0 left-0 right-0 z-50 mx-auto w-full max-w-[480px] bg-white rounded-t-[26px] shadow-[0_-4px_20px_rgba(0,0,0,0.08)] overflow-visible"
       style={{ paddingBottom: 'env(safe-area-inset-bottom, 0px)' }}
     >
-      <div className="flex items-end justify-around px-2 pt-3 pb-2">
+      <div className="flex items-stretch justify-around gap-1 px-2 pt-3 pb-2">
         {items.map((item) => {
           const active = isActive(item);
           const Icon = item.icon;
@@ -35,11 +35,12 @@ const MobileBottomNavigation = () => {
               onClick={() => navigate(item.path)}
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
-              className="flex-1 basis-0 min-w-[44px] min-h-[44px] flex flex-col items-center justify-end gap-1 transition-transform duration-150 active:scale-95"
+              className="flex-1 basis-0 min-w-[44px] min-h-[64px] px-1 py-1 touch-manipulation flex flex-col items-center justify-end gap-1 transition-transform duration-150 active:scale-95"
             >
+
               <span
                 className={cn(
-                  'w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ease-out',
+                  'w-11 h-11 shrink-0 rounded-full flex items-center justify-center transition-all duration-200 ease-out',
                   active
                     ? 'bg-gradient-to-br from-purple-600 to-pink-500 shadow-lg shadow-purple-500/30 -translate-y-2'
                     : 'bg-transparent translate-y-0'
