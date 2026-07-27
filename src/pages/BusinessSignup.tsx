@@ -27,7 +27,7 @@ interface FormData {
 }
 
 const BusinessSignup = () => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const navigate = useNavigate();
   const [formData, setFormData] = useState<FormData>({
     businessName: '',
