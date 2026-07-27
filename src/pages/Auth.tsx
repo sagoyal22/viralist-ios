@@ -420,12 +420,17 @@ const Auth = () => {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!accountType) {
+      setError('Please choose whether you are joining as an Influencer or Business.');
+      return;
+    }
     setLoading(true);
     setError('');
 
     // Save user type and onboarding step to localStorage before signup
     localStorage.setItem('signupUserType', accountType);
     localStorage.setItem('signupStep', 'step1');
+
 
     // Both business and influencer accounts use the same Supabase confirmation email flow
     const { error } = await signUp(signUpData.email, signUpData.password);
