@@ -602,7 +602,6 @@ const Auth = () => {
                   </CardDescription>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <GoogleSignInButton onClick={() => handleGoogleAuth('sign_in')} loading={googleLoading} />
 
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
