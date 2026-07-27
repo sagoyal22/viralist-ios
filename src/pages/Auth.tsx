@@ -151,14 +151,28 @@ const Auth = () => {
           return;
         }
 
-        // If neither business nor influencer exists, redirect to appropriate signup
-        const savedUserType = localStorage.getItem('signupUserType');
-        console.log('No profile found, saved user type:', savedUserType);
-        if (savedUserType === 'business') {
+        // No Viralist profile exists for this authenticated user.
+        const googleIntent = localStorage.getItem('google_auth_intent');
+        const savedUserType =
+          localStorage.getItem('google_auth_account_type') || localStorage.getItem('signupUserType');
+        console.log('No profile found, saved user type:', savedUserType, 'intent:', googleIntent);
+
+        if (googleIntent === 'sign_in' || !savedUserType) {
+          // Never onboard automatically and never default to Influencer.
+          localStorage.removeItem('google_auth_intent');
+          localStorage.removeItem('google_auth_account_type');
           localStorage.removeItem('signupUserType');
+          await supabase.auth.signOut();
+          navigate('/auth?tab=signup&reason=no_account', { replace: true });
+          return;
+        }
+
+        localStorage.removeItem('google_auth_intent');
+        localStorage.removeItem('google_auth_account_type');
+        localStorage.removeItem('signupUserType');
+        if (savedUserType === 'business') {
           navigate('/business-signup');
         } else {
-          localStorage.removeItem('signupUserType');
           navigate('/influencer-signup');
         }
       } catch (error) {
