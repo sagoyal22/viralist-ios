@@ -131,6 +131,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     if (intent) params.set('type', intent);
     const redirectUrl = `${window.location.origin}/auth/callback?${params.toString()}`;
 
+    // Diagnostic: this exact string must be whitelisted in Supabase → Auth → URL Configuration → Redirect URLs
+    console.log('[GoogleOAuth] redirectTo:', redirectUrl);
+    console.log('[GoogleOAuth] window.location.origin:', window.location.origin, '| mode:', mode, '| accountType:', intent);
+
     try {
       if (mode === 'sign_up') {
         track('signup_started', { intent: intent || 'unknown', provider: 'google' });
