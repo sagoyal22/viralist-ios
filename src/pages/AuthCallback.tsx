@@ -84,11 +84,11 @@ const AuthCallback = () => {
       }
 
       // No Viralist profile exists for this authenticated user.
+      // URL param first: it survives an origin switch, storage/cookies do not.
+      const typeFromUrl = searchParams.get('type');
       const selectedType =
-        getGoogleOAuthAccountType() ||
-        (searchParams.get('type') === 'business' || searchParams.get('type') === 'influencer'
-          ? searchParams.get('type')
-          : null);
+        (typeFromUrl === 'business' || typeFromUrl === 'influencer' ? typeFromUrl : null) ||
+        getGoogleOAuthAccountType();
 
       const isExplicitSignUp = intent === 'sign_up' && (!isGoogleFlow || !!selectedType);
 
