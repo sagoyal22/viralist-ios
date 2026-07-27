@@ -32,7 +32,9 @@ const Auth = () => {
   const [awaitingVerification, setAwaitingVerification] = useState(false);
   const [awaitingBusinessVerification, setAwaitingBusinessVerification] = useState(false);
   const urlUserType = searchParams.get('type') as 'influencer' | 'business';
-  const [accountType, setAccountType] = useState<'influencer' | 'business'>(urlUserType || 'influencer');
+  const [accountType, setAccountType] = useState<'influencer' | 'business' | null>(urlUserType || null);
+  const [activeTab, setActiveTab] = useState<string>(searchParams.get('tab') === 'signup' ? 'signup' : 'signin');
+
   const [signInData, setSignInData] = useState({
     email: '',
     password: ''
@@ -50,6 +52,15 @@ const Auth = () => {
       localStorage.setItem('signupUserType', urlUserType);
     }
   }, [urlUserType]);
+
+  // Google sign-in with no matching Viralist account bounces back here
+  useEffect(() => {
+    if (searchParams.get('reason') === 'no_account') {
+      setActiveTab('signup');
+      setError('No Viralist account was found for this Google email. Please choose Influencer or Business and create an account first.');
+    }
+  }, [searchParams]);
+
 
   // Restore business verification state on mount
   useEffect(() => {
