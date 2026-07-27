@@ -127,9 +127,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       localStorage.removeItem('google_auth_account_type');
     }
 
-    const params = new URLSearchParams({ mode });
-    if (intent) params.set('type', intent);
-    const redirectUrl = `${window.location.origin}/auth/callback?${params.toString()}`;
+    // Keep the Supabase redirect allow-list simple and exact. The OAuth mode/type
+    // are already persisted in localStorage before leaving the app, so the callback
+    // does not need query params that can cause Supabase to fall back to Site URL.
+    const redirectUrl = `${window.location.origin}/auth/callback`;
 
     // Diagnostic: this exact string must be whitelisted in Supabase → Auth → URL Configuration → Redirect URLs
     console.log('[GoogleOAuth] redirectTo:', redirectUrl);

@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/hooks/useAuth';
 
 /**
  * Supabase sends the OAuth user back to the project's configured Site URL when the
@@ -14,13 +15,13 @@ import { supabase } from '@/integrations/supabase/client';
 const OAuthReturnGate = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const { user, loading } = useAuth();
 
   const forwardedRef = useRef(false);
 
   useEffect(() => {
     if (forwardedRef.current) return;
     const intent = localStorage.getItem('google_auth_intent');
-    if (!intent) return;
 
     // Already on a flow page that knows how to handle the return.
     if (location.pathname.startsWith('/auth/callback')) return;
@@ -32,14 +33,21 @@ const OAuthReturnGate = () => {
     const search = new URLSearchParams(window.location.search);
 
     const hasTokens = !!hashParams.get('access_token') || !!search.get('code');
+    const hasGoogleIdentity =
+      user?.app_metadata?.provider === 'google' ||
+      user?.identities?.some((identity) => identity.provider === 'google') === true;
+
+    if (!intent && !hasTokens) return;
 
     const accountType = localStorage.getItem('google_auth_account_type');
-    const params = new URLSearchParams({ mode: intent });
+    const params = new URLSearchParams({ mode: intent || 'sign_in' });
     if (accountType) params.set('type', accountType);
-    if (search.get('code')) params.set('code', search.get('code')!);
+    const code = search.get('code');
+    if (code) params.set('code', code);
 
     const forward = () => {
       forwardedRef.current = true;
+      console.log('[OAuthReturnGate] Forwarding OAuth return to /auth/callback');
       navigate(`/auth/callback?${params.toString()}${hash ? `#${hash}` : ''}`, {
         replace: true,
       });
@@ -50,16 +58,30 @@ const OAuthReturnGate = () => {
       return;
     }
 
+    // Supabase often consumes hash tokens, stores the session, and leaves the URL at
+    // `/#` before React has a chance to render. Re-run when AuthProvider receives
+    // SIGNED_IN so this fallback does not depend on the first getSession() timing.
+    if (user && hasGoogleIdentity) {
+      forward();
+      return;
+    }
+
+    if (loading) return;
+
     // The Supabase client may have already consumed the tokens from the URL.
     // If a session now exists with a pending OAuth intent, finish the routing.
     let cancelled = false;
     supabase.auth.getSession().then(({ data }) => {
-      if (!cancelled && data.session?.user) forward();
+      const sessionUser = data.session?.user;
+      const sessionHasGoogleIdentity =
+        sessionUser?.app_metadata?.provider === 'google' ||
+        sessionUser?.identities?.some((identity) => identity.provider === 'google') === true;
+      if (!cancelled && sessionUser && sessionHasGoogleIdentity) forward();
     });
     return () => {
       cancelled = true;
     };
-  }, [location.pathname, navigate]);
+  }, [location.pathname, navigate, user, loading]);
 
 
   return null;
