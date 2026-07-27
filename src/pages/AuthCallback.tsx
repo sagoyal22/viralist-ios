@@ -80,9 +80,8 @@ const AuthCallback = () => {
           ? searchParams.get('type')
           : null);
 
-      const isExplicitSignUp = intent === 'sign_up' && !!selectedType;
-
       const isExplicitSignUp = intent === 'sign_up' && (!isGoogleFlow || !!selectedType);
+
 
       if (isGoogleFlow && !isExplicitSignUp) {
         // Sign-in (or ambiguous) with no profile: never onboard, never default to
