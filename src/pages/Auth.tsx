@@ -560,7 +560,8 @@ const Auth = () => {
                     Enter your credentials to access your account
                   </CardDescription>
                 </CardHeader>
-                <CardContent>
+                <CardContent className="space-y-4">
+                  <GoogleSignInButton onClick={() => handleGoogleAuth(accountType)} loading={googleLoading} />
                   <form onSubmit={handleSignIn} className="space-y-4">
                     <div className="space-y-2">
                       <Label htmlFor="signin-email">Email</Label>
