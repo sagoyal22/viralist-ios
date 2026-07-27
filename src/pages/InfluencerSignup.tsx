@@ -26,6 +26,15 @@ const InfluencerSignup = () => {
     followerCount: '',
     primaryPlatform: 'instagram'
   });
+  // Pre-fill name from provider metadata (e.g. Google) when available
+  useEffect(() => {
+    const metaName =
+      (user?.user_metadata as any)?.full_name || (user?.user_metadata as any)?.name;
+    if (metaName) {
+      setFormData(prev => (prev.fullName ? prev : { ...prev, fullName: metaName }));
+    }
+  }, [user]);
+
 
   useEffect(() => {
     let isMounted = true;
