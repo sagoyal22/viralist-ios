@@ -124,15 +124,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const redirectUrl = `${window.location.origin}/auth/callback?${params.toString()}`;
 
     try {
-      track('signup_started', {
-        intent: intent || 'unknown',
-        provider: 'google',
-        mode,
-      });
-
+      if (mode === 'sign_up') {
+        track('signup_started', { intent: intent || 'unknown', provider: 'google' });
+      }
     } catch (e) {
       console.warn('analytics google signin failed', e);
     }
+
 
     const { error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
