@@ -9,16 +9,26 @@ const items = [
   { key: 'profile', label: 'Profile', icon: User, path: '/profile' },
 ];
 
+const isBusinessTasksPath = (pathname: string) =>
+  /^\/business\/[^/]+\/tasks$/.test(pathname);
+
 const MobileBottomNavigation = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  const visible =
+    ['/saved', '/businesses', '/rewards', '/profile'].includes(pathname) ||
+    isBusinessTasksPath(pathname);
+
   const isActive = (item: (typeof items)[number]) => {
     if (item.key === 'explore') {
-      return pathname === '/businesses' || pathname.startsWith('/business/');
+      return pathname === '/businesses' || isBusinessTasksPath(pathname);
     }
     return pathname === item.path;
   };
+
+  if (!visible) return null;
+
 
   return (
     <nav
