@@ -14,6 +14,50 @@ const AuthCallback = () => {
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
+    // Route the user based on any existing profile so returning users (e.g. Google
+    // sign-in) never restart onboarding. New users fall back to the signup flows.
+    const routeAfterAuth = async (userId: string, userType: string) => {
+      try {
+        const { data: businessList } = await supabase
+          .from('businesses')
+          .select('id')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: true })
+          .limit(1);
+        if (businessList && businessList[0]) {
+          navigate(`/business/${businessList[0].id}/dashboard`, { replace: true });
+          return;
+        }
+
+        const { data: staffData } = await supabase
+          .from('business_staff')
+          .select('id')
+          .eq('user_id', userId)
+          .eq('status', 'active')
+          .maybeSingle();
+        if (staffData) {
+          navigate('/staff/redeem', { replace: true });
+          return;
+        }
+
+        const { data: influencerData } = await supabase
+          .from('influencers')
+          .select('id')
+          .eq('user_id', userId)
+          .maybeSingle();
+        if (influencerData) {
+          navigate('/businesses', { replace: true });
+          return;
+        }
+      } catch (e) {
+        console.error('Error resolving profile after auth callback:', e);
+      }
+
+      // No profile yet -> existing onboarding flow
+      if (userType === 'business') navigate('/business-signup', { replace: true });
+      else navigate('/influencer-signup', { replace: true });
+    };
+
     const handleAuthCallback = async () => {
       try {
         // Get user type from URL parameter
@@ -33,12 +77,11 @@ const AuthCallback = () => {
           console.log('Session already exists, redirecting...');
           setSuccess(true);
           setLoading(false);
-          setTimeout(() => {
-            if (userType === 'business') navigate('/business-signup', { replace: true });
-            else navigate('/influencer-signup', { replace: true });
-          }, 400);
+          const uid = existingSession.session.user.id;
+          setTimeout(() => routeAfterAuth(uid, userType), 400);
           return;
         }
+
 
         // Check for hash-based auth (Supabase sends tokens in hash for email confirmation)
         const hashParams = new URLSearchParams(window.location.hash.substring(1));
