@@ -147,18 +147,6 @@ const Businesses = () => {
           </div>
           <div className="flex items-center gap-1.5">
             <button
-              onClick={handleProfileClick}
-              className="relative w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
-              aria-label="Go to profile"
-            >
-              <User className="w-4 h-4 text-white" />
-              {activeRewardCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] flex items-center justify-center rounded-full bg-red-500 text-white text-[10px] font-bold border-2 border-purple-600 animate-bounce-once">
-                  {activeRewardCount}
-                </span>
-              )}
-            </button>
-            <button
               onClick={handleSignOut}
               className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
               aria-label="Sign out"
@@ -166,6 +154,7 @@ const Businesses = () => {
               <LogOut className="w-4 h-4 text-white" />
             </button>
           </div>
+
         </div>
         {/* Search inside gradient */}
         <div className="relative mt-2">
