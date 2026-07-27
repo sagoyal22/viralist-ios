@@ -648,6 +648,10 @@ const Auth = () => {
                     </RadioGroup>
                   </div>
 
+                  <GoogleSignInButton onClick={() => handleGoogleAuth(accountType)} loading={googleLoading} />
+
+
+
                   <div className="space-y-2">
                     <Label htmlFor="signup-email">Email</Label>
                     <Input id="signup-email" type="email" value={signUpData.email} onChange={e => setSignUpData({
