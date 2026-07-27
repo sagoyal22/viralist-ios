@@ -484,10 +484,11 @@ const Auth = () => {
           </p>
         </div>
 
-        <Tabs defaultValue="signin" className="w-full">
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-white/80 backdrop-blur-sm">
             <TabsTrigger value="signin" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign In</TabsTrigger>
-            <TabsTrigger value="signup" onClick={() => trackLandingToSignupIntent({ intent: accountType, source: 'auth_tab_click' })} className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign Up</TabsTrigger>
+            <TabsTrigger value="signup" onClick={() => trackLandingToSignupIntent({ intent: accountType || 'unknown', source: 'auth_tab_click' })} className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-purple-500 data-[state=active]:to-pink-500 data-[state=active]:text-white">Sign Up</TabsTrigger>
+
           </TabsList>
           
           {/* Verification flows or regular signin */}
