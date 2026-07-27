@@ -490,71 +490,71 @@ const Profile = () => {
           {/* Profile Information */}
           {/* My Creator Profile */}
           <Card className="rounded-3xl border border-black/[0.06] bg-white shadow-[0_2px_18px_rgba(17,17,26,0.05)]">
-            <CardContent className="p-5 sm:p-7">
-              <h3 className="text-lg sm:text-xl font-bricolage font-bold text-black">My Creator Profile</h3>
-              <p className="text-sm text-black/50 mt-1 leading-snug">
+            <CardContent className="p-4 sm:p-6">
+              <h3 className="text-base sm:text-lg font-bricolage font-bold text-black">My Creator Profile</h3>
+              <p className="text-[13px] text-black/50 mt-0.5 leading-snug">
                 Manage the social accounts connected to your creator profile.
               </p>
 
-              <div className="mt-5 divide-y divide-black/[0.035]">
+              <div className="mt-3 divide-y divide-black/[0.035]">
                 {/* Instagram */}
-                <div className="flex items-center gap-5 py-[18px]">
-                  <div className="w-12 h-12 rounded-[18px] bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm">
-                    <Instagram className="w-6 h-6 text-white" strokeWidth={2} />
+                <div className="flex items-center gap-3.5 py-3">
+                  <div className="w-10 h-10 rounded-[14px] bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm">
+                    <Instagram className="w-5 h-5 text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-bold text-black tracking-tight">Instagram</p>
-                    <p className="text-sm text-black/40 truncate mt-0.5">
+                    <p className="text-[14px] font-bold text-black tracking-tight">Instagram</p>
+                    <p className="text-[13px] text-black/40 truncate mt-0.5">
                       {influencerData.instagram_handle ? `@${influencerData.instagram_handle}` : 'Not connected'}
                     </p>
                   </div>
                   {influencerData.instagram_handle && (
-                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-600 text-[11px] font-semibold px-3 py-1.5">
+                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-600 text-[10px] font-semibold px-2.5 py-1">
                       <Check className="w-3 h-3" strokeWidth={3} /> Connected
                     </span>
                   )}
-                  <ChevronRight className="w-[18px] h-[18px] text-black/15 shrink-0" strokeWidth={2.5} />
+                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0" strokeWidth={2.5} />
                 </div>
 
                 {/* TikTok */}
-                <div className="flex items-center gap-5 py-[18px]">
-                  <div className="w-12 h-12 rounded-[18px] bg-black flex items-center justify-center shrink-0 shadow-sm">
-                    <Music2 className="w-6 h-6 text-[#25F4EE]" strokeWidth={2} />
+                <div className="flex items-center gap-3.5 py-3">
+                  <div className="w-10 h-10 rounded-[14px] bg-black flex items-center justify-center shrink-0 shadow-sm">
+                    <Music2 className="w-5 h-5 text-[#25F4EE]" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-bold text-black tracking-tight">TikTok</p>
-                    <p className="text-sm text-black/40 truncate mt-0.5">
+                    <p className="text-[14px] font-bold text-black tracking-tight">TikTok</p>
+                    <p className="text-[13px] text-black/40 truncate mt-0.5">
                       {influencerData.tiktok_handle ? `@${influencerData.tiktok_handle}` : 'Not connected'}
                     </p>
                   </div>
                   {influencerData.tiktok_handle && (
-                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-600 text-[11px] font-semibold px-3 py-1.5">
+                    <span className="shrink-0 inline-flex items-center gap-1 rounded-full bg-emerald-500/10 text-emerald-600 text-[10px] font-semibold px-2.5 py-1">
                       <Check className="w-3 h-3" strokeWidth={3} /> Connected
                     </span>
                   )}
-                  <ChevronRight className="w-[18px] h-[18px] text-black/15 shrink-0" strokeWidth={2.5} />
+                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0" strokeWidth={2.5} />
                 </div>
 
                 {/* Email */}
-                <div className="flex items-center gap-5 py-[18px]">
-                  <div className="w-12 h-12 rounded-[18px] bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-sm">
-                    <Mail className="w-6 h-6 text-white" strokeWidth={2} />
+                <div className="flex items-center gap-3.5 py-3">
+                  <div className="w-10 h-10 rounded-[14px] bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-sm">
+                    <Mail className="w-5 h-5 text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-bold text-black tracking-tight">Email</p>
-                    <p className="text-sm text-black/40 truncate mt-0.5">{influencerData.email || user?.email}</p>
+                    <p className="text-[14px] font-bold text-black tracking-tight">Email</p>
+                    <p className="text-[13px] text-black/40 truncate mt-0.5">{influencerData.email || user?.email}</p>
                   </div>
-                  <ChevronRight className="w-[18px] h-[18px] text-black/15 shrink-0" strokeWidth={2.5} />
+                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0" strokeWidth={2.5} />
                 </div>
 
                 {/* Tasks Completed */}
-                <div className="flex items-center gap-5 py-[18px]">
-                  <div className="w-12 h-12 rounded-[18px] bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow-sm">
-                    <ClipboardCheck className="w-6 h-6 text-white" strokeWidth={2} />
+                <div className="flex items-center gap-3.5 py-3">
+                  <div className="w-10 h-10 rounded-[14px] bg-gradient-to-br from-purple-500 to-fuchsia-500 flex items-center justify-center shrink-0 shadow-sm">
+                    <ClipboardCheck className="w-5 h-5 text-white" strokeWidth={2} />
                   </div>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[15px] font-bold text-black tracking-tight">Tasks Completed</p>
-                    <p className="text-sm text-black/40 mt-0.5">
+                    <p className="text-[14px] font-bold text-black tracking-tight">Tasks Completed</p>
+                    <p className="text-[13px] text-black/40 mt-0.5">
                       {completedTaskCount} {completedTaskCount === 1 ? 'task' : 'tasks'}
                     </p>
                   </div>
