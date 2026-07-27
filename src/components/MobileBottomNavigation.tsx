@@ -9,16 +9,26 @@ const items = [
   { key: 'profile', label: 'Profile', icon: User, path: '/profile' },
 ];
 
+const isBusinessTasksPath = (pathname: string) =>
+  /^\/business\/[^/]+\/tasks$/.test(pathname);
+
 const MobileBottomNavigation = () => {
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
+  const visible =
+    ['/saved', '/businesses', '/rewards', '/profile'].includes(pathname) ||
+    isBusinessTasksPath(pathname);
+
   const isActive = (item: (typeof items)[number]) => {
     if (item.key === 'explore') {
-      return pathname === '/businesses' || pathname.startsWith('/business/');
+      return pathname === '/businesses' || isBusinessTasksPath(pathname);
     }
     return pathname === item.path;
   };
+
+  if (!visible) return null;
+
 
   return (
     <nav
@@ -32,11 +42,14 @@ const MobileBottomNavigation = () => {
           return (
             <button
               key={item.key}
-              onClick={() => navigate(item.path)}
+              onClick={() => {
+                if (!active) navigate(item.path);
+              }}
               aria-label={item.label}
               aria-current={active ? 'page' : undefined}
-              className="flex-1 basis-0 min-w-[44px] min-h-[64px] px-1 py-1 touch-manipulation flex flex-col items-center justify-end gap-1 transition-transform duration-150 active:scale-95"
+              className="flex-1 basis-0 min-w-[44px] min-h-[64px] px-1 py-1 touch-manipulation select-none outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] flex flex-col items-center justify-end gap-1 transition-transform duration-150 active:scale-95"
             >
+
 
               <span
                 className={cn(

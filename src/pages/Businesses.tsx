@@ -9,7 +9,6 @@ import { Button } from '@/components/ui/button';
 import { MapPin, ChevronRight, Building2, User, Search, LogOut, Bookmark } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { RequestBusinessDialog } from '@/components/businesses/RequestBusinessDialog';
-import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 import { useSavedBusinesses } from '@/hooks/useSavedBusinesses';
 
 const Businesses = () => {
@@ -332,7 +331,6 @@ const Businesses = () => {
 
       </div>
 
-      <MobileBottomNavigation />
     </div>
   );
 };

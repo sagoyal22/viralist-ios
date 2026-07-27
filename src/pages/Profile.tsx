@@ -34,7 +34,6 @@ import {
 import { Textarea } from '@/components/ui/textarea';
 import { Input } from '@/components/ui/input';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
-import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 
 interface TaskSubmission {
   id: string;
@@ -933,7 +932,6 @@ const Profile = () => {
               )}
             </CardContent>
           </div>
-      <MobileBottomNavigation />
         </Card>
       </div>
     </div>

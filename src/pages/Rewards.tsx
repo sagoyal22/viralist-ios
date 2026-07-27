@@ -43,7 +43,6 @@ import {
 import { format, isPast } from 'date-fns';
 import { cn } from '@/lib/utils';
 import { trackOnce, endTimingOnce } from '@/lib/analytics';
-import MobileBottomNavigation from '@/components/MobileBottomNavigation';
 
 interface Voucher {
   id: string;
@@ -765,7 +764,6 @@ const Rewards = () => {
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
-      <MobileBottomNavigation />
       </AlertDialog>
     </div>
   );
