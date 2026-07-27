@@ -47,10 +47,15 @@ const BusinessSignup = () => {
     let isMounted = true;
 
     const checkAuth = async () => {
+      // Wait for the Supabase session to hydrate (Google OAuth returns here before
+      // the auth state settles) so we never bounce a valid signup back to /auth.
+      if (authLoading) return;
+
       if (!user) {
         if (isMounted) navigate('/auth?type=business');
         return;
       }
+
 
       // Enforce 3-store cap client-side: if user already owns 3 stores, bounce to first dashboard
       const { data: existing } = await supabase
