@@ -5,9 +5,10 @@ import { Plus, Settings, Eye, Gift, Users, Ticket, Rocket } from 'lucide-react';
 
 interface QuickActionsCardProps {
   businessId: string;
+  canManageStaff?: boolean;
 }
 
-const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
+const QuickActionsCard = ({ businessId, canManageStaff = true }: QuickActionsCardProps) => {
   return (
     <Card className="rounded-2xl border border-black/10 bg-white shadow-md transition-all">
       <CardHeader>
@@ -57,17 +58,19 @@ const QuickActionsCard = ({ businessId }: QuickActionsCardProps) => {
             Redeem Rewards
           </Link>
         </Button>
-        <Button
-          asChild 
-          size="lg"
-          variant="outline"
-          className="w-full rounded-full font-bold border-gray-300 text-gray-700 bg-white hover:bg-gray-50 px-8 py-4 transition-all hover:scale-105 hover:shadow-lg"
-        >
-          <Link to={`/business/${businessId}/staff`}>
-            <Users className="w-4 h-4 mr-2" />
-            Manage Staff
-          </Link>
-        </Button>
+        {canManageStaff && (
+          <Button
+            asChild
+            size="lg"
+            variant="outline"
+            className="w-full rounded-full font-bold border-gray-300 text-gray-700 bg-white hover:bg-gray-50 px-8 py-4 transition-all hover:scale-105 hover:shadow-lg"
+          >
+            <Link to={`/business/${businessId}/staff`}>
+              <Users className="w-4 h-4 mr-2" />
+              Manage Staff
+            </Link>
+          </Button>
+        )}
         <Button
           asChild 
           size="lg"
