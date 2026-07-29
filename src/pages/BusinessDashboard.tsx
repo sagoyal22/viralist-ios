@@ -152,7 +152,9 @@ const BusinessDashboard = () => {
                 <p className="text-gray-600 text-lg">{business.location}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <StoreSwitcher stores={stores} activeId={business.id} />
+                {business.user_id === user?.id && (
+                  <StoreSwitcher stores={stores} activeId={business.id} />
+                )}
                 <button
                   onClick={() => setShowLogoModal(true)}
                   aria-label="Edit business profile"
