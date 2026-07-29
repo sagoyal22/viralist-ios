@@ -39,13 +39,13 @@ const BusinessDashboard = () => {
           .from('businesses')
           .select('*')
           .eq('id', businessId)
-          .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (businessError) throw businessError;
+        if (!businessData) throw new Error('Business not found');
         setBusiness(businessData);
 
-        // Fetch tasks + all stores owned by this user
+        // Fetch tasks + all stores this user can switch between
         const [tasksRes, storesRes] = await Promise.all([
           supabase
             .from('tasks')
@@ -61,7 +61,16 @@ const BusinessDashboard = () => {
 
         if (tasksRes.error) throw tasksRes.error;
         setTasks(tasksRes.data || []);
-        setStores((storesRes.data as StoreOption[]) || []);
+        const ownedStores = (storesRes.data as StoreOption[]) || [];
+        setStores(
+          ownedStores.length > 0
+            ? ownedStores
+            : [{
+                id: businessData.id,
+                business_name: businessData.business_name,
+                logo_url: businessData.logo_url,
+              } as StoreOption]
+        );
       } catch (error: any) {
         console.error('Error fetching data:', error);
         navigate('/businesses');
