@@ -125,8 +125,7 @@ const BusinessAnalytics = () => {
           .from('businesses')
           .select('*')
           .eq('id', businessId)
-          .eq('user_id', user.id)
-          .single();
+          .maybeSingle();
 
         if (businessError) throw businessError;
         setBusiness(businessData);
