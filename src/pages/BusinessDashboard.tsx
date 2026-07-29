@@ -61,7 +61,20 @@ const BusinessDashboard = () => {
 
         if (tasksRes.error) throw tasksRes.error;
         setTasks(tasksRes.data || []);
-        const ownedStores = (storesRes.data as StoreOption[]) || [];
+        let ownedStores = (storesRes.data as StoreOption[]) || [];
+
+        // Staff: gather all businesses they are active staff for
+        if (ownedStores.length === 0) {
+          const { data: staffRows } = await supabase
+            .from('business_staff')
+            .select('businesses(id, business_name, logo_url)')
+            .eq('user_id', user.id)
+            .eq('status', 'active');
+          ownedStores = ((staffRows || [])
+            .map((r: any) => r.businesses)
+            .filter(Boolean)) as StoreOption[];
+        }
+
         setStores(
           ownedStores.length > 0
             ? ownedStores
