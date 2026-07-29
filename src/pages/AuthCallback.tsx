@@ -59,13 +59,13 @@ const AuthCallback = () => {
 
         const { data: staffData } = await supabase
           .from('business_staff')
-          .select('id')
+          .select('id, business_id')
           .eq('user_id', userId)
           .eq('status', 'active')
           .maybeSingle();
         if (staffData) {
           clearIntent();
-          navigate('/staff/redeem', { replace: true });
+          navigate(`/business/${staffData.business_id}/dashboard`, { replace: true });
           return;
         }
 
