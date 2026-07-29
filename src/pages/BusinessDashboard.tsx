@@ -63,17 +63,33 @@ const BusinessDashboard = () => {
         setTasks(tasksRes.data || []);
         let ownedStores = (storesRes.data as StoreOption[]) || [];
 
-        // Staff: gather all businesses they are active staff for
+        // Staff: gather every store belonging to the owner of the business
+        // they were added to (staff get access to all of that account's stores)
         if (ownedStores.length === 0) {
           const { data: staffRows } = await supabase
             .from('business_staff')
-            .select('businesses(id, business_name, logo_url)')
+            .select('businesses(user_id)')
             .eq('user_id', user.id)
             .eq('status', 'active');
-          ownedStores = ((staffRows || [])
-            .map((r: any) => r.businesses)
-            .filter(Boolean)) as StoreOption[];
+
+          const ownerIds = Array.from(
+            new Set(
+              ((staffRows || [])
+                .map((r: any) => r.businesses?.user_id)
+                .filter(Boolean)) as string[]
+            )
+          );
+
+          if (ownerIds.length > 0) {
+            const { data: ownerStores } = await supabase
+              .from('businesses')
+              .select('id, business_name, logo_url')
+              .in('user_id', ownerIds)
+              .order('created_at', { ascending: true });
+            ownedStores = (ownerStores as StoreOption[]) || [];
+          }
         }
+
 
         setStores(
           ownedStores.length > 0
