@@ -60,8 +60,7 @@ const RedeemRewards = () => {
         .from('businesses')
         .select('*')
         .eq('id', businessId)
-        .eq('user_id', user?.id)
-        .single();
+        .maybeSingle();
 
       if (error) throw error;
       setBusiness(data);

@@ -87,7 +87,7 @@ const StaffSetup = () => {
       if (signInErr) throw signInErr;
 
       toast({ title: "Account Created!", description: `Welcome to ${businessName}` });
-      navigate('/staff/redeem');
+      navigate(`/business/${(staffRecord as any).business_id}/dashboard`);
     } catch (error: any) {
       console.error('Setup error:', error);
       toast({ title: "Error", description: error.message || "Failed to create account.", variant: "destructive" });
