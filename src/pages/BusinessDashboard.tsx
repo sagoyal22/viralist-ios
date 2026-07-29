@@ -61,7 +61,20 @@ const BusinessDashboard = () => {
 
         if (tasksRes.error) throw tasksRes.error;
         setTasks(tasksRes.data || []);
-        const ownedStores = (storesRes.data as StoreOption[]) || [];
+        let ownedStores = (storesRes.data as StoreOption[]) || [];
+
+        // Staff: gather all businesses they are active staff for
+        if (ownedStores.length === 0) {
+          const { data: staffRows } = await supabase
+            .from('business_staff')
+            .select('businesses(id, business_name, logo_url)')
+            .eq('user_id', user.id)
+            .eq('status', 'active');
+          ownedStores = ((staffRows || [])
+            .map((r: any) => r.businesses)
+            .filter(Boolean)) as StoreOption[];
+        }
+
         setStores(
           ownedStores.length > 0
             ? ownedStores
@@ -152,9 +165,13 @@ const BusinessDashboard = () => {
                 <p className="text-gray-600 text-lg">{business.location}</p>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                {business.user_id === user?.id && (
-                  <StoreSwitcher stores={stores} activeId={business.id} />
-                )}
+                {stores.length > 1 || business.user_id === user?.id ? (
+                  <StoreSwitcher
+                    stores={stores}
+                    activeId={business.id}
+                    canAddStore={business.user_id === user?.id}
+                  />
+                ) : null}
                 <button
                   onClick={() => setShowLogoModal(true)}
                   aria-label="Edit business profile"

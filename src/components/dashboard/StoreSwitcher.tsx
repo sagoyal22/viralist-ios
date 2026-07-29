@@ -18,11 +18,12 @@ export interface StoreOption {
 interface StoreSwitcherProps {
   stores: StoreOption[];
   activeId: string;
+  canAddStore?: boolean;
 }
 
 const MAX_STORES = 3;
 
-const StoreSwitcher = ({ stores, activeId }: StoreSwitcherProps) => {
+const StoreSwitcher = ({ stores, activeId, canAddStore = true }: StoreSwitcherProps) => {
   const navigate = useNavigate();
   const atCap = stores.length >= MAX_STORES;
 
@@ -41,7 +42,7 @@ const StoreSwitcher = ({ stores, activeId }: StoreSwitcherProps) => {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-64 bg-white z-50">
         <DropdownMenuLabel className="text-xs font-semibold text-gray-500 uppercase tracking-wide">
-          Your stores ({stores.length}/{MAX_STORES})
+          Your stores{canAddStore ? ` (${stores.length}/${MAX_STORES})` : ''}
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
         {stores.map((store) => {
@@ -74,19 +75,23 @@ const StoreSwitcher = ({ stores, activeId }: StoreSwitcherProps) => {
             </DropdownMenuItem>
           );
         })}
-        <DropdownMenuSeparator />
-        {atCap ? (
-          <div className="px-2 py-2 text-xs text-gray-500">
-            You've reached the 3-store limit.
-          </div>
-        ) : (
-          <DropdownMenuItem
-            onClick={() => navigate('/business-signup')}
-            className="flex items-center gap-2 cursor-pointer py-2 text-purple-600 font-semibold"
-          >
-            <Plus className="w-4 h-4" />
-            Add Store
-          </DropdownMenuItem>
+        {canAddStore && (
+          <>
+            <DropdownMenuSeparator />
+            {atCap ? (
+              <div className="px-2 py-2 text-xs text-gray-500">
+                You've reached the 3-store limit.
+              </div>
+            ) : (
+              <DropdownMenuItem
+                onClick={() => navigate('/business-signup')}
+                className="flex items-center gap-2 cursor-pointer py-2 text-purple-600 font-semibold"
+              >
+                <Plus className="w-4 h-4" />
+                Add Store
+              </DropdownMenuItem>
+            )}
+          </>
         )}
       </DropdownMenuContent>
     </DropdownMenu>
