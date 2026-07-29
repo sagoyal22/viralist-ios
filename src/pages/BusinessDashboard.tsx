@@ -205,7 +205,7 @@ const BusinessDashboard = () => {
             totalTasks={tasks.length}
             isActive={business.is_active}
           />
-          <QuickActionsCard businessId={business.id} />
+          <QuickActionsCard businessId={business.id} canManageStaff={business.user_id === user?.id} />
         </div>
 
         <div className="mb-8">
