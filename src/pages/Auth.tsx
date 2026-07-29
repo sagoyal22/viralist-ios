@@ -133,13 +133,13 @@ const Auth = () => {
         // Check if user is staff
         const { data: staffData } = await supabase
           .from('business_staff')
-          .select('id')
+          .select('id, business_id')
           .eq('user_id', user.id)
           .eq('status', 'active')
           .maybeSingle();
         if (staffData) {
-          console.log('Staff account detected, redirecting to staff redeem');
-          navigate('/staff/redeem');
+          console.log('Staff account detected, redirecting to business dashboard');
+          navigate(`/business/${staffData.business_id}/dashboard`);
           return;
         }
 
