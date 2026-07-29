@@ -67,7 +67,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
 
       <div className="px-6 pt-6 pb-5">
         {/* TOP ROW — title + expiry */}
-        <div className="flex items-center justify-between gap-2 mb-4">
+        <div className="flex items-center justify-between gap-2 mb-1">
           <p className="text-[22px] font-medium text-muted-foreground leading-tight flex-1 min-w-0 truncate">
             {task.title}
           </p>
