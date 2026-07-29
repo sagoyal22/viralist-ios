@@ -18,11 +18,12 @@ export interface StoreOption {
 interface StoreSwitcherProps {
   stores: StoreOption[];
   activeId: string;
+  canAddStore?: boolean;
 }
 
 const MAX_STORES = 3;
 
-const StoreSwitcher = ({ stores, activeId }: StoreSwitcherProps) => {
+const StoreSwitcher = ({ stores, activeId, canAddStore = true }: StoreSwitcherProps) => {
   const navigate = useNavigate();
   const atCap = stores.length >= MAX_STORES;
 
