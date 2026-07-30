@@ -54,7 +54,7 @@ const CreateTask = () => {
   const [indefinite, setIndefinite] = useState(true);
   const [rewardIndefinite, setRewardIndefinite] = useState(true);
   const [codeMode, setCodeMode] = useState<'auto' | 'fixed' | 'pool'>('auto');
-  const [redemptionMethod, setRedemptionMethod] = useState<'code' | 'swipe'>('code');
+  const redemptionMethod = 'swipe' as const;
   const [poolCodes, setPoolCodes] = useState<string[]>(['']);
   const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
   const [rewardExpiresAt, setRewardExpiresAt] = useState<Date | undefined>(undefined);
