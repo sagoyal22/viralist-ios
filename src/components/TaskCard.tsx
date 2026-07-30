@@ -85,7 +85,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
         <p
           className="leading-tight mb-5"
           style={{
-            fontSize: '22px',
+            fontSize: '19px',
             fontWeight: 600,
             color: '#111827',
           }}
