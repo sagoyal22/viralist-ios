@@ -10,7 +10,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Switch } from '@/components/ui/switch';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Calendar } from '@/components/ui/calendar';
-import { Link2, Plus, X, CalendarIcon, Infinity, Music2, Users, FileText, Clapperboard, ArrowLeft, Instagram, Tag, ShieldAlert, ListOrdered, KeyRound, ChevronsRight } from 'lucide-react';
+import { Link2, Plus, X, CalendarIcon, Infinity, Music2, Users, FileText, Clapperboard, ArrowLeft, Instagram, Tag, ShieldAlert, ListOrdered, ChevronsRight } from 'lucide-react';
 import { format } from 'date-fns';
 import { cn } from '@/lib/utils';
 import type { Database } from '@/integrations/supabase/types';
