@@ -53,9 +53,6 @@ const CreateTask = () => {
   const [loading, setLoading] = useState(false);
   const [indefinite, setIndefinite] = useState(true);
   const [rewardIndefinite, setRewardIndefinite] = useState(true);
-  const [codeMode, setCodeMode] = useState<'auto' | 'fixed' | 'pool'>('auto');
-  const [redemptionMethod, setRedemptionMethod] = useState<'code' | 'swipe'>('code');
-  const [poolCodes, setPoolCodes] = useState<string[]>(['']);
   const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
   const [rewardExpiresAt, setRewardExpiresAt] = useState<Date | undefined>(undefined);
   const [formData, setFormData] = useState({
@@ -63,27 +60,10 @@ const CreateTask = () => {
     description: '',
     platform: '' as PlatformType,
     reward_description: '',
-    custom_voucher_prefix: '',
     quantity: '10',
     content_formats: [] as string[],
     inspiration_links: [''] as string[],
   });
-
-  const sanitizeCode = (v: string) => v.toUpperCase().replace(/[^A-Z0-9\-_]/g, '').slice(0, 30);
-
-  const updatePoolCode = (i: number, v: string) => {
-    setPoolCodes(prev => prev.map((c, idx) => (idx === i ? sanitizeCode(v) : c)));
-  };
-
-  // Resize pool codes when quantity changes (only in pool mode)
-  const resizePoolForQuantity = (qtyStr: string) => {
-    const qty = Math.max(1, parseInt(qtyStr) || 0);
-    setPoolCodes(prev => {
-      if (prev.length === qty) return prev;
-      if (prev.length < qty) return [...prev, ...Array(qty - prev.length).fill('')];
-      return prev.slice(0, qty);
-    });
-  };
 
   const toggleFormat = (fmt: string) => {
     setFormData(prev => ({
@@ -132,30 +112,9 @@ const CreateTask = () => {
 
     const qtyNum = parseInt(formData.quantity);
 
-    // Validate pool codes when in pool mode
-    let cleanedPool: string[] = [];
-    if (codeMode === 'pool') {
-      cleanedPool = poolCodes.map(c => c.trim().toUpperCase()).filter(Boolean);
-      if (cleanedPool.length !== qtyNum) {
-        toast({ title: "Code count mismatch", description: `You must enter exactly ${qtyNum} codes (one per influencer spot).`, variant: "destructive" });
-        return;
-      }
-      const dupe = new Set();
-      for (const c of cleanedPool) {
-        if (dupe.has(c)) {
-          toast({ title: "Duplicate code", description: `Code "${c}" is listed more than once. All codes must be unique.`, variant: "destructive" });
-          return;
-        }
-        dupe.add(c);
-      }
-    }
-
     setLoading(true);
     try {
       const filledLinks = formData.inspiration_links.filter(l => l.trim() !== '');
-      const customPrefix = codeMode === 'fixed' && formData.custom_voucher_prefix.trim()
-        ? formData.custom_voucher_prefix.trim().toUpperCase().replace(/[^A-Z0-9]/g, '')
-        : null;
 
       const { data: insertedTask, error } = await (supabase.from('tasks').insert({
         business_id: businessId,
@@ -170,17 +129,11 @@ const CreateTask = () => {
         content_formats: formData.content_formats,
         inspiration_links: filledLinks,
         expires_at: indefinite ? null : expiresAt?.toISOString(),
-        custom_voucher_prefix: customPrefix,
-        redemption_method: redemptionMethod,
+        custom_voucher_prefix: null,
+        redemption_method: 'swipe',
       } as any).select('id').single());
 
       if (error) throw error;
-
-      if (codeMode === 'pool' && insertedTask?.id) {
-        const rows = cleanedPool.map(code => ({ task_id: insertedTask.id, code }));
-        const { error: poolErr } = await (supabase.from('task_code_pool' as any).insert(rows));
-        if (poolErr) throw poolErr;
-      }
 
       toast({ title: "Campaign Created!", description: "Your campaign is now live and visible to influencers." });
       navigate(`/business/${businessId}/dashboard`);
@@ -306,10 +259,7 @@ const CreateTask = () => {
                 required
                 placeholder="10"
                 value={formData.quantity}
-                onChange={(e) => {
-                  setFormData(prev => ({ ...prev, quantity: e.target.value }));
-                  if (codeMode === 'pool') resizePoolForQuantity(e.target.value);
-                }}
+                onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
                 className="max-w-[160px] focus-visible:ring-pink-400"
               />
             </div>
