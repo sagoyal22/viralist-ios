@@ -415,7 +415,7 @@ const Rewards = () => {
           </div>
 
           {(() => {
-            const isSwipe = voucher.task?.redemption_method === 'swipe';
+            const isSwipe = true; // Swipe-to-redeem is the only redemption method
             // For swipe-redeem tasks, hide the code entirely while active — the code
             // only lives server-side and never becomes visible to the customer.
             if (isSwipe && voucher.status === 'active') {
