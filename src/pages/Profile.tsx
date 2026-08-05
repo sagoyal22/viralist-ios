@@ -11,6 +11,7 @@ import { useToast } from '@/hooks/use-toast';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SubmissionDetailModal } from '@/components/submissions/SubmissionDetailModal';
+import { AmbassadorSection } from '@/components/ambassador/AmbassadorSection';
 import { 
   CheckCircle,
   AlertCircle,
