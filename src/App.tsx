@@ -74,6 +74,8 @@ const App = () => (
           <OAuthReturnGate />
           <Routes>
             <Route path="/" element={<Index />} />
+            <Route path="/join/:slug" element={<Join />} />
+
             <Route path="/auth" element={<Auth />} />
             <Route path="/auth/callback" element={<AuthCallback />} />
             <Route path="/auth/confirm" element={<AuthConfirm />} />
