@@ -619,6 +619,11 @@ const Profile = () => {
           </Card>
         </div>
 
+        {/* Ambassador Section (only renders for ambassadors) */}
+        <div className="mt-5 sm:mt-8">
+          <AmbassadorSection />
+        </div>
+
         {/* My Submissions Section */}
         <Card className="mt-5 sm:mt-8 rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">
           <div className="rounded-t-2xl md:rounded-t-xl bg-gray-50/70 border-b border-black/5 md:border-black/10 px-4 py-2.5 sm:py-3 hover:bg-gray-100 transition-colors">
