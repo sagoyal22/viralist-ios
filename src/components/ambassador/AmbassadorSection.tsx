@@ -22,6 +22,8 @@ export const AmbassadorSection = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [ambassador, setAmbassador] = useState<{ code: string; is_active: boolean; clicks: number } | null>(null);
+  const [displayName, setDisplayName] = useState<string | null>(null);
+
   const [referrals, setReferrals] = useState<Referral[]>([]);
   const [copied, setCopied] = useState(false);
 

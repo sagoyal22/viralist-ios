@@ -57,6 +57,8 @@ import GetStarted from "./pages/GetStarted";
 import SavedBusinesses from "./pages/SavedBusinesses";
 import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
 import { ReferralTracker } from "./components/ReferralTracker";
+import Join from "./pages/Join";
+
 import RequireProfile from "./components/auth/RequireProfile";
 import OAuthReturnGate from "./components/auth/OAuthReturnGate";
 
