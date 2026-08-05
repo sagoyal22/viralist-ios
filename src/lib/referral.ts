@@ -3,12 +3,20 @@ import { supabase } from '@/integrations/supabase/client';
 const REF_KEY = 'viralist_referral_code';
 const REF_CLICKED_KEY = 'viralist_referral_clicked';
 
-/** Reads ?ref= from the URL and persists it so attribution survives browsing. */
-export function captureReferralCode(): string | null {
+/** Extracts the ambassador code from a slug like "jane-doe-AB12CD" (code = last segment). */
+export function codeFromSlug(slug: string): string {
+  const parts = slug.trim().split('-').filter(Boolean);
+  return (parts[parts.length - 1] || '').toUpperCase();
+}
+
+/** Reads ?ref= (or a /join/ slug) and persists it so attribution survives browsing. */
+export function captureReferralCode(slug?: string): string | null {
   if (typeof window === 'undefined') return null;
   try {
     const params = new URLSearchParams(window.location.search);
-    const code = (params.get('ref') || '').trim().toUpperCase();
+    const code = slug
+      ? codeFromSlug(slug)
+      : (params.get('ref') || '').trim().toUpperCase();
     if (code) {
       const existing = localStorage.getItem(REF_KEY);
       if (existing !== code) {
@@ -21,6 +29,7 @@ export function captureReferralCode(): string | null {
     return null;
   }
 }
+
 
 export function getStoredReferralCode(): string | null {
   try {
