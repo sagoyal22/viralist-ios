@@ -56,6 +56,7 @@ import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
 import GetStarted from "./pages/GetStarted";
 import SavedBusinesses from "./pages/SavedBusinesses";
 import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
+import { ReferralTracker } from "./components/ReferralTracker";
 import RequireProfile from "./components/auth/RequireProfile";
 import OAuthReturnGate from "./components/auth/OAuthReturnGate";
 
