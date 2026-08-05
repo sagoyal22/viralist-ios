@@ -134,10 +134,11 @@ const AdminAmbassadors = () => {
     setReferralsLoading(false);
   };
 
-  const copyLink = async (code: string) => {
-    await navigator.clipboard.writeText(buildReferralLink(code));
+  const copyLink = async (a: Ambassador) => {
+    await navigator.clipboard.writeText(buildReferralLink(a.code, a.username || a.full_name));
     toast({ title: 'Referral link copied' });
   };
+
 
   const visible = useMemo(() => {
     const filtered = ambassadors.filter((a) =>
@@ -241,7 +242,7 @@ const AdminAmbassadors = () => {
                         <td className="py-2.5 pr-4 text-gray-600">@{a.username || '—'}</td>
                         <td className="py-2.5 pr-4">
                           <button
-                            onClick={() => copyLink(a.code)}
+                            onClick={() => copyLink(a)}
                             className="inline-flex items-center gap-1 text-pink-600 hover:underline"
                           >
                             <Copy className="w-3.5 h-3.5" /> {a.code}
