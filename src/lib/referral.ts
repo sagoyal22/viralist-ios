@@ -1,0 +1,76 @@
+import { supabase } from '@/integrations/supabase/client';
+
+const REF_KEY = 'viralist_referral_code';
+const REF_CLICKED_KEY = 'viralist_referral_clicked';
+
+/** Reads ?ref= from the URL and persists it so attribution survives browsing. */
+export function captureReferralCode(): string | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const code = (params.get('ref') || '').trim().toUpperCase();
+    if (code) {
+      const existing = localStorage.getItem(REF_KEY);
+      if (existing !== code) {
+        localStorage.setItem(REF_KEY, code);
+        localStorage.removeItem(REF_CLICKED_KEY);
+      }
+    }
+    return getStoredReferralCode();
+  } catch {
+    return null;
+  }
+}
+
+export function getStoredReferralCode(): string | null {
+  try {
+    return localStorage.getItem(REF_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function clearStoredReferralCode() {
+  try {
+    localStorage.removeItem(REF_KEY);
+    localStorage.removeItem(REF_CLICKED_KEY);
+  } catch {}
+}
+
+/** Counts a link click at most once per stored code (no duplicates on repeat visits). */
+export async function trackReferralClick() {
+  const code = getStoredReferralCode();
+  if (!code) return;
+  try {
+    if (localStorage.getItem(REF_CLICKED_KEY) === code) return;
+    localStorage.setItem(REF_CLICKED_KEY, code);
+    await supabase.rpc('track_ambassador_click', { p_code: code });
+  } catch (e) {
+    console.warn('[referral] click tracking failed', e);
+  }
+}
+
+/** Attributes the signed-in user to the stored ambassador code. Safe to call repeatedly. */
+export async function claimReferralIfAny() {
+  const code = getStoredReferralCode();
+  if (!code) return;
+  try {
+    const { data, error } = await supabase.rpc('claim_ambassador_referral', { p_code: code });
+    if (error) return;
+    const result = data as { success?: boolean; error?: string } | null;
+    // Clear on success or on any permanent failure so we stop retrying.
+    if (result?.success || result?.error) clearStoredReferralCode();
+  } catch (e) {
+    console.warn('[referral] claim failed', e);
+  }
+}
+
+export function buildReferralLink(code: string) {
+  const origin =
+    typeof window !== 'undefined' && window.location.hostname.includes('viralist.live')
+      ? 'https://viralist.live'
+      : typeof window !== 'undefined'
+        ? window.location.origin
+        : 'https://viralist.live';
+  return `${origin}/?ref=${code}`;
+}
