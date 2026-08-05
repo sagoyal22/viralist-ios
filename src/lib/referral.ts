@@ -74,12 +74,18 @@ export async function claimReferralIfAny() {
   }
 }
 
-export function buildReferralLink(code: string) {
-  const origin =
-    typeof window !== 'undefined' && window.location.hostname.includes('viralist.live')
-      ? 'https://viralist.live'
-      : typeof window !== 'undefined'
-        ? window.location.origin
-        : 'https://viralist.live';
-  return `${origin}/?ref=${code}`;
+function slugifyName(name?: string | null) {
+  return (name || '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 24);
 }
+
+/** Always a branded viralist.live link, e.g. https://viralist.live/join/jane-doe-AB12CD */
+export function buildReferralLink(code: string, name?: string | null) {
+  const namePart = slugifyName(name);
+  const slug = namePart ? `${namePart}-${code}` : code;
+  return `https://viralist.live/join/${slug}`;
+}
+
