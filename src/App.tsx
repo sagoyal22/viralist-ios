@@ -70,6 +70,7 @@ const App = () => (
       <AuthProvider>
         <BrowserRouter>
           <AnalyticsRouteTracker />
+          <ReferralTracker />
           <OAuthReturnGate />
           <Routes>
             <Route path="/" element={<Index />} />
