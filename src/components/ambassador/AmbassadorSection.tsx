@@ -22,6 +22,8 @@ export const AmbassadorSection = () => {
   const { toast } = useToast();
   const [loading, setLoading] = useState(true);
   const [ambassador, setAmbassador] = useState<{ code: string; is_active: boolean; clicks: number } | null>(null);
+  const [displayName, setDisplayName] = useState<string | null>(null);
+
   const [referrals, setReferrals] = useState<Referral[]>([]);
   const [copied, setCopied] = useState(false);
 
@@ -39,8 +41,16 @@ export const AmbassadorSection = () => {
 
       if (data) {
         setAmbassador(data);
-        const { data: refs } = await supabase.rpc('get_my_ambassador_referrals');
+        const [{ data: refs }, { data: prof }] = await Promise.all([
+          supabase.rpc('get_my_ambassador_referrals'),
+          supabase
+            .from('influencers')
+            .select('username, full_name')
+            .eq('user_id', user.id)
+            .maybeSingle(),
+        ]);
         setReferrals((refs as Referral[]) || []);
+        setDisplayName(prof?.username || prof?.full_name || null);
       }
       setLoading(false);
     };
@@ -49,7 +59,8 @@ export const AmbassadorSection = () => {
 
   if (loading || !ambassador) return null;
 
-  const link = buildReferralLink(ambassador.code);
+  const link = buildReferralLink(ambassador.code, displayName);
+
   const activated = referrals.filter((r) => r.activated_at).length;
 
   const copy = async () => {
