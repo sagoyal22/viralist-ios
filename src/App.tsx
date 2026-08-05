@@ -115,6 +115,7 @@ const App = () => (
             <Route path="/admin/businesses" element={<AdminBusinesses />} />
             <Route path="/admin/manual-verify" element={<AdminManualVerify />} />
             <Route path="/admin/code-pools" element={<AdminCodePools />} />
+            <Route path="/admin/ambassadors" element={<AdminAmbassadors />} />
             <Route path="/business/:businessId/staff" element={<StaffManagement />} />
             <Route path="/business/:businessId/vouchers" element={<BusinessVoucherManagement />} />
             <Route path="/staff/setup" element={<StaffSetup />} />
