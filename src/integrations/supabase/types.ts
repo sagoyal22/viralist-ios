@@ -170,6 +170,74 @@ export type Database = {
         }
         Relationships: []
       }
+      ambassador_referrals: {
+        Row: {
+          activated_at: string | null
+          ambassador_id: string
+          created_at: string
+          id: string
+          referred_at: string
+          referred_user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          ambassador_id: string
+          created_at?: string
+          id?: string
+          referred_at?: string
+          referred_user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          ambassador_id?: string
+          created_at?: string
+          id?: string
+          referred_at?: string
+          referred_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ambassador_referrals_ambassador_id_fkey"
+            columns: ["ambassador_id"]
+            isOneToOne: false
+            referencedRelation: "ambassadors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      ambassadors: {
+        Row: {
+          clicks: number
+          code: string
+          created_at: string
+          deactivated_at: string | null
+          id: string
+          is_active: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          clicks?: number
+          code: string
+          created_at?: string
+          deactivated_at?: string | null
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          clicks?: number
+          code?: string
+          created_at?: string
+          deactivated_at?: string | null
+          id?: string
+          is_active?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       business_analytics: {
         Row: {
           avg_comments_per_post: number | null
@@ -1343,6 +1411,40 @@ export type Database = {
         Args: { p_invite_token: string; p_user_id: string }
         Returns: Json
       }
+      admin_add_ambassador: { Args: { p_email: string }; Returns: Json }
+      admin_get_ambassador_referrals: {
+        Args: { p_ambassador_id: string }
+        Returns: {
+          activated_at: string
+          email: string
+          full_name: string
+          is_banned: boolean
+          referred_at: string
+          referred_user_id: string
+          username: string
+        }[]
+      }
+      admin_list_ambassadors: {
+        Args: never
+        Returns: {
+          activated: number
+          clicks: number
+          code: string
+          created_at: string
+          deactivated_at: string
+          email: string
+          full_name: string
+          id: string
+          is_active: boolean
+          signups: number
+          user_id: string
+          username: string
+        }[]
+      }
+      admin_set_ambassador_active: {
+        Args: { p_active: boolean; p_ambassador_id: string }
+        Returns: Json
+      }
       admin_update_influencer_verification: {
         Args: {
           follows_viralist_val?: boolean
@@ -1353,6 +1455,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      claim_ambassador_referral: { Args: { p_code: string }; Returns: Json }
       cleanup_expired_admin_codes: { Args: never; Returns: number }
       create_business_qr_code: {
         Args: { p_business_id: string }
@@ -1371,6 +1474,7 @@ export type Database = {
         Args: { admin_email: string }
         Returns: Json
       }
+      generate_ambassador_code: { Args: never; Returns: string }
       generate_qr_token: { Args: never; Returns: string }
       generate_viral_username: { Args: never; Returns: string }
       get_business_analytics: {
@@ -1380,6 +1484,17 @@ export type Database = {
       get_business_qr_analytics: {
         Args: { p_business_id: string }
         Returns: Json
+      }
+      get_my_ambassador_referrals: {
+        Args: never
+        Returns: {
+          activated_at: string
+          full_name: string
+          instagram_handle: string
+          referred_at: string
+          referred_user_id: string
+          username: string
+        }[]
       }
       get_staff_business_id: { Args: { p_user_id: string }; Returns: string }
       get_user_email: { Args: { user_id: string }; Returns: string }
@@ -1393,6 +1508,7 @@ export type Database = {
         Args: { p_business_id: string; p_user_id: string }
         Returns: boolean
       }
+      is_platform_admin: { Args: never; Returns: boolean }
       is_user_admin: { Args: { _user_id: string }; Returns: boolean }
       mark_reward_viewed: { Args: { p_task_id: string }; Returns: string }
       queue_admin_notification: {
@@ -1418,6 +1534,7 @@ export type Database = {
         }
         Returns: Json
       }
+      track_ambassador_click: { Args: { p_code: string }; Returns: boolean }
       update_business_analytics_monthly: { Args: never; Returns: undefined }
       verify_admin_code: {
         Args: { admin_email: string; submitted_code: string }

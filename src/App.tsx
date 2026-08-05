@@ -48,6 +48,7 @@ import EditTask from "./pages/EditTask";
 import RedeemRewards from "./pages/RedeemRewards";
 import AdminManualVerify from "./pages/AdminManualVerify";
 import AdminCodePools from "./pages/AdminCodePools";
+import AdminAmbassadors from "./pages/AdminAmbassadors";
 import StaffManagement from "./pages/StaffManagement";
 import StaffSetup from "./pages/StaffSetup";
 import StaffRedeem from "./pages/StaffRedeem";
@@ -55,6 +56,7 @@ import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
 import GetStarted from "./pages/GetStarted";
 import SavedBusinesses from "./pages/SavedBusinesses";
 import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
+import { ReferralTracker } from "./components/ReferralTracker";
 import RequireProfile from "./components/auth/RequireProfile";
 import OAuthReturnGate from "./components/auth/OAuthReturnGate";
 
@@ -68,6 +70,7 @@ const App = () => (
       <AuthProvider>
         <BrowserRouter>
           <AnalyticsRouteTracker />
+          <ReferralTracker />
           <OAuthReturnGate />
           <Routes>
             <Route path="/" element={<Index />} />
@@ -112,6 +115,7 @@ const App = () => (
             <Route path="/admin/businesses" element={<AdminBusinesses />} />
             <Route path="/admin/manual-verify" element={<AdminManualVerify />} />
             <Route path="/admin/code-pools" element={<AdminCodePools />} />
+            <Route path="/admin/ambassadors" element={<AdminAmbassadors />} />
             <Route path="/business/:businessId/staff" element={<StaffManagement />} />
             <Route path="/business/:businessId/vouchers" element={<BusinessVoucherManagement />} />
             <Route path="/staff/setup" element={<StaffSetup />} />
