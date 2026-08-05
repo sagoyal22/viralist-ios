@@ -48,6 +48,7 @@ import EditTask from "./pages/EditTask";
 import RedeemRewards from "./pages/RedeemRewards";
 import AdminManualVerify from "./pages/AdminManualVerify";
 import AdminCodePools from "./pages/AdminCodePools";
+import AdminAmbassadors from "./pages/AdminAmbassadors";
 import StaffManagement from "./pages/StaffManagement";
 import StaffSetup from "./pages/StaffSetup";
 import StaffRedeem from "./pages/StaffRedeem";
