@@ -117,11 +117,7 @@ export const AmbassadorSection = () => {
           </div>
         </div>
 
-        <div className="grid grid-cols-3 gap-3">
-          <div className="rounded-lg border p-3 text-center">
-            <p className="text-xl font-bold">{ambassador.clicks}</p>
-            <p className="text-[11px] text-muted-foreground">Clicks</p>
-          </div>
+        <div className="grid grid-cols-2 gap-3">
           <div className="rounded-lg border p-3 text-center">
             <p className="text-xl font-bold">{referrals.length}</p>
             <p className="text-[11px] text-muted-foreground">Signups</p>
@@ -145,7 +141,7 @@ export const AmbassadorSection = () => {
               {referrals.map((r) => (
                 <div key={r.referred_user_id} className="flex items-center justify-between px-3 py-2.5">
                   <div className="min-w-0">
-                    <p className="text-sm font-medium truncate">@{r.username || 'creator'}</p>
+                    <p className="text-sm font-medium truncate">{r.full_name || r.username || 'Creator'}</p>
                     <p className="text-xs text-muted-foreground">
                       Joined {new Date(r.referred_at).toLocaleDateString()}
                     </p>

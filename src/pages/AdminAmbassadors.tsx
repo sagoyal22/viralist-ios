@@ -291,9 +291,9 @@ const AdminAmbassadors = () => {
               {referrals.map((r) => (
                 <div key={r.referred_user_id} className="flex items-center justify-between py-3">
                   <div>
-                    <p className="font-medium">@{r.username || 'creator'}</p>
+                    <p className="font-medium">{r.full_name || r.username || 'Creator'}</p>
                     <p className="text-xs text-gray-500">
-                      {r.full_name ? `${r.full_name} · ` : ''}
+                      {r.email ? `${r.email} · ` : ''}
                       Joined {new Date(r.referred_at).toLocaleDateString()}
                     </p>
                   </div>
