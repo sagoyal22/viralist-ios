@@ -5,6 +5,7 @@ import { supabase } from '@/integrations/supabase/client';
 import { identify, resetAnalytics, track, startTiming, trackLandingToSignupIntent } from '@/lib/analytics';
 import { AuthContext } from './auth-context';
 import { clearGoogleOAuthIntent, persistGoogleOAuthIntent } from '@/lib/oauthIntent';
+import { Capacitor } from '@capacitor/core';
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -49,13 +50,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     const signupIntent = localStorage.getItem('signupUserType') || 'influencer';
     
     // Use the published domain for production, otherwise current origin for preview
-    const isProduction = window.location.hostname === 'viralist.lovable.app';
-    const baseUrl = isProduction 
-      ? 'https://viralist.lovable.app'
-      : window.location.origin;
+    const isNativeApp = Capacitor.isNativePlatform();
+
+    const isProductionWebsite =
+      window.location.hostname === 'viralist.live' ||
+      window.location.hostname === 'www.viralist.live' ||
+      window.location.hostname === 'viralist.lovable.app';
+
+    const baseUrl = isNativeApp
+      ? 'https://viralist.live'
+      : isProductionWebsite
+        ? 'https://viralist.live'
+        : window.location.origin;
     
-    // Include user type in redirect URL so email link knows where to send user
-    const redirectUrl = `${baseUrl}/auth/callback?type=${signupIntent}`;
+    const redirectUrl =
+      `${baseUrl}/auth/callback?type=${encodeURIComponent(signupIntent)}&mode=sign_up`;
+
+  
+
     
     console.log('Signup redirect URL:', redirectUrl);
     
@@ -71,10 +83,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       email,
       password,
       options: {
-        emailRedirectTo: redirectUrl
-      }
+        data: {
+          account_type: signupIntent,
+        },
+        emailRedirectTo: redirectUrl,
+      },
     });
-
+    
     // Supabase quirk: existing-email signup returns no error but an empty `identities` array.
     // Real new signup with verification email dispatched ⇒ identities has >=1 entry.
     const isNewSignup =
