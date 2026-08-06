@@ -24,16 +24,21 @@ const AuthCallback = () => {
     processedRef.current = true;
     // Route the user based on any existing profile so returning users (e.g. Google
     // sign-in) never restart onboarding. New users fall back to the signup flows.
-    const routeAfterAuth = async (userId: string, userType: string) => {
+    const routeAfterAuth = async (userId: string, userType: string, authUser?: any) => {
       // A Supabase session is NOT proof of a Viralist account: Google OAuth creates an
       // auth.users row for brand-new emails. Only an application profile counts.
       // URL params win over storage: they survive an origin switch, storage does not.
       const storedIntent =
         searchParams.get('mode') ||
         getGoogleOAuthIntent();
-      // Email/password confirmation links have no OAuth intent — keep their behaviour.
-      const isGoogleFlow = !!storedIntent;
+      // Only a real Google identity may be treated as a Google flow. Email confirmation
+      // links (e.g. referral signups) must never hit the orphan-cleanup branch just
+      // because a stale OAuth intent is still sitting in storage.
+      const isGoogleFlow =
+        authUser?.app_metadata?.provider === 'google' ||
+        authUser?.identities?.some((i: any) => i.provider === 'google') === true;
       const intent = storedIntent || 'sign_up';
+
       console.log('[AuthCallback] resolving route', {
         userId,
         intentFromUrl: searchParams.get('mode'),
@@ -129,8 +134,8 @@ const AuthCallback = () => {
           console.log('Session already exists, redirecting...');
           setSuccess(true);
           setLoading(false);
-          const uid = existingSession.session.user.id;
-          setTimeout(() => routeAfterAuth(uid, userType), 400);
+          const sUser = existingSession.session.user;
+          setTimeout(() => routeAfterAuth(sUser.id, userType, sUser), 400);
           return;
         }
 
@@ -158,7 +163,7 @@ const AuthCallback = () => {
             console.log('Auth callback success (hash) for user:', data.user.id, 'type:', userType);
             setSuccess(true);
             setLoading(false);
-            setTimeout(() => routeAfterAuth(data.user.id, userType), 400);
+            setTimeout(() => routeAfterAuth(data.user.id, userType, data.user), 400);
 
             return;
           }
@@ -177,8 +182,8 @@ const AuthCallback = () => {
               console.warn('Link invalid but session exists; continuing.');
               setSuccess(true);
               setLoading(false);
-              const uid2 = sessionData.session.user.id;
-              setTimeout(() => routeAfterAuth(uid2, userType), 400);
+              const sUser2 = sessionData.session.user;
+              setTimeout(() => routeAfterAuth(sUser2.id, userType, sUser2), 400);
 
               return;
             }
@@ -191,7 +196,7 @@ const AuthCallback = () => {
             console.log('Auth callback success (PKCE) for user:', data.user.id, 'type:', userType);
             setSuccess(true);
             setLoading(false);
-            setTimeout(() => routeAfterAuth(data.user.id, userType), 400);
+            setTimeout(() => routeAfterAuth(data.user.id, userType, data.user), 400);
 
             return;
           }
