@@ -1441,6 +1441,10 @@ export type Database = {
           username: string
         }[]
       }
+      admin_remove_ambassador: {
+        Args: { p_ambassador_id: string }
+        Returns: Json
+      }
       admin_set_ambassador_active: {
         Args: { p_active: boolean; p_ambassador_id: string }
         Returns: Json

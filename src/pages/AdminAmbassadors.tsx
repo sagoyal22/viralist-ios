@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { buildReferralLink } from '@/lib/referral';
-import { Copy, UserPlus, Loader2, Eye, Power } from 'lucide-react';
+import { Copy, UserPlus, Loader2, Eye, Trash2 } from 'lucide-react';
 
 interface Ambassador {
   id: string;
@@ -113,16 +113,16 @@ const AdminAmbassadors = () => {
     load();
   };
 
-  const toggleActive = async (a: Ambassador) => {
-    const { error } = await supabase.rpc('admin_set_ambassador_active', {
-      p_ambassador_id: a.id,
-      p_active: !a.is_active,
-    });
-    if (error) {
-      toast({ title: 'Update failed', description: error.message, variant: 'destructive' });
+  const removeAmbassador = async (a: Ambassador) => {
+    const label = a.full_name || a.email || a.code;
+    if (!window.confirm(`Remove ${label} as an ambassador? Their referral link and all tracked metrics will be permanently erased.`)) return;
+    const { data, error } = await supabase.rpc('admin_remove_ambassador', { p_ambassador_id: a.id });
+    const result = data as { success?: boolean; error?: string } | null;
+    if (error || !result?.success) {
+      toast({ title: 'Remove failed', description: error?.message || result?.error || 'Unknown error', variant: 'destructive' });
       return;
     }
-    toast({ title: a.is_active ? 'Ambassador deactivated' : 'Ambassador activated' });
+    toast({ title: 'Ambassador removed', description: `${label}'s link and metrics were erased.` });
     load();
   };
 
@@ -261,8 +261,14 @@ const AdminAmbassadors = () => {
                           <Button size="sm" variant="ghost" onClick={() => openAmbassador(a)}>
                             <Eye className="w-4 h-4" />
                           </Button>
-                          <Button size="sm" variant="ghost" onClick={() => toggleActive(a)}>
-                            <Power className="w-4 h-4" />
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="text-red-600 hover:text-red-700"
+                            onClick={() => removeAmbassador(a)}
+                            aria-label="Remove ambassador"
+                          >
+                            <Trash2 className="w-4 h-4" />
                           </Button>
                         </td>
                       </tr>
