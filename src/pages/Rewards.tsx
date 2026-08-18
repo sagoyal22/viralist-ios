@@ -611,7 +611,11 @@ const Rewards = () => {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 pb-28 sm:pb-0 overflow-x-hidden">
-      <div className="container mx-auto px-3 sm:px-4 py-4 sm:py-8 max-w-4xl">
+      <div className="container mx-auto px-3 sm:px-4 pb-4 sm:py-8 max-w-4xl"
+       style={{
+        paddingTop: "72px",
+      }}
+      >
         {/* Header */}
         <div className="mb-4 sm:mb-8">
           <div className="flex items-center justify-between mb-1 sm:mb-2">
@@ -627,13 +631,7 @@ const Rewards = () => {
               <User className="w-3.5 h-3.5 mr-1" />
               Profile
             </Button>
-            <button
-              onClick={() => navigate('/profile')}
-              className="w-9 h-9 rounded-full bg-white/60 border border-purple-200 flex items-center justify-center hover:bg-white/80 transition-colors md:hidden"
-              aria-label="Go to profile"
-            >
-              <User className="w-4 h-4 text-purple-700" />
-            </button>
+            
           </div>
           <p className="text-xs sm:text-lg text-purple-700 font-medium">
             Your voucher codes are ready to use in-store!

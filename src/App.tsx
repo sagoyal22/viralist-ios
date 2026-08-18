@@ -5,6 +5,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import MobileBottomNavigation from "@/components/MobileBottomNavigation";
 
+import { useEffect } from "react";
+import { registerPushNotifications } from "@/lib/pushNotifications";
+
+import { Capacitor } from "@capacitor/core";
+import NativeLanding from "./pages/NativeLanding";
+
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
 import Auth from "./pages/Auth";
@@ -64,7 +70,14 @@ import OAuthReturnGate from "./components/auth/OAuthReturnGate";
 
 const queryClient = new QueryClient();
 
-const App = () => (
+const App = () => {
+  useEffect(() => {
+    registerPushNotifications();
+  }, []);
+
+  return (
+
+  
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
@@ -75,7 +88,14 @@ const App = () => (
           <ReferralTracker />
           <OAuthReturnGate />
           <Routes>
-            <Route path="/" element={<Index />} />
+            <Route 
+               path="/"
+               element={
+                 Capacitor.isNativePlatform()
+                   ? <NativeLanding />
+                   : <Index />
+               }
+            />
             <Route path="/join/:slug" element={<Join />} />
 
             <Route path="/auth" element={<Auth />} />
@@ -137,5 +157,6 @@ const App = () => (
     </TooltipProvider>
   </QueryClientProvider>
 );
+};
 
 export default App;

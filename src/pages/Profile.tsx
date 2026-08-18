@@ -334,18 +334,10 @@ const Profile = () => {
 
       {/* Mobile profile hero */}
       <div className="sm:hidden">
-        <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-4 pb-6 rounded-b-[2rem] shadow-lg shadow-purple-500/20">
-          {/* Top action button */}
-          <div className="flex justify-end">
-            <Link
-              to="/rewards"
-              className="rounded-full px-3 py-1.5 text-[11px] font-semibold text-white bg-white/20 backdrop-blur-sm hover:bg-white/30 transition min-h-[36px] flex items-center"
+      <div
+        className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-[60px] pb-6 rounded-b-[2rem] shadow-lg shadow-purple-500/20"
             >
-              <Trophy className="w-3 h-3 mr-1" aria-hidden="true" />
-              Rewards
-            </Link>
-          </div>
-
+         
           {/* Avatar left, info right */}
           <div className="flex items-center gap-4 mt-1">
             <div className="relative shrink-0">

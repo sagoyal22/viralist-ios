@@ -291,11 +291,11 @@ All colors MUST be HSL.
   }
 
   .animate-float {
-    animation: float 3s ease-in-out infinite;
+    animation: float 1.2s ease-in-out 1;
   }
-
+  
   .animate-float-slow {
-    animation: float-slow 6s ease-in-out infinite;
+    animation: float-slow 1.2s ease-in-out 1;
   }
 
   .animate-blob {

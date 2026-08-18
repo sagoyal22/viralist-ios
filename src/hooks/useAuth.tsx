@@ -6,6 +6,8 @@ import { identify, resetAnalytics, track, startTiming, trackLandingToSignupInten
 import { AuthContext } from './auth-context';
 import { clearGoogleOAuthIntent, persistGoogleOAuthIntent } from '@/lib/oauthIntent';
 import { Capacitor } from '@capacitor/core';
+import { Browser } from '@capacitor/browser';
+import { App as CapacitorApp } from '@capacitor/app';
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
@@ -44,6 +46,95 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     return () => subscription.unsubscribe();
   }, []);
+
+  // Handle OAuth return from Google inside the native iOS app
+useEffect(() => {
+  if (!Capacitor.isNativePlatform()) return;
+
+  let listenerHandle: { remove: () => Promise<void> } | undefined;
+
+  CapacitorApp.addListener('appUrlOpen', async ({ url }) => {
+    if (!url.startsWith('viralist://auth/callback')) return;
+
+    console.log('[DeepLink] OAuth callback:', url);
+    console.log('[DeepLink] HANDLER VERSION 2');
+
+    try {
+      const callbackUrl = new URL(url);
+
+      console.log('[DeepLink] HANDLER VERSION 2');
+
+      const code = callbackUrl.searchParams.get('code');
+      const type = callbackUrl.searchParams.get('type');
+      const mode = callbackUrl.searchParams.get('mode');
+      
+      // Supabase implicit OAuth returns tokens in the # fragment
+      const hashParams = new URLSearchParams(
+        callbackUrl.hash.replace(/^#/, '')
+      );
+      
+      const accessToken = hashParams.get('access_token');
+      const refreshToken = hashParams.get('refresh_token');
+      
+      console.log('[DeepLink] OAuth data:', {
+        hasCode: !!code,
+        hasAccessToken: !!accessToken,
+        hasRefreshToken: !!refreshToken,
+        type,
+        mode,
+      });
+      
+      if (accessToken && refreshToken) {
+        const { data, error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+      
+        if (error) {
+          console.error('[DeepLink] setSession failed:', error);
+          return;
+        }
+      
+        console.log(
+          '[DeepLink] Session established:',
+          data.session?.user?.id
+        );
+      } else if (code) {
+        const { error } =
+          await supabase.auth.exchangeCodeForSession(code);
+      
+        if (error) {
+          console.error('[DeepLink] Code exchange failed:', error);
+          return;
+        }
+      } else {
+        console.error('[DeepLink] No OAuth credentials found');
+        return;
+      }
+      
+      await Browser.close();
+      
+      // Now the Supabase session already exists.
+      // Send AuthCallback only the routing information.
+      const params = new URLSearchParams();
+      
+      if (type) params.set('type', type);
+      if (mode) params.set('mode', mode);
+      
+      window.location.href =
+        `/auth/callback?${params.toString()}`;
+      
+    } catch (error) {
+      console.error('[DeepLink] OAuth callback failed:', error);
+    }
+  }).then((listener) => {
+    listenerHandle = listener;
+  });
+
+  return () => {
+    listenerHandle?.remove();
+  };
+}, []);
 
   const signUp = async (email: string, password: string) => {
     // Store user type for routing after callback
@@ -144,7 +235,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     // match on prefix / wildcard).
     const callbackParams = new URLSearchParams({ mode });
     if (mode === 'sign_up' && intent) callbackParams.set('type', intent);
-    const redirectUrl = `${window.location.origin}/auth/callback?${callbackParams.toString()}`;
+
+    const isNativeApp = Capacitor.isNativePlatform();
+
+   const redirectUrl = isNativeApp
+  ? `viralist://auth/callback?${callbackParams.toString()}`
+  : `${window.location.origin}/auth/callback?${callbackParams.toString()}`;
 
     // Diagnostic: this exact string must be whitelisted in Supabase → Auth → URL Configuration → Redirect URLs
     console.log('[GoogleOAuth] redirectTo:', redirectUrl);
@@ -158,15 +254,32 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       console.warn('analytics google signin failed', e);
     }
 
+    console.log("IS NATIVE:", isNativeApp);
+    console.log("Redirect URL:", redirectUrl);
 
-    const { error } = await supabase.auth.signInWithOAuth({
+    const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
         redirectTo: redirectUrl,
-        queryParams: { access_type: 'offline', prompt: 'select_account' },
+        skipBrowserRedirect: isNativeApp,
+        queryParams: {
+          access_type: 'offline',
+          prompt: 'select_account',
+        },
       },
     });
-    return { error };
+    
+    if (error) {
+      return { error };
+    }
+    
+    if (isNativeApp && data?.url) {
+      await Browser.open({
+        url: data.url,
+      });
+    }
+    
+    return { error: null };
   };
 
 

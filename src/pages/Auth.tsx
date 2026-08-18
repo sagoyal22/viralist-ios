@@ -490,18 +490,17 @@ const Auth = () => {
 
   return <div className="min-h-screen bg-white flex items-center justify-center p-4">
       <div className="w-full max-w-md">
-        <div className="text-center mb-8">
-          
-          <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">Welcome to Viralist</h1>
-          <p className="text-gray-600">
-            {accountType === 'business'
-              ? 'Join as a business and connect with influencers'
-              : accountType === 'influencer'
-                ? 'Start as an influencer and earn rewards'
-                : 'Sign in to your account or create a new one'}
-          </p>
+      {activeTab === 'signin' && (
+  <div className="text-center mb-8">
+    <h1 className="text-3xl font-bold bg-gradient-to-r from-purple-500 to-pink-500 bg-clip-text text-transparent mb-2">
+      Welcome to Viralist
+    </h1>
 
-        </div>
+    <p className="text-gray-600">
+      Start as an influencer and earn rewards
+    </p>
+  </div>
+)}
 
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <TabsList className="grid w-full grid-cols-2 bg-white/80 backdrop-blur-sm">
@@ -708,9 +707,7 @@ const Auth = () => {
                     ...signUpData,
                     email: e.target.value
                   })} required />
-                    <p className="text-xs text-muted-foreground">
-                      <strong>Using a .edu email?</strong> If you don't see your confirmation link within 2–3 minutes, check your Spam folder or use a personal email address.
-                    </p>
+                    
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="signup-password">Password</Label>
