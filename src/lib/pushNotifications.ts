@@ -71,7 +71,11 @@ export const registerPushNotifications = async () => {
     (action) => {
       console.log('[Push] Notification tapped:', action.notification);
 
-      // Later we'll route users to the correct business/task/reward
+      const route = action.notification.data?.route;
+
+      if (route) {
+        window.location.href = route;
+      }
     }
   );
 

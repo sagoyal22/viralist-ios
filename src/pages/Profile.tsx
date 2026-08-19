@@ -332,84 +332,97 @@ const Profile = () => {
         onClose={() => setShowDetailModal(false)}
       />
 
-      {/* Mobile profile hero */}
-      <div className="sm:hidden">
-      <div
-        className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-[60px] pb-6 rounded-b-[2rem] shadow-lg shadow-purple-500/20"
-            >
-         
-          {/* Avatar left, info right */}
-          <div className="flex items-center gap-4 mt-1">
-            <div className="relative shrink-0">
-              {avatarUrl ? (
-                <img
-                  src={avatarUrl}
-                  alt={influencerData.full_name || 'Profile'}
-                  className="w-[76px] h-[76px] rounded-full object-cover border-4 border-white shadow-xl"
-                />
-              ) : (
-                <div className="w-[76px] h-[76px] rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
-                  <span className="text-2xl font-bold bg-gradient-to-br from-purple-600 to-pink-500 bg-clip-text text-transparent">
-                    {(influencerData.full_name || influencerData.username || 'U')
-                      .split(' ')
-                      .map((n: string) => n[0])
-                      .join('')
-                      .slice(0, 2)
-                      .toUpperCase()}
-                  </span>
-                </div>
-              )}
-              <label
-                htmlFor="avatar-upload-mobile"
-                className="absolute -bottom-0.5 -right-0.5 w-7 h-7 rounded-full bg-white shadow-md border border-black/5 flex items-center justify-center cursor-pointer hover:scale-105 active:scale-95 transition"
-                aria-label="Change profile photo"
-              >
-                {uploadingAvatar ? (
-                  <Loader2 className="w-3.5 h-3.5 text-purple-600 animate-spin" />
-                ) : (
-                  <Camera className="w-3.5 h-3.5 text-purple-600" />
-                )}
-                <input
-                  id="avatar-upload-mobile"
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={handleAvatarUpload}
-                  disabled={uploadingAvatar}
-                />
-              </label>
-            </div>
+     {/* Mobile profile hero */}
+<div className="sm:hidden">
+  <div className="relative bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-5 pt-[72px] pb-10 rounded-b-[2.25rem] shadow-lg shadow-purple-500/20">
 
-            <div className="min-w-0 flex-1">
-              <h1 className="text-[20px] font-bricolage font-bold text-white leading-tight truncate">
-                {influencerData.full_name || influencerData.username || 'Creator'}
-              </h1>
+    <div className="flex flex-col items-center text-center">
 
-              {creatorLocation && (
-                <p className="mt-0.5 inline-flex items-center gap-1 text-[13px] text-white/85">
-                  <MapPin className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span className="truncate">{creatorLocation}</span>
-                </p>
-              )}
-
-              {bio && (
-                <p className="mt-1 text-[13px] leading-snug text-white/90 line-clamp-2">
-                  {bio}
-                </p>
-              )}
-
-              <button
-                type="button"
-                onClick={() => { setBioDraft(bio); setEditingBio(true); }}
-                className="mt-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/20 backdrop-blur-sm px-4 py-1.5 text-[13px] font-semibold text-white hover:bg-white/30 active:scale-95 transition min-h-[36px]"
-              >
-                <Pencil className="w-3.5 h-3.5" aria-hidden="true" />
-                Edit Profile
-              </button>
-            </div>
+      {/* Larger avatar */}
+      <div className="relative">
+        {avatarUrl ? (
+          <img
+            src={avatarUrl}
+            alt={influencerData.full_name || 'Profile'}
+            className="w-[126px] h-[126px] rounded-full object-cover border-4 border-white shadow-xl"
+          />
+        ) : (
+          <div className="w-[126px] h-[126px] rounded-full bg-white flex items-center justify-center border-4 border-white shadow-xl">
+            <span className="text-4xl font-bold bg-gradient-to-br from-purple-600 to-pink-500 bg-clip-text text-transparent">
+              {(influencerData.full_name || influencerData.username || 'U')
+                .split(' ')
+                .map((n: string) => n[0])
+                .join('')
+                .slice(0, 2)
+                .toUpperCase()}
+            </span>
           </div>
-        </div>
+        )}
+
+        <label
+          htmlFor="avatar-upload-mobile"
+          className="absolute bottom-1 right-1 w-9 h-9 rounded-full bg-white shadow-lg border border-black/5 flex items-center justify-center cursor-pointer active:scale-95 transition"
+          aria-label="Change profile photo"
+        >
+          {uploadingAvatar ? (
+            <Loader2 className="w-4 h-4 text-purple-600 animate-spin" />
+          ) : (
+            <Camera className="w-4 h-4 text-purple-600" />
+          )}
+
+          <input
+            id="avatar-upload-mobile"
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={handleAvatarUpload}
+            disabled={uploadingAvatar}
+          />
+        </label>
       </div>
+
+      {/* Name */}
+      <h1 className="mt-5 text-[26px] font-bricolage font-bold text-white leading-tight">
+        {influencerData.full_name || influencerData.username || 'Creator'}
+      </h1>
+
+      {/* Instagram handle */}
+      {influencerData.instagram_handle && (
+        <p className="mt-1 text-[15px] font-medium text-white/90">
+          @{influencerData.instagram_handle}
+        </p>
+      )}
+
+      {/* Location */}
+      {creatorLocation && (
+        <p className="mt-2 inline-flex items-center gap-1 text-[13px] text-white/80">
+          <MapPin className="w-3.5 h-3.5" />
+          <span>{creatorLocation}</span>
+        </p>
+      )}
+
+      {/* Bio */}
+      {bio && (
+        <p className="mt-3 text-[13px] leading-snug text-white/90 max-w-[280px]">
+          {bio}
+        </p>
+      )}
+
+      {/* Edit Profile */}
+      <button
+        type="button"
+        onClick={() => {
+          setBioDraft(bio);
+          setEditingBio(true);
+        }}
+        className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/20 backdrop-blur-sm px-5 py-2 text-[13px] font-semibold text-white border border-white/20 active:scale-95 transition"
+      >
+        <Pencil className="w-3.5 h-3.5" />
+        Edit Profile
+      </button>
+    </div>
+  </div>
+</div>
 
 
       {/* Edit profile dialog */}
@@ -477,7 +490,7 @@ const Profile = () => {
         </div>
       </div>
 
-      <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-4 sm:pt-0 pb-6 sm:pb-12">
+      <div className="max-w-6xl mx-auto px-3 sm:px-4 pt-8 sm:pt-0 pb-6 sm:pb-12">
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-8">
           {/* Profile Information */}

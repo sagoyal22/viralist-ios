@@ -1,13 +1,25 @@
 import UIKit
 import Capacitor
+import WebKit
+
 
 @UIApplicationMain
 class AppDelegate: UIResponder, UIApplicationDelegate {
 
     var window: UIWindow?
 
-    func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        // Override point for customization after application launch.
+    func application(
+        _ application: UIApplication,
+        didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?
+    ) -> Bool {
+
+        DispatchQueue.main.async {
+            if let window = UIApplication.shared.windows.first,
+               let rootViewController = window.rootViewController as? CAPBridgeViewController {
+                rootViewController.webView?.allowsBackForwardNavigationGestures = true
+            }
+        }
+
         return true
     }
 

@@ -93,17 +93,29 @@ All colors MUST be HSL.
     @apply border-border;
   }
 
+  html,
+  body,
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+    
+  }
+
   body {
     @apply bg-background text-foreground;
+    position: relative;
+
     /* Enable smooth scrolling momentum on iOS */
     -webkit-overflow-scrolling: touch;
+
     /* Prevent pull-to-refresh on Chrome Android */
     overscroll-behavior-y: contain;
   }
 
   html {
     scroll-behavior: smooth;
-    /* Smooth scrolling momentum */
     -webkit-overflow-scrolling: touch;
   }
   

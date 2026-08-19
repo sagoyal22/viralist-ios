@@ -171,7 +171,8 @@ const TaskSubmission = () => {
           },
         }).catch((e) => console.log('Admin notification error:', e));
       } catch (e) { console.log('Admin notification skipped:', e); }
-      toast({ title: "Task Submitted Successfully!", description: "Your submission is being reviewed. You'll be notified once approved." });
+
+
       setSubmitted(true);
     } catch (error: any) {
       track('post_submission_failed', {
@@ -194,27 +195,50 @@ const TaskSubmission = () => {
       </div>
     );
   }
-
+ 
   if (submitted) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="max-w-[720px] mx-auto px-5 py-10 text-center">
-          <div className="w-14 h-14 mx-auto mb-5 bg-muted rounded-full flex items-center justify-center">
-            <Clock className="w-7 h-7 text-muted-foreground" />
+  <div className="w-full max-w-[340px] mx-auto px-4 pt-16 pb-6 text-center flex flex-col items-center">
+    
+          {/* Clock */}
+          <div className="w-9 h-9 mx-auto mb-3 bg-muted rounded-full flex items-center justify-center">
+          <Clock className="w-[18px] h-[18px] text-muted-foreground" />
           </div>
-          <h1 className="text-2xl font-bold text-foreground mb-3">Submission Under Review</h1>
-          <p className="text-sm text-muted-foreground mb-6">Our team will review your submission within 24–48 hours and notify you once approved.</p>
-          <div className="rounded-xl border border-border bg-muted/40 p-4 text-sm text-foreground mb-8">
-            <span className="font-semibold">What's next?</span> Once approved, your reward will be ready to collect at the business.
+  
+          {/* Title */}
+          <h1 className="text-[18px] leading-tight font-bold text-foreground mb-2">
+            Submission Under Review
+          </h1>
+  
+          {/* Description */}
+          <p className="text-[12px] leading-[18px] text-muted-foreground mb-4 px-1 break-words">
+            Our team will review your submission within 24–48 hours and notify you once approved.
+          </p>
+  
+          {/* What's next */}
+          <div className="w-full  max-w-[320px] rounded-lg border border-border bg-muted/40 px-3 py-3 text-[12px] leading-[18px] text-foreground mb-4 break-words">
+            <span className="font-semibold">What's next?</span>{' '}
+            Once approved, your reward will be ready to collect at the business.
           </div>
-          <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <button onClick={() => navigate('/profile')} className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-semibold px-6 py-3 rounded-full transition-transform hover:-translate-y-0.5">
+  
+          {/* Buttons */}
+          <div className="w-full max-w-[320px] flex flex-col gap-2">
+            <button
+              onClick={() => navigate('/profile')}
+              className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white text-[13px] font-semibold px-4 py-2.5 rounded-full transition-transform hover:-translate-y-0.5"
+            >
               View My Submissions
             </button>
-            <button onClick={() => navigate('/businesses')} className="rounded-full border border-border px-6 py-3 text-sm text-foreground hover:bg-muted transition-colors">
+  
+            <button
+              onClick={() => navigate('/businesses')}
+              className="w-full rounded-full border border-border px-4 py-2.5 text-[13px] text-foreground hover:bg-muted transition-colors"
+            >
               Browse More Tasks
             </button>
           </div>
+  
         </div>
       </div>
     );
@@ -353,7 +377,7 @@ const TaskSubmission = () => {
               placeholder={`https://${task?.platform === 'tiktok' ? 'tiktok.com/@you/video/...' : 'instagram.com/p/your-post-id'}`}
               value={formData.proofUrl}
               onChange={(e) => setFormData({ ...formData, proofUrl: e.target.value })}
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/30 transition"
+              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/30 transition"
               required
             />
             <p className="text-xs text-muted-foreground">Paste the direct link to your Instagram or TikTok post.</p>

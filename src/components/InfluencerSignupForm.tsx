@@ -119,7 +119,7 @@ const InfluencerSignupForm = () => {
                 type="text"
                 value={formData.name}
                 onChange={(e) => setFormData({...formData, name: e.target.value})}
-                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-base"
                 aria-label="Full name"
                 required
               />
@@ -132,7 +132,7 @@ const InfluencerSignupForm = () => {
                 type="email"
                 value={formData.email}
                 onChange={(e) => setFormData({...formData, email: e.target.value})}
-                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-base"
                 aria-label="Email address"
                 required
               />
@@ -163,7 +163,7 @@ const InfluencerSignupForm = () => {
                 placeholder="@your_handle"
                 value={formData.instagramHandle}
                 onChange={(e) => setFormData({...formData, instagramHandle: e.target.value})}
-                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-base"
                 aria-label="Instagram handle"
               />
             </div>
@@ -176,7 +176,7 @@ const InfluencerSignupForm = () => {
                 placeholder="@your_handle"
                 value={formData.tiktokHandle}
                 onChange={(e) => setFormData({...formData, tiktokHandle: e.target.value})}
-                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-sm"
+                className="w-full rounded-xl border border-gray-300 focus:border-black focus:ring-2 focus:ring-black/20 px-4 py-2 text-base"
                 aria-label="TikTok handle"
               />
             </div>

@@ -667,28 +667,102 @@ const Auth = () => {
                   {/* Account Type Selection */}
                   <div className="space-y-3">
                     <Label>I want to join as:</Label>
-                    <RadioGroup value={accountType ?? ''} onValueChange={value => { setAccountType(value as 'influencer' | 'business'); setError(''); }} className="flex flex-col space-y-2">
-                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
-                        <RadioGroupItem value="influencer" id="influencer" />
-                        <div className="flex items-center space-x-2">
-                          <User className="w-5 h-5 text-pink-600" />
-                          <div>
-                            <Label htmlFor="influencer" className="font-medium">Influencer</Label>
-                            <p className="text-sm text-gray-500">Connect with businesses and earn rewards</p>
-                          </div>
-                        </div>
-                      </div>
-                      <div className="flex items-center space-x-3 p-3 border rounded-lg hover:bg-gray-50">
-                        <RadioGroupItem value="business" id="business" />
-                        <div className="flex items-center space-x-2">
-                          <Building2 className="w-5 h-5 text-blue-600" />
-                          <div>
-                            <Label htmlFor="business" className="font-medium">Business</Label>
-                            <p className="text-sm text-gray-500">Find influencers to promote your business</p>
-                          </div>
-                        </div>
-                      </div>
-                    </RadioGroup>
+                    <RadioGroup
+  value={accountType ?? ''}
+  onValueChange={value => {
+    setAccountType(value as 'influencer' | 'business');
+    setError('');
+  }}
+  className="flex flex-col space-y-3"
+>
+  {/* Influencer */}
+  <label
+    htmlFor="influencer"
+    className={`flex items-center space-x-3 p-4 rounded-xl border cursor-pointer transition-all duration-200 ${
+      accountType === 'influencer'
+        ? 'bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 border-transparent shadow-md'
+        : 'bg-white border-gray-200 hover:bg-gray-50'
+    }`}
+  >
+    <RadioGroupItem value="influencer" id="influencer" />
+
+    <div className="flex items-center space-x-3">
+      <User
+        className={`w-5 h-5 ${
+          accountType === 'influencer'
+            ? 'text-white'
+            : 'text-pink-600'
+        }`}
+      />
+
+      <div>
+        <span
+          className={`font-semibold ${
+            accountType === 'influencer'
+              ? 'text-white'
+              : 'text-gray-900'
+          }`}
+        >
+          Influencer
+        </span>
+
+        <p
+          className={`text-sm ${
+            accountType === 'influencer'
+              ? 'text-white/90'
+              : 'text-gray-500'
+          }`}
+        >
+          Connect with businesses and earn rewards
+        </p>
+      </div>
+    </div>
+  </label>
+
+  {/* Business */}
+  <label
+    htmlFor="business"
+    className={`flex items-center space-x-3 p-4 rounded-xl border cursor-pointer transition-all duration-200 ${
+      accountType === 'business'
+        ? 'bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 border-transparent shadow-md'
+        : 'bg-white border-gray-200 hover:bg-gray-50'
+    }`}
+  >
+    <RadioGroupItem value="business" id="business" />
+
+    <div className="flex items-center space-x-3">
+      <Building2
+        className={`w-5 h-5 ${
+          accountType === 'business'
+            ? 'text-white'
+            : 'text-blue-600'
+        }`}
+      />
+
+      <div>
+        <span
+          className={`font-semibold ${
+            accountType === 'business'
+              ? 'text-white'
+              : 'text-gray-900'
+          }`}
+        >
+          Business
+        </span>
+
+        <p
+          className={`text-sm ${
+            accountType === 'business'
+              ? 'text-white/90'
+              : 'text-gray-500'
+          }`}
+        >
+          Find influencers to promote your business
+        </p>
+      </div>
+    </div>
+  </label>
+</RadioGroup> 
                   </div>
 
                   <GoogleSignInButton onClick={() => handleGoogleAuth('sign_up')} loading={googleLoading} disabled={!accountType} />
