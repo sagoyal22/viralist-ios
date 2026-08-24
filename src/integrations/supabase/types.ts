@@ -12,6 +12,31 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "12.2.3 (519615d)"
   }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
+  }
   public: {
     Tables: {
       admin_audit_log: {
@@ -478,6 +503,36 @@ export type Database = {
         }
         Relationships: []
       }
+      category_requests: {
+        Row: {
+          category_name: string
+          created_at: string
+          id: string
+          note: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        Insert: {
+          category_name: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          category_name?: string
+          created_at?: string
+          id?: string
+          note?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
       contact_messages: {
         Row: {
           brand_name: string | null
@@ -562,14 +617,17 @@ export type Database = {
           created_at: string | null
           email: string | null
           engagement_rate: number | null
+          favorite_categories: string[] | null
           follower_count: number | null
           follows_viralist: boolean | null
           full_name: string | null
           id: string
+          inactive_day2_sent_at: string | null
           instagram_handle: string | null
           is_banned: boolean | null
           is_verified: boolean | null
           last_active: string | null
+          last_active_at: string | null
           pending_reason: string | null
           phone_number: string | null
           platform: Database["public"]["Enums"]["platform_type"]
@@ -589,14 +647,17 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           engagement_rate?: number | null
+          favorite_categories?: string[] | null
           follower_count?: number | null
           follows_viralist?: boolean | null
           full_name?: string | null
           id?: string
+          inactive_day2_sent_at?: string | null
           instagram_handle?: string | null
           is_banned?: boolean | null
           is_verified?: boolean | null
           last_active?: string | null
+          last_active_at?: string | null
           pending_reason?: string | null
           phone_number?: string | null
           platform: Database["public"]["Enums"]["platform_type"]
@@ -616,14 +677,17 @@ export type Database = {
           created_at?: string | null
           email?: string | null
           engagement_rate?: number | null
+          favorite_categories?: string[] | null
           follower_count?: number | null
           follows_viralist?: boolean | null
           full_name?: string | null
           id?: string
+          inactive_day2_sent_at?: string | null
           instagram_handle?: string | null
           is_banned?: boolean | null
           is_verified?: boolean | null
           last_active?: string | null
+          last_active_at?: string | null
           pending_reason?: string | null
           phone_number?: string | null
           platform?: Database["public"]["Enums"]["platform_type"]
@@ -1077,6 +1141,7 @@ export type Database = {
           description: string
           expires_at: string | null
           id: string
+          inspiration_images: string[] | null
           inspiration_links: string[] | null
           is_repeatable: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
@@ -1097,6 +1162,7 @@ export type Database = {
           description: string
           expires_at?: string | null
           id?: string
+          inspiration_images?: string[] | null
           inspiration_links?: string[] | null
           is_repeatable?: boolean | null
           platform: Database["public"]["Enums"]["platform_type"]
@@ -1117,6 +1183,7 @@ export type Database = {
           description?: string
           expires_at?: string | null
           id?: string
+          inspiration_images?: string[] | null
           inspiration_links?: string[] | null
           is_repeatable?: boolean | null
           platform?: Database["public"]["Enums"]["platform_type"]
@@ -1718,6 +1785,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       admin_role: ["viewer", "moderator", "developer"],

@@ -18,6 +18,9 @@ import AuthConfirm from "./pages/AuthConfirm";
 import AuthCallback from "./pages/AuthCallback";
 import Signup from "./pages/Signup";
 import UnifiedSignup from "./pages/UnifiedSignup";
+import { updateUserActivity } from "@/lib/updateUserActivity";
+import ExploreCategory from "./pages/ExploreCategory";
+
 
 import Verification from "./pages/Verification";
 import QRLanding from "./pages/QRLanding";
@@ -55,12 +58,14 @@ import RedeemRewards from "./pages/RedeemRewards";
 import AdminManualVerify from "./pages/AdminManualVerify";
 import AdminCodePools from "./pages/AdminCodePools";
 import AdminAmbassadors from "./pages/AdminAmbassadors";
+import AdminExplore from "./pages/AdminExplore";
 import StaffManagement from "./pages/StaffManagement";
 import StaffSetup from "./pages/StaffSetup";
 import StaffRedeem from "./pages/StaffRedeem";
 import BusinessVoucherManagement from "./pages/BusinessVoucherManagement";
 import GetStarted from "./pages/GetStarted";
-import SavedBusinesses from "./pages/SavedBusinesses";
+
+import ExploreBusinesses from "./pages/ExploreBusinesses";
 import { AnalyticsRouteTracker } from "./components/AnalyticsRouteTracker";
 import { ReferralTracker } from "./components/ReferralTracker";
 import Join from "./pages/Join";
@@ -73,6 +78,7 @@ const queryClient = new QueryClient();
 const App = () => {
   useEffect(() => {
     registerPushNotifications();
+    updateUserActivity();
   }, []);
 
   return (
@@ -114,7 +120,26 @@ const App = () => {
             <Route path="/signup/influencer" element={<InfluencerSignup />} />
             <Route path="/pending-verification" element={<PendingVerification />} />
             <Route path="/businesses" element={<Businesses />} />
-            <Route path="/saved" element={<RequireProfile><SavedBusinesses /></RequireProfile>} />
+            
+
+            <Route
+              path="/explore"
+                     element={
+                   <RequireProfile>
+                   <ExploreBusinesses />
+                   </RequireProfile>
+                  }
+                />
+
+            <Route
+              path="/explore/category/:category"
+              element={
+                <RequireProfile>
+                  <ExploreCategory />
+                </RequireProfile>
+              }
+            />
+
             <Route path="/tasks/:taskId/submit" element={<RequireProfile><TaskSubmission /></RequireProfile>} />
             <Route path="/qr/:businessId" element={<QRLanding />} />
             <Route path="/q/:token" element={<QRRedirect />} />
@@ -137,6 +162,8 @@ const App = () => {
             <Route path="/admin/verification" element={<AdminVerification />} />
             <Route path="/admin/submissions" element={<AdminSubmissions />} />
             <Route path="/admin/businesses" element={<AdminBusinesses />} />
+            <Route path="/admin/explore" element={<AdminExplore />} />
+
             <Route path="/admin/manual-verify" element={<AdminManualVerify />} />
             <Route path="/admin/code-pools" element={<AdminCodePools />} />
             <Route path="/admin/ambassadors" element={<AdminAmbassadors />} />

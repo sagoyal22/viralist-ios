@@ -12,36 +12,41 @@ const SectionDivider = () => (
   <div className="h-px bg-border my-8" aria-hidden="true" />
 );
 
-// Progress step indicator
-const StepIndicator = ({ current }: { current: 1 | 2 | 3 }) => {
-  const steps = [
-    { label: 'Task Details', n: 1 },
-    { label: 'Requirements', n: 2 },
-    { label: 'Submit', n: 3 },
-  ];
+// Guided task progress
+const StepIndicator = ({ current }: { current: number }) => {
+  const steps = ['Your Task', 'Create', 'Examples', 'Check', 'Submit'];
+
   return (
-    <div className="flex items-center gap-2 mb-8">
-      {steps.map((s, i) => (
-        <div key={s.n} className="flex items-center gap-2">
-          <div className="flex items-center gap-1.5">
-            <div
-              className={`w-2 h-2 rounded-full transition-colors ${
-                s.n <= current ? 'bg-purple-500' : 'bg-border'
-              }`}
-            />
-            <span className={`text-[11px] font-medium ${s.n <= current ? 'text-foreground' : 'text-muted-foreground'}`}>
-              {s.label}
-            </span>
-          </div>
-          {i < steps.length - 1 && <div className="w-6 h-px bg-border" />}
-        </div>
-      ))}
+    <div className="mb-8">
+      <div className="flex items-center justify-between mb-3">
+        <span className="text-xs font-semibold text-purple-600">
+          {steps[current - 1]}
+        </span>
+
+        <span className="text-xs text-muted-foreground">
+          {current} of {steps.length}
+        </span>
+      </div>
+
+      <div className="flex gap-1.5">
+        {steps.map((_, index) => (
+          <div
+            key={index}
+            className={`h-1 flex-1 rounded-full transition-all duration-300 ${
+              index < current
+                ? 'bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400'
+                : 'bg-gray-200'
+            }`}
+          />
+        ))}
+      </div>
     </div>
   );
 };
 
 const TaskSubmission = () => {
   const { taskId } = useParams();
+  const [currentStep, setCurrentStep] = useState(1);
   const { user } = useAuth();
   const navigate = useNavigate();
   const { toast } = useToast();
@@ -245,6 +250,7 @@ const TaskSubmission = () => {
   }
 
   const inspirationLinks = (task?.inspiration_links || []).filter((l: string) => l.trim());
+  const inspirationImages = task?.inspiration_images || [];
   const contentFormats = task?.content_formats || [];
   const platformLabel = task?.platform ? task.platform.charAt(0).toUpperCase() + task.platform.slice(1) : '';
 
@@ -288,126 +294,450 @@ const TaskSubmission = () => {
         </div>
 
         {/* Progress indicator */}
-        <StepIndicator current={1} />
+        <StepIndicator current={currentStep} />
 
-        {/* ── Hero: Task Brief ── */}
-        <div className="rounded-[20px] bg-[#F9FAFB] border border-border p-5 mb-2">
+        {/* ── STEP 1: YOUR TASK ── */}
+{currentStep === 1 && (
+  <div className="space-y-5">
 
-          {/* Task idea */}
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Task idea</p>
-          <h2 className="text-[17px] font-bold text-[#111827] leading-snug mb-4">{task?.title}</h2>
+    {/* Task title */}
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-purple-500 mb-2">
+        Your Task
+      </p>
 
-          {/* Reward */}
-          <p className="text-[10px] font-semibold uppercase tracking-widest text-muted-foreground mb-1">Reward</p>
-          <p className="text-[18px] font-semibold text-[#111827] leading-tight mb-4">{task?.reward_description}</p>
+      <h2 className="text-[24px] font-bold text-[#111827] leading-tight">
+        {task?.title}
+      </h2>
+    </div>
 
-          {/* Chips */}
-          <div className="flex flex-wrap gap-1.5 mb-4">
-            <span className="rounded-full border border-border bg-white text-[11px] px-2 py-0.5 text-muted-foreground font-medium capitalize">{platformLabel}</span>
-            {contentFormats.map((fmt: string) => (
-              <span key={fmt} className="inline-flex items-center gap-1 rounded-full border border-border bg-white text-[11px] px-2 py-0.5 text-muted-foreground font-medium">
-                {fmt === 'Stories' ? <Clapperboard className="w-3 h-3" /> : fmt === 'Reels' ? <Music2 className="w-3 h-3" /> : <FileText className="w-3 h-3" />}
-                {fmt}
-              </span>
-            ))}
-            <span className="inline-flex items-center gap-1 rounded-full border border-border bg-white text-[11px] px-2 py-0.5 text-muted-foreground font-medium">
-              <Users className="w-3 h-3" />{task?.quantity} spot{task?.quantity !== 1 ? 's' : ''} left
-            </span>
-            {task?.is_repeatable && (
-              <span className="rounded-full border border-border bg-white text-[11px] px-2 py-0.5 text-muted-foreground font-medium">✓ Repeatable</span>
-            )}
-          </div>
+    {/* Platform + Content Type */}
+    <div className="grid grid-cols-2 gap-3">
 
-          {/* Description */}
-          {task?.description && (
-            <p className="text-sm text-muted-foreground leading-relaxed">{linkifyText(task.description)}</p>
+      {/* Platform */}
+      <div className="rounded-2xl bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 p-4 text-white shadow-sm">
+        <p className="text-[10px] uppercase tracking-wider text-white/70 mb-2">
+          Platform
+        </p>
+
+        <p className="text-[17px] font-semibold capitalize">
+          {platformLabel || 'Instagram'}
+        </p>
+      </div>
+
+      {/* Content Type */}
+      <div className="rounded-2xl bg-[#111827] p-4 text-white shadow-sm">
+        <p className="text-[10px] uppercase tracking-wider text-white/60 mb-2">
+          Content Type
+        </p>
+
+        <div className="flex items-center gap-2">
+          {contentFormats[0] === 'Stories' ? (
+            <Clapperboard className="w-5 h-5" />
+          ) : contentFormats[0] === 'Reels' ? (
+            <Music2 className="w-5 h-5" />
+          ) : (
+            <FileText className="w-5 h-5" />
+          )}
+
+          <p className="text-[17px] font-semibold">
+            {contentFormats[0] || 'Post'}
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    {/* Reward */}
+    <div className="rounded-2xl bg-purple-50 border border-purple-100 p-5">
+      <p className="text-[10px] font-semibold uppercase tracking-wider text-purple-500 mb-2">
+        Your Reward
+      </p>
+
+      <p className="text-[20px] font-bold text-[#111827] leading-tight">
+        {task?.reward_description}
+      </p>
+    </div>
+
+    {/* Spots */}
+    <div className="flex items-center justify-between rounded-xl bg-orange-50 border border-orange-100 px-4 py-3">
+      <div className="flex items-center gap-2">
+        <Users className="w-4 h-4 text-orange-600" />
+
+        <span className="text-sm font-medium text-orange-700">
+          {task?.quantity} spot{task?.quantity !== 1 ? 's' : ''} left
+        </span>
+      </div>
+
+      {task?.is_repeatable && (
+        <span className="text-xs font-semibold text-orange-600">
+          Repeatable
+        </span>
+      )}
+    </div>
+
+    {/* Continue */}
+    <button
+      type="button"
+      onClick={() => setCurrentStep(2)}
+      className="w-full h-14 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white font-semibold text-[15px] shadow-sm"
+    >
+      See how to create it →
+    </button>
+
+  </div>
+)}
+
+{/* ── STEP 2: CREATE ── */}
+{currentStep === 2 && (
+  <div className="space-y-6">
+
+    {/* Heading */}
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-purple-500 mb-2">
+        How to create it
+      </p>
+
+      <h2 className="text-[26px] font-bold text-[#111827] leading-tight">
+        Here's what to make
+      </h2>
+
+      <p className="text-sm text-gray-500 mt-2">
+        Follow this idea, but make it feel like you.
+      </p>
+    </div>
+
+    {/* Main instruction card */}
+    <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 p-6 text-white shadow-lg">
+
+      <div className="absolute -right-8 -top-8 w-32 h-32 rounded-full bg-white/10" />
+      <div className="absolute -left-10 -bottom-10 w-40 h-40 rounded-full bg-white/10" />
+
+      <div className="relative z-10">
+        <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center mb-5">
+          {contentFormats[0] === 'Stories' ? (
+            <Clapperboard className="w-6 h-6" />
+          ) : contentFormats[0] === 'Reels' ? (
+            <Music2 className="w-6 h-6" />
+          ) : (
+            <FileText className="w-6 h-6" />
           )}
         </div>
 
-        {/* ── Creator Examples ── */}
-        {inspirationLinks.length > 0 && (
-          <>
-            <SectionDivider />
-            <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Creator Examples</p>
-            <div className="flex flex-wrap gap-2">
-              {inspirationLinks.map((link: string, i: number) => (
-                <a
-                  key={i}
-                  href={link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3.5 py-1.5 text-xs font-medium text-foreground hover:bg-muted transition-colors group"
-                >
-                  <ExternalLink className="w-3.5 h-3.5 text-muted-foreground group-hover:text-foreground transition-colors shrink-0" />
-                  Example {i + 1}
-                </a>
-              ))}
-            </div>
-          </>
-        )}
+        <p className="text-xs font-semibold uppercase tracking-[0.15em] text-white/70 mb-2">
+          Your {contentFormats[0] || 'Post'}
+        </p>
 
-        {/* ── Verification Requirements ── */}
-        <SectionDivider />
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Verification Requirements</p>
-        <div className="rounded-xl bg-muted/40 border border-border p-4 space-y-2.5">
-          {[
-            <>Tag <span className="font-semibold">@viralist.live</span> in your post</>,
-            <>Follow us and let us follow you back if you are private <span className="font-semibold">@viralist.live</span></>,
-            <>Keep your post live for at least <span className="font-semibold">24 hours</span></>,
-            <>Reviews take <span className="font-semibold">24–48 hours</span></>,
-          ].map((text, i) => (
-            <div key={i} className="flex items-start gap-2.5">
-              <span className="text-green-500 font-bold text-sm leading-snug shrink-0">✓</span>
-              <p className="text-sm text-foreground leading-snug">{text}</p>
+        <div className="text-[19px] font-medium leading-relaxed">
+          {linkifyText(task?.description || '')}
+        </div>
+      </div>
+    </div>
+
+    {/* Quick reminder */}
+    <div className="rounded-2xl bg-gray-50 border border-gray-100 p-4">
+      <p className="text-[11px] uppercase tracking-wider font-semibold text-gray-400 mb-2">
+        Remember
+      </p>
+
+      <p className="text-sm text-gray-700 leading-relaxed">
+        You don't have to copy the idea word-for-word. Keep the concept,
+        but use your own personality and style.
+      </p>
+    </div>
+
+    {/* Navigation */}
+    <div className="flex gap-3 pt-2">
+      <button
+        type="button"
+        onClick={() => setCurrentStep(1)}
+        className="h-14 px-6 rounded-full border border-gray-200 bg-white text-gray-700 font-semibold"
+      >
+        Back
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setCurrentStep(3)}
+        className="flex-1 h-14 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white font-semibold shadow-sm"
+      >
+        See examples →
+      </button>
+    </div>
+
+  </div>
+)}
+
+       {/* ── STEP 3: CREATOR EXAMPLES ── */}
+{currentStep === 3 && (
+  <div className="space-y-6">
+
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-purple-500 mb-2">
+        Get inspired
+      </p>
+
+      <h2 className="text-[26px] font-bold text-[#111827] leading-tight">
+        See how other creators did it
+      </h2>
+
+      <p className="text-sm text-gray-500 mt-2">
+        Use these as inspiration — don't copy them exactly.
+      </p>
+    </div>
+
+    {inspirationLinks.length > 0 ? (
+      <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory">
+        {inspirationLinks.map((link: string, i: number) => (
+          <a
+            key={i}
+            href={link}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-w-[72%] sm:min-w-[280px] snap-start"
+          >
+            <div className="relative aspect-[9/14] rounded-3xl overflow-hidden bg-gradient-to-br from-[#111827] to-[#2d2d35] shadow-md border border-black/5">
+              
+              {/* Placeholder visual for now */}
+              <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+                <div className="w-16 h-16 rounded-full bg-white/15 backdrop-blur flex items-center justify-center mb-4">
+                  <ExternalLink className="w-7 h-7" />
+                </div>
+
+                <p className="font-semibold text-lg">
+                  Example {i + 1}
+                </p>
+
+                <p className="text-sm text-white/60 mt-1">
+                  Tap to watch
+                </p>
+              </div>
+
+              <div className="absolute bottom-4 left-4 right-4">
+                <div className="rounded-2xl bg-white/10 backdrop-blur-md px-4 py-3 text-white border border-white/10">
+                  <p className="text-xs text-white/60 uppercase tracking-wider">
+                    Creator Example
+                  </p>
+                  <p className="text-sm font-semibold mt-1">
+                    Watch on {platformLabel || 'social media'}
+                  </p>
+                </div>
+              </div>
             </div>
-          ))}
+          </a>
+        ))}
+      </div>
+    ) : (
+      <div className="rounded-3xl bg-gray-50 border border-gray-100 px-5 py-8 text-center">
+        <p className="text-sm font-semibold text-gray-800">
+          No creator examples yet
+        </p>
+        <p className="text-xs text-gray-500 mt-1">
+          You can still follow the creative brief and make it your own.
+        </p>
+      </div>
+    )}
+
+    <div className="flex gap-3 pt-2">
+      <button
+        type="button"
+        onClick={() => setCurrentStep(2)}
+        className="h-14 px-6 rounded-full border border-gray-200 bg-white text-gray-700 font-semibold"
+      >
+        Back
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setCurrentStep(4)}
+        className="flex-1 h-14 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white font-semibold shadow-sm"
+      >
+        Before you post →
+      </button>
+    </div>
+
+  </div>
+)}
+
+{/* ── STEP 4: BEFORE YOU POST ── */}
+{currentStep === 4 && (
+  <div className="space-y-6">
+
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-purple-500 mb-2">
+        Before you post
+      </p>
+
+      <h2 className="text-[26px] font-bold text-[#111827] leading-tight">
+        Quick checklist
+      </h2>
+
+      <p className="text-sm text-gray-500 mt-2">
+        Make sure these are done so your post can be verified.
+      </p>
+    </div>
+
+    <div className="space-y-3">
+
+      {/* Requirement 1 */}
+      <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="w-9 h-9 rounded-full bg-purple-100 text-purple-600 flex items-center justify-center font-bold shrink-0">
+          1
         </div>
 
-        {/* ── Submit Post ── */}
-        <SectionDivider />
-        <p className="text-[11px] font-semibold uppercase tracking-widest text-muted-foreground mb-3">Submit Post</p>
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="space-y-1.5">
-            <label htmlFor="proof-url" className="text-sm font-semibold text-foreground">
-              Post Link <span className="text-red-500">*</span>
-            </label>
-            <input
-              id="proof-url"
-              type="url"
-              placeholder={`https://${task?.platform === 'tiktok' ? 'tiktok.com/@you/video/...' : 'instagram.com/p/your-post-id'}`}
-              value={formData.proofUrl}
-              onChange={(e) => setFormData({ ...formData, proofUrl: e.target.value })}
-              className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-base text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-purple-500/30 transition"
-              required
-            />
-            <p className="text-xs text-muted-foreground">Paste the direct link to your Instagram or TikTok post.</p>
-          </div>
-
-          {/* Desktop buttons */}
-          <div className="hidden sm:flex gap-3 pt-1">
-            <button type="button" onClick={() => navigate(-1)} disabled={submitting} className="rounded-full border border-border px-5 py-2.5 text-sm text-foreground hover:bg-muted transition-colors">
-              Cancel
-            </button>
-            <button type="submit" disabled={submitting || !formData.proofUrl.trim()} className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-semibold px-7 py-2.5 rounded-full transition-transform hover:-translate-y-0.5 disabled:opacity-50 disabled:transform-none text-sm">
-              {submitting ? 'Submitting…' : 'Submit Task'}
-            </button>
-          </div>
-        </form>
+        <div>
+          <p className="font-semibold text-[#111827]">
+            Tag @viralist.live
+          </p>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Include us in your post.
+          </p>
+        </div>
       </div>
 
-      {/* Mobile sticky bar */}
-      <div className="fixed bottom-0 left-0 right-0 bg-background border-t border-border px-5 pb-6 pt-3 flex flex-col items-center gap-2 sm:hidden z-50">
-        <button type="button" onClick={() => navigate(-1)} disabled={submitting} className="text-xs text-muted-foreground hover:text-foreground transition-colors">
-          Cancel
-        </button>
-        <button
-          onClick={() => handleSubmit()}
-          disabled={submitting || !formData.proofUrl.trim()}
-          className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white font-semibold py-3.5 rounded-full transition-transform hover:-translate-y-0.5 disabled:opacity-50 disabled:transform-none text-sm"
-        >
-          {submitting ? 'Submitting…' : 'Submit Task'}
-        </button>
+      {/* Requirement 2 */}
+      <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="w-9 h-9 rounded-full bg-pink-100 text-pink-600 flex items-center justify-center font-bold shrink-0">
+          2
+        </div>
+
+        <div>
+          <p className="font-semibold text-[#111827]">
+            Follow @viralist.live
+          </p>
+          <p className="text-xs text-gray-500 mt-0.5">
+            If you're private, let us follow you back.
+          </p>
+        </div>
       </div>
+
+      {/* Requirement 3 */}
+      <div className="flex items-center gap-4 rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+        <div className="w-9 h-9 rounded-full bg-orange-100 text-orange-600 flex items-center justify-center font-bold shrink-0">
+          3
+        </div>
+
+        <div>
+          <p className="font-semibold text-[#111827]">
+            Keep it live for 24 hours
+          </p>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Don't delete the post after submitting.
+          </p>
+        </div>
+      </div>
+
+    </div>
+
+    <div className="flex gap-3 pt-2">
+      <button
+        type="button"
+        onClick={() => setCurrentStep(3)}
+        className="h-14 px-6 rounded-full border border-gray-200 bg-white text-gray-700 font-semibold"
+      >
+        Back
+      </button>
+
+      <button
+        type="button"
+        onClick={() => setCurrentStep(5)}
+        className="flex-1 h-14 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white font-semibold shadow-sm"
+      >
+        I'm ready to post →
+      </button>
+    </div>
+
+  </div>
+)}
+
+{/* ── STEP 5: SUBMIT ── */}
+{currentStep === 5 && (
+  <div className="space-y-6">
+
+    {/* Heading */}
+    <div>
+      <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-purple-500 mb-2">
+        Final step
+      </p>
+
+      <h2 className="text-[26px] font-bold text-[#111827] leading-tight">
+        Submit your post
+      </h2>
+
+      <p className="text-sm text-gray-500 mt-2">
+        Already posted? Paste the link below and we'll verify it.
+      </p>
+    </div>
+
+    {/* Post link */}
+    <div className="rounded-3xl bg-gradient-to-br from-purple-50 via-pink-50 to-orange-50 border border-purple-100 p-5">
+
+      <label
+        htmlFor="proof-url"
+        className="block text-sm font-semibold text-[#111827] mb-3"
+      >
+        Your post link
+      </label>
+
+      <input
+        id="proof-url"
+        type="url"
+        placeholder={
+          task?.platform === 'tiktok'
+            ? 'Paste your TikTok link'
+            : 'Paste your Instagram link'
+        }
+        value={formData.proofUrl}
+        onChange={(e) =>
+          setFormData({ ...formData, proofUrl: e.target.value })
+        }
+        className="w-full rounded-2xl border border-gray-200 bg-white px-4 py-4 text-base text-[#111827] placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500/30"
+        required
+      />
+
+      <p className="text-xs text-gray-500 mt-3">
+        Paste the direct link to the post you created for this task.
+      </p>
+
+    </div>
+
+    {/* Reminder */}
+    <div className="flex items-start gap-3 rounded-2xl bg-gray-50 p-4">
+      <div className="w-7 h-7 rounded-full bg-green-100 text-green-600 flex items-center justify-center font-bold shrink-0">
+        ✓
+      </div>
+
+      <p className="text-sm text-gray-600 leading-relaxed">
+        Make sure your post is live and follows the checklist from the previous step.
+      </p>
+    </div>
+
+    {/* Navigation */}
+    <div className="flex gap-3 pt-2">
+
+      <button
+        type="button"
+        onClick={() => setCurrentStep(4)}
+        className="h-14 px-6 rounded-full border border-gray-200 bg-white text-gray-700 font-semibold"
+      >
+        Back
+      </button>
+
+      <button
+        type="button"
+        onClick={() => handleSubmit()}
+        disabled={submitting || !formData.proofUrl.trim()}
+        className="flex-1 h-14 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white font-semibold shadow-sm disabled:opacity-40"
+      >
+        {submitting ? 'Submitting…' : 'Submit Task'}
+      </button>
+
+    </div>
+
+  </div>
+)}
+       
+      </div>      
     </div>
   );
 };

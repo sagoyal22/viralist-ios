@@ -10,6 +10,12 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { track, endTiming } from '@/lib/analytics';
 import { Camera } from 'lucide-react';
 
+import {
+  Camera as CapacitorCamera,
+  CameraResultType,
+  CameraSource
+} from '@capacitor/camera';
+
 const InfluencerSignup = () => {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -153,23 +159,40 @@ const InfluencerSignup = () => {
     });
   };
 
-  const handleProfileImage = (file: File | undefined) => {
-    if (!file) return;
-  
-    if (!file.type.startsWith('image/')) {
-      setError('Please choose an image file.');
-      return;
-    }
-  
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Profile photo must be under 5MB.');
-      return;
-    }
-  
+  const chooseProfilePhoto = async () => {
+  try {
+    const photo = await CapacitorCamera.getPhoto({
+      quality: 80,
+      allowEditing: true,
+      resultType: CameraResultType.Uri,
+      source: CameraSource.Prompt,
+    });
+
+    if (!photo.webPath) return;
+
+    const response = await fetch(photo.webPath);
+    const blob = await response.blob();
+
+    const file = new File(
+      [blob],
+      `profile-${Date.now()}.${photo.format || 'jpeg'}`,
+      { type: blob.type || 'image/jpeg' }
+    );
+
     setProfileImage(file);
-    setProfilePreview(URL.createObjectURL(file));
+    setProfilePreview(photo.webPath);
     setError('');
-  };
+  } catch (error: any) {
+    const message = error?.message?.toLowerCase() || '';
+
+    if (message.includes('cancel')) {
+      return;
+    }
+
+    console.error('Profile photo error:', error);
+    setError('Could not open camera or photo library.');
+  }
+};
   
   const handleSubmit = async () => {
     setLoading(true);
@@ -600,35 +623,29 @@ const InfluencerSignup = () => {
 
             <div className="flex-1 flex flex-col items-center justify-center text-center">
 
-              {/* Profile photo circle */}
-              <label className="relative cursor-pointer">
-                <div className="w-44 h-44 rounded-full border-2 border-[#155e68] bg-[#eef3f2] flex items-center justify-center overflow-hidden">
+             {/* Profile photo circle */}
+<button
+  type="button"
+  onClick={chooseProfilePhoto}
+  className="relative cursor-pointer"
+>
+  <div className="w-44 h-44 rounded-full border-2 border-[#155e68] bg-[#eef3f2] flex items-center justify-center overflow-hidden">
+    {profilePreview ? (
+      <img
+        src={profilePreview}
+        alt="Profile preview"
+        className="w-full h-full object-cover"
+      />
+    ) : (
+      <Camera className="w-16 h-16 text-[#155e68]" />
+    )}
+  </div>
 
-                  {profilePreview ? (
-                    <img
-                      src={profilePreview}
-                      alt="Profile preview"
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <Camera className="w-16 h-16 text-[#155e68]" />
-                  )}
-
-                </div>
-
-                {/* Plus button */}
-                <div className="absolute bottom-0 right-0 w-14 h-14 rounded-full bg-[#155e68] text-white flex items-center justify-center text-3xl shadow-md">
-                  +
-                </div>
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) =>
-                    handleProfileImage(e.target.files?.[0])
-                  }
-                />
-              </label>
+  {/* Plus button */}
+  <div className="absolute bottom-0 right-0 w-14 h-14 rounded-full bg-[#155e68] text-white flex items-center justify-center text-3xl shadow-md">
+    +
+  </div>
+</button>
 
               <h1 className="text-[34px] leading-tight font-bold text-black mt-12 mb-3">
                 Add your profile photo

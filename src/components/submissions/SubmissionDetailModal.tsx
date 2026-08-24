@@ -4,6 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Calendar, ExternalLink, Clock, CheckCircle, Gift, MapPin, X, ChevronDown, ChevronUp } from 'lucide-react';
 import { formatRewardDisplay, getRewardAriaLabel } from '@/utils/rewardDisplay';
+import { createPortal } from 'react-dom';
 
 interface SubmissionDetailModalProps {
   submission: any;
@@ -55,12 +56,24 @@ export const SubmissionDetailModal = ({ submission, isOpen, onClose }: Submissio
   const description = submission.tasks?.description || '';
   const isLongDesc = description.length > 120;
 
-  return (
+  return createPortal(
+
     <>
       {/* ===== MOBILE: Bottom Sheet (≤768px) ===== */}
-      <div className="md:hidden fixed inset-0 z-50">
+      <div className="md:hidden fixed inset-0 z-[9999]">
         <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
-        <div className="absolute inset-x-0 bottom-0 max-h-[90vh] bg-white rounded-t-2xl shadow-xl animate-in slide-in-from-bottom duration-300 flex flex-col">
+        <div
+          className="
+              absolute inset-x-0 bottom-0
+              max-h-[calc(100dvh-5rem)]
+              bg-white rounded-t-2xl shadow-xl
+              animate-in slide-in-from-bottom duration-300
+              flex flex-col
+              overflow-hidden
+              pb-[env(safe-area-inset-bottom)]
+            "
+          >
+
           {/* Swipe handle */}
           <div className="flex justify-center pt-3 pb-1 shrink-0">
             <div className="w-10 h-1 rounded-full bg-gray-300" />
@@ -94,7 +107,7 @@ export const SubmissionDetailModal = ({ submission, isOpen, onClose }: Submissio
           </div>
 
           {/* Scrollable content */}
-          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 space-y-3">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-4 py-3 space-y-3 [-webkit-overflow-scrolling:touch]">
             {/* Business row — compact */}
             {submission.tasks?.businesses && (
               <div className="flex items-center gap-2.5">
@@ -169,7 +182,7 @@ export const SubmissionDetailModal = ({ submission, isOpen, onClose }: Submissio
           </div>
 
           {/* Fixed bottom actions */}
-          <div className="px-4 py-3 border-t border-black/5 shrink-0 space-y-2">
+          <div className="px-4 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] border-t border-black/5 shrink-0 space-y-2">
             {submission.proof_url && (
               <a
                 href={submission.proof_url}
@@ -306,6 +319,7 @@ export const SubmissionDetailModal = ({ submission, isOpen, onClose }: Submissio
           </div>
         </div>
       </div>
-    </>
+    </>,
+     document.body
   );
 };

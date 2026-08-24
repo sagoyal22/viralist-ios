@@ -1,10 +1,10 @@
-import { Bookmark, Compass, Gift, User } from 'lucide-react';
+import { Compass, Store, Gift, User } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { cn } from '@/lib/utils';
 
 const items = [
-  { key: 'saved', label: 'Saved', icon: Bookmark, path: '/saved' },
-  { key: 'explore', label: 'Explore', icon: Compass, path: '/businesses' },
+  { key: 'exploreBusinesses', label: 'Explore', icon: Compass, path: '/explore' },
+  { key: 'businesses', label: 'Tasks', icon: Store, path: '/businesses' },
   { key: 'rewards', label: 'Rewards', icon: Gift, path: '/rewards' },
   { key: 'profile', label: 'Profile', icon: User, path: '/profile' },
 ];
@@ -17,11 +17,11 @@ const MobileBottomNavigation = () => {
   const { pathname } = useLocation();
 
   const visible =
-    ['/saved', '/businesses', '/rewards', '/profile'].includes(pathname) ||
+  ['/explore', '/businesses', '/rewards', '/profile'].includes(pathname) ||
     isBusinessTasksPath(pathname);
 
   const isActive = (item: (typeof items)[number]) => {
-    if (item.key === 'explore') {
+    if (item.key === 'businesses') {
       return pathname === '/businesses' || isBusinessTasksPath(pathname);
     }
     return pathname === item.path;

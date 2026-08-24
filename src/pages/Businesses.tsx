@@ -162,7 +162,7 @@ const Businesses = () => {
           <Input
             placeholder="Search businesses..."
             value={searchQuery}
-            className="pl-10 pr-4 py-2.5 text-sm font-bricolage border-0 bg-white/20 backdrop-blur-sm text-white placeholder:text-white/60 focus:ring-2 focus:ring-white/40 focus:outline-none rounded-xl"
+            className="w-full max-w-full box-border pl-10 pr-4 py-2.5 text-base font-bricolage border-0 bg-white/20 backdrop-blur-sm text-white placeholder:text-white/60 focus:ring-2 focus:ring-white/40 focus:outline-none rounded-xl"
             onChange={(e) => handleSearch(e.target.value)}
           />
         </div>
