@@ -2,6 +2,8 @@ import { Button } from '@/components/ui/button';
 import { Clock, Users, Clapperboard, FileText, Music2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { differenceInDays, differenceInHours } from 'date-fns';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 interface Task {
   id: string;
@@ -23,6 +25,39 @@ interface TaskCardProps {
 
 const TaskCard = ({ task }: TaskCardProps) => {
   const navigate = useNavigate();
+  const [approvedCount, setApprovedCount] = useState(0);
+
+  useEffect(() => {
+    const loadApprovedCount = async () => {
+      const { count, error } = await supabase
+        .from('task_submissions')
+        .select('*', { count: 'exact', head: true })
+        .eq('task_id', task.id)
+        .eq('status', 'approved');
+
+      if (error) {
+        console.error('Failed to count approved submissions:', error);
+        return;
+      }
+
+      setApprovedCount(count ?? 0);
+    };
+
+    loadApprovedCount();
+  }, [task.id]);
+
+  const remainingSpots = Math.max(
+    task.quantity - approvedCount,
+    0
+  );
+
+  console.log("TASK AVAILABILITY DEBUG", {
+    id: task.id,
+    title: task.title,
+    quantity: task.quantity,
+    approvedCount,
+    remainingSpots,
+  });
 
   const getExpiryInfo = () => {
     if (!task.expires_at) return null;
@@ -41,7 +76,11 @@ const TaskCard = ({ task }: TaskCardProps) => {
   const expiry = getExpiryInfo();
 
   const spotsUrgency =
-    task.quantity <= 2 ? 'critical' : task.quantity <= 5 ? 'warning' : 'normal';
+  remainingSpots <= 2
+    ? 'critical'
+    : remainingSpots <= 5
+    ? 'warning'
+    : 'normal';
 
   const urgencyStyles = {
     critical: 'bg-red-50 text-red-500 border-red-200',
@@ -57,7 +96,13 @@ const TaskCard = ({ task }: TaskCardProps) => {
       style={{
         boxShadow: '0 2px 16px rgba(0,0,0,0.06), 0 0 0 1px rgba(0,0,0,0.04)',
       }}
-      onClick={() => navigate(`/tasks/${task.id}/submit`)}
+
+      onClick={() => {
+        if (remainingSpots > 0) {
+          navigate(`/tasks/${task.id}/submit`);
+        }
+      }}
+
     >
       {/* Gradient accent line */}
       <div
@@ -126,7 +171,7 @@ const TaskCard = ({ task }: TaskCardProps) => {
             className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${urgencyStyles[spotsUrgency]}`}
           >
             <Users className="w-3 h-3" />
-            {task.quantity} spot{task.quantity !== 1 ? 's' : ''} left
+            {remainingSpots} spot{remainingSpots !== 1 ? 's' : ''} left
           </span>
 
           {task.is_repeatable && (
@@ -138,19 +183,26 @@ const TaskCard = ({ task }: TaskCardProps) => {
 
         {/* CTA BUTTON */}
         <Button
-          onClick={(e) => {
-            e.stopPropagation();
-            navigate(`/tasks/${task.id}/submit`);
-          }}
-          className="w-full rounded-2xl text-[14px] font-bold py-3 h-auto transition-all duration-200 active:scale-[0.98] group-hover:shadow-lg group-hover:shadow-purple-500/20"
-          style={{
-            background: 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)',
-            color: '#fff',
-            border: 'none',
-          }}
-        >
-          Start Task
-        </Button>
+              disabled={remainingSpots === 0}
+              onClick={(e) => {
+                e.stopPropagation();
+
+                if (remainingSpots > 0) {
+                  navigate(`/tasks/${task.id}/submit`);
+                }
+              }}
+              className="w-full rounded-2xl text-[14px] font-bold py-3 h-auto transition-all duration-200 active:scale-[0.98] group-hover:shadow-lg group-hover:shadow-purple-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              style={{
+                background:
+                  remainingSpots === 0
+                    ? '#9CA3AF'
+                    : 'linear-gradient(90deg, #8A5CF6, #EC4899, #F97316)',
+                color: '#fff',
+                border: 'none',
+              }}
+            >
+              {remainingSpots === 0 ? 'Task Full' : 'Start Task'}
+      </Button>
       </div>
     </div>
   );

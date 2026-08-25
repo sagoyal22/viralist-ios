@@ -503,6 +503,69 @@ export type Database = {
         }
         Relationships: []
       }
+      category_ranking_items: {
+        Row: {
+          created_at: string
+          id: string
+          place_id: string
+          position: number
+          ranking_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          place_id: string
+          position: number
+          ranking_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          place_id?: string
+          position?: number
+          ranking_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_ranking_items_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "explore_places"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_ranking_items_ranking_id_fkey"
+            columns: ["ranking_id"]
+            isOneToOne: false
+            referencedRelation: "category_rankings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      category_rankings: {
+        Row: {
+          category: string
+          created_at: string
+          id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       category_requests: {
         Row: {
           category_name: string
@@ -608,6 +671,27 @@ export type Database = {
           sent_at?: string | null
           status?: string
           task_id?: string | null
+        }
+        Relationships: []
+      }
+      explore_places: {
+        Row: {
+          city: string
+          created_at: string
+          id: string
+          name: string
+        }
+        Insert: {
+          city?: string
+          created_at?: string
+          id?: string
+          name: string
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          id?: string
+          name?: string
         }
         Relationships: []
       }
@@ -1583,6 +1667,16 @@ export type Database = {
         Args: { p_business_id: string }
         Returns: Json
       }
+      get_category_leaderboard: {
+        Args: { category_name: string }
+        Returns: {
+          first_place_count: number
+          name: string
+          place_id: string
+          ranking_count: number
+          total_points: number
+        }[]
+      }
       get_my_ambassador_referrals: {
         Args: never
         Returns: {
@@ -1595,6 +1689,13 @@ export type Database = {
         }[]
       }
       get_staff_business_id: { Args: { p_user_id: string }; Returns: string }
+      get_task_approved_counts: {
+        Args: { p_task_ids: string[] }
+        Returns: {
+          approved_count: number
+          task_id: string
+        }[]
+      }
       get_user_email: { Args: { user_id: string }; Returns: string }
       get_user_email_safe: { Args: { user_id: string }; Returns: string }
       increment_qr_scan: {
