@@ -1,4 +1,4 @@
-import { ArrowLeft, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import { useNavigate, useParams } from "react-router-dom";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
@@ -79,10 +79,27 @@ interface LeaderboardPlace {
   total_points: number;
   ranking_count: number;
   first_place_count: number;
+
+}
+
+interface CategoryComment {
+  id: string;
+  category: string;
+  content: string;
+  created_at: string;
+  updated_at: string;
+  user_id: string;
+  parent_comment_id: string | null;
 }
 
 
-
+interface CommentProfile {
+  user_id: string;
+  full_name: string | null;
+  username: string | null;
+  viral_username: string | null;
+  profile_image_url: string | null;
+}
 
 const ExploreCategory = () => {
 
@@ -91,6 +108,9 @@ const ExploreCategory = () => {
   const { user } = useAuth();
 
   const categoryName = decodeURIComponent(category || "");
+
+  const selectedCity =
+  localStorage.getItem("viralist_city") || "Madison, WI";
 
   const [rankingOpen, setRankingOpen] = useState(false);
 
@@ -111,12 +131,30 @@ const [placeSuggestions, setPlaceSuggestions] = useState<string[]>(
 const [leaderboard, setLeaderboard] = useState<LeaderboardPlace[]>([]);
 const [leaderboardLoading, setLeaderboardLoading] = useState(true);
 
+const [comments, setComments] = useState<CategoryComment[]>([]);
+const [commentLikes, setCommentLikes] = useState<
+  Record<string, { count: number; likedByMe: boolean }>
+>({});
+
+const [commentText, setCommentText] = useState("");
+const [commentsLoading, setCommentsLoading] = useState(true);
+const [postingComment, setPostingComment] = useState(false);
+
+const [replyingTo, setReplyingTo] = useState<{
+  id: string;
+  name: string;
+} | null>(null);
+
+const [commentProfiles, setCommentProfiles] = useState<
+    Record<string, CommentProfile>
+  >({});
+
 useEffect(() => {
   const loadPlaceSuggestions = async () => {
     const { data, error } = await supabase
       .from("explore_places")
       .select("name")
-      .eq("city", "Madison")
+      .eq("city", selectedCity)
       .order("name");
 
     if (error) {
@@ -172,6 +210,190 @@ const loadLeaderboard = async () => {
 useEffect(() => {
   loadLeaderboard();
 }, [categoryName]);
+
+const loadComments = async () => {
+  if (!categoryName) return;
+
+  setCommentsLoading(true);
+
+  const { data: commentData, error: commentsError } = await supabase
+    .from("category_comments")
+    .select("*")
+    .eq("category", categoryName)
+    .order("created_at", { ascending: false });
+
+  if (commentsError) {
+    console.error("Failed to load comments:", commentsError);
+    setCommentsLoading(false);
+    return;
+  }
+
+  const loadedComments = commentData ?? [];
+  setComments(loadedComments);
+
+  const userIds = [
+    ...new Set(loadedComments.map((comment) => comment.user_id)),
+  ];
+
+  if (userIds.length > 0) {
+    const { data: profiles, error: profilesError } = await supabase
+      .from("influencers")
+      .select(
+        "user_id, full_name, username, viral_username, profile_image_url"
+      )
+      .in("user_id", userIds);
+
+    if (profilesError) {
+      console.error("Failed to load commenter profiles:", profilesError);
+    } else {
+      const profileMap = Object.fromEntries(
+        (profiles ?? []).map((profile) => [
+          profile.user_id,
+          profile as CommentProfile,
+        ])
+      );
+
+      setCommentProfiles(profileMap);
+    }
+  } else {
+    setCommentProfiles({});
+  }
+
+  setCommentsLoading(false);
+};
+
+const loadCommentLikes = async () => {
+  if (!user) {
+    setCommentLikes({});
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from("category_comment_likes")
+    .select("comment_id, user_id");
+
+  if (error) {
+    console.error("Failed to load comment likes:", error);
+    return;
+  }
+
+  const likesMap: Record<
+    string,
+    { count: number; likedByMe: boolean }
+  > = {};
+
+  (data ?? []).forEach((like) => {
+    if (!likesMap[like.comment_id]) {
+      likesMap[like.comment_id] = {
+        count: 0,
+        likedByMe: false,
+      };
+    }
+
+    likesMap[like.comment_id].count += 1;
+
+    if (like.user_id === user.id) {
+      likesMap[like.comment_id].likedByMe = true;
+    }
+  });
+
+  setCommentLikes(likesMap);
+};
+
+useEffect(() => {
+  loadComments();
+}, [categoryName]);
+
+useEffect(() => {
+  loadCommentLikes();
+}, [user, comments]);
+
+
+const handleToggleLike = async (commentId: string) => {
+  if (!user) {
+    alert("Please sign in to like comments.");
+    return;
+  }
+
+  const current = commentLikes[commentId] ?? {
+    count: 0,
+    likedByMe: false,
+  };
+
+  // Optimistic UI update
+  setCommentLikes((prev) => ({
+    ...prev,
+    [commentId]: {
+      count: current.likedByMe
+        ? Math.max(0, current.count - 1)
+        : current.count + 1,
+      likedByMe: !current.likedByMe,
+    },
+  }));
+
+  if (current.likedByMe) {
+    const { error } = await supabase
+      .from("category_comment_likes")
+      .delete()
+      .eq("comment_id", commentId)
+      .eq("user_id", user.id);
+
+    if (error) {
+      console.error("Failed to unlike comment:", error);
+      await loadCommentLikes();
+    }
+  } else {
+    const { error } = await supabase
+      .from("category_comment_likes")
+      .insert({
+        comment_id: commentId,
+        user_id: user.id,
+      });
+
+    if (error) {
+      console.error("Failed to like comment:", error);
+      await loadCommentLikes();
+    }
+  }
+};
+
+const handlePostComment = async () => {
+  if (!user) {
+    alert("Please sign in to join the discussion.");
+    return;
+  }
+
+  const content = commentText.trim();
+
+  if (!content || postingComment) return;
+
+  setPostingComment(true);
+
+  const { data, error } = await supabase
+    .from("category_comments")
+    .insert({
+      category: categoryName,
+      content,
+      user_id: user.id,
+      parent_comment_id: replyingTo?.id ?? null,
+    })
+    .select()
+    .single();
+
+  if (error) {
+    console.error("Failed to post comment:", error);
+    alert("Could not post your comment.");
+    setPostingComment(false);
+    return;
+  }
+
+  setComments((current) => [data, ...current]);
+  setCommentText("");
+  setReplyingTo(null);
+  setPostingComment(false);
+  await loadComments();
+  
+};
 
 
 const handleRankingChange = (
@@ -239,7 +461,7 @@ const handleSubmitRanking = async () => {
         .from("explore_places")
         .select("id, name")
         .ilike("name", cleanName)
-        .eq("city", "Madison")
+        .eq("city", selectedCity)
         .maybeSingle();
 
 
@@ -250,7 +472,7 @@ const handleSubmitRanking = async () => {
           .from("explore_places")
           .insert({
             name: cleanName,
-            city: "Madison",
+            city: selectedCity,
           })
 
           .select("id")
@@ -339,9 +561,28 @@ const totalRankings =
     ? Math.max(...leaderboard.map((place) => place.ranking_count))
     : 0;
 
-  return (
-    <div className="min-h-screen bg-white pb-28 overflow-x-hidden">
+    const topLevelComments = comments.filter(
+      (comment) => comment.parent_comment_id === null
+    );
 
+    const openPlaceInMaps = (placeName: string) => {
+      const query = encodeURIComponent(`${placeName} ${selectedCity}`);
+    
+      const isIOS =
+        /iPad|iPhone|iPod/.test(navigator.userAgent);
+    
+      if (isIOS) {
+        window.location.href = `https://maps.apple.com/?q=${query}`;
+      } else {
+        window.open(
+          `https://www.google.com/maps/search/?api=1&query=${query}`,
+          "_blank"
+        );
+      }
+    };
+
+  return (
+    <div className="min-h-screen bg-white pb-6 overflow-x-hidden">
       {/* Gradient Header */}
       <div
         className="
@@ -350,21 +591,12 @@ const totalRankings =
           via-pink-500
           to-orange-400
           px-5
-          pt-16
+          pt-14
           pb-7
           rounded-b-[28px]
           shadow-[0_8px_24px_rgba(168,85,247,0.15)]
         "
       >
-        {/* Back */}
-        <button
-          type="button"
-          onClick={() => navigate("/explore")}
-          className="flex items-center gap-1.5 text-white/85 text-sm font-medium mb-5"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          Explore
-        </button>
 
         {/* Category Heading */}
         <h1 className="text-[28px] font-bold leading-tight text-white">
@@ -372,7 +604,7 @@ const totalRankings =
         </h1>
 
         <p className="text-white/80 text-[14px] mt-1.5">
-          Discover the best {categoryName.toLowerCase()} spots in Madison.
+          Discover the best {categoryName.toLowerCase()} spots in {selectedCity}.
         </p>
 
         {/* Search */}
@@ -402,7 +634,7 @@ const totalRankings =
               bg-white/20
               pl-11
               pr-4
-              text-[14px]
+              text-[16px]
               text-white
               placeholder:text-white/65
               outline-none
@@ -470,6 +702,7 @@ const totalRankings =
     leaderboard.slice(0, 5).map((place, index) => (
       <button
         key={place.place_id}
+        onClick={() => openPlaceInMaps(place.name)}
         type="button"
         className="
           w-full
@@ -612,71 +845,231 @@ const totalRankings =
   </div>
 
   <div className="space-y-4">
-    {placeholderComments.map((comment) => (
+
+ 
+  {commentsLoading ? (
+    <p className="text-sm text-gray-400">
+      Loading comments...
+    </p>
+  ) : comments.length === 0 ? (
+    <div className="rounded-2xl border border-gray-100 bg-gray-50 px-4 py-5">
+      <p className="text-sm font-semibold text-gray-800">
+        No comments yet
+      </p>
+
+      <p className="mt-1 text-sm text-gray-500">
+        Be the first to share your take.
+      </p>
+    </div>
+  ) : (
+    
+    topLevelComments.map((comment) => {
+      const profile = commentProfiles[comment.user_id];
+    
+      const displayName =
+        profile?.full_name ||
+        profile?.viral_username ||
+        profile?.username ||
+        "Viralist user";
+    
+        const replies = comments.filter(
+          (reply) => reply.parent_comment_id === comment.id
+        );
+        
+      return (
+     
+        <div key={comment.id}>
+  <div className="flex gap-3">
+        
+      
       <div
-        key={`${comment.name}-${comment.time}`}
-        className="flex gap-3"
+        className="
+          w-9
+          h-9
+          rounded-full
+          overflow-hidden
+          bg-gradient-to-br
+          from-purple-200
+          to-pink-200
+          flex
+          items-center
+          justify-center
+          text-sm
+          font-semibold
+          text-purple-700
+          shrink-0
+        "
       >
-        <div
-          className="
-            w-9
-            h-9
-            rounded-full
-            bg-gradient-to-br
-            from-purple-200
-            to-pink-200
-            flex
-            items-center
-            justify-center
-            text-sm
-            font-semibold
-            text-purple-700
-            shrink-0
-          "
-        >
-          {comment.name.charAt(0)}
-        </div>
+        {profile?.profile_image_url ? (
+          <img
+            src={profile.profile_image_url}
+            alt={displayName}
+            className="w-full h-full object-cover"
+          />
+        ) : (
+          displayName.charAt(0).toUpperCase()
+        )}
+      </div>
 
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <p className="text-sm font-semibold text-gray-900">
-              {comment.name}
-            </p>
+          <p className="text-sm font-semibold text-gray-900">
+              {displayName}
+              </p>
 
-            <span className="text-[11px] text-gray-400">
-              {comment.time}
+                  <span className="text-[11px] text-gray-400">
+              {new Date(comment.created_at).toLocaleDateString()}
             </span>
           </div>
 
           <p className="text-sm text-gray-700 mt-1">
-            {comment.comment}
+            {comment.content}
           </p>
 
           <div className="flex items-center gap-4 mt-2">
-            <button
-              type="button"
-              className="text-xs text-red-500 font-medium flex items-center gap-1"
-            >
-              <Heart className="w-3.5 h-3.5" />
-              {comment.likes}
-            </button>
+          <button
+            type="button"
+            onClick={() => handleToggleLike(comment.id)}
+            className="text-xs text-red-500 font-medium flex items-center gap-1"
+          >
+            <Heart
+              className={`w-3.5 h-3.5 ${
+                commentLikes[comment.id]?.likedByMe
+                  ? "fill-red-500 text-red-500"
+                  : "text-red-500"
+              }`}
+            />
 
-            <button
+            {commentLikes[comment.id]?.count ?? 0}
+          </button>
+
+           
+          <button
               type="button"
+              onClick={() =>
+                setReplyingTo({
+                  id: comment.id,
+                  name: displayName,
+                })
+              }
               className="text-xs text-gray-500"
             >
               Reply
             </button>
-          </div>
+            </div>
         </div>
       </div>
-    ))}
-  </div>
+
+      {/* Replies underneath this comment */}
+      {replies.length > 0 && (
+        <div className="ml-12 mt-3 space-y-3 border-l-2 border-purple-100 pl-4">
+          {replies.map((reply) => {
+            const replyProfile = commentProfiles[reply.user_id];
+
+            const replyDisplayName =
+              replyProfile?.full_name ||
+              replyProfile?.viral_username ||
+              replyProfile?.username ||
+              "Viralist user";
+
+            return (
+              <div key={reply.id} className="flex gap-2.5">
+                <div
+                  className="
+                    w-7
+                    h-7
+                    rounded-full
+                    overflow-hidden
+                    bg-gradient-to-br
+                    from-purple-200
+                    to-pink-200
+                    flex
+                    items-center
+                    justify-center
+                    text-[11px]
+                    font-semibold
+                    text-purple-700
+                    shrink-0
+                  "
+                >
+                  {replyProfile?.profile_image_url ? (
+                    <img
+                      src={replyProfile.profile_image_url}
+                      alt={replyDisplayName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    replyDisplayName.charAt(0).toUpperCase()
+                  )}
+                </div>
+
+                <div className="flex-1 min-w-0">
+                  <div className="flex items-center gap-2">
+                    <p className="text-xs font-semibold text-gray-900">
+                      {replyDisplayName}
+                    </p>
+
+                    <span className="text-[10px] text-gray-400">
+                      {new Date(reply.created_at).toLocaleDateString()}
+                    </span>
+                  </div>
+
+                  <p className="mt-1 text-sm text-gray-700">
+                    {reply.content}
+                  </p>
+
+                  <button
+                    type="button"
+                    onClick={() => handleToggleLike(reply.id)}
+                    className="mt-1.5 flex items-center gap-1 text-xs font-medium text-red-500"
+                  >
+                    <Heart
+                      className={`w-3.5 h-3.5 ${
+                        commentLikes[reply.id]?.likedByMe
+                          ? "fill-red-500 text-red-500"
+                          : "text-red-500"
+                      }`}
+                    />
+
+                    {commentLikes[reply.id]?.count ?? 0}
+                  </button>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      )}
+
+    </div>
+  );
+  })
+)}
 </div>
+  </div>
+
 </div>
 
+
+{replyingTo && (
+  <div className="px-5 mt-4">
+    <div className="flex items-center justify-between rounded-xl bg-purple-50 px-3 py-2">
+      <span className="text-xs font-medium text-purple-700">
+        Replying to {replyingTo.name}
+      </span>
+
+      <button
+        type="button"
+        onClick={() => setReplyingTo(null)}
+        className="text-xs font-semibold text-purple-600"
+      >
+        Cancel
+      </button>
+    </div>
+  </div>
+)}
+
 {/* Comment composer */}
-<div className="px-5 mt-7 mb-10">
+<div className="px-5 mt-7 mb-6">
   <div
     className="
       flex
@@ -692,8 +1085,20 @@ const totalRankings =
     "
   >
     <input
-      type="text"
-      placeholder="Add your take..."
+  type="text"
+  value={commentText}
+  onChange={(e) => setCommentText(e.target.value)}
+  onKeyDown={(e) => {
+    if (e.key === "Enter") {
+      handlePostComment();
+    }
+  }}
+  
+  placeholder={
+    replyingTo
+      ? `Reply to ${replyingTo.name}...`
+      : "Add your take..."
+  }
       className="
         flex-1
         min-w-0
@@ -705,8 +1110,10 @@ const totalRankings =
       "
     />
 
-    <button
-      type="button"
+<button
+  type="button"
+  onClick={handlePostComment}
+  disabled={!commentText.trim() || postingComment}
       className="
         flex
         items-center
@@ -717,7 +1124,7 @@ const totalRankings =
         shrink-0
       "
     >
-      Post
+      {postingComment ? "Posting..." : "Post"}
       <Send className="w-4 h-4" />
     </button>
   </div>
@@ -763,7 +1170,7 @@ const totalRankings =
         </h2>
 
         <p className="mt-1 text-sm text-gray-500">
-          What are your favorite spots in Madison?
+        What are your favorite spots in {selectedCity}?
         </p>
       </div>
 

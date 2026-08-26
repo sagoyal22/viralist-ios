@@ -11,6 +11,7 @@ import {
   Menu,
   X,
   Compass,
+  CalendarDays,
 } from 'lucide-react';
 
 export const AdminHeader = () => {
@@ -23,6 +24,7 @@ export const AdminHeader = () => {
     { path: '/admin/submissions', label: 'Task Submissions', icon: FileText },
     { path: '/admin/businesses', label: 'Business Management', icon: Building },
     { path: '/admin/explore', label: 'Explore', icon: Compass },
+    { path: '/admin/this-week', label: 'This Week', icon: CalendarDays },
     { path: '/admin/code-pools', label: 'Code Pools', icon: Ticket },
     { path: '/admin/ambassadors', label: 'Ambassadors', icon: Sparkles },
     

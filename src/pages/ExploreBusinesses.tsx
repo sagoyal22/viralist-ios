@@ -10,10 +10,40 @@ interface ApprovedCategory {
     note: string | null;
   }
 
+  interface ExploreEvent {
+    id: string;
+    title: string;
+    description: string | null;
+    location: string | null;
+    city: string;
+    event_date: string;
+    image_url: string | null;
+    external_url: string | null;
+    is_active: boolean;
+  }
+
 const ExploreBusinesses = () => {
     const navigate = useNavigate();
     const [showAllCategories, setShowAllCategories] = useState(false);
     const [approvedCategories, setApprovedCategories] = useState<ApprovedCategory[]>([]);
+    const [events, setEvents] = useState<ExploreEvent[]>([]);
+
+    const [selectedCity, setSelectedCity] = useState(() => {
+      return localStorage.getItem("viralist_city") || "Madison, WI";
+    });
+    
+    const [cityMenuOpen, setCityMenuOpen] = useState(false);
+    
+    const cities = [
+      "Madison, WI",
+     
+    ];
+    
+    const selectCity = (city: string) => {
+      setSelectedCity(city);
+      localStorage.setItem("viralist_city", city);
+      setCityMenuOpen(false);
+    };
 
     const [categoryModalOpen, setCategoryModalOpen] = useState(false);
     const [categorySuggestion, setCategorySuggestion] = useState("");
@@ -43,6 +73,30 @@ const ExploreBusinesses = () => {
       useEffect(() => {
         loadApprovedCategories();
       }, []);
+
+      const loadEvents = async () => {
+        const startOfToday = new Date();
+        startOfToday.setHours(0, 0, 0, 0);
+      
+        const { data, error } = await supabase
+          .from("explore_events")
+          .select("*")
+          .eq("is_active", true)
+          .eq("city", selectedCity)
+          .gte("event_date", startOfToday.toISOString())
+          .order("event_date", { ascending: true });
+      
+        if (error) {
+          console.error("Failed to load events:", error);
+          return;
+        }
+      
+        setEvents((data ?? []) as ExploreEvent[]);
+      };
+      
+      useEffect(() => {
+        loadEvents();
+      }, [selectedCity]);
 
     // ADD THIS HERE
         const submitCategorySuggestion = async () => {
@@ -93,15 +147,83 @@ const ExploreBusinesses = () => {
           shadow-[0_8px_24px_rgba(168,85,247,0.15)]
         "
       >
-        {/* Title */}
-        <h1 className="text-[26px] font-bold leading-tight text-white">
-          Explore Businesses 
-        </h1>
+        
+        <div className="flex items-start justify-between gap-4">
+  <div>
+    <h1 className="text-[26px] font-bold leading-tight text-white">
+      Explore
+    </h1>
 
-        {/* Subtitle */}
-        <p className="text-white/80 text-[14px] mt-1.5">
-          Discover local spots, tasks, and rewards.
-        </p>
+    <p className="text-white/80 text-[14px] mt-1.5">
+      Discover local spots, rankings, tasks, and rewards.
+    </p>
+  </div>
+
+  <div className="relative">
+    <button
+      type="button"
+      onClick={() => setCityMenuOpen((prev) => !prev)}
+      className="
+        rounded-full
+        bg-white/20
+        border
+        border-white/25
+        px-3
+        py-2
+        text-[13px]
+        font-semibold
+        text-white
+        backdrop-blur-md
+        whitespace-nowrap
+      "
+    >
+      📍 {selectedCity} ▾
+    </button>
+
+    {cityMenuOpen && (
+      <div
+        className="
+          absolute
+          right-0
+          top-12
+          z-50
+          w-44
+          overflow-hidden
+          rounded-2xl
+          bg-white
+          shadow-xl
+          border
+          border-gray-100
+        "
+      >
+        {cities.map((city) => (
+          <button
+            key={city}
+            type="button"
+            onClick={() => selectCity(city)}
+            className="
+              block
+              w-full
+              px-4
+              py-3
+              text-left
+              text-sm
+              font-medium
+              text-gray-800
+              border-b
+              border-gray-100
+              last:border-b-0
+              active:bg-purple-50
+            "
+          >
+            {city === selectedCity ? "✓ " : ""}
+            {city}
+          </button>
+        ))}
+      </div>
+    )}
+  </div>
+</div>
 
         {/* Search */}
         <div className="relative mt-5">
@@ -240,7 +362,7 @@ const ExploreBusinesses = () => {
       onClick={() => openCategory(category.category_name)}
       className="rounded-2xl border border-purple-100 bg-purple-50/50 p-4 text-left transition active:scale-[0.98]"
     >
-      <div className="text-2xl mb-2">✨</div>
+      <div className="text-2xl mb-2"></div>
 
       <p className="text-[15px] font-semibold text-black">
         {category.category_name}
@@ -293,7 +415,7 @@ const ExploreBusinesses = () => {
   </p>
 
   <h3 className="text-[18px] font-bold text-black">
-    Request a new category ✨
+    Request a new category 
   </h3>
 
   <p className="text-sm text-gray-600 mt-1 leading-relaxed">
@@ -318,6 +440,135 @@ const ExploreBusinesses = () => {
     Suggest a category →
   </button>
 </div>
+
+{/* This Weekend */}
+{/* This Week */}
+{events.length > 0 && (
+  <section className="mt-8">
+    <div className="flex items-end justify-between mb-4">
+      <div>
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-black">
+          This Week
+        </p>
+
+        <h2 className="text-[20px] font-bold text-black mt-1">
+          What's happening in Madison 
+        </h2>
+      </div>
+    </div>
+
+    <div className="space-y-3">
+      {events.map((event) => {
+        const eventDate = new Date(event.event_date);
+
+        const weekday = eventDate
+          .toLocaleDateString("en-US", { weekday: "short" })
+          .toUpperCase();
+
+        const day = eventDate.toLocaleDateString("en-US", {
+          day: "2-digit",
+        });
+
+        const month = eventDate
+          .toLocaleDateString("en-US", { month: "short" })
+          .toUpperCase();
+
+        const time = eventDate.toLocaleTimeString("en-US", {
+          hour: "numeric",
+          minute: "2-digit",
+        });
+
+        return (
+          <button
+            key={event.id}
+            type="button"
+            onClick={() => {
+              if (event.external_url) {
+                window.open(event.external_url, "_blank");
+              }
+            }}
+            className="
+              w-full
+              flex
+              items-center
+              gap-4
+              rounded-2xl
+              border
+              border-gray-200
+              bg-white
+              p-3
+              text-left
+              shadow-sm
+              active:scale-[0.99]
+              transition
+            "
+          >
+            {/* Date card */}
+            <div
+              className="
+                w-[70px]
+                h-[88px]
+                shrink-0
+                rounded-2xl
+                bg-gray-50
+                border
+                border-gray-100
+                flex
+                flex-col
+                items-center
+                justify-center
+              "
+            >
+              <span className="text-[11px] font-bold text-black">
+                {weekday}
+              </span>
+
+              <span className="text-[30px] leading-none font-black text-black my-1">
+                {day}
+              </span>
+
+              <span className="text-[11px] font-bold text-black">
+                {month}
+              </span>
+            </div>
+
+            {/* Event info */}
+            <div className="flex-1 min-w-0">
+              <h3 className="text-[16px] font-bold text-black leading-tight">
+                {event.title}
+              </h3>
+
+              {event.location && (
+                <p className="mt-1.5 text-[13px] text-black truncate">
+                  📍 {event.location}
+                </p>
+              )}
+
+              <p className="mt-1 text-[13px] text-black">
+                🕒 {time}
+              </p>
+
+              {event.description && (
+                <p className="mt-1.5 text-[12px] text-black line-clamp-1">
+                  {event.description}
+                </p>
+              )}
+            </div>
+
+            {/* Arrow */}
+            <div className="shrink-0 px-1">
+              <span className="text-[26px] leading-none text-black">
+                ›
+              </span>
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+
 {/* Category Suggestion Modal */}
 {categoryModalOpen && (
   <div
@@ -346,7 +597,7 @@ const ExploreBusinesses = () => {
           </p>
 
           <h2 className="text-xl font-bold text-black mt-1">
-            Suggest a category ✨
+            Suggest a category 
           </h2>
 
           <p className="text-sm text-gray-500 mt-1">

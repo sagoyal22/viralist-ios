@@ -10,6 +10,7 @@ import { registerPushNotifications } from "@/lib/pushNotifications";
 
 import { Capacitor } from "@capacitor/core";
 import NativeLanding from "./pages/NativeLanding";
+import AdminThisWeek from "./pages/AdminThisWeek";
 
 import { AuthProvider } from "@/hooks/useAuth";
 import Index from "./pages/Index";
@@ -163,6 +164,8 @@ const App = () => {
             <Route path="/admin/submissions" element={<AdminSubmissions />} />
             <Route path="/admin/businesses" element={<AdminBusinesses />} />
             <Route path="/admin/explore" element={<AdminExplore />} />
+
+            <Route path="/admin/this-week" element={<AdminThisWeek />} />
 
             <Route path="/admin/manual-verify" element={<AdminManualVerify />} />
             <Route path="/admin/code-pools" element={<AdminCodePools />} />

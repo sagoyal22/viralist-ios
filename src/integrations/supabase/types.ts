@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "12.2.3 (519615d)"
   }
-  graphql_public: {
-    Tables: {
-      [_ in never]: never
-    }
-    Views: {
-      [_ in never]: never
-    }
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json
-          operationName?: string
-          query?: string
-          variables?: Json
-        }
-        Returns: Json
-      }
-    }
-    Enums: {
-      [_ in never]: never
-    }
-    CompositeTypes: {
-      [_ in never]: never
-    }
-  }
   public: {
     Tables: {
       admin_audit_log: {
@@ -503,6 +478,73 @@ export type Database = {
         }
         Relationships: []
       }
+      category_comment_likes: {
+        Row: {
+          comment_id: string
+          created_at: string
+          id: string
+          user_id: string
+        }
+        Insert: {
+          comment_id: string
+          created_at?: string
+          id?: string
+          user_id: string
+        }
+        Update: {
+          comment_id?: string
+          created_at?: string
+          id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_comment_likes_comment_id_fkey"
+            columns: ["comment_id"]
+            isOneToOne: false
+            referencedRelation: "category_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      category_comments: {
+        Row: {
+          category: string
+          content: string
+          created_at: string
+          id: string
+          parent_comment_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          category: string
+          content: string
+          created_at?: string
+          id?: string
+          parent_comment_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          category?: string
+          content?: string
+          created_at?: string
+          id?: string
+          parent_comment_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_comments_parent_comment_id_fkey"
+            columns: ["parent_comment_id"]
+            isOneToOne: false
+            referencedRelation: "category_comments"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       category_ranking_items: {
         Row: {
           created_at: string
@@ -674,24 +716,72 @@ export type Database = {
         }
         Relationships: []
       }
-      explore_places: {
+      explore_events: {
         Row: {
           city: string
           created_at: string
+          description: string | null
+          event_date: string
+          external_url: string | null
           id: string
-          name: string
+          image_url: string | null
+          is_active: boolean
+          location: string | null
+          title: string
+          updated_at: string
         }
         Insert: {
           city?: string
           created_at?: string
+          description?: string | null
+          event_date: string
+          external_url?: string | null
           id?: string
-          name: string
+          image_url?: string | null
+          is_active?: boolean
+          location?: string | null
+          title: string
+          updated_at?: string
         }
         Update: {
           city?: string
           created_at?: string
+          description?: string | null
+          event_date?: string
+          external_url?: string | null
+          id?: string
+          image_url?: string | null
+          is_active?: boolean
+          location?: string | null
+          title?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      explore_places: {
+        Row: {
+          city: string
+          created_at: string
+          google_place_id: string | null
+          id: string
+          name: string
+          photo_url: string | null
+        }
+        Insert: {
+          city?: string
+          created_at?: string
+          google_place_id?: string | null
+          id?: string
+          name: string
+          photo_url?: string | null
+        }
+        Update: {
+          city?: string
+          created_at?: string
+          google_place_id?: string | null
           id?: string
           name?: string
+          photo_url?: string | null
         }
         Relationships: []
       }
@@ -1886,9 +1976,6 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {
       admin_role: ["viewer", "moderator", "developer"],
