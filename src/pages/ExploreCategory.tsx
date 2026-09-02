@@ -130,6 +130,8 @@ const [placeSuggestions, setPlaceSuggestions] = useState<string[]>(
 
 const [leaderboard, setLeaderboard] = useState<LeaderboardPlace[]>([]);
 const [leaderboardLoading, setLeaderboardLoading] = useState(true);
+const [totalRankings, setTotalRankings] = useState(0);
+const [placePhotos, setPlacePhotos] = useState<Record<string, string>>({});
 
 const [comments, setComments] = useState<CategoryComment[]>([]);
 const [commentLikes, setCommentLikes] = useState<
@@ -139,6 +141,7 @@ const [commentLikes, setCommentLikes] = useState<
 const [commentText, setCommentText] = useState("");
 const [commentsLoading, setCommentsLoading] = useState(true);
 const [postingComment, setPostingComment] = useState(false);
+const [showAllComments, setShowAllComments] = useState(false);
 
 const [replyingTo, setReplyingTo] = useState<{
   id: string;
@@ -184,6 +187,34 @@ useEffect(() => {
   loadPlaceSuggestions();
 }, []);
 
+const loadPlacePhotos = async (places: LeaderboardPlace[]) => {
+  const entries = await Promise.all(
+    places.slice(0, 5).map(async (place) => {
+      try {
+        const { data, error } = await supabase.functions.invoke("place-photo", {
+          body: {
+            name: place.name,
+            city: selectedCity,
+            explore_place_id: place.place_id,
+          },
+        });
+
+        if (error || !data?.photo_url) {
+          console.error("Failed to load photo for:", place.name, error);
+          return [place.place_id, ""] as const;
+        }
+
+        return [place.place_id, data.photo_url] as const;
+      } catch (error) {
+        console.error("Failed to load photo for:", place.name, error);
+        return [place.place_id, ""] as const;
+      }
+    })
+  );
+
+  setPlacePhotos(Object.fromEntries(entries));
+};
+
 const loadLeaderboard = async () => {
   if (!categoryName) return;
 
@@ -202,14 +233,33 @@ const loadLeaderboard = async () => {
     return;
   }
 
+  const places = (data ?? []) as LeaderboardPlace[];
 
-  setLeaderboard((data ?? []) as LeaderboardPlace[]);
+  setLeaderboard(places);
+  await loadPlacePhotos(places);
+
+
+  const { data: voterCount, error: voterCountError } = await supabase.rpc(
+    "get_category_voter_count",
+    {
+      category_name: categoryName,
+    }
+  );
+  
+  if (voterCountError) {
+    console.error("Failed to load voter count:", voterCountError);
+  } else {
+    setTotalRankings(Number(voterCount ?? 0));
+  }
+
+
+
   setLeaderboardLoading(false);
 };
 
 useEffect(() => {
   loadLeaderboard();
-}, [categoryName]);
+}, [categoryName, user?.id]);
 
 const loadComments = async () => {
   if (!categoryName) return;
@@ -236,12 +286,13 @@ const loadComments = async () => {
   ];
 
   if (userIds.length > 0) {
-    const { data: profiles, error: profilesError } = await supabase
-      .from("influencers")
-      .select(
-        "user_id, full_name, username, viral_username, profile_image_url"
-      )
-      .in("user_id", userIds);
+   
+    const { data: profiles, error: profilesError } = await supabase.rpc(
+      "get_public_influencer_profiles",
+      {
+        user_ids: userIds,
+      }
+    );
 
     if (profilesError) {
       console.error("Failed to load commenter profiles:", profilesError);
@@ -556,10 +607,7 @@ alert("Your ranking was submitted! 🎉");
   }
 };
 
-const totalRankings =
-  leaderboard.length > 0
-    ? Math.max(...leaderboard.map((place) => place.ranking_count))
-    : 0;
+
 
     const topLevelComments = comments.filter(
       (comment) => comment.parent_comment_id === null
@@ -740,9 +788,19 @@ const totalRankings =
           {index + 1}
         </div>
 
-        {/* Place icon */}
-        <div className="w-11 h-11 rounded-xl bg-white/20 flex items-center justify-center text-xl shrink-0 backdrop-blur-sm">
-          {index === 0 ? "🏆" : "📍"}
+        {/* Place photo */}
+        <div className="w-11 h-11 rounded-xl overflow-hidden bg-white/20 shrink-0">
+          {placePhotos[place.place_id] ? (
+            <img
+              src={placePhotos[place.place_id]}
+              alt={place.name}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center text-lg">
+              📍
+            </div>
+          )}
         </div>
 
         {/* Place */}
@@ -750,11 +808,10 @@ const totalRankings =
           <p className="text-[14px] font-semibold text-white truncate">
             {place.name}
           </p>
-
           <p className="text-[11px] font-medium text-white/80 mt-1">
-            {place.first_place_count}{" "}
-            {place.first_place_count === 1 ? "#1 vote" : "#1 votes"}
-          </p>
+              Ranked by {place.ranking_count}{" "}
+              {place.ranking_count === 1 ? "local" : "locals"}
+            </p>
         </div>
 
         {/* Points */}
@@ -836,12 +893,15 @@ const totalRankings =
       What people are saying
     </h2>
 
-    <button
-      type="button"
-      className="text-xs font-semibold text-purple-600"
-    >
-      See all
-    </button>
+    {topLevelComments.length > 4 && (
+  <button
+    type="button"
+    onClick={() => setShowAllComments((prev) => !prev)}
+    className="text-xs font-semibold text-purple-600"
+  >
+    {showAllComments ? "Show less" : "See all"}
+  </button>
+)}
   </div>
 
   <div className="space-y-4">
@@ -863,7 +923,7 @@ const totalRankings =
     </div>
   ) : (
     
-    topLevelComments.map((comment) => {
+    (showAllComments ? topLevelComments : topLevelComments.slice(0, 4)).map((comment) => {
       const profile = commentProfiles[comment.user_id];
     
       const displayName =

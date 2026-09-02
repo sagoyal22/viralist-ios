@@ -174,64 +174,77 @@ const BusinessDashboard = () => {
               </button>
             </div>
           )}
-          <div className="p-6">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <h1 className="text-3xl font-bold text-black mb-1">{business.business_name}</h1>
-                <p className="text-gray-600 text-lg">{business.location}</p>
-              </div>
-              <div className="flex items-center gap-2 shrink-0">
-                {stores.length > 1 || business.user_id === user?.id ? (
-                  <StoreSwitcher
-                    stores={stores}
-                    activeId={business.id}
-                    canAddStore={business.user_id === user?.id}
-                  />
-                ) : null}
-                <button
-                  onClick={() => setShowLogoModal(true)}
-                  aria-label="Edit business profile"
-                  className="inline-flex items-center gap-1.5 text-sm font-medium text-gray-700 hover:text-black px-3 py-1.5 rounded-full border border-gray-300 hover:border-gray-400 bg-white active:scale-95 transition-all"
-                >
-                  <Pencil className="w-3.5 h-3.5" />
-                  Edit
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
+        
+        <div className="p-6">
+  {/* Business name + Sign Out */}
+  <div className="flex items-start justify-between gap-3">
+    <div className="min-w-0">
+      <h1 className="text-3xl font-bold text-black mb-1 truncate">
+        {business.business_name}
+      </h1>
+      <p className="text-gray-600 text-lg">
+        {business.location}
+      </p>
+    </div>
 
+    <Button
+      onClick={handleSignOut}
+      variant="outline"
+      className="shrink-0 rounded-full font-bold border-gray-300 bg-white hover:bg-gray-50 px-4"
+    >
+      <LogOut className="w-4 h-4 mr-2" />
+      Sign Out
+    </Button>
+  </div>
+</div>
+</div>
 
-        {/* Top Bar Actions */}
-        <div className="flex flex-wrap gap-3 justify-end mb-8">
-          <Button 
-            asChild 
-            className="rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white px-6"
-          >
-            <Link to={`/business/${business.id}/preview`}>
-              <Eye className="w-4 h-4 mr-2" />
-              Preview Page
-            </Link>
-          </Button>
-          <Button 
-            asChild 
-            variant="outline"
-            className="rounded-full font-bold border-gray-300 bg-white hover:bg-gray-50 px-6"
-          >
-            <Link to={`/business/${business.id}/analytics`}>
-              <BarChart3 className="w-4 h-4 mr-2" />
-              Analytics
-            </Link>
-          </Button>
-          <Button 
-            onClick={handleSignOut}
-            variant="outline"
-            className="rounded-full font-bold border-gray-300 bg-white hover:bg-gray-50 px-6"
-          >
-            <LogOut className="w-4 h-4 mr-2" />
-            Sign Out
-          </Button>
-        </div>
+{/* Business Actions */}
+<div className="grid grid-cols-2 md:flex md:justify-end gap-3 mb-8">
+
+  {/* Switch Store */}
+  {stores.length > 1 || business.user_id === user?.id ? (
+    <StoreSwitcher
+      stores={stores}
+      activeId={business.id}
+      canAddStore={business.user_id === user?.id}
+    />
+  ) : null}
+
+  {/* Edit */}
+  <button
+    onClick={() => setShowLogoModal(true)}
+    aria-label="Edit business profile"
+    className="inline-flex h-10 items-center justify-center gap-1.5 text-sm font-bold text-gray-700 hover:text-black px-4 rounded-full border border-gray-300 hover:border-gray-400 bg-white active:scale-95 transition-all"
+  >
+    <Pencil className="w-4 h-4" />
+    Edit
+  </button>
+
+  {/* Preview */}
+  <Button
+    asChild
+    className="rounded-full font-bold bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white px-6"
+  >
+    <Link to={`/business/${business.id}/preview`}>
+      <Eye className="w-4 h-4 mr-2" />
+      Preview Page
+    </Link>
+  </Button>
+
+  {/* Analytics */}
+  <Button
+    asChild
+    variant="outline"
+    className="rounded-full font-bold border-gray-300 bg-white hover:bg-gray-50 px-6"
+  >
+    <Link to={`/business/${business.id}/analytics`}>
+      <BarChart3 className="w-4 h-4 mr-2" />
+      Analytics
+    </Link>
+  </Button>
+
+</div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
           <QRCodeCard businessId={business.id} businessName={business.business_name} />

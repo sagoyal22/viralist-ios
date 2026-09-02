@@ -31,7 +31,7 @@ const TasksList = ({ tasks }: TasksListProps) => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-4 pb-[140px]">
       <h2 className="text-[13px] font-semibold text-muted-foreground uppercase tracking-widest px-1">
         Available Tasks
       </h2>

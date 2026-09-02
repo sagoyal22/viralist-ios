@@ -463,6 +463,96 @@ const Profile = () => {
         </DialogContent>
       </Dialog>
 
+      {/* Social / contact field editor */}
+<Dialog
+  open={editingField !== null}
+  onOpenChange={(open) => {
+    if (!open) {
+      setEditingField(null);
+      setFieldDraft('');
+    }
+  }}
+>
+  <DialogContent className="max-w-[calc(100vw-2.5rem)] sm:max-w-md rounded-3xl">
+    <DialogHeader>
+      <DialogTitle className="font-bricolage">
+        {editingField === 'instagram_handle'
+          ? 'Edit Instagram'
+          : editingField === 'tiktok_handle'
+          ? 'Edit TikTok'
+          : 'Edit Email'}
+      </DialogTitle>
+    </DialogHeader>
+
+    <div className="space-y-2">
+      <Label htmlFor="profile-field-input" className="text-sm">
+        {editingField === 'instagram_handle'
+          ? 'Instagram username'
+          : editingField === 'tiktok_handle'
+          ? 'TikTok username'
+          : 'Email address'}
+      </Label>
+
+      <div className="relative">
+        {editingField !== 'email' && (
+          <span className="absolute left-4 top-1/2 -translate-y-1/2 text-black/40 font-medium">
+            @
+          </span>
+        )}
+
+        <Input
+          id="profile-field-input"
+          type={editingField === 'email' ? 'email' : 'text'}
+          value={fieldDraft}
+          onChange={(e) => setFieldDraft(e.target.value)}
+          placeholder={
+            editingField === 'instagram_handle'
+              ? 'yourusername'
+              : editingField === 'tiktok_handle'
+              ? 'yourusername'
+              : 'you@example.com'
+          }
+          className={`rounded-2xl h-12 ${
+            editingField !== 'email' ? 'pl-8' : ''
+          }`}
+          autoFocus
+        />
+      </div>
+
+      {editingField !== 'email' && (
+        <p className="text-[11px] text-black/40">
+          Enter your username without the @.
+        </p>
+      )}
+    </div>
+
+    <div className="flex gap-2 mt-2">
+      <Button
+        variant="outline"
+        className="flex-1 rounded-full"
+        onClick={() => {
+          setEditingField(null);
+          setFieldDraft('');
+        }}
+      >
+        Cancel
+      </Button>
+
+      <Button
+        onClick={handleSaveField}
+        disabled={savingField}
+        className="flex-1 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white"
+      >
+        {savingField ? (
+          <Loader2 className="w-4 h-4 animate-spin" />
+        ) : (
+          'Save'
+        )}
+      </Button>
+    </div>
+  </DialogContent>
+</Dialog>
+
 
 
       {/* Desktop header */}
@@ -504,11 +594,25 @@ const Profile = () => {
 
               <div className="mt-3 divide-y divide-black/[0.035]">
                 {/* Instagram */}
-                <div className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]">
-                  <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
-                    <Instagram className="w-[18px] h-[18px] text-white" strokeWidth={2} />
-                  </div>
+                <div
+                onClick={() =>
+                  startEditField(
+                    'instagram_handle',
+                    influencerData.instagram_handle || ''
+                  )
+                }
+                className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]"
+              >
+                 
+             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-[#FEDA75] via-[#D62976] to-[#4F5BD5] flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+                <Instagram
+                  className="w-[18px] h-[18px] text-white"
+                  strokeWidth={2}
+                />
+              </div>
+                 
                   <div className="min-w-0 flex-1">
+
                     <p className="text-[14px] font-bold text-black tracking-tight">Instagram</p>
                     <p className="text-[13px] text-black/40 truncate mt-0.5">
                       {influencerData.instagram_handle ? `@${influencerData.instagram_handle}` : 'Not connected'}
@@ -523,10 +627,24 @@ const Profile = () => {
                 </div>
 
                 {/* TikTok */}
-                <div className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]">
-                  <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
-                    <Music2 className="w-[18px] h-[18px] text-[#25F4EE]" strokeWidth={2} />
-                  </div>
+                <div
+                  onClick={() =>
+                    startEditField(
+                      'tiktok_handle',
+                      influencerData.tiktok_handle || ''
+                    )
+                  }
+
+                  
+                  className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]"
+                >
+
+              <div className="w-9 h-9 rounded-xl bg-black flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
+                <Music2
+                  className="w-[18px] h-[18px] text-[#25F4EE]"
+                  strokeWidth={2}
+                />
+              </div>
                   <div className="min-w-0 flex-1">
                     <p className="text-[14px] font-bold text-black tracking-tight">TikTok</p>
                     <p className="text-[13px] text-black/40 truncate mt-0.5">
@@ -542,7 +660,7 @@ const Profile = () => {
                 </div>
 
                 {/* Email */}
-                <div className="group flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl cursor-pointer transition-all duration-200 hover:bg-black/[0.025] active:scale-[0.98] [-webkit-tap-highlight-color:transparent]">
+                <div className="flex w-full items-center gap-3.5 py-3 px-2 -mx-2 rounded-2xl">
                   <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-500 flex items-center justify-center shrink-0 shadow-sm transition-transform duration-200 group-hover:scale-105 group-active:scale-95">
                     <Mail className="w-[18px] h-[18px] text-white" strokeWidth={2} />
                   </div>
@@ -550,7 +668,6 @@ const Profile = () => {
                     <p className="text-[14px] font-bold text-black tracking-tight">Email</p>
                     <p className="text-[13px] text-black/40 truncate mt-0.5">{influencerData.email || user?.email}</p>
                   </div>
-                  <ChevronRight className="w-4 h-4 text-black/15 shrink-0 transition-all duration-200 group-hover:text-black/40 group-hover:translate-x-0.5" strokeWidth={2.5} />
                 </div>
 
                 {/* Tasks Completed */}

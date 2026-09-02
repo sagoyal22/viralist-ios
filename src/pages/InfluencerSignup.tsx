@@ -114,8 +114,8 @@ const InfluencerSignup = () => {
     if (step === 3) {
       const followerCount = parseInt(formData.followerCount) || 0;
   
-      if (followerCount < 100) {
-        setError('Please enter at least 100 followers.');
+      if (followerCount < 300) {
+        setError('Please enter at least 300 followers.');
         return;
       }
     }
@@ -456,7 +456,7 @@ const InfluencerSignup = () => {
             />
   
             <p className="mt-4 text-sm text-gray-500">
-              Minimum 100 followers required for approval.
+              Minimum 300 followers required for approval.
             </p>
   
             {error && (

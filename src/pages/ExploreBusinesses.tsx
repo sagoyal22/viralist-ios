@@ -133,137 +133,137 @@ const ExploreBusinesses = () => {
   return (
     <div className="min-h-screen bg-white pb-28 overflow-x-hidden">
 
-      {/* Gradient Header */}
-      <div
+{/* Compact Gradient Header */}
+<div
+  className="
+    bg-gradient-to-br
+    from-purple-600
+    via-pink-500
+    to-orange-400
+    px-5
+    pt-[68px]
+    pb-5
+    rounded-b-[28px]
+    shadow-[0_8px_24px_rgba(168,85,247,0.15)]
+  "
+>
+  <div className="flex items-center justify-between gap-4 mb-4">
+    <div className="min-w-0">
+      <h1 className="text-[26px] font-bold leading-tight text-white">
+        Explore
+      </h1>
+
+      <p className="text-white/80 text-[14px] mt-1 leading-snug">
+        Discover the best of {selectedCity.split(",")[0]}.
+      </p>
+    </div>
+
+    {/* City selector */}
+    <div className="relative shrink-0">
+      <button
+        type="button"
+        onClick={() => setCityMenuOpen((prev) => !prev)}
         className="
-          bg-gradient-to-br
-          from-purple-600
-          via-pink-500
-          to-orange-400
-          px-5
-          pt-20
-          pb-6
-          rounded-b-[28px]
-          shadow-[0_8px_24px_rgba(168,85,247,0.15)]
+          rounded-full
+          bg-white/20
+          border
+          border-white/25
+          px-3
+          py-2
+          text-[13px]
+          font-semibold
+          text-white
+          backdrop-blur-md
+          whitespace-nowrap
         "
       >
-        
-        <div className="flex items-start justify-between gap-4">
-  <div>
-    <h1 className="text-[26px] font-bold leading-tight text-white">
-      Explore
-    </h1>
+        📍 {selectedCity} ▾
+      </button>
 
-    <p className="text-white/80 text-[14px] mt-1.5">
-      Discover local spots, rankings, tasks, and rewards.
-    </p>
+      {cityMenuOpen && (
+        <div
+          className="
+            absolute
+            right-0
+            top-12
+            z-50
+            w-44
+            overflow-hidden
+            rounded-2xl
+            bg-white
+            shadow-xl
+            border
+            border-gray-100
+          "
+        >
+          {cities.map((city) => (
+            <button
+              key={city}
+              type="button"
+              onClick={() => selectCity(city)}
+              className="
+                block
+                w-full
+                px-4
+                py-3
+                text-left
+                text-sm
+                font-medium
+                text-gray-800
+                border-b
+                border-gray-100
+                last:border-b-0
+                active:bg-purple-50
+              "
+            >
+              {city === selectedCity ? "✓ " : ""}
+              {city}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
   </div>
 
+  {/* Search */}
   <div className="relative">
-    <button
-      type="button"
-      onClick={() => setCityMenuOpen((prev) => !prev)}
+    <Search
       className="
-        rounded-full
-        bg-white/20
-        border
-        border-white/25
-        px-3
-        py-2
-        text-[13px]
-        font-semibold
-        text-white
-        backdrop-blur-md
-        whitespace-nowrap
+        absolute
+        left-3.5
+        top-1/2
+        -translate-y-1/2
+        w-4
+        h-4
+        text-white/65
       "
-    >
-      📍 {selectedCity} ▾
-    </button>
+    />
 
-    {cityMenuOpen && (
-      <div
-        className="
-          absolute
-          right-0
-          top-12
-          z-50
-          w-44
-          overflow-hidden
-          rounded-2xl
-          bg-white
-          shadow-xl
-          border
-          border-gray-100
-        "
-      >
-        {cities.map((city) => (
-          <button
-            key={city}
-            type="button"
-            onClick={() => selectCity(city)}
-            className="
-              block
-              w-full
-              px-4
-              py-3
-              text-left
-              text-sm
-              font-medium
-              text-gray-800
-              border-b
-              border-gray-100
-              last:border-b-0
-              active:bg-purple-50
-            "
-          >
-            {city === selectedCity ? "✓ " : ""}
-            {city}
-          </button>
-        ))}
-      </div>
-    )}
+    <input
+      type="text"
+      placeholder="Search businesses, categories, or tasks..."
+      className="
+        w-full
+        box-border
+        h-10
+        rounded-xl
+        border
+        border-white/20
+        bg-white/15
+        pl-10
+        pr-4
+        text-[16px]
+        text-white
+        placeholder:text-white/60
+        outline-none
+        backdrop-blur-md
+        focus:bg-white/20
+        focus:ring-2
+        focus:ring-white/30
+      "
+    />
   </div>
 </div>
-
-        {/* Search */}
-        <div className="relative mt-5">
-          <Search
-            className="
-              absolute
-              left-4
-              top-1/2
-              -translate-y-1/2
-              w-[18px]
-              h-[18px]
-              text-white/75
-            "
-          />
-
-          <input
-            type="text"
-            placeholder="Search businesses, categories, or tasks..."
-            className="
-              w-full
-              box-border
-              h-11
-              rounded-xl
-              border
-              border-white/20
-              bg-white/20
-              pl-11
-              pr-4
-              text-[14px]
-              text-white
-              placeholder:text-white/65
-              outline-none
-              backdrop-blur-md
-              focus:bg-white/25
-              focus:ring-2
-              focus:ring-white/30
-            "
-          />
-        </div>
-      </div>
 
     {/* Explore Content */}
 <div className="px-5 mt-7">

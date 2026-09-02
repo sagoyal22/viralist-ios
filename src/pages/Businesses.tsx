@@ -14,8 +14,8 @@ import { FilterChips, FilterChipOption } from '@/components/businesses/FilterChi
 
 const TASK_FILTERS: FilterChipOption[] = [
   { id: 'all', label: 'All' },
-  { id: 'story', label: 'Story' },
-  { id: 'reel', label: 'Reel' },
+  { id: 'story', label: 'Stories' },
+  { id: 'reel', label: 'Reels' },
   
 ];
 
@@ -131,42 +131,42 @@ const Businesses = () => {
 
   return (
     <div className="min-h-screen bg-background pb-28 sm:pb-0 overflow-x-hidden">
-      {/* Mobile gradient hero header */}
-      <div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-[88px] pb-6 rounded-b-3xl shadow-lg shadow-purple-500/15">
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <h1 className="text-2xl font-bricolage font-bold text-white leading-tight mb-1">
-              Local Businesses
-            </h1>
-            <p className="text-sm font-bricolage text-white/80 leading-snug">
-              Hey{firstName ? ` ${firstName}` : ''}!
-            </p>
-            <p className="text-sm font-bricolage text-white/80 leading-snug">
-              Complete tasks & earn rewards
-            </p>
-          </div>
-          <div className="flex items-center gap-1.5">
-            <button
-              onClick={handleSignOut}
-              className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
-              aria-label="Sign out"
-            >
-              <LogOut className="w-4 h-4 text-white" />
-            </button>
-          </div>
+    
 
-        </div>
-        {/* Search inside gradient */}
-        <div className="relative mt-2">
-          <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-purple-300 w-4 h-4" />
-          <Input
-            placeholder="Search businesses..."
-            value={searchQuery}
-            className="w-full max-w-full box-border pl-10 pr-4 py-2.5 text-base font-bricolage border-0 bg-white/20 backdrop-blur-sm text-white placeholder:text-white/60 focus:ring-2 focus:ring-white/40 focus:outline-none rounded-xl"
-            onChange={(e) => handleSearch(e.target.value)}
-          />
-        </div>
-      </div>
+    {/* Mobile gradient hero header — compact */}
+<div className="sm:hidden bg-gradient-to-br from-purple-600 via-pink-500 to-orange-400 px-4 pt-[68px] pb-5 rounded-b-3xl shadow-lg shadow-purple-500/15">
+  <div className="flex items-center justify-between mb-4">
+    <div>
+      <h1 className="text-2xl font-bricolage font-bold text-white leading-tight mb-1">
+        Post & Earn
+      </h1>
+
+      <p className="text-sm font-bricolage text-white/80 leading-snug">
+        Hey{firstName ? ` ${firstName}` : ''}! Find a task and earn rewards.
+      </p>
+    </div>
+
+    <button
+      onClick={handleSignOut}
+      className="w-9 h-9 rounded-full bg-white/20 backdrop-blur-sm flex items-center justify-center hover:bg-white/30 transition-colors"
+      aria-label="Sign out"
+    >
+      <LogOut className="w-4 h-4 text-white" />
+    </button>
+  </div>
+
+  {/* Search */}
+  <div className="relative">
+    <Search className="absolute left-3.5 top-1/2 transform -translate-y-1/2 text-white/60 w-4 h-4" />
+
+    <Input
+      placeholder="Search businesses..."
+      value={searchQuery}
+      className="w-full max-w-full box-border pl-10 pr-4 py-2 text-[15px] font-bricolage border border-white/20 bg-white/15 backdrop-blur-sm text-white placeholder:text-white/60 focus:ring-2 focus:ring-white/40 focus:outline-none rounded-xl"
+      onChange={(e) => handleSearch(e.target.value)}
+    />
+  </div>
+</div>
 
       {/* Task type filters (mobile) */}
       <div className="sm:hidden px-4 mt-3.5">
@@ -183,7 +183,7 @@ const Businesses = () => {
         <div className="hidden sm:flex items-start justify-between mb-12">
           <div className="max-w-4xl">
             <h1 className="text-4xl md:text-5xl font-bricolage font-semibold text-foreground leading-tight mb-4">
-              Local Businesses
+              Post & Earn
             </h1>
             <p className="text-lg font-bricolage text-muted-foreground leading-relaxed">
               Complete fun social media tasks and earn rewards instantly.

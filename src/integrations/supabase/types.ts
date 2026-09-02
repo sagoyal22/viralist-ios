@@ -1767,6 +1767,10 @@ export type Database = {
           total_points: number
         }[]
       }
+      get_category_voter_count: {
+        Args: { category_name: string }
+        Returns: number
+      }
       get_my_ambassador_referrals: {
         Args: never
         Returns: {
@@ -1776,6 +1780,16 @@ export type Database = {
           referred_at: string
           referred_user_id: string
           username: string
+        }[]
+      }
+      get_public_influencer_profiles: {
+        Args: { user_ids: string[] }
+        Returns: {
+          full_name: string
+          profile_image_url: string
+          user_id: string
+          username: string
+          viral_username: string
         }[]
       }
       get_staff_business_id: { Args: { p_user_id: string }; Returns: string }

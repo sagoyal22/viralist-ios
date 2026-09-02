@@ -139,47 +139,78 @@ const TaskCard = ({ task }: TaskCardProps) => {
         </p>
 
         {/* CHIPS ROW — platform + formats + spots */}
-        <div className="flex flex-wrap items-center gap-1.5 mb-5">
-          {/* Platform */}
-          <span className="text-[12px] font-medium text-muted-foreground/70 pr-1">
-            {platformLabel}
-          </span>
+      {/* CHIPS ROW — platform + formats + spots */}
+<div className="flex flex-wrap items-center gap-2 mb-5">
 
-          {/* Content format chips */}
-          {task.content_formats?.map((fmt) => {
-            const icon =
-              fmt === 'Stories' ? (
-                <Clapperboard className="w-3 h-3" />
-              ) : fmt === 'Reels' ? (
-                <Music2 className="w-3 h-3" />
-              ) : (
-                <FileText className="w-3 h-3" />
-              );
-            return (
-              <span
-                key={fmt}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-secondary/50 text-secondary-foreground border-border/50"
-              >
-                {icon}
-                {fmt}
-              </span>
-            );
-          })}
+{/* Platform */}
+<span
+  className="
+    inline-flex
+    items-center
+    gap-1
+    text-[11px]
+    font-bold
+    px-3
+    py-1.5
+    rounded-full
+    border
+    border-pink-200
+    bg-pink-50
+    text-pink-600
+  "
+>
+  {platformLabel}
+</span>
 
-          {/* Spots left chip */}
-          <span
-            className={`inline-flex items-center gap-1 text-[11px] font-semibold px-2.5 py-1 rounded-full border ${urgencyStyles[spotsUrgency]}`}
-          >
-            <Users className="w-3 h-3" />
-            {remainingSpots} spot{remainingSpots !== 1 ? 's' : ''} left
-          </span>
+{/* Content format chips */}
+{task.content_formats?.map((fmt) => {
+  const icon =
+    fmt === 'Stories' ? (
+      <Clapperboard className="w-3.5 h-3.5" />
+    ) : fmt === 'Reels' ? (
+      <Music2 className="w-3.5 h-3.5" />
+    ) : (
+      <FileText className="w-3.5 h-3.5" />
+    );
 
-          {task.is_repeatable && (
-            <span className="inline-flex items-center text-[11px] font-semibold px-2.5 py-1 rounded-full border bg-purple-50/70 text-purple-500 border-purple-200/70">
-              Repeatable
-            </span>
-          )}
-        </div>
+  return (
+    <span
+      key={fmt}
+      className="
+        inline-flex
+        items-center
+        gap-1.5
+        text-[11px]
+        font-bold
+        px-3
+        py-1.5
+        rounded-full
+        border
+        border-purple-200
+        bg-purple-50
+        text-purple-600
+      "
+    >
+      {icon}
+      {fmt}
+    </span>
+  );
+})}
+
+{/* Spots left */}
+<span
+  className={`inline-flex items-center gap-1.5 text-[11px] font-bold px-3 py-1.5 rounded-full border ${urgencyStyles[spotsUrgency]}`}
+>
+  <Users className="w-3.5 h-3.5" />
+  {remainingSpots} spot{remainingSpots !== 1 ? 's' : ''} left
+</span>
+
+{task.is_repeatable && (
+  <span className="inline-flex items-center text-[11px] font-bold px-3 py-1.5 rounded-full border bg-purple-50 text-purple-600 border-purple-200">
+    Repeatable
+  </span>
+)}
+</div>
 
         {/* CTA BUTTON */}
         <Button
