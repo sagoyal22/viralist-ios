@@ -86,6 +86,27 @@ export default {
         );
       }
 
+        const supabaseUrl = Deno.env.get("SUPABASE_URL");
+        const serviceRoleKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
+
+        if (supabaseUrl && serviceRoleKey) {
+          await fetch(
+            `${supabaseUrl}/rest/v1/explore_places?name=ilike.${encodeURIComponent(name)}&city=eq.${encodeURIComponent(city)}`,
+            {
+              method: "PATCH",
+              headers: {
+                apikey: serviceRoleKey,
+                Authorization: `Bearer ${serviceRoleKey}`,
+                "Content-Type": "application/json",
+                Prefer: "return=minimal",
+              },
+              body: JSON.stringify({
+                google_place_id: place.id,
+              }),
+            }
+          );
+        }
+
       const photoName = place.photos?.[0]?.name ?? null;
 
       const photoUrl = photoName

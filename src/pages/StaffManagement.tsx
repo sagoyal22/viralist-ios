@@ -184,22 +184,24 @@ const StaffManagement = () => {
         <BusinessHeader business={business} onBack={() => navigate(`/business/${businessId}/dashboard`)} />
 
         <Card className="rounded-2xl border border-white/20 bg-white/80 backdrop-blur-sm shadow-lg">
-          <CardHeader className="flex flex-row items-center justify-between">
-            <CardTitle className="flex items-center gap-2 text-gray-800 font-bold">
-              <Users className="w-5 h-5" />
-              Staff Members ({staff.length}/10)
-            </CardTitle>
-            {staff.length < 10 && (
-              <Button
-                onClick={() => setShowForm(!showForm)}
-                size="sm"
-                className="rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white"
-              >
-                <Plus className="w-4 h-4 mr-1" />
-                Add Staff
-              </Button>
-            )}
-          </CardHeader>
+         
+        <CardHeader className="flex flex-row items-center justify-between gap-2 px-5 py-5">
+              <CardTitle className="flex items-center gap-1.5 text-gray-800 font-bold text-[18px] leading-tight">
+                <Users className="w-4 h-4 shrink-0" />
+                Staff Members ({staff.length}/10)
+              </CardTitle>
+
+              {staff.length < 10 && (
+                <Button
+                  onClick={() => setShowForm(!showForm)}
+                  size="sm"
+                  className="shrink-0 h-8 px-3 text-[12px] rounded-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white"
+                >
+                  <Plus className="w-3.5 h-3.5 mr-1" />
+                  Add Staff
+                </Button>
+              )}
+    </CardHeader>
           <CardContent className="space-y-4">
             {showForm && (
               <form onSubmit={handleAddStaff} className="p-4 bg-gray-50 rounded-xl space-y-3 border border-gray-200">

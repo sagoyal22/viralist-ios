@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
 import TasksList from '@/components/tasks/TasksList';
 import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
-import { MapPin, ChevronLeft } from 'lucide-react';
+import { MapPin, ChevronLeft, ChevronRight } from 'lucide-react';
 
 const BusinessTasks = () => {
   const { businessId } = useParams();
@@ -49,7 +49,7 @@ const BusinessTasks = () => {
     <div className="min-h-screen bg-[#F7F7F9]">
       {/* ── HEADER ───────────────────────────────────── */}
       <div className="bg-[#F7F7F9] border-b border-border/30">
-        <div className="max-w-[640px] mx-auto px-5 pt-12 pb-8">
+          <div className="max-w-[640px] mx-auto px-4 pt-12 pb-5">
           {/* Back button */}
           <button
             onClick={() => navigate('/businesses')}
@@ -58,49 +58,73 @@ const BusinessTasks = () => {
             <ChevronLeft className="w-4 h-4" />
             Back
           </button>
+        
 
-          {/* Business identity */}
-          {business && (
-            <div className="flex items-center gap-4">
-              {/* Circular logo avatar */}
-              <div className="relative flex-shrink-0">
-                <div
-                  className="w-16 h-16 rounded-full flex items-center justify-center overflow-hidden"
-                  style={{
-                    background: business.logo_url
-                      ? 'transparent'
-                      : 'linear-gradient(135deg,#8A5CF6,#EC4899)',
-                    boxShadow: '0 0 0 2px rgba(0,0,0,0.08), 0 4px 16px rgba(0,0,0,0.1)',
-                  }}
-                >
-                  {business.logo_url ? (
-                    <img
-                      src={business.logo_url}
-                      alt={business.business_name}
-                      className="w-full h-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-white font-bold text-xl">
-                      {business.business_name.charAt(0)}
-                    </span>
-                  )}
-                </div>
-                {/* Live indicator dot */}
-                <span className="absolute bottom-0.5 right-0.5 w-3 h-3 rounded-full bg-green-400 border-2 border-white" />
-              </div>
+        {/* Business identity card */}
+{business && (
+  <button
+    type="button"
+    onClick={() => {
+      const query = encodeURIComponent(
+        `${business.business_name} ${business.location}`
+      );
 
-              {/* Name + location */}
-              <div>
-                <h1 className="text-[22px] font-extrabold text-foreground leading-tight tracking-tight">
-                  {business.business_name}
-                </h1>
-                <p className="flex items-center gap-1 text-[13px] text-muted-foreground font-medium mt-0.5">
-                  <MapPin className="w-3 h-3" />
-                  {business.location}
-                </p>
-              </div>
-            </div>
+      window.open(
+        `https://www.google.com/maps/search/?api=1&query=${query}`,
+        '_blank'
+      );
+    }}
+    className="w-full overflow-hidden rounded-[26px] bg-white border border-black/[0.05] shadow-[0_10px_30px_rgba(0,0,0,0.08)] active:scale-[0.985] transition-transform"
+  >
+    {/* Logo / image area */}
+    <div className="w-full bg-white flex items-center justify-center px-6 pt-5 pb-4 border-b border-black/[0.05]">
+      <div className="relative">
+        <div
+          className="w-[92px] h-[92px] rounded-full flex items-center justify-center overflow-hidden"
+          style={{
+            background: business.logo_url
+              ? 'transparent'
+              : 'linear-gradient(135deg,#8A5CF6,#EC4899)',
+            boxShadow:
+              '0 0 0 2px rgba(0,0,0,0.06), 0 5px 16px rgba(0,0,0,0.10)',
+          }}
+        >
+          {business.logo_url ? (
+            <img
+              src={business.logo_url}
+              alt={business.business_name}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <span className="text-white font-bold text-3xl">
+              {business.business_name.charAt(0)}
+            </span>
           )}
+        </div>
+
+        <span className="absolute bottom-1 right-1 w-4 h-4 rounded-full bg-green-400 border-[3px] border-white" />
+      </div>
+    </div>
+
+    {/* Business information */}
+    <div className="px-5 pt-4 pb-5 text-center">
+      <h1 className="text-[23px] font-extrabold text-foreground leading-tight tracking-tight">
+        {business.business_name}
+      </h1>
+
+      <div className="mt-2 flex items-center justify-center gap-1.5 text-[14px] text-muted-foreground font-medium">
+        <MapPin className="w-4 h-4 shrink-0" />
+        <span>{business.location}</span>
+      </div>
+
+      <p className="mt-2 text-[11px] font-medium text-purple-500">
+        Tap for directions
+      </p>
+    </div>
+  </button>
+)}
+
+        
         </div>
       </div>
 

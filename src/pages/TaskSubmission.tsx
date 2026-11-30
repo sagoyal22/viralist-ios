@@ -14,7 +14,7 @@ const SectionDivider = () => (
 
 // Guided task progress
 const StepIndicator = ({ current }: { current: number }) => {
-  const steps = ['Your Task', 'Create', 'Examples', 'Check', 'Submit'];
+  const steps = ['Your Task', 'Examples', 'Create', 'Check', 'Submit'];
 
   return (
     <div className="mb-8">
@@ -56,6 +56,15 @@ const TaskSubmission = () => {
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({ proofUrl: '', message: '' });
+
+
+  const [socialPreviews, setSocialPreviews] = useState<
+  Record<string, {
+    thumbnail: string | null;
+    title: string | null;
+    authorName?: string | null;
+  }>
+>({});
 
   useEffect(() => {
     const fetchData = async () => {
@@ -100,6 +109,54 @@ const TaskSubmission = () => {
     };
     fetchData();
   }, [taskId, user, navigate, toast]);
+
+
+  useEffect(() => {
+    if (!task?.inspiration_links?.length) return;
+  
+    const fetchPreviews = async () => {
+      const links = task.inspiration_links.filter(
+        (link: string) => link?.trim()
+      );
+  
+      const results = await Promise.all(
+        links.map(async (link: string) => {
+          try {
+            const { data, error } = await supabase.functions.invoke(
+              'social-preview',
+              {
+                body: { url: link },
+              }
+            );
+  
+            if (error) {
+              console.error('Preview error:', link, error);
+              return [link, null] as const;
+            }
+  
+            return [link, data] as const;
+          } catch (error) {
+            console.error('Preview fetch failed:', link, error);
+            return [link, null] as const;
+          }
+        })
+      );
+  
+      const previews: Record<string, any> = {};
+  
+      results.forEach(([link, data]) => {
+        if (data) {
+          previews[link] = data;
+        }
+      });
+  
+      setSocialPreviews(previews);
+    };
+  
+    fetchPreviews();
+  }, [task?.inspiration_links]);
+
+  
 
   const handleSubmit = async (e?: React.FormEvent) => {
     e?.preventDefault();
@@ -204,41 +261,42 @@ const TaskSubmission = () => {
   if (submitted) {
     return (
       <div className="min-h-screen bg-background">
-  <div className="w-full max-w-[340px] mx-auto px-4 pt-16 pb-6 text-center flex flex-col items-center">
-    
+        <div className="w-full max-w-[430px] mx-auto px-6 pt-20 pb-8 text-center flex flex-col items-center">
+  
           {/* Clock */}
-          <div className="w-9 h-9 mx-auto mb-3 bg-muted rounded-full flex items-center justify-center">
-          <Clock className="w-[18px] h-[18px] text-muted-foreground" />
+          <div className="w-14 h-14 mx-auto mb-5 bg-muted rounded-full flex items-center justify-center">
+            <Clock className="w-7 h-7 text-muted-foreground" />
           </div>
   
           {/* Title */}
-          <h1 className="text-[18px] leading-tight font-bold text-foreground mb-2">
+          <h1 className="text-[27px] leading-[34px] font-bold text-foreground mb-4">
             Submission Under Review
           </h1>
   
           {/* Description */}
-          <p className="text-[12px] leading-[18px] text-muted-foreground mb-4 px-1 break-words">
-            Our team will review your submission within 24–48 hours and notify you once approved.
+          <p className="text-[17px] leading-[26px] text-muted-foreground mb-7 px-1">
+            Our team will review your submission within 24–48 hours and notify
+            you once approved.
           </p>
   
           {/* What's next */}
-          <div className="w-full  max-w-[320px] rounded-lg border border-border bg-muted/40 px-3 py-3 text-[12px] leading-[18px] text-foreground mb-4 break-words">
-            <span className="font-semibold">What's next?</span>{' '}
+          <div className="w-full rounded-2xl border border-border bg-muted/40 px-5 py-5 text-[17px] leading-[26px] text-foreground mb-7">
+            <span className="font-bold">What's next?</span>{' '}
             Once approved, your reward will be ready to collect at the business.
           </div>
   
           {/* Buttons */}
-          <div className="w-full max-w-[320px] flex flex-col gap-2">
+          <div className="w-full flex flex-col gap-3">
             <button
               onClick={() => navigate('/profile')}
-              className="w-full bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white text-[13px] font-semibold px-4 py-2.5 rounded-full transition-transform hover:-translate-y-0.5"
+              className="w-full h-14 bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 text-white text-[17px] font-semibold rounded-full transition-transform hover:-translate-y-0.5"
             >
               View My Submissions
             </button>
   
             <button
               onClick={() => navigate('/businesses')}
-              className="w-full rounded-full border border-border px-4 py-2.5 text-[13px] text-foreground hover:bg-muted transition-colors"
+              className="w-full h-14 rounded-full border border-border text-[17px] font-medium text-foreground hover:bg-muted transition-colors"
             >
               Browse More Tasks
             </button>
@@ -382,14 +440,14 @@ const TaskSubmission = () => {
       onClick={() => setCurrentStep(2)}
       className="w-full h-14 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white font-semibold text-[15px] shadow-sm"
     >
-      See how to create it →
+      See examples →
     </button>
 
   </div>
 )}
 
 {/* ── STEP 2: CREATE ── */}
-{currentStep === 2 && (
+{currentStep === 3 && (
   <div className="space-y-6">
 
     {/* Heading */}
@@ -450,7 +508,7 @@ const TaskSubmission = () => {
     <div className="flex gap-3 pt-2">
       <button
         type="button"
-        onClick={() => setCurrentStep(1)}
+        onClick={() => setCurrentStep(2)}
         className="h-14 px-6 rounded-full border border-gray-200 bg-white text-gray-700 font-semibold"
       >
         Back
@@ -458,10 +516,10 @@ const TaskSubmission = () => {
 
       <button
         type="button"
-        onClick={() => setCurrentStep(3)}
+        onClick={() => setCurrentStep(4)}
         className="flex-1 h-14 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white font-semibold shadow-sm"
       >
-        See examples →
+        Before you post →
       </button>
     </div>
 
@@ -469,7 +527,7 @@ const TaskSubmission = () => {
 )}
 
        {/* ── STEP 3: CREATOR EXAMPLES ── */}
-{currentStep === 3 && (
+ {currentStep === 2 && (
   <div className="space-y-6">
 
     <div>
@@ -498,20 +556,60 @@ const TaskSubmission = () => {
           >
             <div className="relative aspect-[9/14] rounded-3xl overflow-hidden bg-gradient-to-br from-[#111827] to-[#2d2d35] shadow-md border border-black/5">
               
-              {/* Placeholder visual for now */}
-              <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
-                <div className="w-16 h-16 rounded-full bg-white/15 backdrop-blur flex items-center justify-center mb-4">
-                  <ExternalLink className="w-7 h-7" />
-                </div>
+            <div className="relative aspect-[9/14] rounded-3xl overflow-hidden bg-[#111827] shadow-md border border-black/5">
 
-                <p className="font-semibold text-lg">
-                  Example {i + 1}
-                </p>
+  {socialPreviews[link]?.thumbnail ? (
+    <>
+      <img
+        src={socialPreviews[link].thumbnail}
+        alt={socialPreviews[link].title || `Creator example ${i + 1}`}
+        className="absolute inset-0 w-full h-full object-cover"
+      />
 
-                <p className="text-sm text-white/60 mt-1">
-                  Tap to watch
-                </p>
-              </div>
+      {/* subtle dark gradient so text stays readable */}
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/5 to-transparent" />
+
+      {/* play/open button */}
+      <div className="absolute inset-0 flex items-center justify-center">
+        <div className="w-14 h-14 rounded-full bg-black/40 backdrop-blur-sm flex items-center justify-center border border-white/20">
+          <ExternalLink className="w-6 h-6 text-white" />
+        </div>
+      </div>
+
+      {/* creator info */}
+      <div className="absolute bottom-4 left-4 right-4">
+        <p className="text-[11px] text-white/70 uppercase tracking-wider">
+          Creator Example
+        </p>
+
+        <p className="text-sm font-semibold text-white mt-1 line-clamp-2">
+          {socialPreviews[link].title || `Example ${i + 1}`}
+        </p>
+
+        {socialPreviews[link].authorName && (
+          <p className="text-xs text-white/70 mt-1">
+            {socialPreviews[link].authorName}
+          </p>
+        )}
+      </div>
+    </>
+  ) : (
+    <div className="absolute inset-0 flex flex-col items-center justify-center text-white">
+      <div className="w-16 h-16 rounded-full bg-white/15 backdrop-blur flex items-center justify-center mb-4">
+        <ExternalLink className="w-7 h-7" />
+      </div>
+
+      <p className="font-semibold text-lg">
+        Example {i + 1}
+      </p>
+
+      <p className="text-sm text-white/60 mt-1">
+        Tap to watch
+      </p>
+    </div>
+  )}
+
+</div>
 
               <div className="absolute bottom-4 left-4 right-4">
                 <div className="rounded-2xl bg-white/10 backdrop-blur-md px-4 py-3 text-white border border-white/10">
@@ -541,7 +639,7 @@ const TaskSubmission = () => {
     <div className="flex gap-3 pt-2">
       <button
         type="button"
-        onClick={() => setCurrentStep(2)}
+        onClick={() => setCurrentStep(1)}
         className="h-14 px-6 rounded-full border border-gray-200 bg-white text-gray-700 font-semibold"
       >
         Back
@@ -549,10 +647,10 @@ const TaskSubmission = () => {
 
       <button
         type="button"
-        onClick={() => setCurrentStep(4)}
+        onClick={() => setCurrentStep(3)}
         className="flex-1 h-14 rounded-full bg-gradient-to-r from-purple-500 via-pink-500 to-orange-400 text-white font-semibold shadow-sm"
       >
-        Before you post →
+        Here's what to make →
       </button>
     </div>
 

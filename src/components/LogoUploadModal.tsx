@@ -240,36 +240,44 @@ export const LogoUploadModal = ({
             </div>
           </div>
 
-          {/* Actions */}
-          <div className="flex justify-between">
-            <div>
-              {currentLogoUrl && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleConfirmRemove}
-                  disabled={saving}
-                  className="text-red-600 hover:text-red-700 hover:bg-red-50"
-                >
-                  <Trash2 className="w-4 h-4 mr-2" />
-                  Remove logo
-                </Button>
-              )}
-            </div>
+         {/* Actions */}
+<div className="space-y-3 pt-1">
+  {/* Remove logo row */}
+  {currentLogoUrl && (
+    <div>
+      <Button
+        variant="ghost"
+        size="sm"
+        onClick={handleConfirmRemove}
+        disabled={saving}
+        className="px-2 text-red-600 hover:text-red-700 hover:bg-red-50"
+      >
+        <Trash2 className="w-4 h-4 mr-1.5" />
+        Remove logo
+      </Button>
+    </div>
+  )}
 
-            <div className="space-x-2">
-              <Button variant="outline" onClick={onClose} disabled={saving}>
-                Cancel
-              </Button>
-              <Button
-                onClick={handleSave}
-                disabled={!hasChanges || saving}
-                className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium transition-opacity"
-              >
-                {saving ? 'Saving...' : 'Save Changes'}
-              </Button>
-            </div>
-          </div>
+  {/* Cancel + Save row */}
+  <div className="flex gap-2">
+    <Button
+      variant="outline"
+      onClick={onClose}
+      disabled={saving}
+      className="flex-1"
+    >
+      Cancel
+    </Button>
+
+    <Button
+      onClick={handleSave}
+      disabled={!hasChanges || saving}
+      className="flex-1 bg-gradient-to-r from-pink-500 via-purple-500 to-orange-500 hover:opacity-90 text-white font-medium transition-opacity"
+    >
+      {saving ? 'Saving...' : 'Save Changes'}
+    </Button>
+  </div>
+</div>
         </div>
       </DialogContent>
     </Dialog>

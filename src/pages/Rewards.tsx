@@ -377,27 +377,34 @@ const Rewards = () => {
             {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-black/40" /> : <ChevronDown className="w-3.5 h-3.5 text-black/40" />}
           </button>
 
-          <div className={`md:!block md:!max-h-none md:!opacity-100 md:mb-4 overflow-hidden transition-all duration-200 ${isExpanded ? 'max-h-[200px] opacity-100 mb-3' : 'max-h-0 opacity-0 mb-0 md:mb-4'}`}>
-            <h4 className="text-xs sm:text-lg font-bricolage font-semibold text-black mb-1 sm:mb-2 leading-tight">
-              {taskTitle}
-            </h4>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-0.5 sm:gap-1 text-[11px] sm:text-sm text-[#111318]">
-              <div className="flex items-center">
-                <Gift className="w-3 h-3 sm:w-3.5 sm:h-3.5 mr-1" />
-                <span className="font-medium">
-                  Reward: {voucher.task ? formatRewardDisplay(voucher.task) : 'Unknown'}
-                </span>
-              </div>
-              <div className="flex items-center">
-                <CalendarIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 mr-1" />
-                <span>
-                  {isRedeemed && voucher.redeemed_at 
-                    ? `Redeemed ${format(new Date(voucher.redeemed_at), 'MMM d, yyyy')}`
-                    : `Issued ${format(new Date(voucher.approved_at), 'MMM d, yyyy')}`
-                  }
-                </span>
-              </div>
-            </div>
+          <div className={`md:!block md:!max-h-none md:!opacity-100 md:mb-4 overflow-hidden transition-all duration-200 ${isExpanded ? 'max-h-[240px] opacity-100 mb-4' : 'max-h-0 opacity-0 mb-0 md:mb-4'}`}>
+
+  {/* Task title */}
+  <h4 className="text-[18px] sm:text-xl font-bricolage font-bold text-black mb-3 leading-tight">
+    {taskTitle}
+  </h4>
+
+  {/* Reward + Date */}
+  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-[16px] sm:text-base text-[#111318]">
+
+    <div className="flex items-center">
+      <Gift className="w-[18px] h-[18px] mr-2 flex-shrink-0" />
+      <span className="font-medium">
+        Reward: {voucher.task ? formatRewardDisplay(voucher.task) : 'Unknown'}
+      </span>
+    </div>
+
+    <div className="flex items-center">
+      <CalendarIcon className="w-[18px] h-[18px] mr-2 flex-shrink-0" />
+      <span className="font-medium">
+        {isRedeemed && voucher.redeemed_at
+          ? `Redeemed ${format(new Date(voucher.redeemed_at), 'MMM d, yyyy')}`
+          : `Issued ${format(new Date(voucher.approved_at), 'MMM d, yyyy')}`
+        }
+      </span>
+    </div>
+
+  </div>
 
             {/* Expiry info */}
             {voucher.expires_at && (

@@ -238,7 +238,7 @@ const GetStarted = () => {
     <div className="min-h-screen bg-muted/30">
       {/* Gradient header bar — matches Create New Campaign */}
       <div className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400">
-        <div className="max-w-4xl mx-auto px-6 py-5 flex items-center gap-4">
+      <div className="max-w-4xl mx-auto px-6 pt-[90px] pb-6 sm:pt-6 flex items-center gap-4">
           <Button
             type="button"
             variant="ghost"

@@ -6,7 +6,7 @@ import { useToast } from '@/hooks/use-toast';
 import { Button } from '@/components/ui/button';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
-import { ArrowLeft, Plus, Edit, Trash2, Eye, Pause, Play } from 'lucide-react';
+import { Plus, Edit, Trash2, Eye, Pause, Play } from 'lucide-react';
 import { EditTaskModal } from '@/components/tasks/EditTaskModal';
 
 const ManageTasks = () => {
@@ -144,32 +144,34 @@ const ManageTasks = () => {
   return (
     <TooltipProvider>
       <div className="min-h-screen bg-white">
-        <div className="max-w-[1200px] mx-auto px-6 py-8">
-          {/* Header */}
-          <div className="flex items-center justify-between mb-6">
-            <div className="flex items-center space-x-4">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => navigate(`/business/${businessId}/dashboard`)}
-                className="rounded-full border border-black/10 px-4 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20"
-              >
-                <ArrowLeft className="w-4 h-4 mr-2" />
-                Back to Dashboard
-              </Button>
-              <div>
-                <h1 className="text-xl md:text-2xl font-semibold text-black">Manage Campaigns</h1>
-                {business && <p className="text-gray-500">{business.business_name}</p>}
-              </div>
-            </div>
-            <Button
-              onClick={() => navigate(`/business/${businessId}/create-task`)}
-              className="rounded-full px-4 py-2 font-semibold text-white bg-gradient-to-r from-fuchsia-500 via-violet-500 to-orange-400 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-fuchsia-300/50"
-            >
-              <Plus className="w-4 h-4 mr-2" />
-              Create Campaign
-            </Button>
-          </div>
+      <div className="max-w-[1200px] mx-auto px-5 pt-[72px] pb-8 sm:px-6 sm:py-8">
+       
+
+       {/* Header */}
+<div className="flex items-start justify-between gap-3 mb-6">
+        {/* Title */}
+        <div className="min-w-0 flex-1">
+          <h1 className="text-[26px] md:text-2xl font-bold text-black leading-tight">
+            Manage Campaigns
+          </h1>
+
+          {business && (
+            <p className="text-[14px] text-gray-500 mt-1">
+              {business.business_name}
+            </p>
+          )}
+        </div>
+
+        {/* Create Campaign */}
+        <Button
+          onClick={() => navigate(`/business/${businessId}/create-task`)}
+          className="shrink-0 rounded-full w-11 h-11 p-0 sm:w-auto sm:px-4 font-semibold text-white bg-gradient-to-r from-fuchsia-500 via-violet-500 to-orange-400 hover:brightness-105 focus-visible:ring-2 focus-visible:ring-fuchsia-300/50"
+          aria-label="Create Campaign"
+        >
+          <Plus className="w-5 h-5 sm:mr-2" />
+          <span className="hidden sm:inline">Create Campaign</span>
+        </Button>
+      </div>
 
           {tasks.length === 0 ? (
             <div className="rounded-2xl border border-black/10 bg-white shadow-md transition-all p-8">

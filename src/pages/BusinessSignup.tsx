@@ -166,7 +166,7 @@ const BusinessSignup = () => {
 
   return (
     <div className="min-h-screen bg-white">
-      <div className="max-w-[800px] mx-auto px-4 md:px-6 py-10">
+      <div className="max-w-[800px] mx-auto px-4 md:px-6 pt-[calc(env(safe-area-inset-top)+72px)] md:pt-[72px] pb-10">
         {/* Header */}
         <div className="text-center mb-10">
           <h1 className="text-3xl font-bold text-black mb-2">Complete Your Business Profile</h1>
@@ -186,7 +186,7 @@ const BusinessSignup = () => {
                   value={formData.businessName}
                   onChange={handleChange}
                   placeholder="Enter business name..."
-                  className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full mt-1"
+                  className="text-[16px] md:text-sm rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-3 w-full mt-1 resize-none"
                   aria-label="Business name"
                   required
                 />
@@ -237,7 +237,7 @@ const BusinessSignup = () => {
                   onChange={handleChange}
                   placeholder="Tell us about your business..."
                   rows={4}
-                  className="rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-2 w-full mt-1"
+                  className="text-[16px] leading-6 rounded-lg border border-black/10 focus:ring-2 focus:ring-black/20 px-3 py-3 w-full mt-1 resize-none"
                   aria-label="Business description"
                 />
               </div>

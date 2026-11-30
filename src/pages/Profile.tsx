@@ -12,6 +12,8 @@ import { LoadingSpinner } from '@/components/verification/LoadingSpinner';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { SubmissionDetailModal } from '@/components/submissions/SubmissionDetailModal';
 import { AmbassadorSection } from '@/components/ambassador/AmbassadorSection';
+import { Users } from 'lucide-react';
+
 import { 
   CheckCircle,
   AlertCircle,
@@ -316,6 +318,30 @@ const Profile = () => {
     );
   }
 
+  const handleInviteFriends = async () => {
+    const inviteUrl = 'https://viralist.live';
+  
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: 'Join me on Viralist',
+          text: 'I think you’d love Viralist! Discover local businesses, post content, and earn rewards.',
+          url: inviteUrl,
+        });
+      } else {
+        await navigator.clipboard.writeText(inviteUrl);
+  
+        toast({
+          title: 'Invite link copied!',
+          description: 'Share it with a friend.',
+        });
+      }
+    } catch (error: any) {
+      if (error?.name !== 'AbortError') {
+        console.error('Share failed:', error);
+      }
+    }
+  };
 
   const pendingSubmissions = submissions.filter(s => s.status === 'pending' && s.tasks !== null);
   const approvedSubmissions = submissions.filter(s => s.status === 'approved' && s.reviewed_at && isToday(s.reviewed_at) && s.tasks !== null);
@@ -746,6 +772,36 @@ const Profile = () => {
         <div className="mt-5 sm:mt-8">
           <AmbassadorSection />
         </div>
+
+
+       {/* Invite friends */}
+<div className="relative mt-5 overflow-hidden rounded-3xl bg-gradient-to-br from-purple-500 via-pink-500 to-orange-400 p-5 shadow-[0_14px_34px_rgba(168,85,247,0.28)]">
+
+{/* subtle decorative glow */}
+<div className="pointer-events-none absolute -right-10 -top-12 h-40 w-40 rounded-full bg-white/10 blur-2xl" />
+    <div className="pointer-events-none absolute -left-12 -bottom-16 h-36 w-36 rounded-full bg-white/10 blur-2xl" />
+
+    <div className="relative">
+      <h3 className="text-[20px] font-bold text-white leading-snug">
+        Viralist is better with friends
+      </h3>
+
+      <p className="mt-2 text-[14px] leading-relaxed text-white/85">
+        Invite your friends to post together, discover local spots, and redeem rewards.
+      </p>
+    </div>
+
+    <button
+      type="button"
+      onClick={handleInviteFriends}
+      className="relative mt-5 flex h-12 w-full items-center justify-center rounded-full border border-white/30 bg-white/20 backdrop-blur-md text-[14px] font-bold text-white shadow-sm active:scale-[0.98] transition-all hover:bg-white/30"
+
+    >
+      Invite Friends
+    </button>
+
+    </div>
+
 
         {/* My Submissions Section */}
         <Card className="mt-5 sm:mt-8 rounded-2xl md:rounded-xl border border-black/5 md:border-black/10 bg-white shadow-sm md:shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 hover:border-black/20">

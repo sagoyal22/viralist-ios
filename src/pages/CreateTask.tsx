@@ -41,7 +41,7 @@ const SectionCard = ({ step, title, description, children }: {
         <p className="text-xs text-muted-foreground mt-0.5">{description}</p>
       </div>
     </div>
-    <div className="pl-10">{children}</div>
+    <div>{children}</div>
   </div>
 );
 
@@ -148,7 +148,7 @@ const CreateTask = () => {
     <div className="min-h-screen bg-muted/30">
       {/* Gradient header bar */}
       <div className="bg-gradient-to-r from-pink-500 via-purple-500 to-orange-400">
-        <div className="max-w-2xl mx-auto px-6 py-5 flex items-center gap-4">
+      <div className="max-w-2xl mx-auto px-6 pt-[68px] pb-6 sm:pt-6 flex items-center gap-4">
           <Button
             type="button"
             variant="ghost"
@@ -165,7 +165,10 @@ const CreateTask = () => {
         </div>
       </div>
 
-      <form onSubmit={handleSubmit} className="max-w-2xl mx-auto px-6 py-8 space-y-4">
+      <form
+        onSubmit={handleSubmit}
+        className="max-w-2xl mx-auto px-6 pt-12 pb-8 space-y-4"
+      >
 
         {/* Step 1: Basics */}
         <SectionCard step={1} title="Campaign Basics" description="Give your campaign a clear name and instructions.">
@@ -178,7 +181,7 @@ const CreateTask = () => {
                 placeholder="e.g. Post about our new menu item"
                 value={formData.title}
                 onChange={(e) => setFormData(prev => ({ ...prev, title: e.target.value }))}
-                className="focus-visible:ring-pink-400"
+                className="text-[16px] focus-visible:ring-pink-400"
               />
             </div>
             <div className="space-y-1.5">
@@ -189,7 +192,7 @@ const CreateTask = () => {
                 placeholder="Describe what you want influencers to create..."
                 value={formData.description}
                 onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
-                className="min-h-[90px] resize-none focus-visible:ring-pink-400"
+                className="min-h-[90px] resize-none text-[16px] focus-visible:ring-pink-400"
               />
             </div>
           </div>
@@ -260,7 +263,7 @@ const CreateTask = () => {
                 placeholder="10"
                 value={formData.quantity}
                 onChange={(e) => setFormData(prev => ({ ...prev, quantity: e.target.value }))}
-                className="max-w-[160px] focus-visible:ring-pink-400"
+                className="max-w-[160px] text-[16px] focus-visible:ring-pink-400"
               />
             </div>
           </div>
@@ -277,7 +280,7 @@ const CreateTask = () => {
                 placeholder="e.g. 1 Boba drink of choice"
                 value={formData.reward_description}
                 onChange={(e) => setFormData(prev => ({ ...prev, reward_description: e.target.value }))}
-                className="focus-visible:ring-pink-400"
+                className="text-[16px] focus-visible:ring-pink-400"
               />
               <p className="text-xs text-muted-foreground">This is what influencers see as their reward when browsing campaigns.</p>
             </div>
@@ -360,7 +363,7 @@ const CreateTask = () => {
                   placeholder="https://..."
                   value={link}
                   onChange={(e) => updateLink(index, e.target.value)}
-                  className="focus-visible:ring-pink-400"
+                  className="text-[16px] focus-visible:ring-pink-400"
                 />
                 {formData.inspiration_links.length > 1 && (
                   <Button

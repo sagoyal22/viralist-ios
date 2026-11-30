@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart';
 import { LineChart, Line, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, CartesianGrid, ResponsiveContainer, Tooltip, Legend } from 'recharts';
-import { ArrowLeft, Download, TrendingUp, Users, Eye, Target, Gift, Star, TrendingDown, ArrowUp, ArrowDown, ExternalLink, Search } from 'lucide-react';
+import { Download, TrendingUp, Users, Eye, Target, Gift, Star, TrendingDown, ArrowUp, ArrowDown, ExternalLink, Search } from 'lucide-react';
 import { format, subDays, eachDayOfInterval } from 'date-fns';
 import { Input } from '@/components/ui/input';
 
@@ -368,51 +368,48 @@ const BusinessAnalytics = () => {
 
   return (
     <div className="min-h-screen bg-white overflow-x-hidden">
-      <div className="w-full max-w-screen-xl mx-auto px-3 sm:px-4 md:px-6 py-4 sm:py-6">
-        {/* Header */}
-        <div className="mb-6 space-y-3 sm:space-y-4">
-          {/* Back button and title */}
-          <div className="flex items-start space-x-3 min-w-0">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => navigate(`/business/${businessId}/dashboard`)}
-              className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 shrink-0"
-            >
-              <ArrowLeft className="w-4 h-4 mr-1" />
-              <span className="hidden sm:inline">Back to Dashboard</span>
-              <span className="sm:hidden">Back</span>
-            </Button>
-            <div className="min-w-0 flex-1">
-              <h1 className="text-xl sm:text-2xl md:text-3xl font-bold text-gradient truncate">Analytics</h1>
-              {business && <p className="text-gray-500 text-sm truncate">{business.business_name}</p>}
-            </div>
-          </div>
-          
-          {/* Action buttons - Stack on mobile */}
-          <div className="flex flex-col space-y-2 sm:space-y-0 sm:flex-row sm:space-x-2">
-            <Button 
-              onClick={() => navigate(`/qr/${businessId}`)} 
-              variant="outline"
-              size="sm"
-              className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 w-full sm:w-auto"
-            >
-              <Eye className="w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">View Public Page</span>
-              <span className="sm:hidden">View Page</span>
-            </Button>
-            <Button 
-              onClick={handleExportCSV} 
-              variant="outline"
-              size="sm"
-              className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 w-full sm:w-auto"
-            >
-              <Download className="w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Export CSV</span>
-              <span className="sm:hidden">Export</span>
-            </Button>
-          </div>
+      <div className="w-full max-w-screen-xl mx-auto px-5 pt-[72px] pb-6 sm:px-4 sm:py-6 md:px-6">
+       
+       {/* Header */}
+<div className="mb-6 space-y-4">
+  {/* Title */}
+  <div className="min-w-0">
+    <h1 className="text-[28px] sm:text-2xl md:text-3xl font-bold text-gradient leading-tight">
+      Analytics
+    </h1>
+
+    {business && (
+      <p className="text-gray-500 text-[15px] mt-1 truncate">
+        {business.business_name}
+      </p>
+    )}
+  </div>
+
+  {/* Action buttons */}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <Button
+            onClick={() => navigate(`/qr/${businessId}`)}
+            variant="outline"
+            size="sm"
+            className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 w-full sm:w-auto"
+          >
+            <Eye className="w-4 h-4 mr-2" />
+            <span className="hidden sm:inline">View Public Page</span>
+            <span className="sm:hidden">View Page</span>
+          </Button>
+
+          <Button
+            onClick={handleExportCSV}
+            variant="outline"
+            size="sm"
+            className="rounded-full border border-black/10 px-3 py-2 hover:bg-gray-100 focus-visible:ring-2 focus-visible:ring-black/20 w-full sm:w-auto"
+          >
+            <Download className="w-4 h-4 mr-2" />
+            <span className="hidden sm:inline">Export CSV</span>
+            <span className="sm:hidden">Export</span>
+          </Button>
         </div>
+      </div>
 
         {/* KPI Tiles */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
